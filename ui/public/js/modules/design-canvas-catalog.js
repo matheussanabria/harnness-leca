@@ -1,6 +1,8 @@
 // @ts-check
 // Canvas catalog markup and mounting for the Design workspace (plain ES module, no bundler).
 import { esc } from "../shared/dom.js";
+import { canvasSourceKey } from "./design-canvas-ownership-api.js";
+import { createCatalogOwnership } from "./design-canvas-catalog-ownership.js";
 import { diagramStarter, diagramTemplateMenuHtml, findDiagramTemplate } from "./design-canvas-diagram-templates.js";
 
 /** Labels, icons and copy per canvas kind. */
@@ -38,7 +40,7 @@ function formatUpdatedAt(iso) {
 /**
  * @param {{ id: string, title: string, updatedAt: string }} item
  * @param {ReturnType<typeof kindInfo>} info
- * @param {{ selectedId: string, renamingId: string, confirmingId: string }} state
+ * @param {{ selectedId: string, renamingId: string, confirmingId: string, refs?: Map<string, { id: string, derivedFrom: string | null }>, owner?: string }} state
  */
 function itemHtml(item, info, state) {
   const id = esc(item.id);
@@ -69,13 +71,18 @@ function itemHtml(item, info, state) {
   }
   const active = item.id === state.selectedId ? " active" : "";
   const detail = esc(`Atualizado ${formatUpdatedAt(item.updatedAt)}`);
+  const ref = state.refs && state.owner ? state.refs.get(canvasSourceKey(state.owner, item.id)) : undefined;
+  const copyMark = ref && ref.derivedFrom ? '<span class="proto-card-badge" title="Criado a partir de outro item"><i class="fa-regular fa-copy"></i> Cópia</span>' : "";
+  const ownership = ref ? `
+      <button type="button" class="proto-item-move" data-canvas-move="${esc(ref.id)}" data-canvas-title="${title}" title="Mover para projeto" aria-label="Mover ${title} para projeto"><i class="fa-solid fa-folder-tree"></i></button>
+      <button type="button" class="proto-item-copy" data-canvas-copy="${esc(ref.id)}" data-canvas-title="${title}" title="Copiar para projeto" aria-label="Copiar ${title} para projeto"><i class="fa-regular fa-copy"></i></button>` : "";
   return `
     <div class="proto-item-wrap">
       <button type="button" class="proto-item-card${active}" data-canvas-id="${id}">
-        <span class="proto-item-heading"><strong>${title}</strong><span class="proto-card-badge">${esc(info.badge)}</span></span>
+        <span class="proto-item-heading"><strong>${title}</strong><span class="proto-card-badge">${esc(info.badge)}</span>${copyMark}</span>
         <span class="proto-item-detail"><i class="fa-solid ${info.icon}"></i> ${detail}</span>
       </button>
-      <button type="button" class="proto-item-edit" data-canvas-edit="${id}" title="Renomear" aria-label="Renomear ${title}"><i class="fa-solid fa-pen"></i></button>
+      <button type="button" class="proto-item-edit" data-canvas-edit="${id}" title="Renomear" aria-label="Renomear ${title}"><i class="fa-solid fa-pen"></i></button>${ownership}
       <button type="button" class="proto-item-delete" data-canvas-delete="${id}" title="Excluir" aria-label="Excluir ${title}"><i class="fa-solid fa-trash-can"></i></button>
     </div>`;
 }
@@ -83,12 +90,12 @@ function itemHtml(item, info, state) {
 /**
  * Pure list markup for the canvas boards of one kind.
  * @param {Array<{ id: string, title: string, kind: string, rev: number, updatedAt: string }>} items
- * @param {{ kind: string, selectedId?: string | null, renamingId?: string | null, confirmingId?: string | null }} options
+ * @param {{ kind: string, selectedId?: string | null, renamingId?: string | null, confirmingId?: string | null, refs?: Map<string, { id: string, derivedFrom: string | null }>, owner?: string }} options
  */
 export function canvasCatalogHtml(items, options) {
   const info = kindInfo(options.kind);
   const list = Array.isArray(items) ? items : [];
-  const state = { selectedId: options.selectedId || "", renamingId: options.renamingId || "", confirmingId: options.confirmingId || "" };
+  const state = { selectedId: options.selectedId || "", renamingId: options.renamingId || "", confirmingId: options.confirmingId || "", refs: options.refs, owner: options.owner };
   const cards = list.map((item) => itemHtml(item, info, state)).join("");
   return `
     <div class="proto-catalog-list">
@@ -115,13 +122,13 @@ function headerHtml(info) {
 /**
  * Mount the catalog into `host` and wire the delegated events.
  * @param {HTMLElement} host
- * @param {{ slug: string, kind: string, getSelectedId: () => string | null, onSelect: (id: string | null) => void, onChange: (change: { type: string, id: string }) => void, api: ReturnType<import("./design-canvas-api.js").createCanvasApi> }} options
+ * @param {{ ownership?: ReturnType<typeof import("./design-canvas-ownership-api.js").createOwnershipApi>, slug: string, kind: string, getSelectedId: () => string | null, onSelect: (id: string | null) => void, onChange: (change: { type: string, id: string }) => void, api: ReturnType<import("./design-canvas-api.js").createCanvasApi> }} options
  */
 export function mountCanvasCatalog(host, options) {
-  const { kind, getSelectedId, onSelect, onChange, api } = options;
+  const { kind, getSelectedId, onSelect, onChange, api, ownership, slug } = options;
   const info = kindInfo(kind);
-  /** @type {{ items: Array<{ id: string, title: string, kind: string, rev: number, updatedAt: string }>, error: string, renamingId: string, confirmingId: string, menuOpen: boolean }} */
-  const state = { items: [], error: "", renamingId: "", confirmingId: "", menuOpen: false };
+  /** @type {{ items: Array<{ id: string, title: string, kind: string, rev: number, updatedAt: string }>, error: string, renamingId: string, confirmingId: string, menuOpen: boolean, refs: Map<string, { id: string, derivedFrom: string | null }>, notice: { text: string, undo: { id: string, logId: number } | null } | null }} */
+  const state = { items: [], error: "", renamingId: "", confirmingId: "", menuOpen: false, refs: new Map(), notice: null };
 
   host.innerHTML = `${headerHtml(info)}<div class="canvas-catalog-body"></div>`;
   const body = /** @type {HTMLElement} */ (host.querySelector(".canvas-catalog-body"));
@@ -131,8 +138,9 @@ export function mountCanvasCatalog(host, options) {
   function renderList() {
     const alert = state.error ? `<div class="canvas-catalog-error" role="alert">${esc(state.error)}</div>` : "";
     const menu = kind === "diagram" && state.menuOpen ? diagramTemplateMenuHtml() : "";
-    body.innerHTML = alert + menu + canvasCatalogHtml(state.items, {
-      kind, selectedId: getSelectedId(), renamingId: state.renamingId, confirmingId: state.confirmingId,
+    const notice = state.notice ? `<div class="canvas-catalog-notice" role="status">${esc(state.notice.text)}${state.notice.undo ? ' <button type="button" class="canvas-notice-undo" data-canvas-undo>Desfazer</button>' : ""}</div>` : "";
+    body.innerHTML = alert + notice + menu + canvasCatalogHtml(state.items, {
+      kind, selectedId: getSelectedId(), renamingId: state.renamingId, confirmingId: state.confirmingId, refs: state.refs, owner: slug,
     });
     if (state.renamingId) {
       const input = /** @type {HTMLInputElement | null} */ (body.querySelector(".canvas-rename-input"));
@@ -143,6 +151,8 @@ export function mountCanvasCatalog(host, options) {
   async function load() {
     try { state.items = await api.list(kind); state.error = ""; }
     catch (error) { state.items = []; state.error = (error instanceof Error && error.message) || info.listError; }
+    // The registry only adds move/copy and the copy mark; without it the catalog works as before.
+    try { state.refs = ownership ? await ownership.listBySource(slug, `canvas.${kind}`) : new Map(); } catch { state.refs = new Map(); }
     renderList();
   }
 
@@ -191,12 +201,16 @@ export function mountCanvasCatalog(host, options) {
     renderList();
   }
 
+  const ownershipActions = createCatalogOwnership({ ownership, slug, state, getSelectedId, onSelect, onChange, load, renderList });
+
   /** @param {Event} event */
   function onClick(event) {
     if (!(event.target instanceof Element)) return;
-    const selector = "[data-canvas-template],[data-canvas-create],[data-canvas-edit],[data-canvas-delete],[data-canvas-rename-save],[data-canvas-rename-cancel],[data-canvas-confirm],[data-canvas-cancel],[data-canvas-id]";
+    const selector = "[data-canvas-move],[data-canvas-copy],[data-canvas-undo],[data-canvas-template],[data-canvas-create],[data-canvas-edit],[data-canvas-delete],[data-canvas-rename-save],[data-canvas-rename-cancel],[data-canvas-confirm],[data-canvas-cancel],[data-canvas-id]";
     const el = event.target.closest(selector);
     if (!el) return;
+    if (el.hasAttribute("data-canvas-move") || el.hasAttribute("data-canvas-copy")) return void ownershipActions.open(el);
+    if (el.hasAttribute("data-canvas-undo")) return void ownershipActions.undo();
     if (el.hasAttribute("data-canvas-template")) return void createBoard(attr("data-canvas-template", el));
     if (el.hasAttribute("data-canvas-create")) {
       if (kind !== "diagram") return void createBoard();

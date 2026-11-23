@@ -26,3 +26,4 @@ updated: 2026-11-23
 | `tests/artifact-ownership-routes.test.js` | The flow over the real route table and the status mapping. |
 
 - Only `canvas.*` artifacts have an adapter. Other types answer `UNSUPPORTED_TYPE` until their story adds one (25.06, 25.07).
+- EP-25.13 adds `GET /api/artifacts?owner=&type=` (`apiArtifactList`): the registered artifacts of one owner with `id`, `sourceKey` and `derivedFrom`, which the Canvas catalog uses to find each item's artifact id and its copy mark. The catalog UI is mapped in `docs/mapa/frontend/canvas/canvas-workspace.md`.

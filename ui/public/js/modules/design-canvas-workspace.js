@@ -5,6 +5,7 @@
 import { getIslandLoader } from "../shared/island-loader.js";
 import { createCanvasApi } from "./design-canvas-api.js";
 import { mountCanvasCatalog } from "./design-canvas-catalog.js";
+import { createOwnershipApi } from "./design-canvas-ownership-api.js";
 import { setCanvasChatContext } from "./canvas-chat-bridge.js";
 import { setChatArtifact } from "./chat-scope.js";
 import { attachStudioSidebarToAtelier, parkStudioSidebar } from "./prototype-atelier-sidebar.js";
@@ -82,7 +83,7 @@ export async function renderCanvasWorkspace(container, view, slug) {
     void loader.mount(view, { slug, params: id ? [id] : [] }, stage);
   };
   const catalog = mountCanvasCatalog(catalogHost, {
-    slug, kind: info.kind, api,
+    slug, kind: info.kind, api, ownership: createOwnershipApi(),
     getSelectedId: () => selection.get(key) || "",
     onSelect: (id) => { open(id); catalog.refresh(); },
     onChange: () => {},
