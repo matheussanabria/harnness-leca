@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "updated": "2026-11-25",
+  "note": "Single source of truth for who executes what. Edit an entry when a model fails; do not hardcode tiers elsewhere.",
+  "tiers": {
+    "T0": { "label": "script, no LLM", "claude": null, "cost": "zero" },
+    "T1": { "label": "cheap and bounded", "claude": "claude-haiku-5-5", "free": "opencode free models via tools/opencode-delegate.js", "cost": "low" },
+    "T2": { "label": "mid, implementation and judgment", "claude": "claude-sonnet-5-5", "cost": "medium" },
+    "T3": { "label": "robust, planning and architecture", "claude": "claude-opus-5-5", "cost": "high" }
+  },
+  "tasks": {
+    "script": { "tier": "T0", "executor": "shell", "limit": "run the command directly; summarize only the failing lines", "fallback": "T1" },
+    "lookup": { "tier": "T0", "executor": "node tools/mapa.js find", "limit": "map first, never a broad scan", "fallback": "T1" },
+    "docs": { "tier": "T1", "executor": "harness-documentacao", "limit": "pt-BR copy editing goes to T2", "fallback": "T2" },
+    "diagram": { "tier": "T1", "executor": "harness-diagramas", "limit": "one diagram per call", "fallback": "T2" },
+    "test": { "tier": "T1", "executor": "harness-testes", "limit": "unit tests for a known contract; verify they run", "fallback": "T2" },
+    "research": { "tier": "T1", "executor": "harness-pesquisa", "limit": "ask for sources; verify the key claims", "fallback": "T2" },
+    "loop": { "tier": "T1", "executor": "harness-loop", "limit": "mechanical iteration with an objective stop test", "fallback": "T2" },
+    "surgical": { "tier": "T2", "executor": "current session", "limit": "up to 3 files or 200 lines, or needs loaded context", "fallback": "T3" },
+    "implement": { "tier": "T2", "executor": "harness-implementacao", "limit": "scoped to the story allowed files; always verify", "fallback": "T3" },
+    "refactor": { "tier": "T2", "executor": "harness-refatoracao", "limit": "tests green before and after", "fallback": "T3" },
+    "investigate": { "tier": "T2", "executor": "harness-bugs", "limit": "root cause needs code reading", "fallback": "T3" },
+    "review": { "tier": "T2", "executor": "current session", "limit": "multi-file reviews: harness-review returned no table twice (11-06), read the code in session", "fallback": "T3" },
+    "design": { "tier": "T2", "executor": "harness-design", "limit": "UI/UX copy and layout", "fallback": "T3" },
+    "orchestrate": { "tier": "T2", "executor": "harness-orquestracao", "limit": "split first, then route each part by this matrix", "fallback": "T3" },
+    "plan": { "tier": "T3", "executor": "harness-planejamento", "limit": "plans, ADRs, backlog decomposition, architecture", "fallback": null },
+    "general": { "tier": "T2", "executor": "current session", "limit": "unclassified: default to mid tier", "fallback": "T3" }
+  }
+}

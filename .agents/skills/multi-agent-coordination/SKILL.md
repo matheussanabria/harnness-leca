@@ -78,3 +78,4 @@ rastreabilidade por ledger canônico e prevenção de conflitos de merge.
 - Matriz de ownership e convenções: `references/ownership-e-fronteiras.md`
 - Runbook de comandos CLI: `references/runbook-comandos.md`
 - Fluxo Scrum multiagente (waves, worktree por historia, delegacao ao OpenCode): `references/scrum-multiagent-flow.md`
+- Roteamento por tier (quem executa o quê; antes de delegar rode `node tools/route.js "<tarefa>"`): `references/roteamento-por-tier.md`

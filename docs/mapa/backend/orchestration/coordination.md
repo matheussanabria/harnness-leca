@@ -3,7 +3,7 @@ domain: backend
 module: orchestration
 feature: coordination
 summary: Automatic multi-agent coordination CLI, library, ledger, events, inboxes and ADR.
-paths: [tools/coordination.js, tools/lib/coordination/**, tests/coordination-flow.test.js, tests/coordination-sprint-args.test.js, .agents/skills/multi-agent-coordination/references/scrum-multiagent-flow.md, docs/harness-evolution/03-decisions/ADR-007-ledger-coordenacao-agentes.md]
+paths: [tools/route.js, tools/lib/routing/**, tests/routing.test.js, tools/lib/routing/routing-matrix.json, .agents/skills/multi-agent-coordination/references/roteamento-por-tier.md, tools/coordination.js, tools/lib/coordination/**, tests/coordination-flow.test.js, tests/coordination-sprint-args.test.js, .agents/skills/multi-agent-coordination/references/scrum-multiagent-flow.md, docs/harness-evolution/03-decisions/ADR-007-ledger-coordenacao-agentes.md]
 keywords: [coordination, claim, handoff, ledger, inbox, agents]
 updated: 2026-10-31
 ---
@@ -17,6 +17,11 @@ updated: 2026-10-31
 | `tests/coordination-flow.test.js` | Scopes, overlap, claim refusal, worktree record, waves, commit check and delegation (fake OpenCode). |
 | `tests/coordination-sprint-args.test.js` | Runs the real `sprint` CLI in an isolated root: id filtering (`pilot`, flag values), first id kept, overlapping stories in different waves. |
 | `.agents/skills/multi-agent-coordination/references/scrum-multiagent-flow.md` | Playbook: roles, waves, claim with worktree, delegate, verify, integrate. |
+| `tools/route.js` | CLI that answers who executes a task: tier, executor, limit and fallback (`--json`, `--table`, `--check`). |
+| `tools/lib/routing/matrix.js` | Loads the routing matrix, classifies a task (script, lookup, surgical, then the SDLC types of `hia/combo-map.js`) and validates tiers and fallbacks. |
+| `tools/lib/routing/routing-matrix.json` | Routing matrix: tiers T0 to T3 mapped to models, and per task type the executor, limit and fallback. Edit here when a model fails. |
+| `tests/routing.test.js` | Matrix validity, classification to tier and broken-fallback detection. |
+| `.agents/skills/multi-agent-coordination/references/roteamento-por-tier.md` | Playbook: ask the matrix before delegating, respect limits, fall back one tier once. |
 | `tools/lib/coordination/` | Config of the four providers, backlog import, reducer, lock/persistence and projections. |
 | `projects/<slug>/coordination/state.json` | Canonical versioned ledger of the project. |
 | `projects/<slug>/coordination/events/*.jsonl` | Append-only audit log, split by event origin. |
