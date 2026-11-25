@@ -41,6 +41,7 @@ Port of the Carrossel MVP into the Canvas. Boards of kind `carousel` (`data.sche
 | `tests/carousel-brand.test.js`, `carousel-brand-browser.test.js` | EP-26.02 CP-05 to CP-08: contrast with extreme colours, font fallback, stored palette, prompt summary, real browser. |
 | `tests/carousel-briefing.test.js`, `carousel-briefing-browser.test.js` | EP-26.03 CP-01 to CP-06: library rules, briefing reload, ranking, prompt, skeleton, real browser. |
 | `tests/carousel-review.test.js`, `carousel-review-browser.test.js` | EP-26.05 CP-01 to CP-07: text checks, numbers against the profile, contrast with a stubbed DOM, chat prefill, real browser. |
+| `tests/carousel-language.test.js` | EP-26.13 CP-01 to CP-04: language checks and the one-ask chat rule. |
 | `tests/carousel-covers.test.js`, `carousel-covers-browser.test.js` | EP-26.06 CP-01 to CP-06: stored variants, order and cap, swap with the cover, templates and chat request, capas block, real browser. |
 | `tests/carousel-results.test.js`, `carousel-results-browser.test.js` | EP-26.08 CP-01 to CP-06: stored publications, draft, weighted rates, comparison, loadAll, real browser. |
 | `tests/carousel-chrome.test.js`, `carousel-chrome-browser.test.js`, `fixtures/carousel/render-baseline.json` | EP-26.10 CP-01 to CP-05: byte parity with the MVP render, slots and progress, swipe texts, layers, real browser. |
