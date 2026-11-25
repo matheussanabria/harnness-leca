@@ -53,6 +53,12 @@ export function setMeta(data: CarouselData, patch: Partial<CarouselMeta>): Carou
 export function setTemplate(data: CarouselData, id: string): CarouselData {
   const tpl = findTemplate(id);
   const { destaqueClaro: _dropped, ...meta } = data.meta;
+  // The brand palette is kept when leaving "marca", so coming back restores its contrast-safe highlights.
+  if (tpl.id === "marca" && meta.paleta)
+    return {
+      ...data,
+      meta: { ...meta, template: tpl.id, destaque: meta.paleta.hl, destaqueClaro: meta.paleta.hlClaro },
+    };
   return { ...data, meta: { ...meta, template: tpl.id, destaque: tpl.destaque } };
 }
 

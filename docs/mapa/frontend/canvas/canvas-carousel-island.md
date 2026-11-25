@@ -2,9 +2,9 @@
 domain: frontend
 module: canvas
 feature: canvas-carousel-island
-summary: Instagram carousel editor (EP-26.01): carousel@1 kind, island, chat <carrossel> blocks, PNG and zip export.
+summary: Instagram carousel editor (EP-26): carousel@1 kind, island, chat blocks, profile brand kit, PNG and zip export.
 paths: [ui/web/src/islands/canvas-carousel/**, ui/web/src/features/carousel/*.ts, ui/public/js/modules/canvas-chat-carousel.js, ui/public/fonts/carrossel/*, ui/public/js/vendor/html-to-image-1.11.11/*, tests/carousel-*.test.js, tests/fixtures/carousel/*.json]
-keywords: [carrossel, carousel, instagram, slides, png, zip, html-to-image, roteiro, chat, canvas, ep-26]
+keywords: [carrossel, carousel, instagram, slides, png, zip, html-to-image, roteiro, chat, canvas, ep-26, marca, perfil, contraste, paleta]
 updated: 2026-11-24
 ---
 # Carousel island (story 26.01)
@@ -23,6 +23,8 @@ Port of the Carrossel MVP into the Canvas. Boards of kind `carousel` (`data.sche
 | `ui/web/src/features/carousel/api.ts` | Canvas client for kind `carousel` plus asset upload and asset URLs. |
 | `ui/web/src/features/carousel/exportPng.ts` | Lazy html-to-image, slide fonts injected once and inlined as data URLs for the PNG. |
 | `ui/web/src/features/carousel/zip.ts` | Stored (no compression) ZIP writer with CRC-32. |
+| `ui/web/src/features/carousel/brand.ts` | Brand kit (EP-26.02): WCAG contrast maths, palette from the profile colours with text at 4.5:1 or more, local font match, `applyBrand`, stored palette check. |
+| `ui/web/src/features/carousel/profileApi.ts`, `profilePrompt.ts` | Business-profile client and the short profile summary (placeholders left out, 1200 chars) sent to the chat with the roteiro. |
 | `ui/web/src/islands/canvas-carousel/main.tsx`, `CarouselIsland.tsx` | Island entry; empty pane when no carousel is selected. |
 | `ui/web/src/islands/canvas-carousel/CarouselEditor.tsx` | Editor shell: wires bar, track, format bar, panel, dialogs, chat and export. |
 | `ui/web/src/islands/canvas-carousel/useCarouselDoc.ts` | Load, undo/redo with typing coalesced per field, autosave with `rev` and conflict. |
@@ -32,9 +34,11 @@ Port of the Carrossel MVP into the Canvas. Boards of kind `carousel` (`data.sche
 | `ui/web/src/islands/canvas-carousel/SidePanel.tsx` | Brand fields and the selected slide fields, background image upload. |
 | `ui/web/src/islands/canvas-carousel/ImportDialog.tsx`, `FeedPreview.tsx` | Roteiro import (JSON or text) and the feed-style preview. |
 | `ui/web/src/islands/canvas-carousel/useExport.ts`, `useCarouselChat.ts` | PNG, zip and JSON downloads plus image shrinking; chat window-event glue. |
+| `ui/web/src/islands/canvas-carousel/useBusinessProfile.ts`, `ProfileSection.tsx` | Loads and saves the project profile; side-panel section with brand fields and the "Aplicar marca" button. |
 | `ui/web/src/islands/canvas-carousel/carousel.css`, `slides.css` | Editor chrome on the shell variables; the MVP templates ported verbatim. |
 | `ui/public/js/modules/canvas-chat-carousel.js` | Chat rules for the roteiro, `<carrossel>` extraction and the starter document; used by `canvas-chat-bridge.js`. |
 | `ui/public/fonts/carrossel/*` | Local slide fonts (OFL) and Font Awesome Free webfonts as family "Carrossel FA", with `fonts.css`. |
 | `ui/public/js/vendor/html-to-image-1.11.11/html-to-image.js` | html-to-image 1.11.11 (MIT), loaded on the first export. |
 | `tests/carousel-kind.test.js`, `carousel-model.test.js`, `carousel-wiring.test.js`, `carousel-browser.test.js` | CP-01 to CP-10: store kind, pure core, shell wiring, real browser. |
+| `tests/carousel-brand.test.js`, `carousel-brand-browser.test.js` | EP-26.02 CP-05 to CP-08: contrast with extreme colours, font fallback, stored palette, prompt summary, real browser. |
 | `tests/fixtures/carousel/*.json` | The MVP example and the two Codificadores de Negocios roteiros. |

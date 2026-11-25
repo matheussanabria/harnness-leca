@@ -30,6 +30,23 @@ export interface Slide {
   tamanho: { titulo: number; texto: number };
 }
 
+export interface BrandTone {
+  bg: string;
+  fg: string;
+  fg2: string;
+}
+
+export interface BrandPalette {
+  claro: BrandTone;
+  escuro: BrandTone;
+  /** Highlight on dark and on light slides, already contrast-checked. */
+  hl: string;
+  hlClaro: string;
+  /** Title and body fonts, always one of the local slide fonts. */
+  ft: string;
+  fb: string;
+}
+
 export interface CarouselMeta {
   titulo: string;
   handle: string;
@@ -39,6 +56,8 @@ export interface CarouselMeta {
   formato: FormatId;
   destaque: string;
   destaqueClaro?: string;
+  /** Brand palette of the "marca" template (EP-26.02), built from the business profile. */
+  paleta?: BrandPalette;
   alternar: boolean;
   rodape: boolean;
   legenda: string;

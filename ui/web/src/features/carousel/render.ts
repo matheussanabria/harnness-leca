@@ -87,11 +87,28 @@ export function slideInnerHtml(data: CarouselData, i: number, options: RenderOpt
   return `${img}${top}<div class="s-corpo">${icon}${title}${line}${blocksHtml(s, ce)}${text}${chips}</div>${base}`;
 }
 
+const BRAND_VARS = ["--bg", "--fg", "--fg2", "--ft", "--fb"] as const;
+
+/** Template "marca": palette colours and fonts as inline variables (they win over the .tpl-marca fallbacks). */
+function brandVariables(el: HTMLElement, data: CarouselData, i: number): void {
+  const p = data.meta.template === "marca" ? data.meta.paleta : undefined;
+  if (!p) {
+    for (const v of BRAND_VARS) el.style.removeProperty(v);
+    return;
+  }
+  const t = p[themeOf(data, i)];
+  const values = [t.bg, t.fg, t.fg2, `"${p.ft}"`, `"${p.fb}"`];
+  BRAND_VARS.forEach((v, k) => {
+    el.style.setProperty(v, values[k] as string);
+  });
+}
+
 /** Applies class and variables to a slide root element and fills it. */
 export function paintSlide(el: HTMLElement, data: CarouselData, i: number, options: RenderOptions = {}): HTMLElement {
   el.className = slideClass(data, i);
   el.style.setProperty("--h", `${slideHeight(data)}px`);
   el.style.setProperty("--hl", highlightOf(data, i));
+  brandVariables(el, data, i);
   el.innerHTML = slideInnerHtml(data, i, options);
   return el;
 }
