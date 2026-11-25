@@ -2,6 +2,7 @@
 // asked for them. Text only (lengths, one idea, CTA, numbers, urgency, emoji, size, briefing fit); contrast is measured
 // on the painted slides by reviewContrast.ts. Pure: no DOM, no fetch.
 import { type Briefing, briefingPrompt } from "./briefing.ts";
+import { languageFindings } from "./language.ts";
 import { findStructure, skeletonLength } from "./library/structures.ts";
 import { htmlToText } from "./sanitize.ts";
 import type { CarouselData, Slide } from "./types.ts";
@@ -109,9 +110,11 @@ function carouselFindings(data: CarouselData): Finding[] {
 /** Every text finding, carousel-level first, then by slide. `profile` is the business profile (or null). */
 export function reviewCarousel(data: CarouselData, profile: unknown = null): Finding[] {
   const profileNumbers = numbersIn(profile ? JSON.stringify(profile) : "");
-  return [...carouselFindings(data), ...data.slides.flatMap((s, i) => slideFindings(s, i, profileNumbers))].sort(
-    (a, b) => a.slide - b.slide,
-  );
+  return [
+    ...carouselFindings(data),
+    ...data.slides.flatMap((s, i) => slideFindings(s, i, profileNumbers)),
+    ...languageFindings(data),
+  ].sort((a, b) => a.slide - b.slide);
 }
 
 /** Counts per slide index, for the badges on the cards. */
@@ -130,7 +133,7 @@ export function reviewPrompt(data: CarouselData, findings: Finding[]): string {
     .map((f) => `- ${f.slide < 0 ? "Carrossel" : `Slide ${f.slide + 1}`}: ${f.message}`);
   const brief = briefingPrompt(data.meta.briefing) ? "Siga o briefing que vai junto." : "";
   const parts = [
-    "Revise este carrossel com a skill carousel-copy: confira cada número, prazo, preço, depoimento e promessa contra o perfil do negócio, um assunto por slide e um único CTA.",
+    "Revise este carrossel com a skill carousel-copy: confira cada número, prazo, preço, depoimento e promessa contra o perfil do negócio, um assunto por slide e um único CTA. Revise também a ortografia e o sentido (módulo de linguagem): coerência entre os slides, conotação, ambiguidade e palavras simples para quem não é da área.",
     brief,
     lines.length ? `Avisos do revisor automático:\n${lines.join("\n")}` : "O revisor automático não encontrou avisos.",
     'Corrija o que for preciso e devolva o carrossel inteiro no bloco <carrossel mode="slides">; marque com [a confirmar] o que o perfil não sustenta.',

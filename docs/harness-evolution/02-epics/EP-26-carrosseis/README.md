@@ -42,6 +42,7 @@ O MVP vive numa pasta solta, guarda o carrossel só no navegador e depende de co
 | [26.10](26.10-elementos-do-slide.md) | Elementos do slide configuráveis (posições do topo e do rodapé, progresso em barra, paginação, textos) e camadas por slide | implementada, aguardando aceite |
 | [26.11](26.11-formatos-por-nome.md) | Formato por nome: Post, Reels, TikTok, Thumbnail e Vídeo, com a resolução de cada um | implementada, aguardando aceite |
 | [26.12](26.12-novas-opcoes-de-marca.md) | Novas opções de marca: mais de um kit de marca por projeto para escolher no editor | implementada, aguardando aceite |
+| [26.13](26.13-ortografia-e-sentido.md) | Ortografia e sentido: módulo de linguagem na skill, regra de um CTA no chat, checagens de linguagem no revisor e a série de 18 carrosséis corrigida | implementada, aguardando aceite |
 
 ## Plano (2026-11-24)
 

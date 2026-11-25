@@ -16,7 +16,8 @@ test("CP-01: a clean carousel has no findings", async () => {
     slides: [
       { tipo: "capa", titulo: "Seu estoque cabe no *celular*" },
       { titulo: "Papel some", texto: "O caderno molha, rasga e some no dia em que você mais precisa dele." },
-      { tipo: "cta", titulo: "Salve para *depois*", texto: "Comente se você ainda usa caderno." },
+      // One ask only: "salve" plus "comente" would be two (the 26.13 language check).
+      { tipo: "cta", titulo: "Salve para *depois*", texto: "Assim você encontra quando precisar." },
     ],
   });
   assert.deepEqual(reviewCarousel(data), []);
