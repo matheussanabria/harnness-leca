@@ -20,7 +20,7 @@ O Harness so renderiza animacoes de tela (EP-24); nada decodifica, corta, transc
 ## Plano e decisoes
 - Plano: `projects/harness-leca/context/plano-video-harness-v3.md` (substitui o v2). Estudo dos 6 reels no mesmo diretorio de uploads.
 - ADR-021 (a escrever na 27.01): engine de edicao de video gravado e contratos `video-edit@1` e `captions@1`. Estende a decisao 5 do [ADR-018](../../03-decisions/ADR-018-motion-timeline-format.md).
-- Decisoes fechadas: ffmpeg opcional (`HARNESS_FFMPEG_PATH`), transcricao local com `whisper.cpp`, CLI e chat antes do painel, maquina de conteudo semanal em epico proprio.
+- Decisoes fechadas: ffmpeg opcional (`HARNESS_FFMPEG_PATH`), transcricao local com `faster-whisper` (Python 3.12 isolado), CLI e chat antes do painel, maquina de conteudo semanal em epico proprio.
 
 ## Duracao dos videos
 Alvo de 15 a 90 s, com 60 s como caso de aceite. O limite configuravel e fixado na 27.01 com os numeros da 27.00. Videos longos e cortes de lives ficam para o EP-28 (a criar depois da 27.07), que reaproveita o pipeline. O EP-27 nao poe teto rigido: a saida vai direto para disco, o limite e configuravel e a 27.00 mede uma gravacao longa para orientar o EP-28.
