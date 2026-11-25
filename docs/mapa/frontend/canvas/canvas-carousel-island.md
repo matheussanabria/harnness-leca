@@ -5,7 +5,7 @@ feature: canvas-carousel-island
 summary: Instagram carousel editor (EP-26): carousel@1 kind, island, chat blocks, profile brand kit, PNG and zip export.
 paths: [ui/web/src/islands/canvas-carousel/**, ui/public/js/modules/canvas-chat-carousel.js, ui/public/fonts/carrossel/*, ui/public/js/vendor/html-to-image-1.11.11/*, tests/carousel-*.test.js, tests/fixtures/carousel/*.json]
 keywords: [carrossel, carousel, instagram, slides, png, zip, html-to-image, roteiro, chat, canvas, ep-26, marca, perfil, contraste, paleta, briefing, funil, estrutura, gancho, cta, revisor, review]
-updated: 2026-11-24
+updated: 2026-11-25
 ---
 # Carousel island (stories 26.01 to 26.06)
 
@@ -21,19 +21,17 @@ Port of the Carrossel MVP into the Canvas. Boards of kind `carousel` (`data.sche
 | `ui/web/src/islands/canvas-carousel/SlideTrack.tsx` | Scaled slide cards, contenteditable fields with delegated events; no repaint of the card being typed in. |
 | `ui/web/src/islands/canvas-carousel/FormatBar.tsx` | Floating bar: bold, underline, highlight, colour, alignment, size, clear. |
 | `ui/web/src/islands/canvas-carousel/Toolbar.tsx`, `SaveStatus.tsx` | Action bar (history, slides, template, format, quality, export) and save status with conflict banner. |
-| `ui/web/src/islands/canvas-carousel/SidePanel.tsx` | Brand fields and the selected slide fields, background image upload. |
 | `ui/web/src/islands/canvas-carousel/ImportDialog.tsx`, `FeedPreview.tsx` | Roteiro import (JSON or text) and the feed-style preview. |
 | `ui/web/src/islands/canvas-carousel/useExport.ts`, `useCarouselChat.ts` | PNG, zip and JSON downloads plus image shrinking; chat window-event glue. |
 | `ui/web/src/islands/canvas-carousel/useBusinessProfile.ts`, `ProfileSection.tsx` | Loads and saves the project profile; side-panel section with brand fields and the "Aplicar marca" button. |
 | `ui/web/src/islands/canvas-carousel/BriefingDialog.tsx`, `BriefingPreview.tsx` | Briefing dialog (stage, awareness, angle, structure, CTA, goal) with the structure preview and the skeleton button. |
 | `ui/web/src/islands/canvas-carousel/EditorDialogs.tsx` | Import, briefing and feed dialogs, split out of the editor shell (one dialog at a time). |
-| `ui/web/src/islands/canvas-carousel/ReviewPanel.tsx`, `useReview.ts` | Review panel grouped by slide with the chat request button; hook that runs the text checks and the delayed contrast pass and sends the chat prefill event. |
+| `ui/web/src/islands/canvas-carousel/ReviewPanel.tsx`, `useReview.ts` | Review section body grouped by slide with the chat request button; hook that runs the text checks and the delayed contrast pass and sends the chat prefill event. |
 | `ui/web/src/islands/canvas-carousel/CoverDialog.tsx` | Hook variations dialog: current cover, variants with angle, origin and length, angle choice, templates and chat request. |
 | `ui/web/src/islands/canvas-carousel/ResultsDialog.tsx`, `ResultsCompare.tsx` | Results dialog: this carousel's publications and form; comparison table by angle or structure across the project. |
-| `ui/web/src/islands/canvas-carousel/SlideInspector.tsx` | Atelier-style inspector opened by the toolbar Camadas button: tabs Camadas, Propriedades and Carrossel on the shared shell; turns tree callbacks into pure commands. |
-| `ui/web/src/islands/canvas-carousel/PropertiesTab.tsx` | Properties of the selected layer: alignment and size, icon, block layout, chips, and the content of an extra element. |
-| `ui/web/src/islands/canvas-carousel/ElementsSection.tsx` | Slot layout of the fixed elements (top and bottom), now inside the Carrossel tab. |
-| `ui/web/src/shared/inspector/*` | Generic inspector (types, InspectorShell, LayerTree with eye, lock, arrows, drag and remove, inspector.css): no editor knowledge, ready for the Atelier tree. |
+| `ui/web/src/islands/canvas-carousel/PropertiesTab.tsx` | Properties of the layer picked in the dock layer list: alignment and size, icon, block layout, chips, and the content of an extra element. |
+| `ui/web/src/islands/canvas-carousel/ElementsSection.tsx` | Slot layout of the fixed elements (top and bottom), inside the dock "Elementos" section. |
+| `ui/web/src/shared/inspector/*` | Generic layer tree (types, LayerTree with eye, lock, arrows, drag and remove, inspector.css): no editor knowledge. The dock is mapped in `canvas-carousel-dock.md`. |
 | `ui/web/src/islands/canvas-carousel/BrandsSection.tsx` | Side-panel list of the profile brands (main and variations) with apply and remove, and the form that saves a new brand. |
 | `ui/web/src/islands/canvas-carousel/useEditorKeys.ts` | Editor shortcuts (undo, redo, previous and next slide), split out of the editor shell. |
 | `ui/web/src/islands/canvas-carousel/carousel.css`, `slides.css` | Editor chrome on the shell variables; the MVP templates ported verbatim. `carousel-panels.css` holds the dialogs and panels of 26.03 to 26.10; `slides-chrome.css` the progress bar and segments. |

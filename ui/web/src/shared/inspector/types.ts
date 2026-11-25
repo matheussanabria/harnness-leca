@@ -33,9 +33,3 @@ export interface InspectorCallbacks {
   onDrop: (fromId: string, toId: string) => void;
   onRemove?: (id: string) => void;
 }
-
-export interface InspectorTab {
-  id: string;
-  label: string;
-  icon: string;
-}

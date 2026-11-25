@@ -1,32 +1,4 @@
-/* Shared inspector (EP-26.14): tabs, layer rows, drag state. Colours come from the shell variables. */
-.inspector-tabs {
-  display: flex;
-  gap: 2px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 8px;
-}
-.inspector-tab {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 6px 4px;
-  border: 1px solid transparent;
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-  background: transparent;
-  color: var(--muted, inherit);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-.inspector-tab.is-active {
-  color: var(--text);
-  background: var(--panel);
-  border-color: var(--line);
-  font-weight: 600;
-}
+/* Shared inspector (EP-26.14): layer rows, drag state. Colours come from the shell variables. */
 .inspector-group h4 {
   margin: 10px 0 4px;
   font-size: 11px;

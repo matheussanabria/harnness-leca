@@ -183,40 +183,25 @@
   cursor: pointer;
 }
 
-.carousel-panel {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-  bottom: 12px;
-  width: 290px;
-  overflow: auto;
-  z-index: 20;
-  padding: 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  background: var(--panel2);
-  color: var(--text);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-}
 .carousel-panel__head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 0.4rem;
 }
-.carousel-panel fieldset {
+.dock fieldset {
   margin: 0.5rem 0;
   padding: 0.5rem 0.65rem;
   border: 1px solid var(--line);
   border-radius: 0.6rem;
 }
-.carousel-panel legend {
+.dock legend {
   padding: 0 0.3rem;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--muted, var(--text));
 }
-.carousel-panel label {
+.dock label {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
@@ -224,7 +209,7 @@
   font-size: 0.78rem;
   color: var(--muted, var(--text));
 }
-.carousel-panel label.chk {
+.dock label.chk {
   flex-direction: row;
   align-items: center;
   gap: 0.4rem;
@@ -233,9 +218,9 @@
   display: flex;
   gap: 0.5rem;
 }
-.carousel-panel input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
-.carousel-panel select,
-.carousel-panel textarea {
+.dock input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+.dock select,
+.dock textarea {
   width: 100%;
   padding: 0.3rem 0.45rem;
   border: 1px solid var(--line);

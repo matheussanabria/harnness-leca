@@ -59,15 +59,13 @@ test("CP-05: progress bar in the top slot, layers hide and reorder, all kept aft
   await page.waitForSelector('[data-view="canvas-carousel"]', { timeout: 60000 });
   await page.click("[data-canvas-create]");
   await page.waitForSelector(".carousel-editor", { timeout: 60000 });
-  // Since EP-26.14 both controls live in the Camadas inspector: slot layout on its Carrossel tab, layers on the first.
-  await page.click('button[aria-label="Camadas do slide"]');
-  const inspector = page.locator('aside[aria-label^="Inspetor"]');
-  await inspector.locator('[role="tab"]:has-text("Carrossel")').click();
+  // Since EP-26.15 both controls live in the side dock: slot layout in "Elementos do carrossel", layers in "Slide".
+  const inspector = page.locator('aside[aria-label="Editor"]');
+  await inspector.locator('.dock-sec__head:has-text("Elementos do carrossel")').click();
   const elements = inspector.locator('fieldset:has(legend:has-text("Elementos do slide"))');
   await elements.locator('label:has-text("Direita") select').first().selectOption("progresso");
   await elements.locator('select:has(option[value="barra"])').selectOption("barra");
   await until(page, () => !!document.querySelector('[data-slide-index="0"] .s-top .s-prog-barra'));
-  await inspector.locator('[role="tab"]:has-text("Camadas")').click();
   await inspector.locator('button[aria-label="Esconder Linha de destaque"]').click();
   await inspector.locator('button[aria-label="Subir Título"]').click();
   await until(page, () => !document.querySelector('[data-slide-index="0"] .s-linha'));

@@ -1,9 +1,8 @@
-// Review panel (EP-26.05): lists the findings of the automatic carousel review, grouped by slide.
+// Review section of the side dock (EP-26.05, EP-26.15): the findings of the automatic review, grouped by slide.
 import type { Finding } from "../../features/carousel/review.ts";
 
 interface Props {
   findings: Finding[];
-  onClose: () => void;
   /** Go to that slide. */
   onSelect: (slide: number) => void;
   /** Fill the chat with a review request. */
@@ -16,20 +15,9 @@ function groupBySlide(findings: Finding[]): [number, Finding[]][] {
   return [...groups.entries()].sort((a, b) => a[0] - b[0]);
 }
 
-export function ReviewPanel({ findings, onClose, onSelect, onAskChat }: Props) {
-  const errors = findings.filter((f) => f.severity === "erro").length;
-  const warnings = findings.length - errors;
+export function ReviewPanel({ findings, onSelect, onAskChat }: Props) {
   return (
-    <aside className="carousel-panel carousel-review" aria-label="Revisão do carrossel">
-      <div className="carousel-panel__head">
-        <b>Revisão</b>
-        <span className="carousel-panel__hint">
-          {errors} erro(s), {warnings} aviso(s)
-        </span>
-        <button type="button" className="carousel-btn" aria-label="Fechar revisão" title="Fechar" onClick={onClose}>
-          <i className="fa-solid fa-xmark" aria-hidden="true" />
-        </button>
-      </div>
+    <section aria-label="Revisão do carrossel">
       {findings.length === 0 ? (
         <p className="carousel-review__empty">
           <i className="fa-solid fa-circle-check" aria-hidden="true" /> Nenhum aviso. O revisor confere tamanho, CTA,
@@ -68,6 +56,6 @@ export function ReviewPanel({ findings, onClose, onSelect, onAskChat }: Props) {
         </button>
         <p className="carousel-panel__hint">Preenche o chat com o pedido de revisão; você confere e envia.</p>
       </div>
-    </aside>
+    </section>
   );
 }

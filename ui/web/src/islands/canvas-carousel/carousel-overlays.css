@@ -187,13 +187,6 @@
 }
 
 @media (max-width: 700px) {
-  .carousel-panel {
-    left: 8px;
-    right: 8px;
-    width: auto;
-    top: auto;
-    max-height: 55%;
-  }
   .carousel-track {
     padding-right: 20%;
   }
