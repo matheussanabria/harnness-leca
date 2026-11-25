@@ -62,9 +62,9 @@ test("CP-06: dock, lock, drag, CTA element and reload in a real browser", { time
   // CP-01: the dock is already there, fixed, with its four sections; the Slide one is open.
   const inspector = page.locator('aside[aria-label="Editor"]');
   await inspector.waitFor({ timeout: 60000 });
-  const heads = await inspector.locator(".dock-sec__head .dock-sec__title").allInnerTexts();
-  assert.deepEqual(heads.map((x) => x.trim()), ["Slide 1", "Elementos do carrossel", "Marca e perfil", "Revisão"]);
-  assert.equal(await inspector.locator('[data-section="slide"] .dock-sec__head').getAttribute("aria-expanded"), "true");
+  const tabs = await inspector.locator('[role="tab"]').allInnerTexts();
+  assert.deepEqual(tabs.map((x) => x.trim()), ["Ambos", "Camadas", "Propriedades", "Carrossel"]);
+  assert.equal(await inspector.locator('[role="tab"][aria-selected="true"]').innerText().then((x) => x.trim()), "Ambos");
   assert.equal(await page.locator('button[aria-label="Painel lateral"]').getAttribute("aria-pressed"), "true");
 
   // CP-02: the lock makes the title read-only on the slide.
@@ -83,8 +83,9 @@ test("CP-06: dock, lock, drag, CTA element and reload in a real browser", { time
   assert.deepEqual(await order(), ["s-titulo", "s-texto", "s-linha"]);
 
   // CP-05: add a CTA from the Carrossel tab; it becomes a layer and is drawn on the slide.
-  await inspector.locator('.dock-sec__head:has-text("Elementos do carrossel")').click();
+  await inspector.locator('.dock-tab:has-text("Carrossel")').click();
   await inspector.locator('button:has-text("Botão CTA")').click();
+  await inspector.locator('.dock-tab:has-text("Ambos")').click();
   await until(page, () => !!document.querySelector('[data-slide-index="0"] .s-el-cta'));
   await inspector.locator('[data-layer^="el:"] .inspector-node__name').click();
   await inspector.locator('label:has-text("Texto do botão") input').fill("Peça seu orçamento");

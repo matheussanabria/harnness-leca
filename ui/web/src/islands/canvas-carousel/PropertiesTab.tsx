@@ -1,7 +1,7 @@
 // Properties of the selected layer (EP-26.14, in the "Slide" section of the dock since EP-26.15): edits the layer picked in the
 // layer list (alignment and size, icon, layout, chips, element text) and sends everything through repaint.
 import type { ChangeEvent, ReactNode } from "react";
-import { align, resize, updateSlide } from "../../features/carousel/commands.ts";
+import { updateSlide } from "../../features/carousel/commands.ts";
 import { ELEMENT_INFO, isLocked, removeElement, updateElement } from "../../features/carousel/layers.ts";
 import { iconClass } from "../../features/carousel/normalize.ts";
 import type { BlockLayout, CarouselData, Slide, SlidePart } from "../../features/carousel/types.ts";
@@ -20,11 +20,6 @@ const PART_NAMES: Record<string, string> = Object.fromEntries(
     .split(";")
     .map((p) => p.split("=")),
 );
-const ALIGNS = [
-  ["left", "Esquerda", "fa-align-left"],
-  ["center", "Centro", "fa-align-center"],
-  ["right", "Direita", "fa-align-right"],
-] as const;
 const LAYOUTS: [BlockLayout, string][] = [
   ["lista", "Lista"],
   ["riscados", "Riscados"],
@@ -82,33 +77,6 @@ export function PropertiesTab({ data, index, selected, repaint, onOpenElements }
     </label>
   );
 
-  const textFormat = (f: "titulo" | "texto") => (
-    <>
-      <div className="inspector-field">
-        <span>Alinhamento</span>
-        <div className="inspector-row">
-          {ALIGNS.map(([value, label, icon]) => (
-            <Btn
-              key={value}
-              icon={icon}
-              label={label}
-              pressed={slide.alinhamento[f] === value}
-              onClick={() => repaint(align(data, index, f, value))}
-            />
-          ))}
-        </div>
-      </div>
-      <div className="inspector-field">
-        <span>Tamanho</span>
-        <div className="inspector-row">
-          <Btn icon="fa-minus" label="Diminuir tamanho" onClick={() => repaint(resize(data, index, f, false))} />
-          <span>{`${slide.tamanho[f].toFixed(1).replace(".", ",")}x`}</span>
-          <Btn icon="fa-plus" label="Aumentar tamanho" onClick={() => repaint(resize(data, index, f, true))} />
-        </div>
-      </div>
-    </>
-  );
-
   const elementFields = () => {
     const cfg = element && TEXT_FIELDS[element.tipo];
     if (!element || !cfg) return hint("Este elemento não tem propriedades; ele acompanha o slide.");
@@ -132,7 +100,7 @@ export function PropertiesTab({ data, index, selected, repaint, onOpenElements }
     switch (part) {
       case "titulo":
       case "texto":
-        return textFormat(part);
+        return hint("O texto se edita direto no slide; fonte, tamanho e alinhamento ficam em Tipografia.");
       case "icone":
         return field(
           "Ícone (Font Awesome)",

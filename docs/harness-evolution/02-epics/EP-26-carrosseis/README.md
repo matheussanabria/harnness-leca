@@ -45,6 +45,7 @@ O MVP vive numa pasta solta, guarda o carrossel só no navegador e depende de co
 | [26.13](26.13-ortografia-e-sentido.md) | Ortografia e sentido: módulo de linguagem na skill, regra de um CTA no chat, checagens de linguagem no revisor e a série de 18 carrosséis corrigida | implementada, aguardando aceite |
 | [26.14](26.14-inspetor-de-camadas.md) | Inspetor de camadas no estilo do Ateliê: botão Camadas, abas Camadas, Propriedades e Carrossel, cadeado, arrastar e elementos extras | implementada, aguardando aceite |
 | [26.15](26.15-dock-lateral-do-editor.md) | Dock lateral fixa, redimensionável e recolhível que reúne Editar e Camadas (protótipo no Ateliê) | implementada, aguardando aceite |
+| [26.16](26.16-propriedades-da-camada.md) | Propriedades de cada camada (posição, tamanho, layout, tipografia, aparência) e alças para mover e redimensionar no slide | implementada, aguardando aceite |
 
 ## Plano (2026-11-24)
 

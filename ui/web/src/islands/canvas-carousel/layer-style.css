@@ -1,0 +1,178 @@
+/* Layer properties of the dock (EP-26.16): blocks like the Atelier inspector. */
+.dock-pad {
+  padding: 8px 12px 16px;
+}
+.dock-split {
+  max-height: 38vh;
+  min-height: 120px;
+  overflow: auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.lp-block {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lp-block__t {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.lp-locked {
+  margin: 4px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--muted, inherit);
+}
+.lp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 4px 0;
+}
+.lp-box {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.lp-cap {
+  display: block;
+  margin: 6px 0 2px;
+  font-size: 11px;
+  color: var(--muted, inherit);
+}
+.lp-seg {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 6px;
+}
+.lp-seg .carousel-btn {
+  flex: 1;
+  justify-content: center;
+}
+.lp-seg .carousel-btn.is-on {
+  border-color: var(--hl, #d97757);
+}
+.dock .lp-num,
+.dock .lp-sel {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+}
+.lp-num__l {
+  flex: none;
+  min-width: 14px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted, inherit);
+}
+.lp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.lp-color {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dock .lp-color input[type="color"] {
+  flex: none;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.lp-reset {
+  margin-top: 10px;
+}
+
+/* Selection frame and handles drawn over the active slide (EP-26.16). */
+.lh {
+  position: absolute;
+  z-index: 8;
+  border: 2px solid var(--hl, #d97757);
+  pointer-events: none;
+}
+.lh.is-locked {
+  border-style: dashed;
+}
+.lh__grip {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hl, #d97757);
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  font-size: 12px;
+  cursor: move;
+  pointer-events: auto;
+  touch-action: none;
+}
+.lh__h {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -6px;
+  border: 2px solid var(--hl, #d97757);
+  border-radius: 3px;
+  background: #fff;
+  pointer-events: auto;
+  padding: 0;
+  touch-action: none;
+}
+.lh__h[data-h="nw"] {
+  left: 0;
+  top: 0;
+  cursor: nwse-resize;
+}
+.lh__h[data-h="n"] {
+  left: 50%;
+  top: 0;
+  cursor: ns-resize;
+}
+.lh__h[data-h="ne"] {
+  left: 100%;
+  top: 0;
+  cursor: nesw-resize;
+}
+.lh__h[data-h="e"] {
+  left: 100%;
+  top: 50%;
+  cursor: ew-resize;
+}
+.lh__h[data-h="se"] {
+  left: 100%;
+  top: 100%;
+  cursor: nwse-resize;
+}
+.lh__h[data-h="s"] {
+  left: 50%;
+  top: 100%;
+  cursor: ns-resize;
+}
+.lh__h[data-h="sw"] {
+  left: 0;
+  top: 100%;
+  cursor: nesw-resize;
+}
+.lh__h[data-h="w"] {
+  left: 0;
+  top: 50%;
+  cursor: ew-resize;
+}

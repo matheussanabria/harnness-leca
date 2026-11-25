@@ -121,6 +121,34 @@
   color: #1f1e1d;
   font: 700 10px / 15px system-ui;
 }
+.dock-tabs {
+  display: flex;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+}
+.dock-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted, inherit);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.dock-tab:hover {
+  color: var(--text);
+}
+.dock-tab.is-active {
+  color: var(--text);
+  border-bottom-color: var(--hl, #d97757);
+  font-weight: 600;
+}
 .dock-sec {
   border-bottom: 1px solid var(--line);
 }

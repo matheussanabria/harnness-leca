@@ -79,6 +79,7 @@ test("CP-07: review count, card badge, contrast and the chat prefill in a real b
 
   // A highlight colour that fails on the light slide must show up as a contrast finding.
   await page.click('[data-slide-index="2"]', { position: { x: 5, y: 5 } });
+  await page.locator('.dock-tab:has-text("Carrossel")').click();
   await page.locator('.dock-sec__head:has-text("Marca e perfil")').click();
   await page.locator('label:has-text("Destaque (fundo claro)") input').fill("#ffff66");
   await page.locator('label:has-text("Destaque (fundo escuro)") input').fill("#ffff66");

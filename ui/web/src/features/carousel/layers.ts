@@ -126,8 +126,15 @@ function mapElements(data: CarouselData, i: number, fn: (list: Elemento[]) => El
   });
 }
 
-export const removeElement = (data: CarouselData, i: number, id: string): CarouselData =>
-  mapElements(data, i, (l) => l.filter((e) => e.id !== id || e.locked));
+export function removeElement(data: CarouselData, i: number, id: string): CarouselData {
+  const removed = mapElements(data, i, (l) => l.filter((e) => e.id !== id || e.locked));
+  const slide = removed.slides[i];
+  if (removed === data || !slide?.estilos?.[`el:${id}`]) return removed;
+  // Its look goes with it (EP-26.16).
+  const { [`el:${id}`]: _gone, ...left } = slide.estilos;
+  const { estilos: _old, ...rest } = slide;
+  return mapSlide(removed, i, () => (Object.keys(left).length ? { ...rest, estilos: left } : rest));
+}
 
 export function updateElement(data: CarouselData, i: number, id: string, conteudo: Elemento["conteudo"]): CarouselData {
   return mapElements(data, i, (l) =>

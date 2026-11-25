@@ -11,6 +11,7 @@ import "./slides.css";
 import "./slides-templates.css";
 import "./slides-blocks.css";
 import "./slides-chrome.css";
+import "./layer-style.css";
 import "../../shared/inspector/inspector.css";
 import "../../shared/dock/dock.css";
 
