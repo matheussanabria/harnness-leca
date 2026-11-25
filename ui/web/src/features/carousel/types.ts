@@ -49,6 +49,17 @@ export interface BrandPalette {
   fb: string;
 }
 
+/** Alternative cover (EP-26.06); title and text are sanitized HTML, like the slides. */
+export interface CoverVariant {
+  id: string;
+  angulo?: string;
+  titulo: string;
+  texto: string;
+  origem: "chat" | "molde" | "anterior";
+  criada: string;
+  usadaEm?: string;
+}
+
 export interface CarouselMeta {
   titulo: string;
   handle: string;
@@ -62,6 +73,8 @@ export interface CarouselMeta {
   paleta?: BrandPalette;
   /** Briefing of this carousel (EP-26.03): funnel stage, awareness, angle, structure, CTA and goal. */
   briefing?: Briefing;
+  /** Up to five hook variations of the cover (EP-26.06). */
+  capas?: CoverVariant[];
   alternar: boolean;
   rodape: boolean;
   legenda: string;

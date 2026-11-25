@@ -1,6 +1,7 @@
 // Pure side of the carousel chat bridge. The island publishes its state as a compact roteiro (the same JSON format the
 // model must answer with) and applies `<carrossel>` blocks the legacy bridge extracted. No DOM here.
 import { briefingPrompt } from "./briefing.ts";
+import { addCovers } from "./covers.ts";
 import { normalize } from "./normalize.ts";
 import { htmlToText } from "./sanitize.ts";
 import type { CarouselData, Slide } from "./types.ts";
@@ -9,7 +10,8 @@ export const CANVAS_STATE_EVENT = "harness:canvas-state";
 export const CANVAS_APPLY_EVENT = "harness:canvas-apply";
 export const ROTEIRO_BUDGET = 8000;
 
-export type CarouselBlockMode = "replace" | "slides";
+/** "capas" (EP-26.06) only adds hook variations of the cover; it never touches the slides. */
+export type CarouselBlockMode = "replace" | "slides" | "capas";
 
 export interface CarouselBlock {
   mode: CarouselBlockMode;
@@ -92,28 +94,49 @@ export interface ApplyResult {
 }
 
 /** Applies the last block whose JSON parses; `slides` keeps the current brand, `replace` takes the whole roteiro. */
+/** Parses a block body; the error message is in Portuguese for the editor notice. */
+function parseBlock(block: CarouselBlock): { raw: Record<string, unknown> } | { error: string } {
+  try {
+    const parsed: unknown = JSON.parse(block.body.trim());
+    return { raw: (parsed && typeof parsed === "object" ? parsed : {}) as Record<string, unknown> };
+  } catch (e) {
+    return { error: `O bloco <carrossel> não é um JSON válido: ${(e as Error).message}` };
+  }
+}
+
+/** The last valid slides or replace block wins; every capas block (EP-26.06) then adds its covers on top. */
 export function applyCarouselBlocks(data: CarouselData, blocks: CarouselBlock[]): ApplyResult {
   let error = "";
+  let next = data;
+  let applied = false;
   for (const block of [...blocks].reverse()) {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(block.body.trim());
-    } catch (e) {
-      error = `O bloco <carrossel> não é um JSON válido: ${(e as Error).message}`;
+    if (block.mode === "capas") continue;
+    const parsed = parseBlock(block);
+    if ("error" in parsed) {
+      error = parsed.error;
       continue;
     }
-    const raw = (parsed && typeof parsed === "object" ? parsed : {}) as Record<string, unknown>;
-    if (!Array.isArray(raw.slides) || !raw.slides.length) {
+    if (!Array.isArray(parsed.raw.slides) || !parsed.raw.slides.length) {
       error = "O bloco <carrossel> não tem slides.";
       continue;
     }
     // `schema` is removed so the chat text is read as a roteiro (markdown-ish), never as stored HTML.
-    const { schema: _ignored, ...roteiro } = raw;
-    if (block.mode === "slides") {
-      const next = normalize({ meta: data.meta, slides: roteiro.slides });
-      return { data: { ...data, slides: next.slides }, applied: true, error: "" };
-    }
-    return { data: normalize(roteiro), applied: true, error: "" };
+    const { schema: _ignored, ...roteiro } = parsed.raw;
+    next =
+      block.mode === "slides"
+        ? { ...data, slides: normalize({ meta: data.meta, slides: roteiro.slides }).slides }
+        : normalize(roteiro);
+    applied = true;
+    break;
   }
-  return { data, applied: false, error };
+  for (const block of blocks.filter((b) => b.mode === "capas")) {
+    const parsed = parseBlock(block);
+    const capas = "raw" in parsed && Array.isArray(parsed.raw.capas) ? parsed.raw.capas : [];
+    const withCovers = addCovers(next, capas, "chat");
+    if (withCovers !== next) {
+      next = withCovers;
+      applied = true;
+    } else if (!applied) error = "error" in parsed ? parsed.error : 'O bloco <carrossel mode="capas"> não tem capas.';
+  }
+  return { data: next, applied, error: applied ? "" : error };
 }
