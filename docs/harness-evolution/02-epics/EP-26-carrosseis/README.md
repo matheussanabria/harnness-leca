@@ -38,7 +38,7 @@ O MVP vive numa pasta solta, guarda o carrossel só no navegador e depende de co
 | [26.06](26.06-variacoes-de-gancho.md) | Variações de gancho: 3 a 5 capas por ângulo para escolher, as outras ficam guardadas para teste | implementada, aguardando aceite |
 | 26.07 | Workflow `content-delivery` no DAI: briefing, roteiro, direção visual, montagem, revisão e exportação, com gates | planejada |
 | 26.08 | Resultado por carrossel: alcance, salvamentos, compartilhamentos, comentários e conversas registrados à mão, comparados por ângulo e estrutura | planejada |
-| 26.09 | Correção: aba ativa do Design some no tema claro (rota curta) | planejada |
+| [26.09](26.09-aba-ativa-tema-claro.md) | Correção: aba ativa do Design some no tema claro (rota curta) | implementada |
 
 ## Plano (2026-11-24)
 

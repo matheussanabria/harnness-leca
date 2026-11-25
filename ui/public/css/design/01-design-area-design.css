@@ -47,9 +47,10 @@
   color: var(--text);
 }
 
+/* Theme tokens, not #fff: the active tab must stay readable in the light theme too (EP-26.09). */
 .design-nav-tab.active {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: rgba(127, 127, 127, 0.14);
+  color: var(--text);
   font-weight: 600;
   border-color: transparent;
   border-bottom: 2.5px solid #818cf8;
