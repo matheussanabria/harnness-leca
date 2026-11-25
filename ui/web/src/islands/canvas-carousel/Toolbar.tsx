@@ -1,7 +1,7 @@
 // Action bar of the carousel editor: history, slide navigation and order, template and format, export.
 import type { SaveState } from "../../features/canvas/autosave.ts";
-import { TEMPLATES } from "../../features/carousel/templates.ts";
-import type { CarouselData, FormatId } from "../../features/carousel/types.ts";
+import { DESTINATIONS, destinationOf, exportSize, TEMPLATES } from "../../features/carousel/templates.ts";
+import type { CarouselData } from "../../features/carousel/types.ts";
 import { SaveStatus } from "./SaveStatus.tsx";
 
 export interface ToolbarActions {
@@ -19,7 +19,8 @@ export interface ToolbarActions {
   openResults(): void;
   toggleReview(): void;
   setTemplate(id: string): void;
-  setFormat(id: FormatId): void;
+  /** Named destination (EP-26.11); it sets the format and the export resolution. */
+  setDestination(id: string): void;
   setQuality(q: number): void;
   downloadSlide(): void;
   downloadZip(): void;
@@ -170,12 +171,17 @@ export function Toolbar({
         <select
           className="carousel-select"
           aria-label="Formato"
-          value={data.meta.formato}
-          onChange={(e) => a.setFormat(e.target.value as FormatId)}
+          value={destinationOf(data.meta).id}
+          onChange={(e) => a.setDestination(e.target.value)}
         >
-          <option value="3:4">3:4 · 1080×1440</option>
-          <option value="4:5">4:5 · 1080×1350</option>
-          <option value="1:1">1:1 · 1080×1080</option>
+          {DESTINATIONS.map((d) => {
+            const size = exportSize({ formato: d.formato, destino: d.id }, 1);
+            return (
+              <option key={d.id} value={d.id}>
+                {d.nome} · {d.formato} · {size.w}×{size.h}
+              </option>
+            );
+          })}
         </select>
         <select
           className="carousel-select"
@@ -183,8 +189,14 @@ export function Toolbar({
           value={quality}
           onChange={(e) => a.setQuality(Number(e.target.value))}
         >
-          <option value={2}>2160 px · máxima</option>
-          <option value={1}>1080 px · padrão</option>
+          {[2, 1].map((q) => {
+            const size = exportSize(data.meta, q);
+            return (
+              <option key={q} value={q}>
+                {size.w}×{size.h} · {q === 2 ? "máxima" : "padrão"}
+              </option>
+            );
+          })}
         </select>
       </div>
       <div className="carousel-bar__group">

@@ -43,4 +43,5 @@ Port of the Carrossel MVP into the Canvas. Boards of kind `carousel` (`data.sche
 | `tests/carousel-covers.test.js`, `carousel-covers-browser.test.js` | EP-26.06 CP-01 to CP-06: stored variants, order and cap, swap with the cover, templates and chat request, capas block, real browser. |
 | `tests/carousel-results.test.js`, `carousel-results-browser.test.js` | EP-26.08 CP-01 to CP-06: stored publications, draft, weighted rates, comparison, loadAll, real browser. |
 | `tests/carousel-chrome.test.js`, `carousel-chrome-browser.test.js`, `fixtures/carousel/render-baseline.json` | EP-26.10 CP-01 to CP-05: byte parity with the MVP render, slots and progress, swipe texts, layers, real browser. |
+| `tests/carousel-formats.test.js` | EP-26.11 CP-01 to CP-04: destinations and export sizes, stored destination, format classes, real thumbnail and reel export. |
 | `tests/fixtures/carousel/*.json` | The MVP example and the two Codificadores de Negocios roteiros. |

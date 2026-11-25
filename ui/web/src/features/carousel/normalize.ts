@@ -6,7 +6,7 @@ import { normalizeChrome, normalizeHidden, normalizeOrder } from "./chrome.ts";
 import { normalizeCovers } from "./covers.ts";
 import { normalizePublications } from "./results.ts";
 import { roteiroToHtml, sanitizeHtml } from "./sanitize.ts";
-import { findTemplate, isFormat, TEMPLATES } from "./templates.ts";
+import { DESTINATIONS, findTemplate, isFormat, TEMPLATES } from "./templates.ts";
 import type { Align, Block, BlockLayout, CarouselData, CarouselMeta, Slide, SlideTheme, SlideType } from "./types.ts";
 
 const MONTHS = [
@@ -88,6 +88,7 @@ function normalizeMeta(raw: Raw): CarouselMeta {
   if (capas.length) meta.capas = capas;
   const publicacoes = normalizePublications(raw.publicacoes);
   if (publicacoes.length) meta.publicacoes = publicacoes;
+  if (DESTINATIONS.some((d) => d.id === raw.destino && d.formato === meta.formato)) meta.destino = str(raw.destino);
   const elementos = normalizeChrome(raw.elementos);
   if (elementos) meta.elementos = elementos;
   return meta;

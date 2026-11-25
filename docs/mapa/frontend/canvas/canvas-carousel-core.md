@@ -14,7 +14,7 @@ No DOM and no fetch except the API clients and the PNG export; everything else i
 | File | Responsibility |
 |---|---|
 | `ui/web/src/features/carousel/types.ts` | Carousel, meta, slide and block types. |
-| `ui/web/src/features/carousel/templates.ts` | The six templates (id, name, highlight, cover tone) and the three formats. |
+| `ui/web/src/features/carousel/templates.ts` | The templates (id, name, highlight, cover tone, light and dark backgrounds), the five formats with their drawing size, and the named destinations (Post, Reels, TikTok, Thumbnail, Video) with their export size. |
 | `ui/web/src/features/carousel/sanitize.ts` | DOM-free inline HTML sanitizer (output rebuilt from a whitelist), markdown-ish roteiro to HTML, HTML to text. |
 | `ui/web/src/features/carousel/normalize.ts` | Any input (MVP JSON, chat, stored, plain text with `---`) to a valid carousel; stored documents are only sanitized. |
 | `ui/web/src/features/carousel/render.ts` | Slide markup ported from the MVP `montarSlide` (theme, highlight, footer), shared by screen and export. |

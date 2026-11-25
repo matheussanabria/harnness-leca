@@ -5,7 +5,7 @@ export type SlideType = "capa" | "conteudo" | "cta";
 export type SlideTheme = "auto" | "claro" | "escuro";
 export type BlockLayout = "" | "lista" | "riscados" | "colunas" | "linha";
 export type Align = "left" | "center" | "right";
-export type FormatId = "3:4" | "4:5" | "1:1";
+export type FormatId = "3:4" | "4:5" | "1:1" | "9:16" | "16:9";
 
 export interface Block {
   icone: string;
@@ -105,6 +105,8 @@ export interface CarouselMeta {
   data: string;
   template: string;
   formato: FormatId;
+  /** Named destination (EP-26.11): post, reels, tiktok, thumbnail, video...; sets the export resolution. */
+  destino?: string;
   destaque: string;
   destaqueClaro?: string;
   /** Brand palette of the "marca" template (EP-26.02), built from the business profile. */

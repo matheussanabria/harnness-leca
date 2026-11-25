@@ -39,10 +39,48 @@ export const TEMPLATES: readonly Template[] = Object.freeze([
   },
 ]);
 
-/** Slide height in px for a 1080 px width. */
-export const FORMATS: Readonly<Record<FormatId, number>> = Object.freeze({ "3:4": 1440, "4:5": 1350, "1:1": 1080 });
+/** Drawing size of each format in CSS px (EP-26.11 adds 9:16 and 16:9; 16:9 is drawn 1920 wide). */
+export const FORMATS: Readonly<Record<FormatId, { w: number; h: number }>> = Object.freeze({
+  "3:4": { w: 1080, h: 1440 },
+  "4:5": { w: 1080, h: 1350 },
+  "1:1": { w: 1080, h: 1080 },
+  "9:16": { w: 1080, h: 1920 },
+  "16:9": { w: 1920, h: 1080 },
+});
 
 export const SLIDE_WIDTH = 1080;
+
+export interface Destination {
+  id: string;
+  nome: string;
+  formato: FormatId;
+  /** Exported width at the standard quality; the maximum quality doubles it. */
+  exportW: number;
+}
+
+/** Named destinations shown in the format menu; several can share a format (reels and tiktok). */
+export const DESTINATIONS: readonly Destination[] = Object.freeze([
+  { id: "post", nome: "Post Instagram", formato: "4:5", exportW: 1080 },
+  { id: "retrato", nome: "Post retrato (grade 3:4)", formato: "3:4", exportW: 1080 },
+  { id: "quadrado", nome: "Post quadrado", formato: "1:1", exportW: 1080 },
+  { id: "reels", nome: "Reels e Stories", formato: "9:16", exportW: 1080 },
+  { id: "tiktok", nome: "TikTok", formato: "9:16", exportW: 1080 },
+  { id: "thumbnail", nome: "Thumbnail (YouTube)", formato: "16:9", exportW: 1280 },
+  { id: "video", nome: "Vídeo", formato: "16:9", exportW: 1920 },
+]);
+
+/** The stored destination when it matches the format, else the first destination of that format. */
+export function destinationOf(meta: { formato: FormatId; destino?: string }): Destination {
+  const named = DESTINATIONS.find((d) => d.id === meta.destino && d.formato === meta.formato);
+  return named ?? (DESTINATIONS.find((d) => d.formato === meta.formato) as Destination);
+}
+
+/** Exported pixel size for a quality (1 standard, 2 maximum). */
+export function exportSize(meta: { formato: FormatId; destino?: string }, quality: number): { w: number; h: number } {
+  const f = FORMATS[meta.formato];
+  const w = Math.round(destinationOf(meta).exportW * quality);
+  return { w, h: Math.round((w * f.h) / f.w) };
+}
 
 export function findTemplate(id: string | undefined): Template {
   return TEMPLATES.find((t) => t.id === id) ?? (TEMPLATES[0] as Template);
