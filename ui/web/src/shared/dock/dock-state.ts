@@ -11,12 +11,19 @@ export interface DockState {
   collapsed: boolean;
   /** Ids of the open sections; several can be open at once. */
   open: string[];
+  /** Active tab of the dock; "" when the dock has no tabs. */
+  tab: string;
 }
 
 export const clampWidth = (w: number): number =>
   Number.isFinite(w) ? Math.min(DOCK_MAX, Math.max(DOCK_MIN, Math.round(w))) : DOCK_DEFAULT;
 
-export const defaultDock = (open: string[]): DockState => ({ width: DOCK_DEFAULT, collapsed: false, open });
+export const defaultDock = (open: string[], tab = ""): DockState => ({
+  width: DOCK_DEFAULT,
+  collapsed: false,
+  open,
+  tab,
+});
 
 export const toggleSection = (s: DockState, id: string): DockState => ({
   ...s,
@@ -30,14 +37,25 @@ export const revealSection = (s: DockState, id: string): DockState => ({
   open: s.open.includes(id) ? s.open : [...s.open, id],
 });
 
+/** Expands the dock on a tab (rail icons). */
+export const revealTab = (s: DockState, tab: string): DockState => ({ ...s, collapsed: false, tab });
+
 export interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 }
 
-/** Reads the saved state; `known` are the section ids that exist, so a stale id never stays open. */
-export function loadDock(storage: StorageLike | null, key: string, known: string[], fallbackOpen: string[]): DockState {
-  const base = defaultDock(fallbackOpen);
+/** What exists in the dock: a saved id that is no longer here never stays open or active. */
+export interface DockShape {
+  sections: string[];
+  tabs: string[];
+  open: string[];
+  tab: string;
+}
+
+/** Reads the saved state, falling back to the shape's defaults. */
+export function loadDock(storage: StorageLike | null, key: string, shape: DockShape): DockState {
+  const base = defaultDock(shape.open, shape.tab);
   try {
     const raw = storage?.getItem(key);
     if (!raw) return base;
@@ -45,7 +63,8 @@ export function loadDock(storage: StorageLike | null, key: string, known: string
     return {
       width: clampWidth(typeof v.width === "number" ? v.width : DOCK_DEFAULT),
       collapsed: v.collapsed === true,
-      open: Array.isArray(v.open) ? v.open.filter((id): id is string => known.includes(id)) : base.open,
+      open: Array.isArray(v.open) ? v.open.filter((id): id is string => shape.sections.includes(id)) : base.open,
+      tab: typeof v.tab === "string" && shape.tabs.includes(v.tab) ? v.tab : base.tab,
     };
   } catch {
     return base;

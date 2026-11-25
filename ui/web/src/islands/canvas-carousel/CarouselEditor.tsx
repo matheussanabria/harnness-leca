@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CarouselApi } from "../../features/carousel/api.ts";
 import * as cmd from "../../features/carousel/commands.ts";
+import { setEstilo } from "../../features/carousel/estilo.ts";
 import { loadSlideFonts } from "../../features/carousel/exportPng.ts";
 import { esc, htmlToText, sanitizeHtml } from "../../features/carousel/sanitize.ts";
 import type { CarouselData } from "../../features/carousel/types.ts";
@@ -25,6 +26,7 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
   const business = useBusinessProfile(api);
   const [field, setField] = useState<FieldTarget | null>(null);
   const dock = useDockState();
+  const [selected, setSelected] = useState(""); // layer selected in the dock or on the slide, "" for the slide itself
   const [dialog, setDialog] = useState<EditorDialog>(null);
   const root = useRef<HTMLDivElement>(null);
   const [feed, setFeed] = useState<string[] | null>(null);
@@ -74,6 +76,8 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
   const review = useReview(data, business.profile, root);
 
   useEditorKeys(doc, index);
+  // A layer belongs to one slide: moving to another one clears the selection.
+  useEffect(() => setSelected(""), [index]);
 
   if (doc.load.status === "loading")
     return (
@@ -184,6 +188,11 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
           onFieldInput={onFieldInput}
           onFieldFocus={setField}
           issues={review.counts}
+          selected={selected}
+          onSelectLayer={setSelected}
+          onStyle={(id, patch) =>
+            repaint(setEstilo(data, index, id, patch), { coalesce: `estilo:${index}:${id}:drag` })
+          }
         />
         {slide ? (
           <CarouselDock
@@ -191,6 +200,8 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
             data={data}
             index={index}
             slide={slide}
+            selected={selected}
+            onSelect={setSelected}
             repaint={repaint}
             business={business}
             findings={review.findings}

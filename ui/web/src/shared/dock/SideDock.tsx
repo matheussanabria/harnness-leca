@@ -10,6 +10,12 @@ import {
 } from "react";
 import { clampWidth, DOCK_MAX, DOCK_MIN, DOCK_STEP, type DockState } from "./dock-state.ts";
 
+export interface DockTab {
+  id: string;
+  label: string;
+  icon: string;
+}
+
 export interface RailItem {
   id: string;
   icon: string;
@@ -22,12 +28,15 @@ interface Props {
   state: DockState;
   onChange: (next: DockState) => void;
   rail: RailItem[];
+  /** Optional tab bar under the title; the active one is `state.tab`. */
+  tabs?: DockTab[];
+  onTab?: (id: string) => void;
   /** Rail icon click: expand and open that section. */
   onReveal: (id: string) => void;
   children: ReactNode;
 }
 
-export function SideDock({ title, state, onChange, rail, onReveal, children }: Props) {
+export function SideDock({ title, state, onChange, rail, tabs, onTab, onReveal, children }: Props) {
   const [dragging, setDragging] = useState(false);
   const start = useRef({ x: 0, w: 0 });
 
@@ -112,6 +121,22 @@ export function SideDock({ title, state, onChange, rail, onReveal, children }: P
           <i className="fa-solid fa-angles-right" aria-hidden="true" />
         </button>
       </div>
+      {tabs?.length ? (
+        <div className="dock-tabs" role="tablist">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={t.id === state.tab}
+              className={`dock-tab${t.id === state.tab ? " is-active" : ""}`}
+              onClick={() => onTab?.(t.id)}
+            >
+              <i className={t.icon} aria-hidden="true" /> {t.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="dock__body">{children}</div>
     </aside>
   );

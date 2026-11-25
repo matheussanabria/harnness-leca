@@ -36,6 +36,40 @@ export interface Slide {
   travadas?: SlidePart[];
   /** Extra elements of the slide (EP-26.14): paging, CTA, @, text, code, loading bar. Drawn after the body parts. */
   elementos?: Elemento[];
+  /** Look of each layer (EP-26.16), keyed by part name or "el:<id>"; only layers with changes are stored. */
+  estilos?: Record<string, EstiloCamada>;
+}
+
+/** Per-layer look of one slide (EP-26.16). Every field is optional; absent means the template decides. Lengths in px. */
+export interface EstiloCamada {
+  /** Offset from the automatic position, and rotation in degrees. */
+  x?: number;
+  y?: number;
+  rot?: number;
+  /** Fixed size; absent means automatic. */
+  w?: number;
+  h?: number;
+  /** Which side of the slide the box sits on (needs a width smaller than the slide). */
+  caixa?: Align;
+  /** Padding and margin: top, right, bottom, left. */
+  pad?: [number, number, number, number];
+  mar?: [number, number, number, number];
+  /** Space between the children (blocks, tags). */
+  gap?: number;
+  fonte?: string;
+  tam?: number;
+  peso?: number;
+  alinh?: Align | "justify";
+  caixaTexto?: "none" | "uppercase" | "lowercase" | "capitalize";
+  deco?: "none" | "underline" | "line-through";
+  entrelinha?: number;
+  espaco?: number;
+  cor?: string;
+  opac?: number;
+  raio?: number;
+  fundo?: string;
+  contornoCor?: string;
+  contornoEsp?: number;
 }
 
 export type ElementoTipo = "paginacao" | "cta" | "arroba" | "texto" | "codigo" | "loading";

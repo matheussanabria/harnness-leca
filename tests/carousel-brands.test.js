@@ -78,6 +78,7 @@ test("CP-03: in a real browser a new brand is saved in the profile and applied t
     await page.waitForSelector('[data-view="canvas-carousel"]', { timeout: 60000 });
     await page.click("[data-canvas-create]");
     await page.waitForSelector(".carousel-editor", { timeout: 60000 });
+    await page.click('.dock-tab:has-text("Carrossel")');
     await page.click('.dock-sec__head:has-text("Marca e perfil")');
     const brands = page.locator('fieldset:has(legend:has-text("Marcas do perfil"))');
     await brands.locator('label:has-text("Nome") input').fill("Noite");

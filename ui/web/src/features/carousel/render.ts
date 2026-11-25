@@ -4,6 +4,7 @@
 import { ensureContrast } from "./brand.ts";
 import { baseHtml, bodyOrder, isHidden, topHtml } from "./chrome.ts";
 import { elementHtml } from "./elements.ts";
+import { estiloCss, styled } from "./estilo.ts";
 import { isLocked } from "./layers.ts";
 import { esc } from "./sanitize.ts";
 import { FORMATS, findTemplate } from "./templates.ts";
@@ -86,7 +87,9 @@ export function slideInnerHtml(data: CarouselData, i: number, options: RenderOpt
   // A locked layer is not editable on the slide (EP-26.14).
   const ceOf = (part: SlidePart): string => (isLocked(s, part) ? "" : editable);
   const image = s.imagem && options.assetUrl ? options.assetUrl(s.imagem) : "";
-  const top = topHtml(data, i);
+  // The look of a layer (EP-26.16) goes on the first tag of that layer; without it the markup is unchanged.
+  const look = (id: string, html: string): string => styled(html, estiloCss(s.estilos?.[id]));
+  const top = look("topo", topHtml(data, i));
   const icon = s.icone ? `<div class="s-icone"><i class="${iconHtmlClass(s.icone)}"></i></div>` : "";
   const titleSize = `calc(var(--ts)*${s.tamanho.titulo}${s.tipo === "capa" ? "*1.12" : ""})`;
   const title = `<h2 class="s-titulo" data-campo="titulo" data-ph="Título" ${ceOf("titulo")} style="text-align:${s.alinhamento.titulo};font-size:${titleSize}">${s.titulo}</h2>`;
@@ -95,22 +98,22 @@ export function slideInnerHtml(data: CarouselData, i: number, options: RenderOpt
   const chips = s.chips.length
     ? `<div class="s-chips">${s.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>`
     : "";
-  const base = baseHtml(data, i);
+  const base = look("rodape", baseHtml(data, i));
   const img = image
     ? `<div class="s-img" style="background-image:url('${esc(image)}')"></div><div class="s-veu"></div>`
     : "";
   const parts: Record<BodyPart, string> = {
-    icone: icon,
-    titulo: title,
-    linha: line,
-    blocos: blocksHtml(s, ceOf("blocos")),
-    texto: text,
-    chips,
+    icone: look("icone", icon),
+    titulo: look("titulo", title),
+    linha: look("linha", line),
+    blocos: look("blocos", blocksHtml(s, ceOf("blocos"))),
+    texto: look("texto", text),
+    chips: look("chips", chips),
   };
   const body = bodyOrder(s)
     .map((p) => (isHidden(s, p) ? "" : parts[p]))
     .join("");
-  const extras = (s.elementos ?? []).map((el) => elementHtml(data, i, el)).join("");
+  const extras = (s.elementos ?? []).map((el) => look(`el:${el.id}`, elementHtml(data, i, el))).join("");
   return `${img}${top}<div class="s-corpo">${body}${extras}</div>${base}`;
 }
 
