@@ -2,7 +2,7 @@
 feature: diagram-editor
 story: EP-21.04
 route: completa
-updated: 2026-11-23
+updated: 2026-11-25
 ---
 # diagram-editor: Mermaid diagram island in the Design workspace (EP-21.04)
 
@@ -15,5 +15,5 @@ updated: 2026-11-23
 | Modeling (modeling) | done | | `../../mapa/frontend/canvas/canvas-diagram-island.md` | wiring points mapped; catalog menu in the legacy shell, island is the editor only |
 | Development (dev) | done | | `ui/web/src/islands/canvas-diagram/` | |
 | Tests (tests) | done | | `tests/diagram-editor-*.test.js` | 33 new tests: logic with fakes (21), wiring (7), real browser (5), plus existing suites updated for 17 screens |
-| Review (review) | open | | | |
+| Review (review) | done | | `tests/diagram-editor-browser.test.js` | 2026-11-25: size, map, DOMPurify path and autosave read; browser tests were stale after EP-25.12 (hash route, real project dir) and now use `/diagramas` with an isolated project |
 | Commit and PR (commit-pr) | open | | | |
