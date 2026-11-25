@@ -4,7 +4,7 @@ const path = require("path");
 const { PUBLIC, TYPES, inside, send } = require("../config");
 
 /** Pages served by the SPA shell (index.html) that open a Canvas view directly (EP-25.12). */
-const CANVAS_PAGES = ["/quadro-livre", "/mapa-mental", "/diagramas"];
+const CANVAS_PAGES = ["/quadro-livre", "/mapa-mental", "/diagramas", "/carrosseis"];
 
 function resolveMermaidBundle() {
   try {

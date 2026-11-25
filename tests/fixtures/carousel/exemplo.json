@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "titulo": "5 erros que travam o caixa",
+    "handle": "suamarca",
+    "marca": "Powered by sua marca",
+    "template": "brand",
+    "formato": "3:4",
+    "legenda": "Salve para revisar no fechamento do mês. Exemplo de conteúdo gerado para teste."
+  },
+  "slides": [
+    { "tipo": "capa", "titulo": "5 erros que *travam o caixa* da sua empresa", "texto": "Deslize e veja como evitar cada um." },
+    { "tag": "Erro 1", "titulo": "Misturar conta *pessoal* e da empresa", "texto": "Sem separar, você não sabe quanto o negócio realmente lucra. Abra uma conta só para a empresa e defina um pró-labore fixo." },
+    { "tag": "Erro 2", "titulo": "Vender sem olhar a *margem*", "texto": "Faturar mais não é lucrar mais. Calcule custo, impostos e taxas de cada produto antes de dar desconto." },
+    { "tag": "Erro 3", "titulo": "Deixar o imposto para *depois*", "texto": "Reserve a parte do imposto a cada venda. Assim a guia do mês não vira susto." },
+    { "tag": "Erro 4", "titulo": "Não ter *reserva* de caixa", "texto": "O ideal é guardar o equivalente a alguns meses de custo fixo. Comece com pouco, mas comece." },
+    { "tag": "Erro 5", "titulo": "Decidir sem *números*", "texto": "Um fluxo de caixa simples, atualizado toda semana, já mostra para onde o dinheiro vai." },
+    { "tipo": "cta", "titulo": "Quer ajuda para *organizar* o seu?", "texto": "Salve este post e mande para quem precisa ver.\n**@suamarca**" }
+  ]
+}

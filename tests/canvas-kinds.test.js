@@ -38,8 +38,8 @@ const expectError = (fn, code, status) =>
     return true;
   });
 
-test("the registry lists the four kinds", () => {
-  assert.deepEqual([...KINDS], ["board", "mindmap", "diagram", "flow"]);
+test("the registry lists the five kinds", () => {
+  assert.deepEqual([...KINDS], ["board", "mindmap", "diagram", "flow", "carousel"]);
 });
 
 for (const kind of ["diagram", "flow"]) {

@@ -1,5 +1,6 @@
 // @ts-check
 // Canvas REST client for the Design workspace catalog (plain ES module, no bundler).
+import { carouselStarter } from "./canvas-chat-carousel.js";
 import { diagramStarter, findDiagramTemplate } from "./design-canvas-diagram-templates.js";
 
 /** Error thrown for a non-OK canvas answer; keeps the HTTP status for conflict retries. */
@@ -32,6 +33,7 @@ function starter(kind, title) {
     };
   }
   if (kind === "diagram") return diagramStarter(findDiagramTemplate());
+  if (kind === "carousel") return carouselStarter(title);
   return { schema: "excalidraw@1", elements: [], appState: {}, files: {} };
 }
 

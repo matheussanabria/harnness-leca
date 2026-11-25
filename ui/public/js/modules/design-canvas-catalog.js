@@ -15,6 +15,11 @@ const KINDS = {
     icon: "fa-chalkboard", badge: "Quadro", createTitle: "Novo quadro",
     listError: "Falha ao carregar os quadros.",
   },
+  carousel: {
+    section: "Carrosséis do projeto", empty: "Nenhum carrossel no projeto.",
+    icon: "fa-images", badge: "Carrossel", createTitle: "Novo carrossel",
+    listError: "Falha ao carregar os carrosséis.",
+  },
   diagram: {
     section: "Diagramas do projeto", empty: "Nenhum diagrama no projeto.",
     icon: "fa-diagram-project", badge: "Diagrama", createTitle: "Novo diagrama",

@@ -1,0 +1,66 @@
+// Carousel document (kind "carousel", data.schema "carousel@1"). Same shape as the Carrossel MVP roteiro
+// (schema/carrossel.schema.json); text fields hold sanitized inline HTML once normalized.
+
+export type SlideType = "capa" | "conteudo" | "cta";
+export type SlideTheme = "auto" | "claro" | "escuro";
+export type BlockLayout = "" | "lista" | "riscados" | "colunas" | "linha";
+export type Align = "left" | "center" | "right";
+export type FormatId = "3:4" | "4:5" | "1:1";
+
+export interface Block {
+  icone: string;
+  titulo: string;
+  texto: string;
+}
+
+export interface Slide {
+  id: string;
+  tipo: SlideType;
+  tema: SlideTheme;
+  tag: string;
+  titulo: string;
+  texto: string;
+  icone: string;
+  chips: string[];
+  layout: BlockLayout;
+  blocos: Block[];
+  /** Canvas asset file name (`<sha256>.<ext>`) of the background image, or null. */
+  imagem: string | null;
+  alinhamento: { titulo: Align; texto: Align };
+  tamanho: { titulo: number; texto: number };
+}
+
+export interface CarouselMeta {
+  titulo: string;
+  handle: string;
+  marca: string;
+  data: string;
+  template: string;
+  formato: FormatId;
+  destaque: string;
+  destaqueClaro?: string;
+  alternar: boolean;
+  rodape: boolean;
+  legenda: string;
+}
+
+export interface CarouselData {
+  schema: "carousel@1";
+  meta: CarouselMeta;
+  slides: Slide[];
+}
+
+export interface CarouselSummary {
+  id: string;
+  kind: string;
+  title: string;
+  rev: number;
+  updatedAt: string;
+}
+
+export interface CarouselBoard extends CarouselSummary {
+  data: CarouselData | Record<string, never>;
+}
+
+/** Editable text paths inside a slide: "titulo", "texto", "blocos.<k>.titulo", "blocos.<k>.texto". */
+export type FieldPath = string;

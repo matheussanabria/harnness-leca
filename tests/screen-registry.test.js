@@ -37,6 +37,7 @@ const EXPECTED_IDS = [
   "canvas-mindmap",
   "canvas-board",
   "canvas-diagram",
+  "canvas-carousel",
   "overview",
   "office",
   "lists",
@@ -65,7 +66,7 @@ function collectStorageKeys() {
 }
 
 test("EP-14.04: registro declara as telas canonicas", () => {
-  assert.equal(SCREENS.length, 17);
+  assert.equal(SCREENS.length, 18);
   assert.deepEqual(listScreens(), EXPECTED_IDS);
   for (const id of EXPECTED_IDS) {
     assert.equal(isScreenId(id), true, `tela ${id} deve existir`);
@@ -92,7 +93,7 @@ test("EP-14.04: cada tela declara escopo, campos com tipo/limite e migraDe", () 
   }
 
   const catalog = getScreenCatalog();
-  assert.equal(catalog.length, 17);
+  assert.equal(catalog.length, 18);
   assert.deepEqual(catalog.map((item) => item.id), EXPECTED_IDS);
 });
 
