@@ -2,6 +2,7 @@
 // A stored document (schema "carousel@1") already holds HTML and is only sanitized; a roteiro is markdown-ish text.
 import { normalizePalette } from "./brand.ts";
 import { normalizeBriefing } from "./briefing.ts";
+import { normalizeChrome, normalizeHidden, normalizeOrder } from "./chrome.ts";
 import { normalizeCovers } from "./covers.ts";
 import { normalizePublications } from "./results.ts";
 import { roteiroToHtml, sanitizeHtml } from "./sanitize.ts";
@@ -87,6 +88,8 @@ function normalizeMeta(raw: Raw): CarouselMeta {
   if (capas.length) meta.capas = capas;
   const publicacoes = normalizePublications(raw.publicacoes);
   if (publicacoes.length) meta.publicacoes = publicacoes;
+  const elementos = normalizeChrome(raw.elementos);
+  if (elementos) meta.elementos = elementos;
   return meta;
 }
 
@@ -106,7 +109,11 @@ function normalizeSlide(raw: Raw, index: number, stored: boolean): Slide {
   const align = obj(raw.alinhamento);
   const ctaCenter = tipo === "cta" && !raw.alinhamento ? "center" : "left";
   const imagem = str(raw.imagem, 80);
+  const ocultar = normalizeHidden(raw.ocultar);
+  const ordem = normalizeOrder(raw.ordem);
   return {
+    ...(ocultar ? { ocultar } : {}),
+    ...(ordem ? { ordem } : {}),
     id: /^[\w-]{1,40}$/.test(str(raw.id)) ? str(raw.id) : uid(),
     tipo,
     tema: pick(raw.tema, THEMES, "auto"),

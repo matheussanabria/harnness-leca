@@ -39,6 +39,9 @@ O MVP vive numa pasta solta, guarda o carrossel só no navegador e depende de co
 | [26.07](26.07-workflow-content-delivery.md) | Workflow `content-delivery` no DAI: briefing, roteiro, direção visual, montagem, revisão e exportação, com gates | implementada, aguardando aceite |
 | [26.08](26.08-resultados-por-carrossel.md) | Resultado por carrossel: alcance, salvamentos, compartilhamentos, comentários e conversas registrados à mão, comparados por ângulo e estrutura | implementada, aguardando aceite |
 | [26.09](26.09-aba-ativa-tema-claro.md) | Correção: aba ativa do Design some no tema claro (rota curta) | implementada |
+| [26.10](26.10-elementos-do-slide.md) | Elementos do slide configuráveis (posições do topo e do rodapé, progresso em barra, paginação, textos) e camadas por slide | implementada, aguardando aceite |
+| 26.11 | Formato por nome: Post, Reels, TikTok, Thumbnail e Vídeo, com a resolução de cada um | planejada |
+| 26.12 | Novas opções de marca: mais de um kit de marca por projeto para escolher no editor | planejada |
 
 ## Plano (2026-11-24)
 

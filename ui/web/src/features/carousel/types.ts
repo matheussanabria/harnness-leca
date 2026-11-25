@@ -28,6 +28,27 @@ export interface Slide {
   imagem: string | null;
   alinhamento: { titulo: Align; texto: Align };
   tamanho: { titulo: number; texto: number };
+  /** Parts hidden on this slide only (EP-26.10). */
+  ocultar?: SlidePart[];
+  /** Order of the body parts on this slide (EP-26.10); absent means the MVP order. */
+  ordem?: BodyPart[];
+}
+
+/** Element that can fill a top or bottom slot of the slide (EP-26.10). */
+export type ChromeSlot = "marca" | "handle" | "data" | "tag" | "pagina" | "progresso" | "deslize" | "vazio";
+export type SlidePart = "topo" | "icone" | "titulo" | "linha" | "blocos" | "texto" | "chips" | "rodape";
+/** Parts inside the slide body, whose order can change. */
+export type BodyPart = Exclude<SlidePart, "topo" | "rodape">;
+
+/** Layout of the fixed elements; absent means the Carrossel MVP default. */
+export interface SlideChrome {
+  /** "auto": brand, @handle, date, with the tag taking the right slot when the slide has one. */
+  topo: "auto" | [ChromeSlot, ChromeSlot, ChromeSlot];
+  rodape: [ChromeSlot, ChromeSlot, ChromeSlot];
+  progresso: "pontos" | "barra" | "segmentos";
+  pagina: "fracao" | "simples";
+  deslizeTexto: string;
+  finalTexto: string;
 }
 
 import type { Briefing } from "./briefing.ts";
@@ -94,6 +115,8 @@ export interface CarouselMeta {
   capas?: CoverVariant[];
   /** Results of each publication (EP-26.08). */
   publicacoes?: Publication[];
+  /** Slot layout of the fixed elements (EP-26.10). */
+  elementos?: SlideChrome;
   alternar: boolean;
   rodape: boolean;
   legenda: string;

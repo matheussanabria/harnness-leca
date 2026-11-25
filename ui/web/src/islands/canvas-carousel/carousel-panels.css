@@ -1,0 +1,154 @@
+/* Dialog and side-panel contents added in EP-26.03 to 26.10: briefing, review, covers, results, layers. */
+.carousel-briefing__field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.carousel-briefing__preview {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.carousel-briefing__preview ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.carousel-review__title {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.9rem;
+}
+.carousel-review__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.carousel-review__item {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.carousel-review__item.is-erro > i {
+  color: #e5484d;
+}
+.carousel-review__empty {
+  color: var(--muted, var(--text));
+  font-size: 0.85rem;
+}
+.carousel-review__foot {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+.carousel-review__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.carousel-covers__list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.carousel-covers__item {
+  padding: 8px 10px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+.carousel-covers__item p {
+  margin: 0 0 4px;
+}
+.carousel-covers__meta,
+.carousel-covers__count {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+.carousel-covers__over {
+  color: #c62828;
+  font-weight: 700;
+  opacity: 1;
+}
+.carousel-covers__actions {
+  display: flex;
+  gap: 8px;
+}
+.carousel-covers__angles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 12px;
+  margin: 0 0 12px;
+}
+
+.carousel-results__tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.carousel-results__tabs [aria-pressed="true"] {
+  font-weight: 600;
+}
+.carousel-results__list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.carousel-results__form {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.carousel-results__form label {
+  display: grid;
+  gap: 2px;
+}
+.carousel-results__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.carousel-results__table th,
+.carousel-results__table td {
+  padding: 4px 6px;
+  text-align: left;
+}
+.carousel-results__small {
+  opacity: 0.7;
+}
+/* Layers list of the side panel (EP-26.10). */
+.carousel-layers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.carousel-layer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.carousel-layer__name {
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+.carousel-layer.is-hidden .carousel-layer__name,
+.carousel-layer.is-empty .carousel-layer__name {
+  opacity: 0.5;
+}
+.is-layer-flash {
+  outline: 6px solid var(--hl);
+  outline-offset: 8px;
+}
