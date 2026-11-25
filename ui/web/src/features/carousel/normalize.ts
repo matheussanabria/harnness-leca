@@ -3,6 +3,7 @@
 import { normalizePalette } from "./brand.ts";
 import { normalizeBriefing } from "./briefing.ts";
 import { normalizeCovers } from "./covers.ts";
+import { normalizePublications } from "./results.ts";
 import { roteiroToHtml, sanitizeHtml } from "./sanitize.ts";
 import { findTemplate, isFormat, TEMPLATES } from "./templates.ts";
 import type { Align, Block, BlockLayout, CarouselData, CarouselMeta, Slide, SlideTheme, SlideType } from "./types.ts";
@@ -84,6 +85,8 @@ function normalizeMeta(raw: Raw): CarouselMeta {
   if (briefing) meta.briefing = briefing;
   const capas = normalizeCovers(raw.capas);
   if (capas.length) meta.capas = capas;
+  const publicacoes = normalizePublications(raw.publicacoes);
+  if (publicacoes.length) meta.publicacoes = publicacoes;
   return meta;
 }
 

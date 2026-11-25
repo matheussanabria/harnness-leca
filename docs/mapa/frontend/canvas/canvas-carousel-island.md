@@ -29,6 +29,7 @@ Port of the Carrossel MVP into the Canvas. Boards of kind `carousel` (`data.sche
 | `ui/web/src/islands/canvas-carousel/EditorDialogs.tsx` | Import, briefing and feed dialogs, split out of the editor shell (one dialog at a time). |
 | `ui/web/src/islands/canvas-carousel/ReviewPanel.tsx`, `useReview.ts` | Review panel grouped by slide with the chat request button; hook that runs the text checks and the delayed contrast pass and sends the chat prefill event. |
 | `ui/web/src/islands/canvas-carousel/CoverDialog.tsx` | Hook variations dialog: current cover, variants with angle, origin and length, angle choice, templates and chat request. |
+| `ui/web/src/islands/canvas-carousel/ResultsDialog.tsx`, `ResultsCompare.tsx` | Results dialog: this carousel's publications and form; comparison table by angle or structure across the project. |
 | `ui/web/src/islands/canvas-carousel/useEditorKeys.ts` | Editor shortcuts (undo, redo, previous and next slide), split out of the editor shell. |
 | `ui/web/src/islands/canvas-carousel/carousel.css`, `slides.css` | Editor chrome on the shell variables; the MVP templates ported verbatim. |
 | `ui/public/js/modules/canvas-chat-carousel.js` | Chat rules for the roteiro, `<carrossel>` extraction, the starter document and the composer prefill (`harness:chat-prefill`); used by `canvas-chat-bridge.js`. |
@@ -39,4 +40,5 @@ Port of the Carrossel MVP into the Canvas. Boards of kind `carousel` (`data.sche
 | `tests/carousel-briefing.test.js`, `carousel-briefing-browser.test.js` | EP-26.03 CP-01 to CP-06: library rules, briefing reload, ranking, prompt, skeleton, real browser. |
 | `tests/carousel-review.test.js`, `carousel-review-browser.test.js` | EP-26.05 CP-01 to CP-07: text checks, numbers against the profile, contrast with a stubbed DOM, chat prefill, real browser. |
 | `tests/carousel-covers.test.js`, `carousel-covers-browser.test.js` | EP-26.06 CP-01 to CP-06: stored variants, order and cap, swap with the cover, templates and chat request, capas block, real browser. |
+| `tests/carousel-results.test.js`, `carousel-results-browser.test.js` | EP-26.08 CP-01 to CP-06: stored publications, draft, weighted rates, comparison, loadAll, real browser. |
 | `tests/fixtures/carousel/*.json` | The MVP example and the two Codificadores de Negocios roteiros. |
