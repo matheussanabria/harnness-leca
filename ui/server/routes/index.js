@@ -16,6 +16,7 @@ const { centralEventRoutes } = require("./central-events.routes");
 const { canonicalSessionRoutes } = require("./canonical-sessions.routes");
 const { screensRoutes } = require("./screens.routes");
 const { canvasRoutes } = require("./canvas.routes");
+const { businessProfileRoutes } = require("./business-profile.routes");
 const { scrumSprintRoutes } = require("./scrum-sprint.routes");
 const { engineActivityRoutes } = require("./engine-activity.routes");
 const { stateRoutes } = require("./state.routes");
@@ -51,6 +52,7 @@ const ROUTES = [
   ...canonicalSessionRoutes,
   ...screensRoutes,
   ...canvasRoutes,
+  ...businessProfileRoutes,
   ...scrumSprintRoutes,
   ...engineActivityRoutes,
   ...stateRoutes,

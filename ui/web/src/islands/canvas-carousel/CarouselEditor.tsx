@@ -2,6 +2,7 @@
 // dialogs, the chat bridge and the exports. Every change goes through the pure commands and `doc.apply`.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CarouselApi } from "../../features/carousel/api.ts";
+import { applyBrand, brandFromProfile } from "../../features/carousel/brand.ts";
 import * as cmd from "../../features/carousel/commands.ts";
 import { loadSlideFonts } from "../../features/carousel/exportPng.ts";
 import { esc, htmlToText, sanitizeHtml } from "../../features/carousel/sanitize.ts";
@@ -9,16 +10,19 @@ import type { CarouselData } from "../../features/carousel/types.ts";
 import { FeedPreview } from "./FeedPreview.tsx";
 import { type FormatAction, FormatBar } from "./FormatBar.tsx";
 import { ImportDialog } from "./ImportDialog.tsx";
+import { ProfileSection } from "./ProfileSection.tsx";
 import { ConflictBanner } from "./SaveStatus.tsx";
 import { SidePanel } from "./SidePanel.tsx";
 import { type FieldTarget, SlideTrack } from "./SlideTrack.tsx";
 import { Toolbar, type ToolbarActions } from "./Toolbar.tsx";
+import { useBusinessProfile } from "./useBusinessProfile.ts";
 import { useCarouselChat } from "./useCarouselChat.ts";
 import { useCarouselDoc } from "./useCarouselDoc.ts";
 import { shrinkImage, useExport } from "./useExport.ts";
 
 export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
   const doc = useCarouselDoc(api, id);
+  const business = useBusinessProfile(api);
   const [field, setField] = useState<FieldTarget | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -57,6 +61,7 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
     title,
     data: data ?? ({ schema: "carousel@1", meta: {}, slides: [] } as unknown as CarouselData),
     index,
+    profile: business.summary,
     applyExternal: (next) => {
       repaint(next, { index: 0 });
       setNotice("Carrossel atualizado pelo chat.");
@@ -191,7 +196,17 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
             }
             onImage={(f) => void onImage(f)}
             onClose={() => setPanelOpen(false)}
-          />
+          >
+            <ProfileSection
+              state={business}
+              onNotice={setNotice}
+              onApply={(profile) => {
+                const kit = brandFromProfile(profile);
+                repaint(applyBrand(data, kit.paleta));
+                setNotice(["Marca do perfil aplicada.", ...kit.warnings].join(" "));
+              }}
+            />
+          </SidePanel>
         ) : null}
       </div>
       {field ? <FormatBar target={field} onAction={onFormat} /> : null}

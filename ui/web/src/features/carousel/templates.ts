@@ -16,6 +16,8 @@ export const TEMPLATES: readonly Template[] = Object.freeze([
   { id: "neon", nome: "Neon", destaque: "#39ff88", capa: "escuro" },
   { id: "ia", nome: "IA (laranja, roxo e preto)", destaque: "#ff7a1a", capa: "escuro" },
   { id: "aurora", nome: "Aurora", destaque: "#ffd166", capa: "escuro" },
+  // EP-26.02: colours and fonts come from meta.paleta (business profile); .tpl-marca holds the fallbacks.
+  { id: "marca", nome: "Marca do perfil", destaque: "#ff5a1f", capa: "escuro" },
 ]);
 
 /** Slide height in px for a 1080 px width. */

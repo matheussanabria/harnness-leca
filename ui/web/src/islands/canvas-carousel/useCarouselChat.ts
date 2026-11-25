@@ -17,6 +17,8 @@ interface Options {
   title: string;
   data: CarouselData;
   index: number;
+  /** Business-profile summary sent with the roteiro (EP-26.02); "" when there is no profile. */
+  profile: string;
   applyExternal: (next: CarouselData) => void;
   onError: (message: string) => void;
 }
@@ -34,18 +36,18 @@ function readBlocks(detail: unknown, boardId: string): CarouselBlock[] | null {
   return blocks;
 }
 
-export function useCarouselChat({ boardId, title, data, index, applyExternal, onError }: Options): void {
+export function useCarouselChat({ boardId, title, data, index, profile, applyExternal, onError }: Options): void {
   const latest = useRef({ boardId, data, applyExternal, onError });
   latest.current = { boardId, data, applyExternal, onError };
 
   useEffect(() => {
     const timer = setTimeout(() => {
       window.dispatchEvent(
-        new CustomEvent(CANVAS_STATE_EVENT, { detail: carouselStatePayload(data, boardId, title, index) }),
+        new CustomEvent(CANVAS_STATE_EVENT, { detail: carouselStatePayload(data, boardId, title, index, profile) }),
       );
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [data, boardId, title, index]);
+  }, [data, boardId, title, index, profile]);
 
   useEffect(() => () => void window.dispatchEvent(new CustomEvent(CANVAS_STATE_EVENT, { detail: null })), []);
 

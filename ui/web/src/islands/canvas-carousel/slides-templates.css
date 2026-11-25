@@ -152,3 +152,21 @@
   background: linear-gradient(90deg, var(--hl), var(--ac));
   width: 150px;
 }
+
+/* ---------- Marca do perfil (EP-26.02) ---------- */
+/* Fallbacks only: with meta.paleta, render.ts sets --bg, --fg, --fg2, --ft and --fb inline per slide. */
+.tpl-marca {
+  --ft: "Archivo Black";
+  --fb: Inter;
+  --ts: 84px;
+}
+.tpl-marca.claro {
+  --bg: #ebebeb;
+  --fg: #1d1f2b;
+  --fg2: #4a4d5a;
+}
+.tpl-marca.escuro {
+  --bg: #3e4152;
+  --fg: #fff;
+  --fg2: #d4d6df;
+}

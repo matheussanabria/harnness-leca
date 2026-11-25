@@ -31,7 +31,7 @@ O MVP vive numa pasta solta, guarda o carrossel só no navegador e depende de co
 | Id | História | Status |
 |---|---|---|
 | [26.01](26.01-editor-carrossel-canvas.md) | Editor de carrosséis como kind do Canvas, com chat e exportação | implementada, aguardando aceite |
-| 26.02 | Perfil do negócio e kit de marca: o JSON de perfil do guia de vendas vira contexto do projeto; cores, fontes e tom de voz entram no editor (modelo "marca") e no chat | planejada |
+| [26.02](26.02-perfil-negocio-kit-marca.md) | Perfil do negócio e kit de marca: o JSON de perfil do guia de vendas vira contexto do projeto; cores, fontes e tom de voz entram no editor (modelo "marca") e no chat | implementada, aguardando aceite |
 | 26.03 | Biblioteca de estruturas e briefing: estruturas narrativas com papel por slide, ganchos, CTAs por etapa do funil; painel de briefing monta um prompt curto só com as peças escolhidas | planejada |
 | 26.04 | Skills e papéis: `carousel-copy` (funil, ângulo, gancho, gatilhos com limites éticos) e `carousel-design` (paleta, contraste, tipografia, grid, ritmo) no DAI; agente `content-strategist` e uma linha no `ux-ui-designer` | planejada |
 | 26.05 | Revisor automático: avisos no slide para texto longo, mais de uma ideia, CTA ausente ou duplo, gancho fraco, número sem fonte, urgência falsa, contraste e fonte pequena; botão "Revisar com o perfil" | planejada |

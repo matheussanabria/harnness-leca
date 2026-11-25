@@ -59,7 +59,14 @@ export function roteiroJson(data: CarouselData, budget = ROTEIRO_BUDGET): string
   return text.length > budget ? `${text.slice(0, budget)}…(cortado)` : text;
 }
 
-export function carouselStatePayload(data: CarouselData, boardId: string, title: string, index: number): CarouselState {
+/** `profile` is the business-profile summary (profilePrompt); it goes before the roteiro so the bridge sends both. */
+export function carouselStatePayload(
+  data: CarouselData,
+  boardId: string,
+  title: string,
+  index: number,
+  profile = "",
+): CarouselState {
   const slide = data.slides[index];
   return {
     boardId,
@@ -67,7 +74,12 @@ export function carouselStatePayload(data: CarouselData, boardId: string, title:
     title,
     selectedId: slide?.id ?? "",
     selectedText: slide ? `slide ${index + 1}: ${htmlToText(slide.titulo).slice(0, 80)}` : "",
-    outline: roteiroJson(data),
+    outline: profile
+      ? `${profile}
+
+Roteiro atual (JSON):
+${roteiroJson(data)}`
+      : roteiroJson(data),
   };
 }
 

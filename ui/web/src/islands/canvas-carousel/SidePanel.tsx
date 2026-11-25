@@ -1,5 +1,6 @@
 // Side panel: brand fields shared by every slide, and the fields of the selected slide (type, background, tag,
 // icon, chips, block layout, background image). Text fields commit on change, like the MVP.
+import type { ReactNode } from "react";
 import { iconClass } from "../../features/carousel/normalize.ts";
 import type { BlockLayout, CarouselMeta, Slide, SlideTheme, SlideType } from "../../features/carousel/types.ts";
 
@@ -10,9 +11,11 @@ interface Props {
   onSlide: (patch: Partial<Slide>) => void;
   onImage: (file: File) => void;
   onClose: () => void;
+  /** Extra sections shown above the brand fields (the business profile, EP-26.02). */
+  children?: ReactNode;
 }
 
-export function SidePanel({ meta, slide, onMeta, onSlide, onImage, onClose }: Props) {
+export function SidePanel({ meta, slide, onMeta, onSlide, onImage, onClose, children }: Props) {
   // Inputs are controlled; only the chips list is read on blur (keyed by slide, so it resets on another slide).
   return (
     <aside className="carousel-panel" aria-label="Editar marca e slide">
@@ -22,6 +25,7 @@ export function SidePanel({ meta, slide, onMeta, onSlide, onImage, onClose }: Pr
           <i className="fa-solid fa-xmark" aria-hidden="true" />
         </button>
       </div>
+      {children}
       <fieldset>
         <legend>Marca (todos os slides)</legend>
         <label>
