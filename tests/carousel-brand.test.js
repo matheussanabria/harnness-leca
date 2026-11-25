@@ -84,3 +84,21 @@ test("CP-07: the profile summary skips placeholders, stays short and rides with 
   assert.ok(payload.outline.startsWith("Perfil do negócio"));
   assert.match(payload.outline, /Roteiro atual \(JSON\):\n\{/);
 });
+
+test("CP-09 (rota curta): template highlights stay at 4.5:1 unless the user picked the colour", async () => {
+  const { normalize } = await load("normalize.ts");
+  const { highlightOf, themeOf } = await load("render.ts");
+  const { contrast } = await load("brand.ts");
+  const { TEMPLATES, findTemplate } = await load("templates.ts");
+  const { setTemplate } = await load("commands.ts");
+  const base = normalize({ slides: [{ tipo: "capa", titulo: "A" }, { titulo: "B" }, { titulo: "C" }, { tipo: "cta", titulo: "D" }] });
+  for (const t of TEMPLATES.filter((x) => x.id !== "marca")) {
+    const data = setTemplate(base, t.id);
+    for (let i = 0; i < data.slides.length; i += 1) {
+      const bg = themeOf(data, i) === "claro" ? findTemplate(t.id).claroBg : findTemplate(t.id).escuroBg;
+      assert.ok(contrast(highlightOf(data, i), bg) >= 4.5, `${t.id} slide ${i}`);
+    }
+  }
+  const chosen = normalize({ meta: { template: "brand", destaque: "#ffff66", destaqueClaro: "#ffff66" }, slides: base.slides });
+  assert.deepEqual([highlightOf(chosen, 0), highlightOf(chosen, 1)], ["#ffff66", "#ffff66"], "explicit colours are kept");
+});
