@@ -14,7 +14,11 @@ export interface RenderOptions {
   assetUrl?: (file: string) => string;
 }
 
-export const slideHeight = (data: CarouselData): number => FORMATS[data.meta.formato] ?? 1440;
+export const slideHeight = (data: CarouselData): number => (FORMATS[data.meta.formato] ?? FORMATS["3:4"]).h;
+export const slideWidth = (data: CarouselData): number => (FORMATS[data.meta.formato] ?? FORMATS["3:4"]).w;
+/** Extra class only for the formats added in EP-26.11, so the older ones render exactly as before. */
+const formatClass = (data: CarouselData): string =>
+  data.meta.formato === "9:16" ? " fmt-vertical" : data.meta.formato === "16:9" ? " fmt-wide" : "";
 
 /** Background of slide `i`: explicit, dark under an image, else the template cover tone, alternating when asked. */
 export function themeOf(data: CarouselData, i: number): "claro" | "escuro" {
@@ -70,7 +74,7 @@ function blocksHtml(slide: Slide, ce: string): string {
 /** Class list of the slide root. */
 export function slideClass(data: CarouselData, i: number): string {
   const s = data.slides[i] as Slide;
-  return `slide tpl-${esc(data.meta.template)} ${themeOf(data, i)} tipo-${s.tipo}${s.imagem ? " com-img" : ""}${data.meta.rodape ? "" : " sem-rodape"}`;
+  return `slide tpl-${esc(data.meta.template)} ${themeOf(data, i)} tipo-${s.tipo}${s.imagem ? " com-img" : ""}${data.meta.rodape ? "" : " sem-rodape"}${formatClass(data)}`;
 }
 
 /** Inner markup of slide `i` (the root element carries `slideClass` and the `--h` / `--hl` variables). */
@@ -125,6 +129,7 @@ function brandVariables(el: HTMLElement, data: CarouselData, i: number): void {
 export function paintSlide(el: HTMLElement, data: CarouselData, i: number, options: RenderOptions = {}): HTMLElement {
   el.className = slideClass(data, i);
   el.style.setProperty("--h", `${slideHeight(data)}px`);
+  el.style.setProperty("--w", `${slideWidth(data)}px`);
   el.style.setProperty("--hl", highlightOf(data, i));
   brandVariables(el, data, i);
   el.innerHTML = slideInnerHtml(data, i, options);

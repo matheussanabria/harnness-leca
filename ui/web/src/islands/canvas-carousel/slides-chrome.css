@@ -42,3 +42,19 @@
 .sem-rodape .s-prog {
   visibility: hidden;
 }
+
+/* EP-26.11 formats. 9:16 keeps the top and bottom clear of the Reels, Stories and TikTok interface (a heuristic
+   safe area); 16:9 is drawn 1920 wide and keeps the text in a left column so lines stay readable. */
+.fmt-vertical .s-top {
+  top: 240px;
+}
+.fmt-vertical .s-base {
+  bottom: 320px;
+}
+.fmt-wide .s-corpo {
+  /* A 1080 px tall canvas holds less than a 1440 one: the body is drawn at 78% and its edges compensated, so the
+     left margin still lines up with the top and the bottom bars. */
+  zoom: 0.78;
+  left: calc(var(--pad) / 0.78);
+  right: calc(30% / 0.78);
+}

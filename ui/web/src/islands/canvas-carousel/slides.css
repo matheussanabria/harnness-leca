@@ -40,7 +40,7 @@
 /* Slides: desenhados em 1080 px de largura; a altura vem de --h. */
 .slide {
   position: relative;
-  width: 1080px;
+  width: var(--w, 1080px);
   height: var(--h, 1440px);
   overflow: hidden;
   background: var(--bg);

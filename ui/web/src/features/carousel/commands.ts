@@ -4,7 +4,7 @@
 import type { Briefing } from "./briefing.ts";
 import { blankSlide, MAX_SLIDES, uid } from "./normalize.ts";
 import { sanitizeHtml } from "./sanitize.ts";
-import { findTemplate } from "./templates.ts";
+import { DESTINATIONS, findTemplate } from "./templates.ts";
 import type { CarouselData, CarouselMeta, FieldPath, Slide } from "./types.ts";
 
 const clampIndex = (data: CarouselData, i: number): number => Math.max(0, Math.min(data.slides.length - 1, i));
@@ -110,4 +110,10 @@ export function setBriefing(data: CarouselData, briefing: Briefing | undefined):
 
 export function replaceSlides(data: CarouselData, next: CarouselData): CarouselData {
   return { ...data, slides: next.slides };
+}
+
+/** Named destination (EP-26.11): sets the format and remembers the destination for the export size. */
+export function setDestination(data: CarouselData, id: string): CarouselData {
+  const d = DESTINATIONS.find((x) => x.id === id);
+  return d ? { ...data, meta: { ...data.meta, formato: d.formato, destino: d.id } } : data;
 }

@@ -2,8 +2,8 @@
 // first use from /js/vendor, and the slide fonts come from /fonts/carrossel/fonts.css, injected once and handed to
 // html-to-image as `fontEmbedCSS` so it never walks the shell's cross-origin stylesheets (Font Awesome from the CDN).
 // That CSS goes as-is into the SVG it rasterizes, where external URLs never load, so the fonts go in as data URLs.
-import { paintSlide, type RenderOptions, slideHeight } from "./render.ts";
-import { SLIDE_WIDTH } from "./templates.ts";
+import { paintSlide, type RenderOptions, slideHeight, slideWidth } from "./render.ts";
+import { exportSize } from "./templates.ts";
 import type { CarouselData } from "./types.ts";
 
 const LIB_URL = "/js/vendor/html-to-image-1.11.11/html-to-image.js";
@@ -82,7 +82,7 @@ export function loadSlideFonts(): Promise<string> {
   return fontsPromise;
 }
 
-/** Renders slide `i` off screen and rasterizes it at `pixelRatio` (1 = 1080 px wide, 2 = 2160 px). */
+/** Renders slide `i` off screen at `quality` (1 standard, 2 maximum, 0.5 preview) of its destination's export size. */
 export async function slidePng(
   data: CarouselData,
   i: number,
@@ -115,9 +115,9 @@ export async function slidePng(
   try {
     await Promise.all([document.fonts.load("900 20px 'Carrossel FA'"), document.fonts.load("400 20px 'Carrossel FA'")]);
     const options = {
-      width: SLIDE_WIDTH,
+      width: slideWidth(data),
       height: slideHeight(data),
-      pixelRatio,
+      pixelRatio: exportSize(data.meta, pixelRatio).w / slideWidth(data),
       cacheBust: false,
       skipAutoScale: true,
       fontEmbedCSS,

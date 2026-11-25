@@ -142,7 +142,7 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
       setReviewOpen((v) => !v);
     },
     setTemplate: (t) => repaint(cmd.setTemplate(data, t)),
-    setFormat: (f) => repaint(cmd.setMeta(data, { formato: f })),
+    setDestination: (dest) => repaint(cmd.setDestination(data, dest)),
     setQuality,
     downloadSlide: () => void exporter.downloadSlide(data, index, quality),
     downloadZip: () => void exporter.downloadZip(data, quality),

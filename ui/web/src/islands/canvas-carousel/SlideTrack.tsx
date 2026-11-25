@@ -2,8 +2,7 @@
 // text fields are contenteditable and report edits through delegated events. A card is not repainted while the
 // person types in it, so the caret stays where it is.
 import { type MutableRefObject, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { paintSlide, slideHeight } from "../../features/carousel/render.ts";
-import { SLIDE_WIDTH } from "../../features/carousel/templates.ts";
+import { paintSlide, slideHeight, slideWidth } from "../../features/carousel/render.ts";
 import type { CarouselData, CarouselMeta, Slide } from "../../features/carousel/types.ts";
 
 export interface FieldTarget {
@@ -75,7 +74,7 @@ const SlideCard = memo(function SlideCard({
       className={`carousel-card${active ? " is-active" : ""}`}
       data-slide-index={i}
       aria-label={`Slide ${i + 1}`}
-      style={{ width: SLIDE_WIDTH * scale, height: height * scale }}
+      style={{ width: slideWidth(data) * scale, height: height * scale }}
       onMouseDown={() => !active && onSelect(i)}
     >
       <span className="carousel-card__num">{String(i + 1).padStart(2, "0")}</span>
@@ -129,7 +128,7 @@ export function SlideTrack({
   }, []);
   const scale = Math.max(
     0.18,
-    Math.min(0.6, (stageSize.h - 90) / slideHeight(data), (stageSize.w * 0.8) / SLIDE_WIDTH),
+    Math.min(0.6, (stageSize.h - 90) / slideHeight(data), (stageSize.w * 0.8) / slideWidth(data)),
   );
 
   useEffect(() => {
