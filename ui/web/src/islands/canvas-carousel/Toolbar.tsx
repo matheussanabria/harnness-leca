@@ -15,6 +15,7 @@ export interface ToolbarActions {
   togglePanel(): void;
   openImport(): void;
   openBriefing(): void;
+  openCovers(): void;
   toggleReview(): void;
   setTemplate(id: string): void;
   setFormat(id: FormatId): void;
@@ -100,6 +101,7 @@ export function Toolbar({
           text="Briefing"
           onClick={a.openBriefing}
         />
+        <Btn icon="fa-solid fa-shuffle" label="Ganchos: variações da capa" text="Ganchos" onClick={a.openCovers} />
         <Btn
           icon={reviewCount ? "fa-solid fa-triangle-exclamation" : "fa-solid fa-circle-check"}
           label="Revisão automática do carrossel"

@@ -30,7 +30,7 @@ function readBlocks(detail: unknown, boardId: string): CarouselBlock[] | null {
   const blocks: CarouselBlock[] = [];
   for (const value of raw.blocks) {
     const b = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
-    if ((b.mode !== "replace" && b.mode !== "slides") || typeof b.body !== "string") return null;
+    if ((b.mode !== "replace" && b.mode !== "slides" && b.mode !== "capas") || typeof b.body !== "string") return null;
     blocks.push({ mode: b.mode, body: b.body });
   }
   return blocks;

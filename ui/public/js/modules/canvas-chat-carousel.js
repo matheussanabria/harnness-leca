@@ -14,18 +14,19 @@ export const CAROUSEL_RULES = `Você está no editor de Carrosséis de Instagram
 </carrossel>
 O conteúdo é só JSON, sem cercas de código. Campos por slide: tipo (capa, conteudo, cta), titulo, texto, tag, icone (Font Awesome, ex.: "fa-code" ou "fa-regular fa-bookmark"), chips (lista curta), layout (lista, riscados, colunas, linha) com blocos [{icone, titulo, texto}].
 Regras: 6 a 10 slides; slide 1 é capa com gancho forte (até 70 caracteres); um slide = uma ideia; título até 70 caracteres e texto até 220; destaque de 1 a 3 palavras por título com *asteriscos*; último slide é cta pedindo salvar, compartilhar ou comentar; sem emojis; nada de dados inventados: se citar número, diga a fonte no texto.
-mode="slides" troca os slides e mantém a marca (perfil, cores, modelo). mode="replace" troca tudo e aceita também "meta": {"titulo","handle","marca","template" (brand, impacto, minimal, neon, ia, aurora),"formato" (3:4, 4:5, 1:1),"legenda"}; use replace só quando o usuário pedir outra marca, modelo ou formato.
+mode="slides" troca os slides e mantém a marca (perfil, cores, modelo). mode="replace" troca tudo e aceita também "meta": {"titulo","handle","marca","template" (brand, impacto, minimal, neon, ia, aurora),"formato" (3:4, 4:5, 1:1),"legenda"}; use replace só quando o usuário pedir outra marca, modelo ou formato. Para variações de gancho da capa, responda <carrossel mode="capas">{"capas":[{"angulo":"tempo","titulo":"...","texto":"..."}]}</carrossel> (até 5; não mexe nos slides).
 Para ajustar um carrossel existente, devolva o carrossel inteiro já ajustado no bloco. Fora do bloco, explique em 1-2 frases o que foi feito. Para apenas conversar, responda sem o bloco.`;
 
-export const CAROUSEL_REMINDER = `Lembrete do editor de Carrosséis: para criar ou alterar o carrossel, responda com um bloco <carrossel mode="slides|replace"> contendo só o JSON {"slides":[...]} (o carrossel inteiro), sem cercas de código; para só conversar, responda sem o bloco.`;
+export const CAROUSEL_REMINDER = `Lembrete do editor de Carrosséis: para criar ou alterar o carrossel, responda com um bloco <carrossel mode="slides|replace"> contendo só o JSON {"slides":[...]} (o carrossel inteiro), ou <carrossel mode="capas"> com {"capas":[...]} para variações de gancho, sem cercas de código; para só conversar, responda sem o bloco.`;
 
 /** @param {string} body */
 const unfence = (body) => body.replace(FENCE_LINE, "").trim();
 
 /**
- * Extracts the <carrossel> blocks of an answer (at most 3, each capped); `mode` is "slides" (default) or "replace".
+ * Extracts the <carrossel> blocks of an answer (at most 3, each capped); `mode` is "slides" (default), "replace" or
+ * "capas" (hook variations of the cover, EP-26.06).
  * @param {string} fullText
- * @returns {Array<{ mode: "slides" | "replace", body: string }>}
+ * @returns {Array<{ mode: "slides" | "replace" | "capas", body: string }>}
  */
 export function extractCarouselBlocks(fullText) {
   const blocks = [];
@@ -33,7 +34,8 @@ export function extractCarouselBlocks(fullText) {
   for (const match of String(fullText || "").matchAll(pattern)) {
     if (blocks.length >= MAX_BLOCKS) break;
     const body = unfence(match[2]).slice(0, MAX_BLOCK_CHARS);
-    const mode = /mode\s*=\s*"replace"/i.test(match[1]) ? "replace" : "slides";
+    const attr = /mode\s*=\s*"(replace|capas)"/i.exec(match[1]);
+    const mode = attr ? /** @type {"replace" | "capas"} */ (attr[1].toLowerCase()) : "slides";
     if (body) blocks.push({ mode, body });
   }
   return blocks;

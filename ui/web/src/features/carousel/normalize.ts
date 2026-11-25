@@ -2,6 +2,7 @@
 // A stored document (schema "carousel@1") already holds HTML and is only sanitized; a roteiro is markdown-ish text.
 import { normalizePalette } from "./brand.ts";
 import { normalizeBriefing } from "./briefing.ts";
+import { normalizeCovers } from "./covers.ts";
 import { roteiroToHtml, sanitizeHtml } from "./sanitize.ts";
 import { findTemplate, isFormat, TEMPLATES } from "./templates.ts";
 import type { Align, Block, BlockLayout, CarouselData, CarouselMeta, Slide, SlideTheme, SlideType } from "./types.ts";
@@ -81,6 +82,8 @@ function normalizeMeta(raw: Raw): CarouselMeta {
   if (paleta) meta.paleta = paleta;
   const briefing = normalizeBriefing(raw.briefing);
   if (briefing) meta.briefing = briefing;
+  const capas = normalizeCovers(raw.capas);
+  if (capas.length) meta.capas = capas;
   return meta;
 }
 
