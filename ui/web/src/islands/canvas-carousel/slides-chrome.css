@@ -1,0 +1,44 @@
+/* Slide chrome styles (EP-26.10): progress as a filling bar or as segments, in the top or the bottom slots. */
+.s-prog {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.s-prog-barra {
+  position: relative;
+  width: 260px;
+  height: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.s-prog-barra::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.25;
+}
+.s-prog-barra i {
+  position: relative;
+  display: block;
+  height: 100%;
+  background: var(--hl);
+  border-radius: 6px;
+}
+.s-prog-seg {
+  gap: 8px;
+}
+.s-prog-seg i {
+  width: 34px;
+  height: 8px;
+  border-radius: 4px;
+  background: currentColor;
+  opacity: 0.3;
+}
+.s-prog-seg i.on {
+  background: var(--hl);
+  opacity: 1;
+}
+.sem-rodape .s-prog {
+  visibility: hidden;
+}

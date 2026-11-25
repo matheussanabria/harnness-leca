@@ -32,3 +32,4 @@ No DOM and no fetch except the API clients and the PNG export; everything else i
 | `ui/web/src/features/carousel/reviewContrast.ts` | Contrast part of the review, measured on the painted slides (markers included, image slides skipped). |
 | `ui/web/src/features/carousel/covers.ts` | Hook variations of the cover (EP-26.06): stored variants (max five), add from the chat or the angle templates, use (swaps with the cover, which goes back to the list), remove, chat request. |
 | `ui/web/src/features/carousel/results.ts` | Results per carousel (EP-26.08): stored publications (max 20), draft from the cover and briefing, weighted rates, small-sample flag, comparison by angle or structure. |
+| `ui/web/src/features/carousel/chrome.ts` | Slide chrome (EP-26.10): three top and three bottom slots, progress (dots, bar, segments), page format, swipe texts; per-slide hidden parts and body order. Default equals the MVP markup. |

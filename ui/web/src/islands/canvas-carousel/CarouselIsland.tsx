@@ -6,9 +6,11 @@ import type { IslandProps } from "../../shared/island";
 import { CarouselEditor } from "./CarouselEditor";
 import "./carousel.css";
 import "./carousel-overlays.css";
+import "./carousel-panels.css";
 import "./slides.css";
 import "./slides-templates.css";
 import "./slides-blocks.css";
+import "./slides-chrome.css";
 
 export function CarouselIsland({ slug, params }: IslandProps) {
   const api = useMemo(() => createCarouselApi(slug), [slug]);

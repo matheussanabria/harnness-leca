@@ -8,7 +8,9 @@ import { loadSlideFonts } from "../../features/carousel/exportPng.ts";
 import { esc, htmlToText, sanitizeHtml } from "../../features/carousel/sanitize.ts";
 import type { CarouselData } from "../../features/carousel/types.ts";
 import { type EditorDialog, EditorDialogs } from "./EditorDialogs.tsx";
+import { ElementsSection } from "./ElementsSection.tsx";
 import { type FormatAction, FormatBar } from "./FormatBar.tsx";
+import { LayersSection } from "./LayersSection.tsx";
 import { ProfileSection } from "./ProfileSection.tsx";
 import { ReviewPanel } from "./ReviewPanel.tsx";
 import { ConflictBanner } from "./SaveStatus.tsx";
@@ -225,6 +227,8 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
                 setNotice(["Marca do perfil aplicada.", ...kit.warnings].join(" "));
               }}
             />
+            <LayersSection data={data} index={index} repaint={repaint} />
+            <ElementsSection data={data} repaint={repaint} />
           </SidePanel>
         ) : null}
       </div>
