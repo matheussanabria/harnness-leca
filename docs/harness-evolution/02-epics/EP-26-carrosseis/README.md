@@ -41,7 +41,7 @@ O MVP vive numa pasta solta, guarda o carrossel só no navegador e depende de co
 | [26.09](26.09-aba-ativa-tema-claro.md) | Correção: aba ativa do Design some no tema claro (rota curta) | implementada |
 | [26.10](26.10-elementos-do-slide.md) | Elementos do slide configuráveis (posições do topo e do rodapé, progresso em barra, paginação, textos) e camadas por slide | implementada, aguardando aceite |
 | [26.11](26.11-formatos-por-nome.md) | Formato por nome: Post, Reels, TikTok, Thumbnail e Vídeo, com a resolução de cada um | implementada, aguardando aceite |
-| 26.12 | Novas opções de marca: mais de um kit de marca por projeto para escolher no editor | planejada |
+| [26.12](26.12-novas-opcoes-de-marca.md) | Novas opções de marca: mais de um kit de marca por projeto para escolher no editor | implementada, aguardando aceite |
 
 ## Plano (2026-11-24)
 
