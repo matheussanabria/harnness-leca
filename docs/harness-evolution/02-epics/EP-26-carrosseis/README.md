@@ -36,7 +36,7 @@ O MVP vive numa pasta solta, guarda o carrossel só no navegador e depende de co
 | [26.04](26.04-skills-e-papeis-conteudo.md) | Skills e papéis: `carousel-copy` (funil, ângulo, gancho, gatilhos com limites éticos) e `carousel-design` (paleta, contraste, tipografia, grid, ritmo) no DAI; agente `content-strategist` e uma linha no `ux-ui-designer` | implementada, aguardando aceite |
 | [26.05](26.05-revisor-automatico.md) | Revisor automático: avisos no slide para texto longo, mais de uma ideia, CTA ausente ou duplo, gancho fraco, número sem fonte, urgência falsa, contraste e fonte pequena; botão "Revisar com o perfil" | aceita |
 | [26.06](26.06-variacoes-de-gancho.md) | Variações de gancho: 3 a 5 capas por ângulo para escolher, as outras ficam guardadas para teste | implementada, aguardando aceite |
-| 26.07 | Workflow `content-delivery` no DAI: briefing, roteiro, direção visual, montagem, revisão e exportação, com gates | planejada |
+| [26.07](26.07-workflow-content-delivery.md) | Workflow `content-delivery` no DAI: briefing, roteiro, direção visual, montagem, revisão e exportação, com gates | implementada, aguardando aceite |
 | 26.08 | Resultado por carrossel: alcance, salvamentos, compartilhamentos, comentários e conversas registrados à mão, comparados por ângulo e estrutura | planejada |
 | [26.09](26.09-aba-ativa-tema-claro.md) | Correção: aba ativa do Design some no tema claro (rota curta) | implementada |
 
