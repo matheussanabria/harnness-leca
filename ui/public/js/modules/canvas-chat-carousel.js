@@ -10,7 +10,7 @@ const FENCE_LINE = /^[ \t]*```[\w-]*[ \t]*$/gm;
 /** Same rules the Carrossel MVP gave its writer agent, plus the block format. */
 export const CAROUSEL_RULES = `Você está no editor de Carrosséis de Instagram do harness. Para criar ou reescrever o carrossel, responda com um bloco neste formato exato:
 <carrossel mode="slides">
-{"slides":[{"tipo":"capa","icone":"fa-code","titulo":"Gancho com *destaque*","texto":"Subtítulo"},{"tag":"PASSO 1","titulo":"Uma ideia por slide","texto":"Explique em até 220 caracteres."},{"titulo":"Três pontos","layout":"lista","blocos":[{"icone":"fa-check","titulo":"Primeiro","texto":"Detalhe"}]},{"tipo":"cta","titulo":"Salve e *compartilhe*","texto":"Comente o que achou."}]}
+{"slides":[{"tipo":"capa","icone":"fa-code","titulo":"Gancho com *destaque*","texto":"Subtítulo"},{"tag":"PASSO 1","titulo":"Uma ideia por slide","texto":"Explique em até 220 caracteres."},{"titulo":"Três pontos","layout":"lista","blocos":[{"icone":"fa-check","titulo":"Primeiro","texto":"Detalhe"}]},{"tipo":"cta","titulo":"Salve para *depois*","texto":"Guarde este carrossel para consultar quando precisar."}]}
 </carrossel>
 O conteúdo é só JSON, sem cercas de código. Campos por slide: tipo (capa, conteudo, cta), titulo, texto, tag, icone (Font Awesome, ex.: "fa-code" ou "fa-regular fa-bookmark"), chips (lista curta), layout (lista, riscados, colunas, linha) com blocos [{icone, titulo, texto}].
 Regras: 6 a 10 slides; slide 1 é capa com gancho forte (até 70 caracteres); um slide = uma ideia; título até 70 caracteres e texto até 220; destaque de 1 a 3 palavras por título com *asteriscos*; último slide é cta com UM pedido só (salvar, compartilhar ou comentar, não os três); sem emojis; português correto (acentos, crase, concordância), coerente entre os slides, sem ambiguidade nem conotação indesejada; frases curtas e termo técnico explicado na primeira vez em que aparece; nada de dados inventados: se citar número, diga a fonte no texto.
@@ -73,7 +73,7 @@ export function carouselStarter(title) {
     slides: [
       { tipo: "capa", titulo: `Seu título com ${hl("destaque")}`, texto: "Subtítulo da capa. Peça o roteiro no chat ao lado." },
       { tipo: "conteudo", titulo: `Um slide, ${hl("uma ideia")}`, texto: "Clique num texto para editar. Selecione palavras e use a estrela para destacar." },
-      { tipo: "cta", titulo: `Salve e ${hl("compartilhe")}`, texto: "Peça para salvar, compartilhar ou comentar." },
+      { tipo: "cta", titulo: `Salve para ${hl("depois")}`, texto: "Escolha um único pedido para o último slide." },
     ],
   };
 }

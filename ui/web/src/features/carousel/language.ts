@@ -32,7 +32,16 @@ const ASKS: Array<[RegExp, string]> = [
 
 const text = (html: string): string => htmlToText(html).replace(/\s+/g, " ").trim();
 const all = (s: Slide): string =>
-  [s.tag, s.titulo, s.texto, ...s.chips, ...s.blocos.flatMap((b) => [b.titulo, b.texto])].map(text).join(" ");
+  [
+    s.tag,
+    s.titulo,
+    s.texto,
+    ...s.chips,
+    ...s.blocos.flatMap((b) => [b.titulo, b.texto]),
+    ...(s.elementos ?? []).map((e) => e.conteudo.texto ?? ""),
+  ]
+    .map(text)
+    .join(" ");
 
 /**
  * Explained when the term is followed by a parenthesis, a colon, "é"/"ou seja"/"que é", an apposition after a comma

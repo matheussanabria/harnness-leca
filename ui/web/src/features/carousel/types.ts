@@ -32,6 +32,21 @@ export interface Slide {
   ocultar?: SlidePart[];
   /** Order of the body parts on this slide (EP-26.10); absent means the MVP order. */
   ordem?: BodyPart[];
+  /** Locked layers of this slide (EP-26.14): no move, no hide, no inline edit, no point-out. */
+  travadas?: SlidePart[];
+  /** Extra elements of the slide (EP-26.14): paging, CTA, @, text, code, loading bar. Drawn after the body parts. */
+  elementos?: Elemento[];
+}
+
+export type ElementoTipo = "paginacao" | "cta" | "arroba" | "texto" | "codigo" | "loading";
+
+/** An extra layer of one slide; `conteudo` holds only the text fields its type uses (texto or codigo). */
+export interface Elemento {
+  id: string;
+  tipo: ElementoTipo;
+  conteudo: { texto?: string; codigo?: string };
+  hidden?: boolean;
+  locked?: boolean;
 }
 
 /** Element that can fill a top or bottom slot of the slide (EP-26.10). */

@@ -122,36 +122,6 @@
 .carousel-results__small {
   opacity: 0.7;
 }
-/* Layers list of the side panel (EP-26.10). */
-.carousel-layers {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 4px;
-}
-.carousel-layer {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.carousel-layer__name {
-  flex: 1;
-  text-align: left;
-  background: none;
-  border: 0;
-  color: inherit;
-  padding: 4px 2px;
-  cursor: pointer;
-}
-.carousel-layer.is-hidden .carousel-layer__name,
-.carousel-layer.is-empty .carousel-layer__name {
-  opacity: 0.5;
-}
-.is-layer-flash {
-  outline: 6px solid var(--hl);
-  outline-offset: 8px;
-}
 /* Brand list of the side panel (EP-26.12). */
 .carousel-brands {
   list-style: none;

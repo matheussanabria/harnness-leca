@@ -18,6 +18,7 @@ export interface ToolbarActions {
   openCovers(): void;
   openResults(): void;
   toggleReview(): void;
+  toggleLayers(): void;
   setTemplate(id: string): void;
   /** Named destination (EP-26.11); it sets the format and the export resolution. */
   setDestination(id: string): void;
@@ -36,6 +37,7 @@ interface Props {
   quality: number;
   busy: string;
   panelOpen: boolean;
+  layersOpen: boolean;
   saveState: SaveState;
   saveError: string;
   /** Findings of the automatic review (EP-26.05). */
@@ -81,6 +83,7 @@ export function Toolbar({
   quality,
   busy,
   panelOpen,
+  layersOpen,
   saveState,
   saveError,
   reviewCount,
@@ -155,6 +158,16 @@ export function Toolbar({
           title="Marca e slide"
         >
           <i className="fa-solid fa-sliders" aria-hidden="true" /> <span>Editar</span>
+        </button>
+        <button
+          type="button"
+          className={`carousel-btn${layersOpen ? " is-on" : ""}`}
+          aria-pressed={layersOpen}
+          onClick={a.toggleLayers}
+          title="Camadas, propriedades e elementos do slide"
+          aria-label="Camadas do slide"
+        >
+          <i className="fa-solid fa-layer-group" aria-hidden="true" /> <span>Camadas</span>
         </button>
         <select
           className="carousel-select"

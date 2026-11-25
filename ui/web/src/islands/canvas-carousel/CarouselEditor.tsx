@@ -8,13 +8,12 @@ import { esc, htmlToText, sanitizeHtml } from "../../features/carousel/sanitize.
 import type { CarouselData } from "../../features/carousel/types.ts";
 import { BrandsSection } from "./BrandsSection.tsx";
 import { type EditorDialog, EditorDialogs } from "./EditorDialogs.tsx";
-import { ElementsSection } from "./ElementsSection.tsx";
 import { type FormatAction, FormatBar } from "./FormatBar.tsx";
-import { LayersSection } from "./LayersSection.tsx";
 import { ProfileSection } from "./ProfileSection.tsx";
 import { ReviewPanel } from "./ReviewPanel.tsx";
 import { ConflictBanner } from "./SaveStatus.tsx";
 import { SidePanel } from "./SidePanel.tsx";
+import { SlideInspector } from "./SlideInspector.tsx";
 import { type FieldTarget, SlideTrack } from "./SlideTrack.tsx";
 import { Toolbar, type ToolbarActions } from "./Toolbar.tsx";
 import { useBusinessProfile } from "./useBusinessProfile.ts";
@@ -28,9 +27,8 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
   const doc = useCarouselDoc(api, id);
   const business = useBusinessProfile(api);
   const [field, setField] = useState<FieldTarget | null>(null);
-  const [panelOpen, setPanelOpen] = useState(false);
+  const [side, setSide] = useState<"edit" | "review" | "layers" | null>(null); // one right-column panel at a time
   const [dialog, setDialog] = useState<EditorDialog>(null);
-  const [reviewOpen, setReviewOpen] = useState(false); // shares the right column with the edit panel
   const root = useRef<HTMLDivElement>(null);
   const [feed, setFeed] = useState<string[] | null>(null);
   const [quality, setQuality] = useState(2);
@@ -129,18 +127,13 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
     duplicate: () => withIndex(cmd.duplicateSlide(data, index)),
     move: (d) => withIndex(cmd.moveSlide(data, index, d)),
     remove: () => withIndex(cmd.removeSlide(data, index)),
-    togglePanel: () => {
-      setReviewOpen(false);
-      setPanelOpen((v) => !v);
-    },
+    togglePanel: () => setSide((v) => (v === "edit" ? null : "edit")),
+    toggleLayers: () => setSide((v) => (v === "layers" ? null : "layers")),
     openImport: () => setDialog("import"),
     openBriefing: () => setDialog("briefing"),
     openCovers: () => setDialog("capas"),
     openResults: () => setDialog("resultados"),
-    toggleReview: () => {
-      setPanelOpen(false);
-      setReviewOpen((v) => !v);
-    },
+    toggleReview: () => setSide((v) => (v === "review" ? null : "review")),
     setTemplate: (t) => repaint(cmd.setTemplate(data, t)),
     setDestination: (dest) => repaint(cmd.setDestination(data, dest)),
     setQuality,
@@ -167,7 +160,8 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
         canRedo={doc.canRedo}
         quality={quality}
         busy={exporter.busy}
-        panelOpen={panelOpen}
+        panelOpen={side === "edit"}
+        layersOpen={side === "layers"}
         saveState={doc.saveState}
         saveError={doc.saveError}
         reviewCount={review.findings.length}
@@ -196,10 +190,13 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
           onFieldFocus={setField}
           issues={review.counts}
         />
-        {reviewOpen ? (
+        {side === "layers" ? (
+          <SlideInspector data={data} index={index} repaint={repaint} onClose={() => setSide(null)} />
+        ) : null}
+        {side === "review" ? (
           <ReviewPanel
             findings={review.findings}
-            onClose={() => setReviewOpen(false)}
+            onClose={() => setSide(null)}
             onSelect={doc.setIndex}
             onAskChat={() => {
               review.askChat();
@@ -207,7 +204,7 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
             }}
           />
         ) : null}
-        {panelOpen && slide ? (
+        {side === "edit" && slide ? (
           <SidePanel
             meta={data.meta}
             slide={slide}
@@ -216,12 +213,10 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
               repaint(cmd.updateSlide(data, index, patch), { coalesce: `slide:${index}:${Object.keys(patch).join()}` })
             }
             onImage={(f) => void onImage(f)}
-            onClose={() => setPanelOpen(false)}
+            onClose={() => setSide(null)}
           >
             <ProfileSection state={business} onNotice={setNotice} data={data} repaint={repaint} />
             <BrandsSection state={business} data={data} repaint={repaint} onNotice={setNotice} />
-            <LayersSection data={data} index={index} repaint={repaint} />
-            <ElementsSection data={data} repaint={repaint} />
           </SidePanel>
         ) : null}
       </div>

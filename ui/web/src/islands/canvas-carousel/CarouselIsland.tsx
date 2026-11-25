@@ -11,6 +11,7 @@ import "./slides.css";
 import "./slides-templates.css";
 import "./slides-blocks.css";
 import "./slides-chrome.css";
+import "../../shared/inspector/inspector.css";
 
 export function CarouselIsland({ slug, params }: IslandProps) {
   const api = useMemo(() => createCarouselApi(slug), [slug]);
