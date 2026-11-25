@@ -88,6 +88,8 @@ export function onWorkspaceLayoutChange(listener) {
 
 /**
  * Inicializa os manipuladores de drag e colapso no container do workspace.
+ * O colapso é delegado no root (um botão injetado depois da ligação continua funcionando) e a ligação é
+ * idempotente: chamar de novo não duplica drag nem clique.
  * @param {HTMLElement} root
  */
 export function initWorkspaceLayout(root) {
@@ -96,26 +98,28 @@ export function initWorkspaceLayout(root) {
   applyAllWidths(root);
 
   root.querySelectorAll(".proto-resizer").forEach((resizer) => {
-    const target = /** @type {HTMLElement} */ (resizer).dataset.target;
-    const direction = /** @type {HTMLElement} */ (resizer).dataset.dir || "left";
-    if (target) {
-      setupResizer(root, /** @type {HTMLElement} */ (resizer), target, direction);
-    }
+    const el = /** @type {HTMLElement} */ (resizer);
+    // Wiring is idempotent: a second call would otherwise bind the drag twice.
+    if (el.dataset.resizeWired === "1") return;
+    el.dataset.resizeWired = "1";
+    const target = el.dataset.target;
+    const direction = el.dataset.dir || "left";
+    if (target) setupResizer(root, el, target, direction);
   });
 
-  root.querySelectorAll(".btn-collapse-panel").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const panel = /** @type {HTMLElement} */ (btn).dataset.panel;
+  // Delegated on purpose: a panel may inject its own header after this wiring runs (the Canvas catalog does, which
+  // left its collapse button dead). One listener on the root also survives re-rendered buttons.
+  if (root.dataset.layoutWired !== "1") {
+    root.dataset.layoutWired = "1";
+    root.addEventListener("click", (event) => {
+      const target = /** @type {HTMLElement | null} */ (event.target);
+      const btn = target && typeof target.closest === "function"
+        ? target.closest(".btn-collapse-panel, .btn-expand-panel")
+        : null;
+      const panel = btn ? /** @type {HTMLElement} */ (btn).dataset.panel : "";
       if (panel) togglePanelCollapse(root, panel);
     });
-  });
-
-  root.querySelectorAll(".btn-expand-panel").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const panel = /** @type {HTMLElement} */ (btn).dataset.panel;
-      if (panel) togglePanelCollapse(root, panel);
-    });
-  });
+  }
 }
 
 /**
