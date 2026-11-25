@@ -152,3 +152,27 @@
   outline: 6px solid var(--hl);
   outline-offset: 8px;
 }
+/* Brand list of the side panel (EP-26.12). */
+.carousel-brands {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.carousel-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.carousel-brand__swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+.carousel-brand__name {
+  flex: 1;
+  min-width: 0;
+}

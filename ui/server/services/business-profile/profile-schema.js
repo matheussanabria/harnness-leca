@@ -6,7 +6,7 @@ const PLACEHOLDER_RE = /^\[[^\]]{1,80}\]$/;
 const COLOR_RE = /^#[0-9a-f]{6}$/i;
 const MAX_TEXT = 500;
 const MAX_LONG_TEXT = 1000;
-const MAX_ITEMS = { catalogo: 200, secoes: 12, inclui: 20 };
+const MAX_ITEMS = { catalogo: 200, secoes: 12, inclui: 20, variacoes: 8 };
 // Only the generic assignment rule (the last one) joins the format rules; PII rules are deliberately left out.
 const SECRET_CHECKS = [...FORMAT_RULES, SECRET_RULES[SECRET_RULES.length - 1]];
 
@@ -95,7 +95,17 @@ const KINDS = {
  */
 const SPEC = {
   negocio: { nome: "text", nicho: "text", cidade: "text", whatsapp: "text", instagram: "text" },
-  marca: { tom_de_voz: "text", cores: { principal: "color", apoio: "color" }, fontes: { titulo: "text", texto: "text" }, logo: "text" },
+  marca: {
+    tom_de_voz: "text",
+    cores: { principal: "color", apoio: "color" },
+    fontes: { titulo: "text", texto: "text" },
+    logo: "text",
+    // EP-26.12: extra brand kits of the same business, picked in the carousel editor.
+    variacoes: {
+      list: { nome: "text", cores: { principal: "color", apoio: "color" }, fontes: { titulo: "text", texto: "text" } },
+      max: MAX_ITEMS.variacoes,
+    },
+  },
   dor: { resumo: "long", como_controla_hoje: "text", ultimo_episodio: "text" },
   catalogo: {
     list: { nome: "text", categoria: "text", unidade: "text", preco: "number", estoque_inicial: "number", foto: "text" },

@@ -31,6 +31,7 @@ Port of the Carrossel MVP into the Canvas. Boards of kind `carousel` (`data.sche
 | `ui/web/src/islands/canvas-carousel/CoverDialog.tsx` | Hook variations dialog: current cover, variants with angle, origin and length, angle choice, templates and chat request. |
 | `ui/web/src/islands/canvas-carousel/ResultsDialog.tsx`, `ResultsCompare.tsx` | Results dialog: this carousel's publications and form; comparison table by angle or structure across the project. |
 | `ui/web/src/islands/canvas-carousel/LayersSection.tsx`, `ElementsSection.tsx` | Side-panel sections: the slide's layers (show or hide, order, point out) and the slot layout of the fixed elements. |
+| `ui/web/src/islands/canvas-carousel/BrandsSection.tsx` | Side-panel list of the profile brands (main and variations) with apply and remove, and the form that saves a new brand. |
 | `ui/web/src/islands/canvas-carousel/useEditorKeys.ts` | Editor shortcuts (undo, redo, previous and next slide), split out of the editor shell. |
 | `ui/web/src/islands/canvas-carousel/carousel.css`, `slides.css` | Editor chrome on the shell variables; the MVP templates ported verbatim. `carousel-panels.css` holds the dialogs and panels of 26.03 to 26.10; `slides-chrome.css` the progress bar and segments. |
 | `ui/public/js/modules/canvas-chat-carousel.js` | Chat rules for the roteiro, `<carrossel>` extraction, the starter document and the composer prefill (`harness:chat-prefill`); used by `canvas-chat-bridge.js`. |
@@ -44,4 +45,5 @@ Port of the Carrossel MVP into the Canvas. Boards of kind `carousel` (`data.sche
 | `tests/carousel-results.test.js`, `carousel-results-browser.test.js` | EP-26.08 CP-01 to CP-06: stored publications, draft, weighted rates, comparison, loadAll, real browser. |
 | `tests/carousel-chrome.test.js`, `carousel-chrome-browser.test.js`, `fixtures/carousel/render-baseline.json` | EP-26.10 CP-01 to CP-05: byte parity with the MVP render, slots and progress, swipe texts, layers, real browser. |
 | `tests/carousel-formats.test.js` | EP-26.11 CP-01 to CP-04: destinations and export sizes, stored destination, format classes, real thumbnail and reel export. |
+| `tests/carousel-brands.test.js` | EP-26.12 CP-01 to CP-03: marca.variacoes contract, brand options with contrast, real browser flow. |
 | `tests/fixtures/carousel/*.json` | The MVP example and the two Codificadores de Negocios roteiros. |

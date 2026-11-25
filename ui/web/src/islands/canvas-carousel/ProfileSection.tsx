@@ -1,8 +1,9 @@
 // "Perfil do negócio" section of the side panel (EP-26.02): brand fields of the project profile and the button that
 // applies its colours and fonts to the carousel. Other profile fields (pain, terms, offer) live in the JSON file.
 import { useEffect, useState } from "react";
-import { DEFAULT_COLORS, LOCAL_FONTS, localFont } from "../../features/carousel/brand.ts";
+import { applyBrand, brandFromProfile, DEFAULT_COLORS, LOCAL_FONTS, localFont } from "../../features/carousel/brand.ts";
 import type { BusinessProfile } from "../../features/carousel/profileApi.ts";
+import type { CarouselData } from "../../features/carousel/types.ts";
 import type { BusinessProfileState } from "./useBusinessProfile.ts";
 
 const HEX6 = /^#[0-9a-f]{6}$/i;
@@ -51,11 +52,17 @@ function merge(profile: BusinessProfile, d: Draft): BusinessProfile {
 
 interface Props {
   state: BusinessProfileState;
-  onApply: (profile: BusinessProfile) => void;
   onNotice: (message: string) => void;
+  data: CarouselData;
+  repaint: (next: CarouselData) => void;
 }
 
-export function ProfileSection({ state, onApply, onNotice }: Props) {
+export function ProfileSection({ state, onNotice, data, repaint }: Props) {
+  const onApply = (profile: BusinessProfile) => {
+    const kit = brandFromProfile(profile);
+    repaint(applyBrand(data, kit.paleta));
+    onNotice(["Marca do perfil aplicada.", ...kit.warnings].join(" "));
+  };
   const [draft, setDraft] = useState<Draft>(() => draftOf(state.profile));
   useEffect(() => setDraft(draftOf(state.profile)), [state.profile]);
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));

@@ -127,6 +127,30 @@ export function brandFromProfile(profile: unknown): BrandKit {
   return { paleta, warnings };
 }
 
+export interface BrandOption {
+  id: string;
+  nome: string;
+  /** Same shape as profile.marca: cores and fontes. */
+  spec: unknown;
+}
+
+/** The main brand of the profile plus its variations (EP-26.12), in the order they were saved. */
+export function brandOptions(profile: unknown): BrandOption[] {
+  const marca = at(profile, "marca");
+  const extra = at(marca, "variacoes");
+  const list = Array.isArray(extra) ? extra : [];
+  return [
+    { id: "principal", nome: "Marca principal", spec: marca },
+    ...list.map((v, i) => {
+      const nome = at(v, "nome");
+      return { id: `v${i}`, nome: typeof nome === "string" && nome.trim() ? nome.trim() : `Marca ${i + 2}`, spec: v };
+    }),
+  ];
+}
+
+/** Brand kit of one option, with the same contrast rules as the main brand. */
+export const brandFromOption = (option: BrandOption): BrandKit => brandFromProfile({ marca: option.spec });
+
 /** Applies a brand kit: template "marca", palette and its contrast-safe highlights. */
 export function applyBrand(data: CarouselData, paleta: BrandPalette): CarouselData {
   const meta = { ...data.meta, template: "marca", paleta, destaque: paleta.hl, destaqueClaro: paleta.hlClaro };

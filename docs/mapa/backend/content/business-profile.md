@@ -13,7 +13,7 @@ The profile from the sales guide (`docs/conteudo/guia-completo.md`, "Perfil do n
 
 | File | Responsibility |
 |---|---|
-| `ui/server/services/business-profile/profile-schema.js` | Version 1 contract (allowed keys, sizes, `#rrggbb` colours, numbers, placeholders), secret check and `PROFILE_TEMPLATE`. |
+| `ui/server/services/business-profile/profile-schema.js` | Version 1 contract (allowed keys, sizes, `#rrggbb` colours, numbers, placeholders, up to 8 brand variations in `marca.variacoes`), secret check and `PROFILE_TEMPLATE`. |
 | `ui/server/services/business-profile/profile-store.js` | Reads and writes the file atomically; rev is a sha256 prefix of the bytes; create and update conflicts. |
 | `ui/server/controllers/business-profile.controller.js` | GET and POST handlers, 64 KB body limit, Canvas error shape. |
 | `ui/server/routes/business-profile.routes.js` | Route table registered in `ui/server/routes/index.js`. |

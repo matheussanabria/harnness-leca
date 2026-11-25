@@ -23,7 +23,7 @@ No DOM and no fetch except the API clients and the PNG export; everything else i
 | `ui/web/src/features/carousel/api.ts` | Canvas client for kind `carousel` plus asset upload, asset URLs and `loadAll` (the project's carousels, for the results comparison). |
 | `ui/web/src/features/carousel/exportPng.ts` | Lazy html-to-image, slide fonts injected once and inlined as data URLs for the PNG. |
 | `ui/web/src/features/carousel/zip.ts` | Stored (no compression) ZIP writer with CRC-32. |
-| `ui/web/src/features/carousel/brand.ts` | Brand kit (EP-26.02): WCAG contrast maths, palette from the profile colours with text at 4.5:1 or more, local font match, `applyBrand`, stored palette check. |
+| `ui/web/src/features/carousel/brand.ts` | Brand kit (EP-26.02): WCAG contrast maths, palette from the profile colours with text at 4.5:1 or more, local font match, `applyBrand`, stored palette check, and the brand options of the profile (main plus variations, EP-26.12). |
 | `ui/web/src/features/carousel/profileApi.ts`, `profilePrompt.ts` | Business-profile client and the short profile summary (placeholders left out, 1200 chars) sent to the chat with the roteiro. |
 | `ui/web/src/features/carousel/briefing.ts` | Briefing (EP-26.03) in `meta.briefing`: known ids only, structures ranked by stage and awareness, short prompt with only the chosen pieces, slide skeleton. |
 | `ui/web/src/features/carousel/library/structures.ts` | The 11 narrative structures: role, slide type, layout and writer guide per slide, stages, awareness levels and CTAs. |

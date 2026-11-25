@@ -2,11 +2,11 @@
 // dialogs, the chat bridge and the exports. Every change goes through the pure commands and `doc.apply`.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CarouselApi } from "../../features/carousel/api.ts";
-import { applyBrand, brandFromProfile } from "../../features/carousel/brand.ts";
 import * as cmd from "../../features/carousel/commands.ts";
 import { loadSlideFonts } from "../../features/carousel/exportPng.ts";
 import { esc, htmlToText, sanitizeHtml } from "../../features/carousel/sanitize.ts";
 import type { CarouselData } from "../../features/carousel/types.ts";
+import { BrandsSection } from "./BrandsSection.tsx";
 import { type EditorDialog, EditorDialogs } from "./EditorDialogs.tsx";
 import { ElementsSection } from "./ElementsSection.tsx";
 import { type FormatAction, FormatBar } from "./FormatBar.tsx";
@@ -218,15 +218,8 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
             onImage={(f) => void onImage(f)}
             onClose={() => setPanelOpen(false)}
           >
-            <ProfileSection
-              state={business}
-              onNotice={setNotice}
-              onApply={(profile) => {
-                const kit = brandFromProfile(profile);
-                repaint(applyBrand(data, kit.paleta));
-                setNotice(["Marca do perfil aplicada.", ...kit.warnings].join(" "));
-              }}
-            />
+            <ProfileSection state={business} onNotice={setNotice} data={data} repaint={repaint} />
+            <BrandsSection state={business} data={data} repaint={repaint} onNotice={setNotice} />
             <LayersSection data={data} index={index} repaint={repaint} />
             <ElementsSection data={data} repaint={repaint} />
           </SidePanel>
