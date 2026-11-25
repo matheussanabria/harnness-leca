@@ -2,9 +2,9 @@
 domain: frontend
 module: canvas
 feature: canvas-carousel-core
-summary: Pure carousel core (EP-26): model, sanitizer, render, commands, brand, briefing, review, covers, chat bridge, export.
+summary: Pure carousel core (EP-26): model, render, commands, brand, briefing, review, covers, results, chat, export.
 paths: [ui/web/src/features/carousel/*.ts, ui/web/src/features/carousel/library/*.ts]
-keywords: [carrossel, carousel, core, normalize, sanitize, render, brand, briefing, review, covers, ganchos, chat, export, zip]
+keywords: [carrossel, carousel, core, normalize, sanitize, render, brand, briefing, review, covers, ganchos, resultados, metricas, chat, export, zip]
 updated: 2026-11-25
 ---
 # Carousel core (stories 26.01 to 26.06)
@@ -20,7 +20,7 @@ No DOM and no fetch except the API clients and the PNG export; everything else i
 | `ui/web/src/features/carousel/render.ts` | Slide markup ported from the MVP `montarSlide` (theme, highlight, footer), shared by screen and export. |
 | `ui/web/src/features/carousel/commands.ts` | Pure edits: add, duplicate, remove, move, meta, template, field, size, alignment, replace slides. |
 | `ui/web/src/features/carousel/chatBridge.ts` | Roteiro JSON published to the chat and `applyCarouselBlocks` (`slides` keeps the brand, `replace` takes all). |
-| `ui/web/src/features/carousel/api.ts` | Canvas client for kind `carousel` plus asset upload and asset URLs. |
+| `ui/web/src/features/carousel/api.ts` | Canvas client for kind `carousel` plus asset upload, asset URLs and `loadAll` (the project's carousels, for the results comparison). |
 | `ui/web/src/features/carousel/exportPng.ts` | Lazy html-to-image, slide fonts injected once and inlined as data URLs for the PNG. |
 | `ui/web/src/features/carousel/zip.ts` | Stored (no compression) ZIP writer with CRC-32. |
 | `ui/web/src/features/carousel/brand.ts` | Brand kit (EP-26.02): WCAG contrast maths, palette from the profile colours with text at 4.5:1 or more, local font match, `applyBrand`, stored palette check. |
@@ -31,3 +31,4 @@ No DOM and no fetch except the API clients and the PNG export; everything else i
 | `ui/web/src/features/carousel/review.ts` | Automatic review (EP-26.05): lengths, one idea, CTA count and place, numbers missing from the profile, urgency, emoji, small type, briefing fit; review prompt for the chat. |
 | `ui/web/src/features/carousel/reviewContrast.ts` | Contrast part of the review, measured on the painted slides (markers included, image slides skipped). |
 | `ui/web/src/features/carousel/covers.ts` | Hook variations of the cover (EP-26.06): stored variants (max five), add from the chat or the angle templates, use (swaps with the cover, which goes back to the list), remove, chat request. |
+| `ui/web/src/features/carousel/results.ts` | Results per carousel (EP-26.08): stored publications (max 20), draft from the cover and briefing, weighted rates, small-sample flag, comparison by angle or structure. |

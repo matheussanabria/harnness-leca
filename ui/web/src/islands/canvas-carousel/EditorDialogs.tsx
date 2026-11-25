@@ -1,18 +1,20 @@
 // The editor's modal surfaces (import, briefing, hook variations, feed preview), split out of CarouselEditor (EP-26.05) so the shell
 // stays small. Only one dialog is open at a time; every change still goes through `repaint`.
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import { type Briefing, skeletonRoteiro } from "../../features/carousel/briefing.ts";
 import * as cmd from "../../features/carousel/commands.ts";
 import { coversFromAngles, coversPrompt, removeCover, useCover } from "../../features/carousel/covers.ts";
 import { normalize } from "../../features/carousel/normalize.ts";
+import { addPublication, removePublication } from "../../features/carousel/results.ts";
 import type { CarouselData } from "../../features/carousel/types.ts";
 import { BriefingDialog } from "./BriefingDialog.tsx";
 import { CoverDialog } from "./CoverDialog.tsx";
 import { FeedPreview } from "./FeedPreview.tsx";
 import { ImportDialog } from "./ImportDialog.tsx";
+import { ResultsDialog } from "./ResultsDialog.tsx";
 import { CHAT_PREFILL_EVENT } from "./useReview.ts";
 
-export type EditorDialog = "import" | "briefing" | "capas" | null;
+export type EditorDialog = "import" | "briefing" | "capas" | "resultados" | null;
 
 interface Props {
   data: CarouselData;
@@ -23,9 +25,14 @@ interface Props {
   onFeedClose: () => void;
   caption: string;
   onNotice: (message: string) => void;
+  /** The project's other carousels, as saved. */
+  loadOthers: () => Promise<CarouselData[]>;
 }
 
-export function EditorDialogs({ data, open, onClose, repaint, feed, onFeedClose, caption, onNotice }: Props) {
+export function EditorDialogs(props: Props) {
+  const { data, open, onClose, repaint, feed, onFeedClose, caption, onNotice, loadOthers } = props;
+  // The open carousel enters the comparison as it is on screen, even before the autosave; a new entry reloads it.
+  const loadProject = useCallback(async () => [data, ...(await loadOthers())], [data, loadOthers]);
   const savedBriefing = useRef<Briefing | undefined>(undefined);
   return (
     <>
@@ -57,6 +64,14 @@ export function EditorDialogs({ data, open, onClose, repaint, feed, onFeedClose,
           window.dispatchEvent(new CustomEvent(CHAT_PREFILL_EVENT, { detail: { text: coversPrompt(ids) } }));
           onNotice("Pedido de variações colocado no chat. Confira e envie.");
         }}
+      />
+      <ResultsDialog
+        open={open === "resultados"}
+        data={data}
+        onClose={onClose}
+        onSave={(entry) => repaint(addPublication(data, entry))}
+        onRemove={(id) => repaint(removePublication(data, id))}
+        loadProject={loadProject}
       />
       <FeedPreview images={feed} handle={data.meta.handle} caption={caption} onClose={onFeedClose} />
     </>

@@ -37,6 +37,7 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
   const title = doc.load.status === "ready" ? doc.load.title : "carrossel";
   const assetUrl = useCallback((file: string) => api.assetUrl(id, file), [api, id]);
   const render = useMemo(() => ({ assetUrl }), [assetUrl]);
+  const loadOthers = useCallback(() => api.loadAll(id), [api, id]);
   const exporter = useExport(title, render, setNotice);
   const { data, index, apply } = doc;
 
@@ -133,6 +134,7 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
     openImport: () => setDialog("import"),
     openBriefing: () => setDialog("briefing"),
     openCovers: () => setDialog("capas"),
+    openResults: () => setDialog("resultados"),
     toggleReview: () => {
       setPanelOpen(false);
       setReviewOpen((v) => !v);
@@ -236,6 +238,7 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
         onFeedClose={() => setFeed(null)}
         caption={data.meta.legenda || slide?.titulo.replace(/<[^>]*>/g, "") || ""}
         onNotice={setNotice}
+        loadOthers={loadOthers}
       />
     </div>
   );

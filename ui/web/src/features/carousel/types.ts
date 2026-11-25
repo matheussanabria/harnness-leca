@@ -60,6 +60,23 @@ export interface CoverVariant {
   usadaEm?: string;
 }
 
+/** One publication of the carousel (EP-26.08), typed from the Instagram insights. */
+export interface Publication {
+  id: string;
+  data: string;
+  capa: string;
+  angulo?: string;
+  estrutura?: string;
+  alcance: number;
+  salvamentos: number;
+  compartilhamentos: number;
+  comentarios: number;
+  conversas: number;
+  /** Hours spent producing it: the time-based acquisition cost of the sales guide. */
+  horas?: number;
+  notas: string;
+}
+
 export interface CarouselMeta {
   titulo: string;
   handle: string;
@@ -75,6 +92,8 @@ export interface CarouselMeta {
   briefing?: Briefing;
   /** Up to five hook variations of the cover (EP-26.06). */
   capas?: CoverVariant[];
+  /** Results of each publication (EP-26.08). */
+  publicacoes?: Publication[];
   alternar: boolean;
   rodape: boolean;
   legenda: string;
