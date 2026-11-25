@@ -1,0 +1,251 @@
+/* Carousel editor chrome (EP-26.01). Colours come from the shell variables, so light and dark follow the shell;
+   the slides themselves are styled by slides.css. */
+.carousel-island {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  /* The Design stage behind the island is dark in both themes; the bar text follows the shell, so it needs its own surface. */
+  background: var(--panel2);
+  color: var(--text);
+}
+.carousel-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.carousel-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 100%;
+  color: var(--muted, var(--text));
+}
+
+.carousel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.carousel-bar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+.carousel-bar__label {
+  min-width: 6.5rem;
+  text-align: center;
+  font-weight: 600;
+  color: var(--text);
+}
+.carousel-bar__busy {
+  color: var(--muted, var(--text));
+  font-size: 0.85rem;
+}
+
+.carousel-btn,
+.carousel-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.carousel-btn:hover:not(:disabled),
+.carousel-select:hover {
+  border-color: var(--accent);
+}
+.carousel-btn:focus-visible,
+.carousel-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.carousel-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.carousel-btn.is-on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.carousel-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.carousel-status {
+  font-size: 0.8rem;
+  color: var(--muted, var(--text));
+  margin-left: 0.25rem;
+}
+.carousel-status--error,
+.carousel-status--conflict {
+  color: #e5484d;
+}
+.carousel-banner,
+.carousel-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+.carousel-notice button {
+  margin-left: auto;
+}
+
+.carousel-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.carousel-stage {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+.carousel-track {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 48px 40% 30px 40px;
+}
+.carousel-card {
+  position: relative;
+  flex: none;
+  border-radius: 22px;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+.carousel-card.is-active {
+  opacity: 1;
+  outline: 4px solid var(--accent);
+  outline-offset: 5px;
+}
+.carousel-card__scale {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.carousel-card__num {
+  position: absolute;
+  left: 0;
+  top: -30px;
+  z-index: 5;
+  padding: 1px 9px;
+  border-radius: 14px;
+  background: rgba(60, 60, 60, 0.6);
+  color: #fff;
+  font:
+    600 13px / 1.5 Inter,
+    system-ui,
+    sans-serif;
+}
+.carousel-card__x {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 5;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(60, 60, 60, 0.6);
+  color: #fff;
+  cursor: pointer;
+}
+
+.carousel-panel {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  bottom: 12px;
+  width: 290px;
+  overflow: auto;
+  z-index: 20;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel2);
+  color: var(--text);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+.carousel-panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+.carousel-panel fieldset {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+.carousel-panel legend {
+  padding: 0 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted, var(--text));
+}
+.carousel-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.4rem 0;
+  font-size: 0.78rem;
+  color: var(--muted, var(--text));
+}
+.carousel-panel label.chk {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+.carousel-panel__row {
+  display: flex;
+  gap: 0.5rem;
+}
+.carousel-panel input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+.carousel-panel select,
+.carousel-panel textarea {
+  width: 100%;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+.carousel-panel__hint {
+  font-size: 0.75rem;
+  color: var(--muted, var(--text));
+}

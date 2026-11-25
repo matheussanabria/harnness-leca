@@ -1,0 +1,154 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: ported verbatim from the Carrossel MVP templates (parity) */
+/* biome-ignore-all lint/style/noDescendingSpecificity: ported verbatim from the Carrossel MVP templates (parity) */
+/* biome-ignore-all lint/a11y/useGenericFontNames: slide fonts are local files embedded in the PNG, no fallback wanted */
+/* The six slide templates (ported from the Carrossel MVP): fonts, sizes and light/dark colours per template. */
+/* ---------- Brand ---------- */
+.tpl-brand {
+  --ft: "Archivo Black";
+  --fb: Inter;
+  --ts: 84px;
+}
+.tpl-brand.claro {
+  --bg: #ebebeb;
+  --fg: #1d1f2b;
+  --fg2: #4a4d5a;
+}
+.tpl-brand.escuro {
+  --bg: #3e4152;
+  --fg: #fff;
+  --fg2: #d4d6df;
+}
+
+/* ---------- Impacto ---------- */
+.tpl-impacto {
+  --ft: Oswald;
+  --fb: Inter;
+  --tw: 700;
+  --ts: 104px;
+  --tlh: 1.04;
+}
+.tpl-impacto.claro {
+  --bg: #f7f5f2;
+  --fg: #111;
+  --fg2: #4b4b4b;
+}
+.tpl-impacto.escuro {
+  --bg: #0e0d0d;
+  --fg: #fff;
+  --fg2: #d6d6d6;
+}
+
+/* ---------- Minimal ---------- */
+.tpl-minimal {
+  --ft: "Playfair Display";
+  --fb: Inter;
+  --tw: 700;
+  --ts: 90px;
+  --tlh: 1.1;
+}
+.tpl-minimal.claro {
+  --bg: #faf8f3;
+  --fg: #1c1c1c;
+  --fg2: #55524c;
+}
+.tpl-minimal.escuro {
+  --bg: #1c1c1c;
+  --fg: #f4f1ea;
+  --fg2: #bdb8ae;
+}
+.tpl-minimal .s-linha {
+  height: 3px;
+  width: 160px;
+}
+.tpl-minimal .s-dots i.on {
+  transform: none;
+  border-radius: 50%;
+}
+
+/* ---------- Neon ---------- */
+.tpl-neon {
+  --ft: "Space Grotesk";
+  --fb: "Space Grotesk";
+  --tw: 700;
+  --ts: 92px;
+  --tt: uppercase;
+  --tlh: 1.02;
+}
+.tpl-neon.escuro {
+  --bg: #0b0f14;
+  --fg: #eafff3;
+  --fg2: #9fb3a8;
+}
+.tpl-neon.claro {
+  --bg: #e9fff2;
+  --fg: #0b0f14;
+  --fg2: #3d4a44;
+}
+.tpl-neon.escuro .hl {
+  text-shadow: 0 0 28px var(--hl);
+}
+.tpl-neon .s-linha {
+  box-shadow: 0 0 24px var(--hl);
+}
+
+/* ---------- Aurora ---------- */
+.tpl-aurora {
+  --ft: "Space Grotesk";
+  --fb: Inter;
+  --tw: 700;
+  --ts: 88px;
+}
+.tpl-aurora.escuro {
+  --bg:
+    radial-gradient(900px 700px at 10% 0%, #6c3bff 0%, transparent 60%),
+    radial-gradient(900px 800px at 100% 100%, #00b3ff 0%, transparent 55%), #140f2e;
+  --fg: #fff;
+  --fg2: #d9d6f5;
+}
+.tpl-aurora.claro {
+  --bg:
+    radial-gradient(900px 700px at 0% 0%, #ffd6f1 0%, transparent 60%),
+    radial-gradient(900px 800px at 100% 100%, #cfe8ff 0%, transparent 55%), #fbf9ff;
+  --fg: #1d1640;
+  --fg2: #4d4770;
+}
+
+/* ---------- IA: laranja, roxo e preto ---------- */
+.tpl-ia {
+  --ft: Inter;
+  --fb: Inter;
+  --fm: "JetBrains Mono";
+  --tw: 800;
+  --ts: 82px;
+  --tlh: 1.08;
+  --ac: #a78bfa;
+}
+.tpl-ia.escuro {
+  --bg: radial-gradient(1000px 800px at 100% 0%, rgba(124, 58, 237, 0.35) 0%, transparent 60%), #0c0a12;
+  --fg: #fff;
+  --fg2: #c9c3da;
+  --bgsol: #0c0a12;
+}
+.tpl-ia.claro {
+  --bg: #f6f3fc;
+  --fg: #17111f;
+  --fg2: #4a4358;
+  --ac: #7c3aed;
+  --bgsol: #fff;
+}
+.tpl-ia .s-top,
+.tpl-ia .s-base {
+  font-family: "JetBrains Mono";
+  font-size: 20px;
+}
+.s-top .s-tag {
+  flex: none;
+}
+.tpl-ia .s-tag {
+  background: var(--ac);
+  color: #fff;
+}
+.tpl-ia .s-linha {
+  background: linear-gradient(90deg, var(--hl), var(--ac));
+  width: 150px;
+}

@@ -8,11 +8,12 @@
 //   #/canvas-mindmap[/<boardId>]        Canvas mind map, rendered inside Design workspace
 //   #/canvas-board[/<boardId>]           Canvas board (Excalidraw), rendered inside Design workspace
 //   #/canvas-diagram[/<boardId>]         Canvas Mermaid diagram, rendered inside Design workspace
+//   #/canvas-carousel[/<boardId>]        Canvas Instagram carousel (EP-26.01), rendered inside Design workspace
 // The standalone pages keep their own paths (/overview, /office, /deploy, /diario).
 // The query string (?p=<project>) is untouched, so a full address looks like /?p=demo#/scrum.
 
 /** Views rendered inside the Design workspace (includes canvas islands). */
-export const VIEW_SCREENS = Object.freeze(["scrum", "layers", "board", "audit", "prototypes", "artifacts", "routines", "canvas-mindmap", "canvas-board", "canvas-diagram"]);
+export const VIEW_SCREENS = Object.freeze(["scrum", "layers", "board", "audit", "prototypes", "artifacts", "routines", "canvas-mindmap", "canvas-board", "canvas-diagram", "canvas-carousel"]);
 /** Screens rendered by a React island (ui/web/src/islands/<name>) instead of legacy modules. */
 export const ISLAND_SCREENS = Object.freeze(["lab"]);
 export const APP_SCREENS = Object.freeze(["chats", "studio", ...VIEW_SCREENS, ...ISLAND_SCREENS]);
@@ -46,7 +47,7 @@ export function buildRoute(screen, params = []) {
 }
 
 /** Clean addresses of the Canvas windows (EP-25.12): the SPA opens straight on the matching view. */
-export const CANVAS_PATHS = Object.freeze({ "/quadro-livre": "canvas-board", "/mapa-mental": "canvas-mindmap", "/diagramas": "canvas-diagram" });
+export const CANVAS_PATHS = Object.freeze({ "/quadro-livre": "canvas-board", "/mapa-mental": "canvas-mindmap", "/diagramas": "canvas-diagram", "/carrosseis": "canvas-carousel" });
 
 /** Old links: ?view=scrum, ?module=design, ?module=studio. Returns null when there is nothing to map. */
 export function legacyRoute(search) {

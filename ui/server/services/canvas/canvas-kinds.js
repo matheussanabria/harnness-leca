@@ -30,6 +30,15 @@ function checkFlow(data) {
   return data.layout === undefined || isObject(data.layout);
 }
 
+const MAX_CAROUSEL_SLIDES = 30;
+
+/** Carousel roteiro (EP-26.01): same format as the Carrossel MVP, plus the schema tag. @param {Record<string, unknown>} data */
+function checkCarousel(data) {
+  if (data.schema !== "carousel@1" || !isObject(data.meta)) return false;
+  const { slides } = data;
+  return Array.isArray(slides) && slides.length > 0 && slides.length <= MAX_CAROUSEL_SLIDES && slides.every(isObject);
+}
+
 /**
  * `check` is absent for kinds whose content the server never inspects.
  * @type {Readonly<Record<string, { check?: (data: Record<string, unknown>) => boolean }>>}
@@ -39,6 +48,7 @@ const KIND_REGISTRY = Object.freeze({
   mindmap: {},
   diagram: { check: checkDiagram },
   flow: { check: checkFlow },
+  carousel: { check: checkCarousel },
 });
 
 const KINDS = Object.freeze(Object.keys(KIND_REGISTRY));
@@ -59,4 +69,4 @@ function checkKindData(kind, data, options = {}) {
   return data;
 }
 
-module.exports = { KINDS, KIND_REGISTRY, MAX_DIAGRAM_SOURCE_BYTES, checkKindData };
+module.exports = { KINDS, KIND_REGISTRY, MAX_DIAGRAM_SOURCE_BYTES, MAX_CAROUSEL_SLIDES, checkKindData };

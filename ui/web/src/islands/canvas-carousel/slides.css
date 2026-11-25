@@ -1,0 +1,191 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: ported verbatim from the Carrossel MVP templates (parity) */
+/* biome-ignore-all lint/style/noDescendingSpecificity: ported verbatim from the Carrossel MVP templates (parity) */
+/* biome-ignore-all lint/a11y/useGenericFontNames: slide fonts are local files embedded in the PNG, no fallback wanted */
+/* Slide templates of the carousel (EP-26.01), ported from the Carrossel MVP templates.css so the same JSON draws the
+   same slide. Slides are drawn 1080 px wide; the height comes from --h. Used on screen and by the PNG export.
+   Icons inside a slide use the local "Carrossel FA" family (fonts/carrossel/fonts.css) so the export can embed it;
+   the glyph codes come from the shell's Font Awesome stylesheet. */
+.slide i.fa-solid,
+.slide i.fa-regular {
+  font-family: "Carrossel FA" !important;
+  font-style: normal;
+}
+.slide i.fa-solid {
+  font-weight: 900;
+}
+.slide i.fa-regular {
+  font-weight: 400;
+}
+.slide [contenteditable] {
+  outline: none;
+  cursor: text;
+}
+.slide [contenteditable]:hover {
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.35);
+}
+.slide [contenteditable]:focus {
+  box-shadow: 0 0 0 4px rgba(255, 90, 31, 0.8);
+  border-radius: 6px;
+}
+.slide [contenteditable]:empty:before {
+  content: attr(data-ph);
+  opacity: 0.35;
+}
+.carousel-export-box .slide {
+  border-radius: 0;
+}
+.carousel-export-box .slide :empty[data-campo] {
+  display: none;
+}
+/* Slides: desenhados em 1080 px de largura; a altura vem de --h. */
+.slide {
+  position: relative;
+  width: 1080px;
+  height: var(--h, 1440px);
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--fb);
+  border-radius: 22px;
+  --pad: 96px;
+  --ts: 84px;
+  --tlh: 1.08;
+  --tw: 400;
+  --tt: none;
+  --xs: 34px;
+}
+
+.s-img {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+.s-veu {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.25) 40%, rgba(0, 0, 0, 0.78) 100%);
+}
+.slide.com-img {
+  --fg: #fff !important;
+  --fg2: #eee !important;
+}
+.s-top {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  top: 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 500 25px var(--fb);
+  color: var(--fg2);
+  gap: 24px;
+  z-index: 2;
+}
+.s-top span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s-tag {
+  font: 800 22px Inter;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 8px 20px;
+  border-radius: 30px;
+  background: var(--hl);
+  color: #111;
+}
+.s-corpo {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+.tipo-capa .s-corpo {
+  top: auto;
+  bottom: 230px;
+  transform: none;
+}
+.slide:not(.com-img).tipo-capa .s-corpo {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+.tipo-cta .s-corpo {
+  text-align: center;
+}
+.s-titulo {
+  font-family: var(--ft);
+  font-weight: var(--tw);
+  font-size: var(--ts);
+  line-height: var(--tlh);
+  text-transform: var(--tt);
+  margin: 0;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+}
+.tipo-capa .s-titulo {
+  font-size: calc(var(--ts) * 1.12);
+}
+.s-titulo .hl,
+.s-texto .hl {
+  color: var(--hl);
+}
+.s-linha {
+  width: 110px;
+  height: 8px;
+  background: var(--hl);
+  margin: 34px 0 38px;
+  border-radius: 4px;
+}
+.tipo-cta .s-linha {
+  margin-left: auto;
+  margin-right: auto;
+}
+.s-texto {
+  font: 400 var(--xs) / 1.5 var(--fb);
+  color: var(--fg2);
+  overflow-wrap: break-word;
+}
+.s-texto b,
+.s-texto strong {
+  color: var(--fg);
+}
+.s-base {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 500 24px var(--fb);
+  color: var(--fg2);
+  letter-spacing: 0.04em;
+  z-index: 2;
+}
+.s-dots {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.s-dots i {
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  opacity: 0.35;
+  border-radius: 3px;
+}
+.s-dots i.on {
+  background: var(--hl);
+  opacity: 1;
+  transform: rotate(45deg);
+}
+.sem-rodape .s-dots,
+.sem-rodape .s-arrasta {
+  visibility: hidden;
+}

@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "handle": "codificadoresdenegocios",
+    "marca": "Codificadores de Negócios",
+    "data": "Novembro 2026",
+    "formato": "3:4",
+    "alternar": true,
+    "rodape": true,
+    "titulo": "Carrossel 2 LLM no trabalho",
+    "template": "ia",
+    "destaque": "#ff7a1a",
+    "destaqueClaro": "#c2410c",
+    "legenda": "A IA não substitui quem trabalha. Ela acelera cada etapa quando você dá contexto e confere o resultado. Veja como usamos de verdade, em projeto de software e no dia a dia."
+  },
+  "slides": [
+    {
+      "tipo": "capa",
+      "tag": "IA no trabalho",
+      "icone": "fa-robot",
+      "titulo": "Você usa IA no trabalho? Veja o que ela faz bem e *onde erra*",
+      "texto": "Para quem programa e para quem usa no dia a dia. Sem jargão, com exemplos reais."
+    },
+    {
+      "tag": "O básico",
+      "icone": "fa-brain",
+      "titulo": "A IA não conhece você: ela só lê *o que você escreve*",
+      "texto": "Uma LLM é como um assistente que completa textos com base no que recebeu. Ela não conhece a sua empresa nem o seu projeto. Quanto mais clara a sua explicação, melhor a resposta, seja para código, e-mail ou relatório."
+    },
+    {
+      "tag": "Contexto",
+      "icone": "fa-database",
+      "titulo": "Dar *contexto* separa uma boa resposta de uma genérica",
+      "texto": "No nosso projeto, entregamos a cada pergunta as regras e o histórico, para a IA não começar do zero. No seu dia a dia, abra o pedido com 3 coisas: quem você é, o objetivo e o formato que espera."
+    },
+    {
+      "tag": "Etapa 1 · Planejar",
+      "icone": "fa-clipboard-list",
+      "titulo": "Primeiro, ela transforma ideia solta em *pedido claro*",
+      "texto": "Ela organiza a ideia em tarefas com um \"pronto quando\", por exemplo: \"o cliente entra com a conta Google\". No trabalho comum, cole as anotações de uma reunião e peça uma lista de tarefas com responsável e prazo."
+    },
+    {
+      "tag": "Etapa 2 · Visual",
+      "icone": "fa-palette",
+      "titulo": "Depois, ela ajuda no visual, se você der *um padrão*",
+      "texto": "Sem regra, a IA inventa um estilo novo a cada tela. Montamos uma biblioteca com 50 peças visuais e um jeito de entregar só a peça pedida. Fora do código, mande logo, cores e um exemplo antes de pedir um slide."
+    },
+    {
+      "tag": "Etapa 3 · Decidir",
+      "icone": "fa-sitemap",
+      "titulo": "Na hora de decidir, ela compara e *você escolhe*",
+      "texto": "Pedimos prós e contras e registramos o motivo. Assim optamos por uma ferramenta de publicação mais simples e separamos 5 ambientes de teste. Serve também para comparar fornecedor, ferramenta ou orçamento."
+    },
+    {
+      "tag": "Etapa 4 · Executar",
+      "icone": "fa-code",
+      "titulo": "Na execução, ela faz o trabalho pesado, mas *o rumo é seu*",
+      "texto": "Ela escreveu o login com Google e a conversão das fotos para um formato mais leve. A segunda decisão veio de uma limitação do servidor que só nós conhecíamos. A IA executa, quem conhece a situação decide."
+    },
+    {
+      "tag": "Etapa 5 · Revisar",
+      "icone": "fa-vial",
+      "titulo": "Antes de publicar, ela confere o trabalho e *você confere ela*",
+      "texto": "Criamos testes a partir do que o cliente pediu, e a IA revisa as mudanças e as separa em pacotes pequenos. Publicar é sempre um passo manual, com plano de volta. Peça também para ela revisar o seu texto antes de enviar."
+    },
+    {
+      "tag": "Atenção",
+      "icone": "fa-shield-halved",
+      "titulo": "A IA erra com confiança, então *confira sempre*",
+      "texto": "Ela pode inventar um dado que soa certo. Nossas regras: nunca pular a verificação e nada que apague dados sem a confirmação de uma pessoa. Confira números, nomes e fontes antes de usar qualquer resposta."
+    },
+    {
+      "tipo": "cta",
+      "tema": "escuro",
+      "icone": "fa-paper-plane",
+      "titulo": "A IA acelera o trabalho, mas *quem decide é você*",
+      "texto": "Quer usar IA com segurança na sua empresa ou projeto? Fale com a Codificadores de Negócios e siga para mais dicas."
+    }
+  ]
+}

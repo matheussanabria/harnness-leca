@@ -1,0 +1,139 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: ported verbatim from the Carrossel MVP templates (parity) */
+/* biome-ignore-all lint/style/noDescendingSpecificity: ported verbatim from the Carrossel MVP templates (parity) */
+/* biome-ignore-all lint/a11y/useGenericFontNames: slide fonts are local files embedded in the PNG, no fallback wanted */
+/* Slide icon, chips and the four block layouts (ported from the Carrossel MVP). */
+/* ---------- ícone, etiquetas e blocos ---------- */
+.s-arrasta i,
+.s-base i.fa-bookmark {
+  margin-left: 8px;
+}
+.s-icone {
+  width: 124px;
+  height: 124px;
+  border-radius: 30px;
+  display: grid;
+  place-items: center;
+  font-size: 58px;
+  color: var(--ac, var(--hl));
+  background: color-mix(in srgb, var(--ac, var(--hl)) 15%, transparent);
+  margin-bottom: 44px;
+}
+.tipo-cta .s-icone {
+  margin-left: auto;
+  margin-right: auto;
+}
+.s-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 40px;
+}
+.s-chips span {
+  font: 600 28px var(--fm, var(--fb));
+  padding: 10px 26px;
+  border-radius: 40px;
+  border: 2px solid var(--ac, var(--hl));
+  color: var(--fg);
+}
+.s-blocos {
+  margin: 0 0 40px;
+}
+.b-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--ac, var(--hl));
+}
+.b-tit {
+  font: 700 36px / 1.25 var(--fb);
+  color: var(--fg);
+}
+.b-txt {
+  font: 400 27px / 1.45 var(--fb);
+  color: var(--fg2);
+  margin-top: 8px;
+}
+.b-txt:empty {
+  display: none;
+}
+.lay-lista .b-item,
+.lay-riscados .b-item {
+  display: flex;
+  gap: 26px;
+  align-items: center;
+  margin: 0 0 26px;
+}
+.lay-lista .b-ic {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ac, var(--hl)) 15%, transparent);
+  font: 700 28px var(--fm, var(--fb));
+}
+.lay-riscados .b-ic {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hl) 18%, transparent);
+  color: var(--hl);
+  font-size: 28px;
+}
+.lay-riscados .b-tit {
+  text-decoration: line-through;
+  text-decoration-color: var(--hl);
+  text-decoration-thickness: 4px;
+  color: var(--fg2);
+}
+.lay-colunas {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 28px;
+}
+.lay-colunas .b-item {
+  border-radius: 30px;
+  padding: 40px 36px;
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+  border: 2px solid color-mix(in srgb, var(--fg) 10%, transparent);
+}
+.lay-colunas .b-ic {
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+  font-size: 42px;
+  margin-bottom: 26px;
+  background: color-mix(in srgb, var(--ac, var(--hl)) 16%, transparent);
+}
+.lay-colunas .b-tit {
+  font-size: 38px;
+}
+.lay-linha {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 18px;
+  position: relative;
+}
+.lay-linha:before {
+  content: "";
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  top: 36px;
+  height: 4px;
+  background: color-mix(in srgb, var(--ac, var(--hl)) 45%, transparent);
+}
+.lay-linha .b-item {
+  position: relative;
+}
+.lay-linha .b-ic {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--ac, var(--hl));
+  color: var(--bgsol, #fff);
+  font: 700 30px var(--fm, var(--fb));
+  margin-bottom: 24px;
+}
+.lay-linha .b-tit {
+  font-size: 30px;
+  line-height: 1.25;
+}

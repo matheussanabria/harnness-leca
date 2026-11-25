@@ -5,12 +5,12 @@ feature: canvas-store
 summary: Per-project Canvas boards and assets: validation, atomic files, rev conflicts, migrations, index cache, REST routes.
 paths: [ui/server/services/canvas/*.js, ui/server/controllers/canvas.controller.js, ui/server/routes/canvas.routes.js, tests/canvas-*.test.js, ui/server/controllers/canvas-assets.controller.js, tests/helpers/canvas-http-fake.js]
 keywords: [canvas, board, mindmap, diagram, flow, kinds, ep-21, store, rev, migration, trash, index, adr-011, assets, sha256, upload, magic-bytes]
-updated: 2026-11-07
+updated: 2026-11-24
 ---
 # Canvas Store and Assets (stories 19.01 and 19.02, formerly 16.01 and 16.02)
 
 Boards live in `projects/<slug>/canvas/<uuid>.json` with a rebuildable `index.json`; deletes move the file to `.trash/`.
-Kinds (EP-21.02, ADR-014): `board`, `mindmap`, `diagram` (`mermaid@1`) and `flow` (`flow@1`). The list endpoint returns every kind; each client filters by its own kind. Kinds with a schema get a shallow shape check (`INVALID_SCHEMA`); a blank `{}` is accepted only on create.
+Kinds (EP-21.02, ADR-014): `board`, `mindmap`, `diagram` (`mermaid@1`), `flow` (`flow@1`) and `carousel` (`carousel@1`, EP-26.01: `meta` object, 1 to 30 slide objects). The list endpoint returns every kind; each client filters by its own kind. Kinds with a schema get a shallow shape check (`INVALID_SCHEMA`); a blank `{}` is accepted only on create.
 The server treats `data` as opaque JSON (4 MB cap). API: `GET/POST /api/canvas/boards`, `GET/PUT/DELETE /api/canvas/boards/:id`.
 Assets (16.02): `POST /api/canvas/boards/:id/assets` and `GET /api/canvas/boards/:id/assets/<sha256>.<ext>`, stored content-addressed in `canvas/<boardId>/assets/`; the type is decided by the bytes.
 

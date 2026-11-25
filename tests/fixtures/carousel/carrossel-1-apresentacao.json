@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "handle": "codificadoresdenegocios",
+    "marca": "Codificadores de Negócios",
+    "data": "Novembro 2026",
+    "formato": "3:4",
+    "alternar": true,
+    "rodape": true,
+    "titulo": "Carrossel 1 Apresentacao",
+    "template": "brand",
+    "destaque": "#ff9a5a",
+    "destaqueClaro": "#b93d0b",
+    "legenda": "Nasceu a Codificadores de Negócios. Eu sou o Matheus e vou mostrar, na prática, como transformar necessidade de negócio em software. Salve este post e acompanhe."
+  },
+  "slides": [
+    {
+      "tipo": "capa",
+      "icone": "fa-code",
+      "titulo": "*Codificadores de Negócios*: código que resolve problema de negócio",
+      "texto": "Deslize e conheça quem está por trás e como eu trabalho."
+    },
+    {
+      "icone": "fa-user",
+      "titulo": "Eu sou o *Matheus* e programo há 4 anos",
+      "texto": "Programo para o seu negócio dar certo, não para o código ficar bonito. Cada tela e cada regra que eu entrego nasce de uma necessidade real do cliente.",
+      "chips": [
+        "Java",
+        "Spring Boot",
+        "React"
+      ]
+    },
+    {
+      "icone": "fa-triangle-exclamation",
+      "titulo": "O problema é tecnologia sem foco no *resultado* do negócio",
+      "layout": "riscados",
+      "blocos": [
+        "Site que não converte",
+        "Sistema que ninguém usa",
+        "Planilha que virou gargalo"
+      ],
+      "texto": "Em 4 anos eu vi o mesmo padrão: o código existe, mas o negócio não ganha nada com ele."
+    },
+    {
+      "icone": "fa-layer-group",
+      "titulo": "Hoje eu atuo em *2 frentes* para o negócio crescer",
+      "layout": "colunas",
+      "blocos": [
+        {
+          "icone": "fa-gears",
+          "titulo": "Sistemas sob medida",
+          "texto": "No formato que o seu processo precisa."
+        },
+        {
+          "icone": "fa-regular fa-window-maximize",
+          "titulo": "Landing pages",
+          "texto": "Feitas para converter visita em contato."
+        }
+      ],
+      "texto": "Cada frente nasce de um objetivo claro, com resultado que dá para medir."
+    },
+    {
+      "icone": "fa-list-check",
+      "titulo": "Trabalho em *4 passos* simples e mensuráveis",
+      "layout": "linha",
+      "blocos": [
+        "Entender o negócio",
+        "Entregar em partes pequenas",
+        "Medir o resultado",
+        "Evoluir com base nos dados"
+      ],
+      "texto": "Você vê valor a cada entrega, sem esperar meses por um sistema fechado."
+    },
+    {
+      "icone": "fa-car",
+      "titulo": "Na prática, entreguei um *sistema de estoque* de veículos",
+      "texto": "Login com Google validado na API, fotos otimizadas direto no navegador e publicação em servidor próprio. Um sistema real, em uso, construído em partes pequenas e evoluído a cada entrega."
+    },
+    {
+      "tipo": "cta",
+      "tema": "escuro",
+      "icone": "fa-paper-plane",
+      "titulo": "Vamos conversar sobre o *seu negócio*?",
+      "texto": "Siga a Codificadores de Negócios e acompanhe o conteúdo. Salve este post para lembrar depois."
+    }
+  ]
+}

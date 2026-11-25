@@ -9,7 +9,7 @@ const modelUrl = pathToFileURL(path.join(__dirname, "..", "ui", "web", "src", "f
 
 test("each clean address maps to its Canvas view, with or without a trailing slash", async () => {
   const { routeFromLocation, VIEW_SCREENS } = await import(routerUrl);
-  const cases = { "/quadro-livre": "canvas-board", "/mapa-mental": "canvas-mindmap", "/diagramas/": "canvas-diagram" };
+  const cases = { "/quadro-livre": "canvas-board", "/mapa-mental": "canvas-mindmap", "/diagramas/": "canvas-diagram", "/carrosseis": "canvas-carousel" };
   for (const [pathname, screen] of Object.entries(cases)) {
     assert.deepEqual(routeFromLocation({ pathname, hash: "", search: "?p=_pessoal" }), { screen, params: [] }, pathname);
     assert.ok(VIEW_SCREENS.includes(screen), screen);
@@ -23,9 +23,9 @@ test("a hash route still wins over the address, and other addresses are untouche
   assert.equal(routeFromLocation({ pathname: "/consumo", hash: "", search: "" }), null);
 });
 
-test("the static server serves the SPA shell for the three clean addresses", () => {
+test("the static server serves the SPA shell for the four clean addresses", () => {
   const src = require("node:fs").readFileSync(path.join(__dirname, "..", "ui", "server", "controllers", "static.controller.js"), "utf8");
-  assert.match(src, /CANVAS_PAGES = \["\/quadro-livre", "\/mapa-mental", "\/diagramas"\]/);
+  assert.match(src, /CANVAS_PAGES = \["\/quadro-livre", "\/mapa-mental", "\/diagramas", "\/carrosseis"\]/);
   assert.match(src, /CANVAS_PAGES\.includes\(p\)\) \? "index\.html"/);
 });
 

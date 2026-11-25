@@ -1,9 +1,11 @@
 // @ts-check
 // Connects the Studio chat to the canvas islands (EP-19.07 to 19.09), like prototype-chat-bridge does for the Atelier.
-// Two kinds: "mindmap" (answers carry <mindmap> bullet outlines) and "board" (answers carry <board> Mermaid diagrams).
+// Three kinds: "mindmap" (<mindmap> bullet outlines), "board" (<board> Mermaid diagrams) and "carousel"
+// (<carrossel> JSON roteiro, EP-26.01; its rules and parser live in canvas-chat-carousel.js).
 // The island publishes its state with `harness:canvas-state`; this bridge adds it to the prompt and hands the
 // <mindmap> blocks of the answer back to the island with `harness:canvas-apply` (legacy and islands never share modules).
 import { showToast } from "../shared/dom.js";
+import { CAROUSEL_REMINDER, CAROUSEL_RULES, extractCarouselBlocks } from "./canvas-chat-carousel.js";
 
 export const CANVAS_STATE_EVENT = "harness:canvas-state";
 export const CANVAS_APPLY_EVENT = "harness:canvas-apply";
@@ -51,6 +53,18 @@ ${INLINE_ONLY}`;
 const MAP_REMINDER = `Lembrete do canvas de Mapas Mentais: para criar ou alterar o mapa, responda com um bloco <mindmap parent="selected|root" mode="new"> contendo uma lista com "-" (2 espaços por nível); para só conversar, responda sem o bloco. ${INLINE_ONLY}`;
 const BOARD_REMINDER = `Lembrete do canvas de Quadros: para criar ou alterar o desenho, responda com um bloco <board mode="append|replace"> com Mermaid (flowchart, sequenceDiagram ou classDiagram), sem cercas de código; para só conversar, responda sem o bloco. ${INLINE_ONLY}`;
 
+/** Prompt texts per kind: rules, reminder and how the current document is named. @param {string} kind */
+function promptTexts(kind) {
+  if (kind === "carousel") {
+    return {
+      rules: `${CAROUSEL_RULES}\n${INLINE_ONLY}`, reminder: `${CAROUSEL_REMINDER} ${INLINE_ONLY}`,
+      current: "Carrossel atual", changed: "O carrossel mudou", selected: "slide aberto",
+    };
+  }
+  if (kind === "board") return { rules: BOARD_RULES, reminder: BOARD_REMINDER, current: "Quadro atual", changed: "O quadro mudou", selected: "nó selecionado" };
+  return { rules: RULES, reminder: MAP_REMINDER, current: "Mapa atual", changed: "O mapa mudou", selected: "nó selecionado" };
+}
+
 /** @param {Event} event */
 function onState(event) {
   const detail = /** @type {CustomEvent} */ (event).detail;
@@ -96,15 +110,14 @@ export function wrapCanvasPrompt(text, opts = {}) {
   const fresh = !opts.resumed || !sent || sent.boardId !== latest.boardId;
   const changed = fresh || !sent || sent.hash !== hash;
   sent = { boardId: latest.boardId, hash };
-  const board = context.kind === "board";
-  const reminder = board ? BOARD_REMINDER : MAP_REMINDER;
+  const t = promptTexts(context.kind);
   // The rules go once per session, but a model that ignored them (or an engine that buries them under a long project
   // context) needs the format again: every resumed message carries a one-line reminder, with the request last.
-  if (!changed) return `${reminder}\n\nPedido do usuário:\n${text}`;
-  const selected = latest.selectedText ? ` (nó selecionado: "${latest.selectedText}")` : "";
-  const map = `${board ? "Quadro atual" : "Mapa atual"} "${latest.title}"${selected}:\n${latest.outline}`;
-  if (fresh) return `${board ? BOARD_RULES : RULES}\n\n${map}\n\nPedido do usuário:\n${text}`;
-  return `${board ? "O quadro mudou" : "O mapa mudou"} desde a última mensagem.\n${map}\n\n${reminder}\n\nPedido do usuário:\n${text}`;
+  if (!changed) return `${t.reminder}\n\nPedido do usuário:\n${text}`;
+  const selected = latest.selectedText ? ` (${t.selected}: "${latest.selectedText}")` : "";
+  const map = `${t.current} "${latest.title}"${selected}:\n${latest.outline}`;
+  if (fresh) return `${t.rules}\n\n${map}\n\nPedido do usuário:\n${text}`;
+  return `${t.changed} desde a última mensagem.\n${map}\n\n${t.reminder}\n\nPedido do usuário:\n${text}`;
 }
 
 /** @param {string} raw */
@@ -161,6 +174,7 @@ export function dropSupersededBlocks(blocks, replacing) {
 /** Hands the blocks of an answer to the open canvas. @param {string} fullText */
 export function applyCanvasReply(fullText) {
   if (!context || !latest) return;
+  if (context.kind === "carousel") return applyCarouselReply(fullText);
   const board = context.kind === "board";
   if (!new RegExp(board ? "<\\s*board" : "<\\s*mindmap", "i").test(fullText || "")) return;
   const blocks = board
@@ -170,4 +184,13 @@ export function applyCanvasReply(fullText) {
   window.dispatchEvent(new CustomEvent(CANVAS_APPLY_EVENT, { detail: { boardId: latest.boardId, kind: context.kind, blocks } }));
   const what = board ? "Quadro" : "Mapa mental";
   showToast(blocks.length === 1 ? `${what} atualizado pelo chat` : `${what} atualizado pelo chat (${blocks.length} blocos)`);
+}
+
+/** Carousel answers: the island applies the last valid block; a "replace" block supersedes earlier ones. @param {string} fullText */
+function applyCarouselReply(fullText) {
+  if (!latest || !/<\s*carrossel/i.test(fullText || "")) return;
+  const blocks = dropSupersededBlocks(extractCarouselBlocks(fullText), "replace");
+  if (!blocks.length) return;
+  window.dispatchEvent(new CustomEvent(CANVAS_APPLY_EVENT, { detail: { boardId: latest.boardId, kind: "carousel", blocks } }));
+  showToast("Carrossel recebido do chat");
 }
