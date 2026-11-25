@@ -1,0 +1,114 @@
+skill:
+  contract: 2
+  id: "minimal-change"
+  name: "Minimal Change"
+  version: "1.0.0"
+  status: "active"
+  maintainer: "ST12 Team"
+  last_updated: "2026-11-25"
+
+  why:
+    purpose: >
+      Keep code changes as small as possible while fully solving the task, by checking reuse
+      before writing and recording knowingly taken shortcuts.
+    problem:
+      - over-engineered solutions and unnecessary new files or dependencies
+      - reimplementing something already in the codebase, standard library or installed dependency
+      - silent shortcuts that nobody tracks later
+    value:
+      - less code to review and maintain
+      - shortcuts visible and collectable
+
+  what:
+    capabilities:
+      - apply a fixed decision order before writing code
+      - list every place a change must reach before editing
+      - mark shortcuts with a searchable comment
+    responsibilities:
+      - never cut validation, error handling, security, accessibility or requested scope
+      - add one small test for new non-trivial logic
+      - end each coding reply with what was skipped and the remaining risk
+
+  io:
+    inputs:
+      - "coding task (implement, fix, refactor, choose a dependency) - required"
+      - "level lite | full | ultra - optional, default full"
+    outputs:
+      - "smallest working change"
+      - "shortcut comments in code"
+      - "closing note with skipped items and risk"
+
+  when:
+    triggers:
+      - minimal change
+      - simplest solution
+      - yagni
+      - be lazy
+      - stop over-engineering
+    conditions:
+      - the task changes or adds code
+    avoid_when:
+      - reviewing a finished diff -> code-review-checklist
+      - tracking and prioritizing shortcuts -> technical-debt
+      - restructuring existing code without behavior change -> refactoring
+
+  who:
+    audience:
+      level: "intermediate"
+    consumers:
+      - software-developer
+      - software-engineer
+    dependencies:
+      skills:
+        - technical-debt
+        - code-review-checklist
+      tools:
+        - filesystem
+        - terminal
+
+  where:
+    domain:
+      - engineering
+      - quality
+    technologies:
+      - any
+    environments:
+      - development
+
+  how:
+    strategy: >
+      Fixed decision order (exist, reuse, standard library, installed dependency, one line, minimum code)
+      with a never-cut list and a closing note.
+    workflow:
+      - "1. Read the task and the code it touches"
+      - "2. List every place the change must reach"
+      - "3. Walk the decision order and stop at the first yes"
+      - "4. Write the minimum, with one test for new non-trivial logic"
+      - "5. Comment shortcuts and close with skipped items and risk"
+    rules:
+      - "Repo rules (file size, no emojis, map, delivery route) override this skill"
+      - "Never add a dependency when the standard library or an installed one covers it"
+
+  how_much:
+    scope:
+      default: "focused"
+    complexity:
+      preferred: "low"
+    constraints:
+      prefer_minimal_change: true
+
+  quality:
+    success_criteria:
+      - "Change touches no more files than the list from step 2 requires"
+      - "No new dependency where an existing option covered the need"
+    definition_of_done:
+      - "Closing note present; shortcuts commented"
+    validation:
+      - manual-diff-review
+    test_cases: "validation/test-cases.md"
+    failure:
+      if_uncertain:
+        - ask_for_missing_context
+      if_out_of_scope:
+        - explain_limitation
+        - suggest_correct_skill
