@@ -107,7 +107,7 @@ async function exportForReview(page, out) {
     fs.copyFileSync(await d.path(), path.join(out, name));
   };
   await save(2, "harness-c1-slide-03.png");
-  await page.click('button[title="Marca e slide"]');
+  // The side dock is open by default (EP-26.15).
   await page.locator('[data-slide-index="2"] [data-campo="titulo"]').click();
   await page.screenshot({ path: path.join(out, "harness-editor.png") });
   await page.click('button[aria-label="Importar roteiro (JSON ou texto)"]');

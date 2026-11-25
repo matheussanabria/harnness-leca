@@ -11,9 +11,9 @@ updated: 2026-11-25
 | Start (start) | done | | `_status.md` | pedido do usuário após ver o inspetor da 26.14 |
 | Story (story) | done | | `../../harness-evolution/02-epics/EP-26-carrosseis/26.15-dock-lateral-do-editor.md` | |
 | BDD (bdd) | done | | `02-bdd.feature` | |
-| Prototype (prototype) | open | aguardando aprovação do usuário | `03-prototype.md` | 7 telas no Ateliê, fora do git |
-| Modeling (modeling) | open | depende do aceite | | |
-| Development (dev) | open | depende do aceite | | |
-| Tests (tests) | open | depende do aceite | | |
-| Review (review) | open | | | |
+| Prototype (prototype) | done | | `03-prototype.md` | aprovado pelo usuário em 2026-11-25 |
+| Modeling (modeling) | done | | `../../mapa/frontend/canvas/canvas-carousel-dock.md` | estado da dock puro, em `shared/dock` |
+| Development (dev) | done | | `ui/web/src/shared/dock/` | dock substitui Editar, Camadas e Revisão |
+| Tests (tests) | done | | `tests/carousel-dock.test.js` | CP-01 a CP-05 automatizados (unidade e navegador real); CP-06 manual |
+| Review (review) | open | | | aguardando o usuário |
 | Commit and PR (commit-pr) | open | | | |

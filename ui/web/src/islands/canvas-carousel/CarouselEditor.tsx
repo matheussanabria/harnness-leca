@@ -1,4 +1,4 @@
-// Carousel editor shell: loads the board, wires the bar, the slide track, the format bar, the side panel, the
+// Carousel editor shell: loads the board, wires the bar, the slide track, the format bar, the side dock, the
 // dialogs, the chat bridge and the exports. Every change goes through the pure commands and `doc.apply`.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CarouselApi } from "../../features/carousel/api.ts";
@@ -6,19 +6,16 @@ import * as cmd from "../../features/carousel/commands.ts";
 import { loadSlideFonts } from "../../features/carousel/exportPng.ts";
 import { esc, htmlToText, sanitizeHtml } from "../../features/carousel/sanitize.ts";
 import type { CarouselData } from "../../features/carousel/types.ts";
-import { BrandsSection } from "./BrandsSection.tsx";
+import { CarouselDock } from "./CarouselDock.tsx";
 import { type EditorDialog, EditorDialogs } from "./EditorDialogs.tsx";
 import { type FormatAction, FormatBar } from "./FormatBar.tsx";
-import { ProfileSection } from "./ProfileSection.tsx";
-import { ReviewPanel } from "./ReviewPanel.tsx";
 import { ConflictBanner } from "./SaveStatus.tsx";
-import { SidePanel } from "./SidePanel.tsx";
-import { SlideInspector } from "./SlideInspector.tsx";
 import { type FieldTarget, SlideTrack } from "./SlideTrack.tsx";
 import { Toolbar, type ToolbarActions } from "./Toolbar.tsx";
 import { useBusinessProfile } from "./useBusinessProfile.ts";
 import { useCarouselChat } from "./useCarouselChat.ts";
 import { useCarouselDoc } from "./useCarouselDoc.ts";
+import { useDockState } from "./useDockState.ts";
 import { useEditorKeys } from "./useEditorKeys.ts";
 import { shrinkImage, useExport } from "./useExport.ts";
 import { useReview } from "./useReview.ts";
@@ -27,7 +24,7 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
   const doc = useCarouselDoc(api, id);
   const business = useBusinessProfile(api);
   const [field, setField] = useState<FieldTarget | null>(null);
-  const [side, setSide] = useState<"edit" | "review" | "layers" | null>(null); // one right-column panel at a time
+  const dock = useDockState();
   const [dialog, setDialog] = useState<EditorDialog>(null);
   const root = useRef<HTMLDivElement>(null);
   const [feed, setFeed] = useState<string[] | null>(null);
@@ -127,13 +124,12 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
     duplicate: () => withIndex(cmd.duplicateSlide(data, index)),
     move: (d) => withIndex(cmd.moveSlide(data, index, d)),
     remove: () => withIndex(cmd.removeSlide(data, index)),
-    togglePanel: () => setSide((v) => (v === "edit" ? null : "edit")),
-    toggleLayers: () => setSide((v) => (v === "layers" ? null : "layers")),
+    togglePanel: dock.toggleCollapsed,
     openImport: () => setDialog("import"),
     openBriefing: () => setDialog("briefing"),
     openCovers: () => setDialog("capas"),
     openResults: () => setDialog("resultados"),
-    toggleReview: () => setSide((v) => (v === "review" ? null : "review")),
+    toggleReview: () => dock.reveal("revisao"),
     setTemplate: (t) => repaint(cmd.setTemplate(data, t)),
     setDestination: (dest) => repaint(cmd.setDestination(data, dest)),
     setQuality,
@@ -160,8 +156,7 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
         canRedo={doc.canRedo}
         quality={quality}
         busy={exporter.busy}
-        panelOpen={side === "edit"}
-        layersOpen={side === "layers"}
+        panelOpen={!dock.state.collapsed}
         saveState={doc.saveState}
         saveError={doc.saveError}
         reviewCount={review.findings.length}
@@ -190,34 +185,23 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
           onFieldFocus={setField}
           issues={review.counts}
         />
-        {side === "layers" ? (
-          <SlideInspector data={data} index={index} repaint={repaint} onClose={() => setSide(null)} />
-        ) : null}
-        {side === "review" ? (
-          <ReviewPanel
+        {slide ? (
+          <CarouselDock
+            dock={dock}
+            data={data}
+            index={index}
+            slide={slide}
+            repaint={repaint}
+            business={business}
             findings={review.findings}
-            onClose={() => setSide(null)}
-            onSelect={doc.setIndex}
+            onSelectSlide={doc.setIndex}
             onAskChat={() => {
               review.askChat();
               setNotice("Pedido de revisão colocado no chat. Confira e envie.");
             }}
-          />
-        ) : null}
-        {side === "edit" && slide ? (
-          <SidePanel
-            meta={data.meta}
-            slide={slide}
-            onMeta={(patch) => repaint(cmd.setMeta(data, patch), { coalesce: `meta:${Object.keys(patch).join()}` })}
-            onSlide={(patch) =>
-              repaint(cmd.updateSlide(data, index, patch), { coalesce: `slide:${index}:${Object.keys(patch).join()}` })
-            }
+            onNotice={setNotice}
             onImage={(f) => void onImage(f)}
-            onClose={() => setSide(null)}
-          >
-            <ProfileSection state={business} onNotice={setNotice} data={data} repaint={repaint} />
-            <BrandsSection state={business} data={data} repaint={repaint} onNotice={setNotice} />
-          </SidePanel>
+          />
         ) : null}
       </div>
       {field ? <FormatBar target={field} onAction={onFormat} /> : null}

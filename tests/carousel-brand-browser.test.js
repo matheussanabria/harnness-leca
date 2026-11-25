@@ -70,7 +70,7 @@ test("CP-08: the saved profile brands the carousel in a real browser", { timeout
   await page.waitForSelector('[data-view="canvas-carousel"]', { timeout: 60000 });
   await page.click("[data-canvas-create]");
   await page.waitForSelector(".carousel-editor", { timeout: 60000 });
-  await page.click('button[title="Marca e slide"]');
+  await page.click('.dock-sec__head:has-text("Marca e perfil")');
   await page.waitForSelector('legend:has-text("Perfil do negócio")', { timeout: 60000 });
   assert.equal(await page.inputValue('label:has-text("Nome do negócio") input'), "Loja Teste");
   await page.click('button:has-text("Aplicar marca")');

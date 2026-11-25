@@ -1,0 +1,213 @@
+/* Side dock (EP-26.15). Same look as the Atelier prototype (hl.side-dock, hl.dock-section); colours come from the shell. */
+.dock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-width: 280px;
+  max-width: 560px;
+  width: var(--dock-w, 340px);
+  height: 100%;
+  background: var(--panel2);
+  color: var(--text);
+  border-left: 1px solid var(--line);
+}
+.dock--rail {
+  width: 48px;
+  min-width: 48px;
+}
+.dock__resizer {
+  position: absolute;
+  left: -5px;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  cursor: col-resize;
+  z-index: 3;
+  touch-action: none;
+}
+.dock__resizer::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: transparent;
+  transition: background 0.12s;
+}
+.dock__resizer:hover::after,
+.dock__resizer:focus-visible::after,
+.dock__resizer.is-active::after {
+  background: var(--hl, #d97757);
+}
+.dock__width {
+  position: absolute;
+  left: -74px;
+  top: 14px;
+  z-index: 4;
+  padding: 2px 8px;
+  border: 1px solid var(--hl, #d97757);
+  border-radius: 6px;
+  background: var(--panel);
+  font:
+    11px ui-monospace,
+    Consolas,
+    monospace;
+}
+.dock__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px 9px 14px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.dock__head b {
+  flex: 1;
+  font-size: 13px;
+}
+.dock__ibtn,
+.dock-rail__btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted, inherit);
+  font-size: 15px;
+  cursor: pointer;
+}
+.dock__ibtn:hover,
+.dock-rail__btn:hover {
+  background: var(--panel);
+  color: var(--text);
+}
+.dock__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.dock-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+}
+.dock-rail__sep {
+  width: 24px;
+  height: 1px;
+  background: var(--line);
+  margin: 4px 0;
+}
+.dock-rail__btn {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+}
+.dock-rail__n {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #e5b45a;
+  color: #1f1e1d;
+  font: 700 10px / 15px system-ui;
+}
+.dock-sec {
+  border-bottom: 1px solid var(--line);
+}
+.dock-sec__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  background: var(--panel2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.dock-sec__head:hover {
+  background: var(--panel);
+}
+.dock-sec__chev {
+  font-size: 11px;
+  color: var(--muted, inherit);
+  transition: transform 0.15s;
+}
+.dock-sec:not(.is-open) .dock-sec__chev {
+  transform: rotate(-90deg);
+}
+.dock-sec__ico {
+  color: var(--hl, #d97757);
+}
+.dock-sec__title {
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.dock-sec__n {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--muted, inherit);
+  font: 600 11px / 20px system-ui;
+  text-align: center;
+}
+.dock-sec__n.is-warn {
+  background: rgba(229, 180, 90, 0.18);
+  color: #e5b45a;
+}
+.dock-sec__body {
+  padding: 4px 12px 14px;
+}
+.dock-sub {
+  margin: 12px 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted, inherit);
+}
+
+/* Below 900 px the dock becomes a bottom sheet and the handle goes away. */
+@media (max-width: 900px) {
+  .dock,
+  .dock--rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    max-height: 55%;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 14px 14px 0 0;
+    z-index: 20;
+  }
+  .dock--rail {
+    max-height: none;
+  }
+  .dock-rail {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .dock-rail__sep,
+  .dock__resizer,
+  .dock__width {
+    display: none;
+  }
+}

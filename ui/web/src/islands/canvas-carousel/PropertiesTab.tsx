@@ -1,5 +1,5 @@
-// "Propriedades" tab of the carousel side panel (EP-26.14): edits the properties of the layer selected in the
-// Camadas tab (alignment and size, icon, layout, chips, element text) and sends everything through repaint.
+// Properties of the selected layer (EP-26.14, in the "Slide" section of the dock since EP-26.15): edits the layer picked in the
+// layer list (alignment and size, icon, layout, chips, element text) and sends everything through repaint.
 import type { ChangeEvent, ReactNode } from "react";
 import { align, resize, updateSlide } from "../../features/carousel/commands.ts";
 import { ELEMENT_INFO, isLocked, removeElement, updateElement } from "../../features/carousel/layers.ts";
@@ -12,7 +12,7 @@ interface Props {
   /** "" | a part name | "el:<elementId>" */
   selected: string;
   repaint: (next: CarouselData) => void;
-  onOpenCarouselTab: () => void;
+  onOpenElements: () => void;
 }
 
 const PART_NAMES: Record<string, string> = Object.fromEntries(
@@ -63,10 +63,10 @@ function Btn({ icon, label, text, pressed, onClick }: BtnProps) {
   );
 }
 
-export function PropertiesTab({ data, index, selected, repaint, onOpenCarouselTab }: Props) {
+export function PropertiesTab({ data, index, selected, repaint, onOpenElements }: Props) {
   const slide = data.slides[index] as Slide | undefined;
   const hint = (text: string) => <p className="inspector-hint">{text}</p>;
-  if (!slide || !selected) return hint("Escolha uma camada na aba Camadas para editar as propriedades dela.");
+  if (!slide || !selected) return hint("Escolha uma camada na lista acima para editar as propriedades dela.");
   const elId = selected.startsWith("el:") ? selected.slice(3) : "";
   const element = elId ? slide.elementos?.find((e) => e.id === elId) : undefined;
   if (elId && !element) return hint("Elemento não encontrado.");
@@ -178,7 +178,7 @@ export function PropertiesTab({ data, index, selected, repaint, onOpenCarouselTa
         return (
           <>
             {hint("Posições e elementos fixos (marca, @, data, paginação, progresso) ficam na aba Carrossel.")}
-            <Btn icon="fa-sliders" text="Abrir aba Carrossel" onClick={onOpenCarouselTab} />
+            <Btn icon="fa-sliders" text="Abrir Elementos" onClick={onOpenElements} />
           </>
         );
     }
