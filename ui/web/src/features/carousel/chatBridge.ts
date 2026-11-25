@@ -1,5 +1,6 @@
 // Pure side of the carousel chat bridge. The island publishes its state as a compact roteiro (the same JSON format the
 // model must answer with) and applies `<carrossel>` blocks the legacy bridge extracted. No DOM here.
+import { briefingPrompt } from "./briefing.ts";
 import { normalize } from "./normalize.ts";
 import { htmlToText } from "./sanitize.ts";
 import type { CarouselData, Slide } from "./types.ts";
@@ -59,6 +60,12 @@ export function roteiroJson(data: CarouselData, budget = ROTEIRO_BUDGET): string
   return text.length > budget ? `${text.slice(0, budget)}…(cortado)` : text;
 }
 
+/** Profile summary and briefing go before the roteiro, so the bridge sends all of it and resends on any change. */
+function outlineWith(context: string[], roteiro: string): string {
+  const head = context.filter(Boolean).join("\n\n");
+  return head ? `${head}\n\nRoteiro atual (JSON):\n${roteiro}` : roteiro;
+}
+
 /** `profile` is the business-profile summary (profilePrompt); it goes before the roteiro so the bridge sends both. */
 export function carouselStatePayload(
   data: CarouselData,
@@ -74,12 +81,7 @@ export function carouselStatePayload(
     title,
     selectedId: slide?.id ?? "",
     selectedText: slide ? `slide ${index + 1}: ${htmlToText(slide.titulo).slice(0, 80)}` : "",
-    outline: profile
-      ? `${profile}
-
-Roteiro atual (JSON):
-${roteiroJson(data)}`
-      : roteiroJson(data),
+    outline: outlineWith([profile, briefingPrompt(data.meta.briefing)], roteiroJson(data)),
   };
 }
 

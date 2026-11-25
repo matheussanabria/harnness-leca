@@ -14,6 +14,7 @@ export interface ToolbarActions {
   remove(): void;
   togglePanel(): void;
   openImport(): void;
+  openBriefing(): void;
   setTemplate(id: string): void;
   setFormat(id: FormatId): void;
   setQuality(q: number): void;
@@ -88,6 +89,12 @@ export function Toolbar({
           label="Importar roteiro (JSON ou texto)"
           text="Importar roteiro"
           onClick={a.openImport}
+        />
+        <Btn
+          icon="fa-solid fa-compass"
+          label="Briefing: funil, ângulo e estrutura"
+          text="Briefing"
+          onClick={a.openBriefing}
         />
         <Btn icon="fa-solid fa-rotate-left" label="Desfazer (Ctrl+Z)" onClick={a.undo} disabled={!canUndo} />
         <Btn icon="fa-solid fa-rotate-right" label="Refazer (Ctrl+Shift+Z)" onClick={a.redo} disabled={!canRedo} />

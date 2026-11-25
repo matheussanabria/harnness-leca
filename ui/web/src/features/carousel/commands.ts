@@ -1,5 +1,7 @@
 // Pure, immutable edits of a carousel. Every editor action goes through one of these, so history and autosave see
 // a new document reference per step.
+
+import type { Briefing } from "./briefing.ts";
 import { blankSlide, MAX_SLIDES, uid } from "./normalize.ts";
 import { sanitizeHtml } from "./sanitize.ts";
 import { findTemplate } from "./templates.ts";
@@ -100,6 +102,12 @@ export function align(
 }
 
 /** Replaces the slides and keeps the brand (meta), as the chat `mode="slides"` asks. */
+/** Stores (or clears) the briefing; the chat prompt picks it up from meta. */
+export function setBriefing(data: CarouselData, briefing: Briefing | undefined): CarouselData {
+  const { briefing: _old, ...meta } = data.meta;
+  return { ...data, meta: briefing ? { ...meta, briefing } : meta };
+}
+
 export function replaceSlides(data: CarouselData, next: CarouselData): CarouselData {
   return { ...data, slides: next.slides };
 }

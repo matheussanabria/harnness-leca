@@ -1,6 +1,7 @@
 // Turns any roteiro (MVP JSON, chat answer, stored document, plain text with ---) into a valid CarouselData.
 // A stored document (schema "carousel@1") already holds HTML and is only sanitized; a roteiro is markdown-ish text.
 import { normalizePalette } from "./brand.ts";
+import { normalizeBriefing } from "./briefing.ts";
 import { roteiroToHtml, sanitizeHtml } from "./sanitize.ts";
 import { findTemplate, isFormat, TEMPLATES } from "./templates.ts";
 import type { Align, Block, BlockLayout, CarouselData, CarouselMeta, Slide, SlideTheme, SlideType } from "./types.ts";
@@ -78,6 +79,8 @@ function normalizeMeta(raw: Raw): CarouselMeta {
   if (HEX.test(str(raw.destaqueClaro))) meta.destaqueClaro = str(raw.destaqueClaro);
   const paleta = normalizePalette(raw.paleta);
   if (paleta) meta.paleta = paleta;
+  const briefing = normalizeBriefing(raw.briefing);
+  if (briefing) meta.briefing = briefing;
   return meta;
 }
 

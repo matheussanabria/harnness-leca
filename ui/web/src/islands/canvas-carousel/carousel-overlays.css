@@ -47,6 +47,9 @@
   border-radius: 0.9rem;
   background: var(--panel2);
   color: var(--text);
+  /* The briefing dialog is taller than short screens: it scrolls instead of cutting its last lines. */
+  max-height: 90vh;
+  overflow-y: auto;
 }
 .carousel-dialog::backdrop {
   background: rgba(20, 20, 20, 0.55);
@@ -194,4 +197,19 @@
   .carousel-track {
     padding-right: 20%;
   }
+}
+
+.carousel-briefing__field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.carousel-briefing__preview {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.carousel-briefing__preview ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
 }
