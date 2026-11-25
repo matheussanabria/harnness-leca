@@ -58,3 +58,54 @@
   left: calc(var(--pad) / 0.78);
   right: calc(30% / 0.78);
 }
+
+/* EP-26.14 extra elements: drawn inside the slide body, after the parts, always on the brand colours. */
+.s-el {
+  margin-top: 28px;
+  font-family: var(--fb);
+}
+.s-el-pagina,
+.s-el-arroba {
+  font-size: 30px;
+  color: var(--fg2);
+}
+.s-el-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 40px;
+  border-radius: 60px;
+  background: var(--hl);
+  color: #111;
+  font-size: 36px;
+  font-weight: 800;
+}
+.s-el-texto {
+  font-size: 38px;
+  line-height: 1.4;
+  color: var(--fg);
+}
+.s-el-codigo {
+  margin: 28px 0 0;
+  padding: 24px 30px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #e8e8e8;
+  font:
+    500 30px / 1.45 "JetBrains Mono",
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.s-el-loading {
+  height: 14px;
+  border-radius: 8px;
+  background: rgba(127, 127, 127, 0.3);
+  overflow: hidden;
+}
+.s-el-loading i {
+  display: block;
+  height: 100%;
+  background: var(--hl);
+  border-radius: 8px;
+}

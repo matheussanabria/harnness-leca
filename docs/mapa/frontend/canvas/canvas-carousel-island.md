@@ -30,7 +30,10 @@ Port of the Carrossel MVP into the Canvas. Boards of kind `carousel` (`data.sche
 | `ui/web/src/islands/canvas-carousel/ReviewPanel.tsx`, `useReview.ts` | Review panel grouped by slide with the chat request button; hook that runs the text checks and the delayed contrast pass and sends the chat prefill event. |
 | `ui/web/src/islands/canvas-carousel/CoverDialog.tsx` | Hook variations dialog: current cover, variants with angle, origin and length, angle choice, templates and chat request. |
 | `ui/web/src/islands/canvas-carousel/ResultsDialog.tsx`, `ResultsCompare.tsx` | Results dialog: this carousel's publications and form; comparison table by angle or structure across the project. |
-| `ui/web/src/islands/canvas-carousel/LayersSection.tsx`, `ElementsSection.tsx` | Side-panel sections: the slide's layers (show or hide, order, point out) and the slot layout of the fixed elements. |
+| `ui/web/src/islands/canvas-carousel/SlideInspector.tsx` | Atelier-style inspector opened by the toolbar Camadas button: tabs Camadas, Propriedades and Carrossel on the shared shell; turns tree callbacks into pure commands. |
+| `ui/web/src/islands/canvas-carousel/PropertiesTab.tsx` | Properties of the selected layer: alignment and size, icon, block layout, chips, and the content of an extra element. |
+| `ui/web/src/islands/canvas-carousel/ElementsSection.tsx` | Slot layout of the fixed elements (top and bottom), now inside the Carrossel tab. |
+| `ui/web/src/shared/inspector/*` | Generic inspector (types, InspectorShell, LayerTree with eye, lock, arrows, drag and remove, inspector.css): no editor knowledge, ready for the Atelier tree. |
 | `ui/web/src/islands/canvas-carousel/BrandsSection.tsx` | Side-panel list of the profile brands (main and variations) with apply and remove, and the form that saves a new brand. |
 | `ui/web/src/islands/canvas-carousel/useEditorKeys.ts` | Editor shortcuts (undo, redo, previous and next slide), split out of the editor shell. |
 | `ui/web/src/islands/canvas-carousel/carousel.css`, `slides.css` | Editor chrome on the shell variables; the MVP templates ported verbatim. `carousel-panels.css` holds the dialogs and panels of 26.03 to 26.10; `slides-chrome.css` the progress bar and segments. |
@@ -45,6 +48,7 @@ Port of the Carrossel MVP into the Canvas. Boards of kind `carousel` (`data.sche
 | `tests/carousel-covers.test.js`, `carousel-covers-browser.test.js` | EP-26.06 CP-01 to CP-06: stored variants, order and cap, swap with the cover, templates and chat request, capas block, real browser. |
 | `tests/carousel-results.test.js`, `carousel-results-browser.test.js` | EP-26.08 CP-01 to CP-06: stored publications, draft, weighted rates, comparison, loadAll, real browser. |
 | `tests/carousel-chrome.test.js`, `carousel-chrome-browser.test.js`, `fixtures/carousel/render-baseline.json` | EP-26.10 CP-01 to CP-05: byte parity with the MVP render, slots and progress, swipe texts, layers, real browser. |
+| `tests/carousel-layers.test.js`, `carousel-layers-browser.test.js` | EP-26.14 CP-01 to CP-07: groups, locks, drag, elements, normalization, starter and chat example, real browser. |
 | `tests/carousel-formats.test.js` | EP-26.11 CP-01 to CP-04: destinations and export sizes, stored destination, format classes, real thumbnail and reel export. |
 | `tests/carousel-brands.test.js` | EP-26.12 CP-01 to CP-03: marca.variacoes contract, brand options with contrast, real browser flow. |
 | `tests/fixtures/carousel/*.json` | The MVP example and the two Codificadores de Negocios roteiros. |

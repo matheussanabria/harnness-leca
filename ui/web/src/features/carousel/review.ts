@@ -29,7 +29,8 @@ const TOP_OF_FUNNEL = new Set(["atrair", "capturar"]);
 const text = (html: string): string => htmlToText(html).replace(/\s+/g, " ").trim();
 
 function slideTexts(s: Slide): string[] {
-  return [s.titulo, s.texto, s.tag, ...s.chips, ...s.blocos.flatMap((b) => [b.titulo, b.texto])].map(text);
+  const extras = (s.elementos ?? []).map((e) => e.conteudo.texto ?? ""); // CTA, text and @ elements (EP-26.14)
+  return [s.titulo, s.texto, s.tag, ...s.chips, ...s.blocos.flatMap((b) => [b.titulo, b.texto]), ...extras].map(text);
 }
 
 const numbersIn = (value: string): Set<string> =>

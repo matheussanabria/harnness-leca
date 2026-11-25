@@ -4,6 +4,7 @@ import { normalizePalette } from "./brand.ts";
 import { normalizeBriefing } from "./briefing.ts";
 import { normalizeChrome, normalizeHidden, normalizeOrder } from "./chrome.ts";
 import { normalizeCovers } from "./covers.ts";
+import { normalizeElements, normalizeLocked } from "./layers.ts";
 import { normalizePublications } from "./results.ts";
 import { roteiroToHtml, sanitizeHtml } from "./sanitize.ts";
 import { DESTINATIONS, findTemplate, isFormat, TEMPLATES } from "./templates.ts";
@@ -112,9 +113,13 @@ function normalizeSlide(raw: Raw, index: number, stored: boolean): Slide {
   const imagem = str(raw.imagem, 80);
   const ocultar = normalizeHidden(raw.ocultar);
   const ordem = normalizeOrder(raw.ordem);
+  const travadas = normalizeLocked(raw.travadas);
+  const elementos = normalizeElements(raw.elementos);
   return {
     ...(ocultar ? { ocultar } : {}),
     ...(ordem ? { ordem } : {}),
+    ...(travadas ? { travadas } : {}),
+    ...(elementos ? { elementos } : {}),
     id: /^[\w-]{1,40}$/.test(str(raw.id)) ? str(raw.id) : uid(),
     tipo,
     tema: pick(raw.tema, THEMES, "auto"),

@@ -1,0 +1,127 @@
+/* Shared inspector (EP-26.14): tabs, layer rows, drag state. Colours come from the shell variables. */
+.inspector-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+.inspector-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--muted, inherit);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.inspector-tab.is-active {
+  color: var(--text);
+  background: var(--panel);
+  border-color: var(--line);
+  font-weight: 600;
+}
+.inspector-group h4 {
+  margin: 10px 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted, inherit);
+}
+.inspector-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.inspector-node {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+.inspector-node.is-selected {
+  background: var(--panel);
+  border-color: var(--line);
+}
+.inspector-node.is-dragging {
+  opacity: 0.4;
+}
+.inspector-node[draggable="true"] {
+  cursor: grab;
+}
+.inspector-node__name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 4px 2px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inspector-node.is-hidden .inspector-node__name,
+.inspector-node.is-locked .inspector-node__name {
+  opacity: 0.55;
+}
+.inspector-node__icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.inspector-node__icon:hover:not(:disabled) {
+  background: var(--panel);
+}
+.inspector-node__icon:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.inspector-hint {
+  font-size: 12px;
+  color: var(--muted, inherit);
+  margin: 6px 0;
+}
+.inspector-field {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+.inspector-field textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+.inspector-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.inspector-elements {
+  display: grid;
+  gap: 4px;
+}
+.is-layer-flash {
+  outline: 6px solid var(--hl);
+  outline-offset: 8px;
+}

@@ -3,9 +3,11 @@
 // is escaped here. Classes match slides.css (`.slide.tpl-<id>.<claro|escuro>.tipo-<tipo>`).
 import { ensureContrast } from "./brand.ts";
 import { baseHtml, bodyOrder, isHidden, topHtml } from "./chrome.ts";
+import { elementHtml } from "./elements.ts";
+import { isLocked } from "./layers.ts";
 import { esc } from "./sanitize.ts";
 import { FORMATS, findTemplate } from "./templates.ts";
-import type { BodyPart, CarouselData, Slide } from "./types.ts";
+import type { BodyPart, CarouselData, Slide, SlidePart } from "./types.ts";
 
 export interface RenderOptions {
   /** Adds contenteditable and data-campo to the text fields. */
@@ -80,14 +82,16 @@ export function slideClass(data: CarouselData, i: number): string {
 /** Inner markup of slide `i` (the root element carries `slideClass` and the `--h` / `--hl` variables). */
 export function slideInnerHtml(data: CarouselData, i: number, options: RenderOptions = {}): string {
   const s = data.slides[i] as Slide;
-  const ce = options.editable ? 'contenteditable="true" spellcheck="false"' : "";
+  const editable = options.editable ? 'contenteditable="true" spellcheck="false"' : "";
+  // A locked layer is not editable on the slide (EP-26.14).
+  const ceOf = (part: SlidePart): string => (isLocked(s, part) ? "" : editable);
   const image = s.imagem && options.assetUrl ? options.assetUrl(s.imagem) : "";
   const top = topHtml(data, i);
   const icon = s.icone ? `<div class="s-icone"><i class="${iconHtmlClass(s.icone)}"></i></div>` : "";
   const titleSize = `calc(var(--ts)*${s.tamanho.titulo}${s.tipo === "capa" ? "*1.12" : ""})`;
-  const title = `<h2 class="s-titulo" data-campo="titulo" data-ph="Título" ${ce} style="text-align:${s.alinhamento.titulo};font-size:${titleSize}">${s.titulo}</h2>`;
+  const title = `<h2 class="s-titulo" data-campo="titulo" data-ph="Título" ${ceOf("titulo")} style="text-align:${s.alinhamento.titulo};font-size:${titleSize}">${s.titulo}</h2>`;
   const line = `<div class="s-linha" style="${alignMargin(s.alinhamento.titulo)}"></div>`;
-  const text = `<div class="s-texto" data-campo="texto" data-ph="Texto" ${ce} style="text-align:${s.alinhamento.texto};font-size:calc(var(--xs)*${s.tamanho.texto})">${s.texto}</div>`;
+  const text = `<div class="s-texto" data-campo="texto" data-ph="Texto" ${ceOf("texto")} style="text-align:${s.alinhamento.texto};font-size:calc(var(--xs)*${s.tamanho.texto})">${s.texto}</div>`;
   const chips = s.chips.length
     ? `<div class="s-chips">${s.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>`
     : "";
@@ -99,14 +103,15 @@ export function slideInnerHtml(data: CarouselData, i: number, options: RenderOpt
     icone: icon,
     titulo: title,
     linha: line,
-    blocos: blocksHtml(s, ce),
+    blocos: blocksHtml(s, ceOf("blocos")),
     texto: text,
     chips,
   };
   const body = bodyOrder(s)
     .map((p) => (isHidden(s, p) ? "" : parts[p]))
     .join("");
-  return `${img}${top}<div class="s-corpo">${body}</div>${base}`;
+  const extras = (s.elementos ?? []).map((el) => elementHtml(data, i, el)).join("");
+  return `${img}${top}<div class="s-corpo">${body}${extras}</div>${base}`;
 }
 
 const BRAND_VARS = ["--bg", "--fg", "--fg2", "--ft", "--fb"] as const;
