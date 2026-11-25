@@ -1,6 +1,7 @@
 // Slide markup, ported from the Carrossel MVP `montarSlide`, as a pure string so the same JSON gives the same slide
 // on screen, in the PNG export and in tests. Text fields are already sanitized HTML (normalize.ts); everything else
 // is escaped here. Classes match slides.css (`.slide.tpl-<id>.<claro|escuro>.tipo-<tipo>`).
+import { ensureContrast } from "./brand.ts";
 import { esc } from "./sanitize.ts";
 import { FORMATS, findTemplate } from "./templates.ts";
 import type { CarouselData, Slide } from "./types.ts";
@@ -24,12 +25,23 @@ export function themeOf(data: CarouselData, i: number): "claro" | "escuro" {
   return data.meta.alternar ? (i % 2 === 0 ? cover : other) : cover;
 }
 
-/** Highlight colour: `destaqueClaro` on light slides without an image (keeps 4.5:1 contrast), else `destaque`. */
+/**
+ * Highlight colour. A colour the user chose is kept as is (the review flags it when it fails): `destaqueClaro` on
+ * light slides, and on dark slides any `destaque` other than the template default. The defaults are adjusted until
+ * they reach 4.5:1 on the template background: the light-slide one darkens, the dark-slide one lightens.
+ */
 export function highlightOf(data: CarouselData, i: number): string {
+  const { destaque, destaqueClaro } = data.meta;
+  const tpl = findTemplate(data.meta.template);
   const slide = data.slides[i] as Slide;
-  return themeOf(data, i) === "claro" && !slide.imagem && data.meta.destaqueClaro
-    ? data.meta.destaqueClaro
-    : data.meta.destaque;
+  const hex = /^#[0-9a-f]{6}$/i.test(destaque);
+  if (themeOf(data, i) === "claro" && !slide.imagem) {
+    if (destaqueClaro) return destaqueClaro;
+    return hex ? ensureContrast(destaque, tpl.claroBg) : destaque;
+  }
+  return hex && !slide.imagem && destaque.toLowerCase() === tpl.destaque
+    ? ensureContrast(destaque, tpl.escuroBg)
+    : destaque;
 }
 
 export const iconHtmlClass = (icon: string): string =>
