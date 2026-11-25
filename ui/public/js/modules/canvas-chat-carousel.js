@@ -39,6 +39,26 @@ export function extractCarouselBlocks(fullText) {
   return blocks;
 }
 
+/** Prefill request from the carousel review panel (EP-26.05); same name as in ui/web/src/islands/canvas-carousel/useReview.ts. */
+export const CHAT_PREFILL_EVENT = "harness:chat-prefill";
+const PREFILL_MAX = 4000;
+
+/**
+ * Puts the text in the Studio chat composer (never sends it): the user reviews and presses Enter.
+ * @param {Event} event
+ * @param {Document} doc
+ */
+export function fillChatComposer(event, doc = document) {
+  const detail = /** @type {CustomEvent} */ (event).detail;
+  const text = detail && typeof detail.text === "string" ? detail.text.slice(0, PREFILL_MAX) : "";
+  const input = /** @type {HTMLTextAreaElement | null} */ (doc.getElementById("studioChatInput"));
+  if (!text || !input) return false;
+  input.value = text;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.focus();
+  return true;
+}
+
 /**
  * Starter document of a new carousel. It is a stored document (schema carousel@1), so text fields are HTML.
  * @param {string} title

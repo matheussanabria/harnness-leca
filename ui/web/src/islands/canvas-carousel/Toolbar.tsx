@@ -15,6 +15,7 @@ export interface ToolbarActions {
   togglePanel(): void;
   openImport(): void;
   openBriefing(): void;
+  toggleReview(): void;
   setTemplate(id: string): void;
   setFormat(id: FormatId): void;
   setQuality(q: number): void;
@@ -34,6 +35,8 @@ interface Props {
   panelOpen: boolean;
   saveState: SaveState;
   saveError: string;
+  /** Findings of the automatic review (EP-26.05). */
+  reviewCount: number;
   actions: ToolbarActions;
 }
 
@@ -77,6 +80,7 @@ export function Toolbar({
   panelOpen,
   saveState,
   saveError,
+  reviewCount,
   actions: a,
 }: Props) {
   const n = data.slides.length;
@@ -95,6 +99,12 @@ export function Toolbar({
           label="Briefing: funil, ângulo e estrutura"
           text="Briefing"
           onClick={a.openBriefing}
+        />
+        <Btn
+          icon={reviewCount ? "fa-solid fa-triangle-exclamation" : "fa-solid fa-circle-check"}
+          label="Revisão automática do carrossel"
+          text={`Revisão (${reviewCount})`}
+          onClick={a.toggleReview}
         />
         <Btn icon="fa-solid fa-rotate-left" label="Desfazer (Ctrl+Z)" onClick={a.undo} disabled={!canUndo} />
         <Btn icon="fa-solid fa-rotate-right" label="Refazer (Ctrl+Shift+Z)" onClick={a.redo} disabled={!canRedo} />

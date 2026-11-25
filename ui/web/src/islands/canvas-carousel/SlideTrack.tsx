@@ -21,6 +21,8 @@ interface TrackProps {
   onRemove: (i: number) => void;
   onFieldInput: (target: FieldTarget) => void;
   onFieldFocus: (target: FieldTarget | null) => void;
+  /** Review findings per slide index (EP-26.05), shown as a badge on the card. */
+  issues?: Record<number, number>;
 }
 
 function fieldOf(node: EventTarget | null): FieldTarget | null {
@@ -42,6 +44,7 @@ interface CardProps {
   assetUrl: (file: string) => string;
   onSelect: (i: number) => void;
   onRemove: (i: number) => void;
+  issues: number;
 }
 
 const SlideCard = memo(function SlideCard({
@@ -56,6 +59,7 @@ const SlideCard = memo(function SlideCard({
   assetUrl,
   onSelect,
   onRemove,
+  issues,
 }: CardProps) {
   const ref = useRef<HTMLDivElement>(null);
   // `data` is read for the theme and the footer; slide, meta, position and count are what change the drawing.
@@ -75,6 +79,11 @@ const SlideCard = memo(function SlideCard({
       onMouseDown={() => !active && onSelect(i)}
     >
       <span className="carousel-card__num">{String(i + 1).padStart(2, "0")}</span>
+      {issues > 0 && (
+        <span className="carousel-card__issues" title={`${issues} aviso(s) do revisor`}>
+          <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" /> {issues}
+        </span>
+      )}
       {active && count > 1 && (
         <button
           type="button"
@@ -105,6 +114,7 @@ export function SlideTrack({
   onRemove,
   onFieldInput,
   onFieldFocus,
+  issues = {},
 }: TrackProps) {
   const stage = useRef<HTMLElement>(null);
   const [stageSize, setStageSize] = useState({ w: 1200, h: 800 });
@@ -164,6 +174,7 @@ export function SlideTrack({
             assetUrl={assetUrl}
             onSelect={onSelect}
             onRemove={onRemove}
+            issues={issues[i] ?? 0}
           />
         ))}
       </div>

@@ -5,7 +5,13 @@
 // The island publishes its state with `harness:canvas-state`; this bridge adds it to the prompt and hands the
 // <mindmap> blocks of the answer back to the island with `harness:canvas-apply` (legacy and islands never share modules).
 import { showToast } from "../shared/dom.js";
-import { CAROUSEL_REMINDER, CAROUSEL_RULES, extractCarouselBlocks } from "./canvas-chat-carousel.js";
+import {
+  CAROUSEL_REMINDER,
+  CAROUSEL_RULES,
+  CHAT_PREFILL_EVENT,
+  extractCarouselBlocks,
+  fillChatComposer,
+} from "./canvas-chat-carousel.js";
 
 export const CANVAS_STATE_EVENT = "harness:canvas-state";
 export const CANVAS_APPLY_EVENT = "harness:canvas-apply";
@@ -79,6 +85,7 @@ export function setCanvasChatContext(next) {
   if (!next) latest = null;
   if (next && !listening && typeof window !== "undefined") {
     window.addEventListener(CANVAS_STATE_EVENT, onState);
+    window.addEventListener(CHAT_PREFILL_EVENT, (event) => void fillChatComposer(event));
     listening = true;
   }
 }

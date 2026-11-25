@@ -3,17 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CarouselApi } from "../../features/carousel/api.ts";
 import { applyBrand, brandFromProfile } from "../../features/carousel/brand.ts";
-import { type Briefing, skeletonRoteiro } from "../../features/carousel/briefing.ts";
 import * as cmd from "../../features/carousel/commands.ts";
 import { loadSlideFonts } from "../../features/carousel/exportPng.ts";
-import { normalize } from "../../features/carousel/normalize.ts";
 import { esc, htmlToText, sanitizeHtml } from "../../features/carousel/sanitize.ts";
 import type { CarouselData } from "../../features/carousel/types.ts";
-import { BriefingDialog } from "./BriefingDialog.tsx";
-import { FeedPreview } from "./FeedPreview.tsx";
+import { type EditorDialog, EditorDialogs } from "./EditorDialogs.tsx";
 import { type FormatAction, FormatBar } from "./FormatBar.tsx";
-import { ImportDialog } from "./ImportDialog.tsx";
 import { ProfileSection } from "./ProfileSection.tsx";
+import { ReviewPanel } from "./ReviewPanel.tsx";
 import { ConflictBanner } from "./SaveStatus.tsx";
 import { SidePanel } from "./SidePanel.tsx";
 import { type FieldTarget, SlideTrack } from "./SlideTrack.tsx";
@@ -22,15 +19,16 @@ import { useBusinessProfile } from "./useBusinessProfile.ts";
 import { useCarouselChat } from "./useCarouselChat.ts";
 import { useCarouselDoc } from "./useCarouselDoc.ts";
 import { shrinkImage, useExport } from "./useExport.ts";
+import { useReview } from "./useReview.ts";
 
 export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
   const doc = useCarouselDoc(api, id);
   const business = useBusinessProfile(api);
   const [field, setField] = useState<FieldTarget | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
-  const [briefingOpen, setBriefingOpen] = useState(false);
-  const savedBriefing = useRef<Briefing | undefined>(undefined);
+  const [dialog, setDialog] = useState<EditorDialog>(null);
+  const [reviewOpen, setReviewOpen] = useState(false); // shares the right column with the edit panel
+  const root = useRef<HTMLDivElement>(null);
   const [feed, setFeed] = useState<string[] | null>(null);
   const [quality, setQuality] = useState(2);
   const [notice, setNotice] = useState("");
@@ -73,6 +71,8 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
     },
     onError: setNotice,
   });
+
+  const review = useReview(data, business.profile, root);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -136,9 +136,16 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
     duplicate: () => withIndex(cmd.duplicateSlide(data, index)),
     move: (d) => withIndex(cmd.moveSlide(data, index, d)),
     remove: () => withIndex(cmd.removeSlide(data, index)),
-    togglePanel: () => setPanelOpen((v) => !v),
-    openImport: () => setImportOpen(true),
-    openBriefing: () => setBriefingOpen(true),
+    togglePanel: () => {
+      setReviewOpen(false);
+      setPanelOpen((v) => !v);
+    },
+    openImport: () => setDialog("import"),
+    openBriefing: () => setDialog("briefing"),
+    toggleReview: () => {
+      setPanelOpen(false);
+      setReviewOpen((v) => !v);
+    },
     setTemplate: (t) => repaint(cmd.setTemplate(data, t)),
     setFormat: (f) => repaint(cmd.setMeta(data, { formato: f })),
     setQuality,
@@ -157,7 +164,7 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
   };
 
   return (
-    <div className="carousel-editor">
+    <div className="carousel-editor" ref={root}>
       <Toolbar
         data={data}
         index={index}
@@ -168,6 +175,7 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
         panelOpen={panelOpen}
         saveState={doc.saveState}
         saveError={doc.saveError}
+        reviewCount={review.findings.length}
         actions={actions}
       />
       {doc.saveState === "conflict" ? (
@@ -191,7 +199,19 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
           onRemove={(i) => withIndex(cmd.removeSlide(data, i))}
           onFieldInput={onFieldInput}
           onFieldFocus={setField}
+          issues={review.counts}
         />
+        {reviewOpen ? (
+          <ReviewPanel
+            findings={review.findings}
+            onClose={() => setReviewOpen(false)}
+            onSelect={doc.setIndex}
+            onAskChat={() => {
+              review.askChat();
+              setNotice("Pedido de revisão colocado no chat. Confira e envie.");
+            }}
+          />
+        ) : null}
         {panelOpen && slide ? (
           <SidePanel
             meta={data.meta}
@@ -216,32 +236,14 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
         ) : null}
       </div>
       {field ? <FormatBar target={field} onAction={onFormat} /> : null}
-      <ImportDialog
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-        onImport={(next) => repaint(next, { index: 0 })}
-      />
-      <BriefingDialog
-        open={briefingOpen}
-        briefing={data.meta.briefing}
-        onClose={() => setBriefingOpen(false)}
-        onSave={(b) => {
-          savedBriefing.current = b;
-          repaint(cmd.setBriefing(data, b));
-        }}
-        onSkeleton={(id) => {
-          // onSave ran just before with the same render's `data`, so the briefing is reapplied here.
-          const roteiro = skeletonRoteiro(id);
-          if (!roteiro) return;
-          const slides = cmd.replaceSlides(data, normalize({ meta: data.meta, ...roteiro }));
-          repaint(cmd.setBriefing(slides, savedBriefing.current), { index: 0 });
-        }}
-      />
-      <FeedPreview
-        images={feed}
-        handle={data.meta.handle}
+      <EditorDialogs
+        data={data}
+        open={dialog}
+        onClose={() => setDialog(null)}
+        repaint={repaint}
+        feed={feed}
+        onFeedClose={() => setFeed(null)}
         caption={data.meta.legenda || slide?.titulo.replace(/<[^>]*>/g, "") || ""}
-        onClose={() => setFeed(null)}
       />
     </div>
   );
