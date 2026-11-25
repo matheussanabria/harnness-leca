@@ -31,3 +31,27 @@ O MVP vive numa pasta solta, guarda o carrossel só no navegador e depende de co
 | Id | História | Status |
 |---|---|---|
 | [26.01](26.01-editor-carrossel-canvas.md) | Editor de carrosséis como kind do Canvas, com chat e exportação | implementada, aguardando aceite |
+| 26.02 | Perfil do negócio e kit de marca: o JSON de perfil do guia de vendas vira contexto do projeto; cores, fontes e tom de voz entram no editor (modelo "marca") e no chat | planejada |
+| 26.03 | Biblioteca de estruturas e briefing: estruturas narrativas com papel por slide, ganchos, CTAs por etapa do funil; painel de briefing monta um prompt curto só com as peças escolhidas | planejada |
+| 26.04 | Skills e papéis: `carousel-copy` (funil, ângulo, gancho, gatilhos com limites éticos) e `carousel-design` (paleta, contraste, tipografia, grid, ritmo) no DAI; agente `content-strategist` e uma linha no `ux-ui-designer` | planejada |
+| 26.05 | Revisor automático: avisos no slide para texto longo, mais de uma ideia, CTA ausente ou duplo, gancho fraco, número sem fonte, urgência falsa, contraste e fonte pequena; botão "Revisar com o perfil" | planejada |
+| 26.06 | Variações de gancho: 3 a 5 capas por ângulo para escolher, as outras ficam guardadas para teste | planejada |
+| 26.07 | Workflow `content-delivery` no DAI: briefing, roteiro, direção visual, montagem, revisão e exportação, com gates | planejada |
+| 26.08 | Resultado por carrossel: alcance, salvamentos, compartilhamentos, comentários e conversas registrados à mão, comparados por ângulo e estrutura | planejada |
+| 26.09 | Correção: aba ativa do Design some no tema claro (rota curta) | planejada |
+
+## Plano (2026-11-24)
+
+Ideia central: prompt curto porque o conhecimento vira dado e regra, não texto solto.
+
+- **Dado:** perfil do negócio (26.02) e biblioteca de estruturas, ganchos, CTAs e gatilhos (26.03). O agente escolhe dentro de opções, não inventa.
+- **Briefing:** etapa do funil, nível de consciência (Schwartz), ângulo, estrutura e CTA. Cada escolha puxa só o pedaço da biblioteca que importa; o resto não vai ao prompt.
+- **Skill:** o "porquê" de cada regra fica nas skills (26.04), carregadas por fase. O chat do editor manda só o resumo.
+- **Código:** o que dá para medir (tamanho, contraste, CTA único, número sem fonte, palavras de urgência) é checado pelo revisor (26.05), não pedido ao modelo.
+- **Aprendizado:** variações de gancho (26.06) e resultado registrado (26.08) mostram qual ângulo e estrutura funcionam para cada público.
+
+Estruturas da biblioteca (primeira versão): PAS, AIDA, lista ("3 sinais de que..."), passo a passo, mito e verdade, erro comum, antes e depois, comparação de caminhos (papel, planilha, sistema), caso real, bastidor e objeções respondidas. Cada uma define o papel de cada slide (gancho, tensão, virada, prova, CTA) e as etapas do funil em que serve.
+
+Fonte do conteúdo de vendas: `docs/conteudo/guia-completo.md` (funil, níveis de consciência, gatilhos por etapa e canal, ganchos de preencher, limites éticos, perfil do negócio em JSON e o prompt de revisão contra invenção). As skills levam só o método genérico; o que é de um cliente fica no perfil.
+
+Fora deste épico: os mesmos perfil e briefing para outros canais (roteiro de Reels, mensagens de WhatsApp, landing), num épico próprio depois da 26.05.
