@@ -3,10 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CarouselApi } from "../../features/carousel/api.ts";
 import { applyBrand, brandFromProfile } from "../../features/carousel/brand.ts";
+import { type Briefing, skeletonRoteiro } from "../../features/carousel/briefing.ts";
 import * as cmd from "../../features/carousel/commands.ts";
 import { loadSlideFonts } from "../../features/carousel/exportPng.ts";
+import { normalize } from "../../features/carousel/normalize.ts";
 import { esc, htmlToText, sanitizeHtml } from "../../features/carousel/sanitize.ts";
 import type { CarouselData } from "../../features/carousel/types.ts";
+import { BriefingDialog } from "./BriefingDialog.tsx";
 import { FeedPreview } from "./FeedPreview.tsx";
 import { type FormatAction, FormatBar } from "./FormatBar.tsx";
 import { ImportDialog } from "./ImportDialog.tsx";
@@ -26,6 +29,8 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
   const [field, setField] = useState<FieldTarget | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [briefingOpen, setBriefingOpen] = useState(false);
+  const savedBriefing = useRef<Briefing | undefined>(undefined);
   const [feed, setFeed] = useState<string[] | null>(null);
   const [quality, setQuality] = useState(2);
   const [notice, setNotice] = useState("");
@@ -133,6 +138,7 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
     remove: () => withIndex(cmd.removeSlide(data, index)),
     togglePanel: () => setPanelOpen((v) => !v),
     openImport: () => setImportOpen(true),
+    openBriefing: () => setBriefingOpen(true),
     setTemplate: (t) => repaint(cmd.setTemplate(data, t)),
     setFormat: (f) => repaint(cmd.setMeta(data, { formato: f })),
     setQuality,
@@ -214,6 +220,22 @@ export function CarouselEditor({ api, id }: { api: CarouselApi; id: string }) {
         open={importOpen}
         onClose={() => setImportOpen(false)}
         onImport={(next) => repaint(next, { index: 0 })}
+      />
+      <BriefingDialog
+        open={briefingOpen}
+        briefing={data.meta.briefing}
+        onClose={() => setBriefingOpen(false)}
+        onSave={(b) => {
+          savedBriefing.current = b;
+          repaint(cmd.setBriefing(data, b));
+        }}
+        onSkeleton={(id) => {
+          // onSave ran just before with the same render's `data`, so the briefing is reapplied here.
+          const roteiro = skeletonRoteiro(id);
+          if (!roteiro) return;
+          const slides = cmd.replaceSlides(data, normalize({ meta: data.meta, ...roteiro }));
+          repaint(cmd.setBriefing(slides, savedBriefing.current), { index: 0 });
+        }}
       />
       <FeedPreview
         images={feed}

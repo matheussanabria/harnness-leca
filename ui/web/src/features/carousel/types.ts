@@ -30,6 +30,8 @@ export interface Slide {
   tamanho: { titulo: number; texto: number };
 }
 
+import type { Briefing } from "./briefing.ts";
+
 export interface BrandTone {
   bg: string;
   fg: string;
@@ -58,6 +60,8 @@ export interface CarouselMeta {
   destaqueClaro?: string;
   /** Brand palette of the "marca" template (EP-26.02), built from the business profile. */
   paleta?: BrandPalette;
+  /** Briefing of this carousel (EP-26.03): funnel stage, awareness, angle, structure, CTA and goal. */
+  briefing?: Briefing;
   alternar: boolean;
   rodape: boolean;
   legenda: string;
