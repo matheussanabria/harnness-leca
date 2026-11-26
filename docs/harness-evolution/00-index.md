@@ -50,6 +50,7 @@ Uma caixa só pode ser marcada com aceite e evidência registrados na história.
 | [EP-24](02-epics/EP-24-motion-design/README.md) | Motion design no Atelier: timeline declarativa, player, tools do agente e exportação de vídeo (ADR-018) | P1 | Concluído; 24.01 a 24.06 aceitas em 2026-11-21 (inclui a correção do portão HTTP para PUT/DELETE de motion e do cabeçalho do Atelier) | 6/6 |
 | [EP-25](02-epics/EP-25-escopos-artefatos-distribuicao/README.md) | Escopos de funcionalidade, posse de artefatos e distribuição aberta: uso sem projeto, mover e copiar artefatos, Docker e abertura do repositório (ADR-019, ADR-020) | P0 | Planejado; histórias 25.01 a 25.09 detalhadas, 25.01 implementada aguardando aceite | 0/13 |
 | [EP-27](02-epics/EP-27-edicao-video-gravado/README.md) | Edição de vídeo gravado: transcrição, cortes, legendas e composição (ADR-021 a escrever na 27.01) | P1 | Planejado; histórias 27.00 a 27.11 detalhadas | 0/12 |
+| [EP-29](02-epics/EP-29-atas-de-reuniao/README.md) | Atas de reunião: transcrição de áudio e vídeo e geração de ata (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-27 | 0/0 |
 
 ## 2. Dependências
 
@@ -327,6 +328,9 @@ Títulos ainda não detalhados de EP-02 a EP-11 permanecem provisórios até a c
 - [ ] [27.09](02-epics/EP-27-edicao-video-gravado/27.09-ferramentas-agente-skill.md) Ferramentas de agente, skill e ponto de aprovacao
 - [ ] [27.10](02-epics/EP-27-edicao-video-gravado/27.10-perfil-estilo-referencias.md) Perfil de estilo por referencias
 - [ ] [27.11](02-epics/EP-27-edicao-video-gravado/27.11-painel-react.md) Painel de video em ilha React
+
+### EP-29 Atas de reunião (0/0)
+Backlog: histórias ainda não detalhadas (ver o [README do épico](02-epics/EP-29-atas-de-reuniao/README.md)).
 
 ## Trabalho disponível agora
 
