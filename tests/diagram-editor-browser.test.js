@@ -7,7 +7,8 @@ const os = require("node:os");
 const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
-const BUILT = fs.readdirSync(path.join(ROOT, "ui/public/dist/islands"), { withFileTypes: false }).some((f) => f.startsWith("canvas-diagram-"));
+const DIST = path.join(ROOT, "ui/public/dist/islands");
+const BUILT = fs.existsSync(DIST) && fs.readdirSync(DIST).some((f) => f.startsWith("canvas-diagram-"));
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "harness-diagram-e2e-"));
 process.env.HARNESS_DB_PATH = path.join(TMP, "h.sqlite");
 const SLUG = "e2e-diagrama";

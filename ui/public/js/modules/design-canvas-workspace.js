@@ -70,9 +70,9 @@ export async function renderCanvasWorkspace(container, view, slug) {
   const catalogHost = /** @type {HTMLElement} */ (container.querySelector("#canvasCatalogHost"));
   initWorkspaceLayout(root);
   attachStudioSidebarToAtelier();
-  // Mind maps, boards and carousels understand chat answers (<mindmap> outlines, <board> Mermaid, <carrossel> JSON).
-  // Diagrams stay without a canvas chat mode until EP-21.05: the bridge would otherwise treat a diagram like a mind map.
-  setCanvasChatContext(info.kind === "diagram" ? null : { kind: info.kind, slug });
+  // Every canvas kind understands chat answers (<mindmap> outlines, <board> Mermaid, <carrossel> JSON, <diagram> Mermaid).
+  // A flow board (also opened in the Diagramas tab) publishes no state yet, so its chat text goes through untouched.
+  setCanvasChatContext({ kind: info.kind, slug });
 
   const api = createCanvasApi(slug);
   const key = `${slug}:${view}`;

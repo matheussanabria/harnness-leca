@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Diagram Chat Review Prototype</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>window.mermaid || document.write('<script src="../../../node_modules/mermaid/dist/mermaid.min.js"><\/script>')</script>
+<!-- EP-21.05 prototype: the chat changes the open Mermaid diagram and the person reviews it first. The chat answers and the
+     validation are simulated (the real island uses the model answer and mermaid.parse). Not production code. -->
+<style>
+  :root { --bg:#0f172a; --panel:#111827; --panel2:#1e293b; --line:#334155; --mute:#94a3b8; --text:#e2e8f0; --accent:#818cf8; --ok:#34d399; --warn:#fbbf24; --err:#f87171; --paper:#0b1220; --addbg:rgba(52,211,153,.14); --delbg:rgba(248,113,113,.14); }
+  :root[data-theme="light"] { --bg:#f1f5f9; --panel:#fff; --panel2:#e2e8f0; --line:#cbd5e1; --mute:#64748b; --text:#0f172a; --accent:#4f46e5; --ok:#059669; --warn:#b45309; --err:#dc2626; --paper:#f8fafc; --addbg:rgba(5,150,105,.12); --delbg:rgba(220,38,38,.1); }
+  * { box-sizing:border-box; }
+  body { margin:0; font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+  .note { max-width:1280px; margin:10px auto; padding:0 16px; color:var(--mute); font-size:12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .btn { padding:5px 10px; font-size:12px; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font:inherit; font-size:12px; }
+  .btn:hover:not(:disabled) { border-color:var(--accent); } .btn:disabled { opacity:.45; cursor:default; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .app { max-width:1280px; margin:0 auto 24px; border:1px solid var(--line); border-radius:8px; background:var(--panel); overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) 310px; min-height:640px; }
+  .main { display:flex; flex-direction:column; min-width:0; border-right:1px solid var(--line); }
+  .bar { display:flex; gap:8px; align-items:center; padding:8px 10px; border-bottom:1px solid var(--line); }
+  .bar b { font-size:14px; } .pill { font-size:11px; padding:2px 8px; border-radius:99px; background:var(--panel2); color:var(--mute); border:1px solid var(--line); }
+  .state { margin-left:auto; color:var(--ok); font-size:12px; display:flex; gap:6px; align-items:center; }
+  .review { border-bottom:1px solid var(--line); background:var(--panel2); padding:10px 12px; display:grid; gap:8px; }
+  .review[hidden], .errbox[hidden], .giveup[hidden] { display:none; }
+  .review header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .review header h2 { margin:0; font-size:13px; display:flex; gap:6px; align-items:center; }
+  .tag { font-size:11px; padding:1px 7px; border-radius:99px; border:1px solid var(--line); color:var(--mute); }
+  .tag.fix { color:var(--warn); border-color:var(--warn); }
+  .counts { font-size:12px; color:var(--mute); } .counts .a { color:var(--ok); } .counts .d { color:var(--err); }
+  .acts { margin-left:auto; display:flex; gap:6px; }
+  .say { margin:0; padding:7px 10px; border-left:3px solid var(--accent); background:var(--panel); border-radius:0 5px 5px 0; }
+  .say small, .origin small { color:var(--mute); display:block; text-transform:uppercase; letter-spacing:.04em; font-size:10px; }
+  .warn { margin:0; padding:6px 10px; color:var(--warn); background:rgba(251,191,36,.1); border-radius:5px; display:flex; gap:6px; }
+  .origin { margin:0; padding:6px 10px; background:rgba(251,191,36,.08); border:1px dashed var(--warn); border-radius:5px; }
+  .origin code { color:var(--err); }
+  table.diff { width:100%; border-collapse:collapse; font:12px/1.55 ui-monospace,"Cascadia Mono",Consolas,monospace; background:var(--paper); border:1px solid var(--line); border-radius:5px; }
+  .dwrap { max-height:190px; overflow:auto; border-radius:5px; }
+  table.diff td { padding:0 8px; white-space:pre; } table.diff td.n { width:34px; text-align:right; color:var(--mute); user-select:none; border-right:1px solid var(--line); }
+  table.diff td.s { width:18px; text-align:center; user-select:none; }
+  tr.add { background:var(--addbg); } tr.add td.s { color:var(--ok); } tr.del { background:var(--delbg); } tr.del td.s { color:var(--err); }
+  .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); flex:1; min-height:0; }
+  .src { display:flex; flex-direction:column; border-right:1px solid var(--line); min-width:0; }
+  .editor { display:flex; flex:1; min-height:260px; font:12.5px/1.6 ui-monospace,"Cascadia Mono",Consolas,monospace; }
+  .gutter { padding:8px 6px 8px 10px; text-align:right; color:var(--mute); background:var(--panel2); user-select:none; min-width:38px; white-space:pre; }
+  textarea { flex:1; resize:none; border:0; outline:0; background:var(--paper); color:var(--text); padding:8px 10px; font:inherit; white-space:pre; overflow:auto; }
+  textarea:disabled { opacity:.7; }
+  .hold { padding:5px 10px; font-size:12px; color:var(--warn); border-top:1px solid var(--line); display:flex; gap:6px; align-items:center; }
+  .errbox { padding:8px 10px; border-top:1px solid var(--line); color:var(--err); background:rgba(248,113,113,.1); display:flex; gap:8px; }
+  .prev { background:var(--paper); display:flex; flex-direction:column; min-width:0; }
+  .tabs { display:flex; gap:6px; padding:6px 10px; border-bottom:1px solid var(--line); align-items:center; color:var(--mute); font-size:12px; }
+  .tabs .btn.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .canvas { flex:1; padding:14px; overflow:auto; display:flex; justify-content:center; align-items:flex-start; } .canvas .msg { color:var(--mute); }
+  .giveup { padding:8px 12px; background:rgba(248,113,113,.1); color:var(--err); display:flex; gap:8px; align-items:center; border-bottom:1px solid var(--line); }
+  .chat { display:flex; flex-direction:column; min-width:0; background:var(--panel); }
+  .chat h2 { margin:0; padding:9px 12px; font-size:12px; color:var(--mute); text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid var(--line); }
+  .log { flex:1; overflow:auto; padding:10px; display:flex; flex-direction:column; gap:8px; }
+  .m { padding:7px 9px; border-radius:7px; background:var(--panel2); max-width:94%; } .m.u { align-self:flex-end; background:var(--accent); color:#fff; } .m.auto { border:1px dashed var(--warn); }
+  .m small { display:block; color:var(--warn); font-size:10px; text-transform:uppercase; margin-bottom:2px; } .m.u small { color:#e0e7ff; }
+  .try { padding:8px; border-top:1px solid var(--line); display:grid; gap:6px; } .try small { color:var(--mute); }
+  .toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:var(--ok); color:#fff; padding:7px 12px; border-radius:6px; display:flex; gap:8px; align-items:center; }
+  .toast[hidden] { display:none; }
+</style>
+</head>
+<body>
+<div class="note"><i class="fa-solid fa-circle-info"></i> Prototipo EP-21.05: use os botoes "Simular" no chat. A IA e a validacao sao simuladas; o diagrama aberto so muda quando voce aceita.
+  <button class="btn" id="theme"><i class="fa-solid fa-circle-half-stroke"></i> Tema</button>
+  <button class="btn" id="reset"><i class="fa-solid fa-rotate-left"></i> Recomecar</button></div>
+<div class="app">
+  <div class="main">
+    <div class="bar"><i class="fa-solid fa-table"></i><b>Modelo de pedidos</b><span class="pill" id="type">erDiagram</span><span class="state" id="state"><i class="fa-solid fa-circle-check"></i> Salvo</span></div>
+    <div class="giveup" id="giveup" hidden><i class="fa-solid fa-triangle-exclamation"></i><span id="giveupText"></span><button class="btn" id="giveupClose" style="margin-left:auto">Fechar</button></div>
+    <section class="review" id="review" hidden aria-label="Revisao da alteracao da IA">
+      <header>
+        <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Alteracao proposta pela IA <span class="tag fix" id="fixTag" hidden>Correcao automatica</span></h2>
+        <span class="counts" id="counts"></span>
+        <span class="acts"><button class="btn primary" id="accept"><i class="fa-solid fa-check"></i> Aceitar</button><button class="btn" id="discard"><i class="fa-solid fa-xmark"></i> Descartar</button></span>
+      </header>
+      <p class="origin" id="origin" hidden></p>
+      <p class="say" id="say"></p>
+      <p class="warn" id="notes" hidden></p>
+      <div class="dwrap"><table class="diff" id="diff" aria-label="Diferenca entre o codigo aberto e o proposto"></table></div>
+    </section>
+    <div class="split">
+      <div class="src">
+        <div class="editor"><div class="gutter" id="gutter">1</div><textarea id="text" spellcheck="false" aria-label="Codigo Mermaid"></textarea></div>
+        <div class="hold" id="hold" hidden><i class="fa-solid fa-lock"></i> O codigo fica como esta ate voce decidir.</div>
+        <div class="errbox" id="errbox" hidden><i class="fa-solid fa-circle-exclamation"></i><span id="errText"></span></div>
+      </div>
+      <div class="prev">
+        <div class="tabs"><span>Previa:</span><button class="btn on" id="tabNow">Atual</button><button class="btn" id="tabNew" disabled>Como ficaria</button></div>
+        <div class="canvas" id="canvas"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="chat">
+    <h2>Chat do Studio</h2>
+    <div class="log" id="log" role="log"></div>
+    <div class="try"><small>Simular uma resposta da IA:</small>
+      <button class="btn" data-sim="append"><i class="fa-solid fa-plus"></i> Acrescentar uma entidade (append)</button>
+      <button class="btn" data-sim="replace"><i class="fa-solid fa-pen"></i> Mudar uma relacao (replace)</button>
+      <button class="btn" data-sim="bad"><i class="fa-solid fa-bug"></i> Resposta com erro, IA corrige</button>
+      <button class="btn" data-sim="worse"><i class="fa-solid fa-ban"></i> Erro que a IA nao corrige</button>
+    </div>
+  </aside>
+</div>
+<div class="toast" id="toast" hidden><i class="fa-solid fa-check"></i><span id="toastText"></span></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const START = 'erDiagram\n  CLIENTE ||--o{ PEDIDO : faz\n  PEDIDO ||--|{ ITEM : "contém"\n';
+const SCEN = {
+  append: { user: "Acrescente a entidade PRODUTO", say: "Acrescentei PRODUTO e ligado a ITEM. O restante ficou como estava.", after: (s) => s + '  PRODUTO ||--o{ ITEM : "compõe"\n', notes: [] },
+  replace: { user: "A relacao entre cliente e pedido deve ser obrigatoria", say: "Troquei o lado do cliente: agora todo pedido tem exatamente um cliente (||), e um cliente continua podendo ter varios pedidos.", after: (s) => s.replace("CLIENTE ||--o{ PEDIDO", "CLIENTE ||--|{ PEDIDO"), notes: [] },
+  bad: { user: "Relacione PEDIDO com FRETE", say: "Liguei PEDIDO a FRETE.", after: (s) => s + "  PEDIDO ??? FRETE\n", error: "Linha 4: simbolo de relacao invalido '???'", fixSay: "Corrigi a linha 4: faltava o simbolo de cardinalidade e o texto da relacao.", fixAfter: (s) => s + '  PEDIDO ||--o| FRETE : "usa"\n', notes: [] },
+  worse: { user: "Relacione PEDIDO com FRETE", say: "Liguei PEDIDO a FRETE.", after: (s) => s + "  PEDIDO ??? FRETE\n", error: "Linha 4: simbolo de relacao invalido '???'", fixSay: "Tentei de novo.", fixAfter: (s) => s + "  PEDIDO ?? FRETE\n", fixError: "Linha 4: simbolo de relacao invalido '??'", notes: [] },
+};
+let source = START, pending = null, past = [], mmN = 0;
+function diff(a, b) { const A = a.split("\n"), B = b.split("\n"); if (A.at(-1) === "") A.pop(); if (B.at(-1) === "") B.pop();
+  const t = Array.from({ length: A.length + 1 }, () => new Array(B.length + 1).fill(0));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) t[i][j] = A[i] === B[j] ? t[i+1][j+1] + 1 : Math.max(t[i+1][j], t[i][j+1]);
+  const rows = []; let i = 0, j = 0, x = 0, y = 0;
+  while (i < A.length && j < B.length) { if (A[i] === B[j]) { rows.push({ op: "same", t: A[i], x: ++x, y: ++y }); i++; j++; } else if (t[i+1][j] >= t[i][j+1]) { rows.push({ op: "del", t: A[i++], x: ++x }); } else { rows.push({ op: "add", t: B[j++], y: ++y }); } }
+  while (i < A.length) rows.push({ op: "del", t: A[i++], x: ++x }); while (j < B.length) rows.push({ op: "add", t: B[j++], y: ++y }); return rows; }
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+function say(cls, who, html) { const m = document.createElement("div"); m.className = "m " + cls; m.innerHTML = (who ? `<small>${who}</small>` : "") + html; $("log").append(m); $("log").scrollTop = 1e9; }
+function toast(t) { $("toastText").textContent = t; $("toast").hidden = false; setTimeout(() => $("toast").hidden = true, 2600); }
+async function draw(src) { const c = $("canvas"); if (!window.mermaid) { c.innerHTML = '<span class="msg">Mermaid indisponivel offline: a previa real aparece no editor.</span>'; return; }
+  try { mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: document.documentElement.dataset.theme === "light" ? "default" : "dark" }); const { svg } = await mermaid.render("mm" + (++mmN), src); c.innerHTML = svg; } catch { c.innerHTML = '<span class="msg">Nao foi possivel desenhar este texto.</span>'; } }
+function paint() { $("text").value = source; $("text").disabled = !!pending; $("hold").hidden = !pending; $("gutter").textContent = source.split("\n").slice(0, -1).map((_, i) => i + 1).join("\n");
+  $("undoN") && 0; $("tabNew").disabled = !pending || !pending.ready; draw(source); $("tabNow").classList.add("on"); $("tabNew").classList.remove("on"); }
+function show(p) { pending = p; $("giveup").hidden = true; $("errbox").hidden = true; $("review").hidden = false; $("fixTag").hidden = !p.repair;
+  const rows = diff(source, p.after); const add = rows.filter(r => r.op === "add").length, del = rows.filter(r => r.op === "del").length;
+  $("counts").innerHTML = `<span class="a">+${add}</span> <span class="d">&minus;${del}</span> linhas`;
+  $("say").innerHTML = `<small>Explicacao da IA</small>${esc(p.say)}`; $("origin").hidden = !p.origin; if (p.origin) $("origin").innerHTML = `<small>Erro da primeira tentativa, ja corrigido</small><code>${esc(p.origin)}</code>`;
+  $("notes").hidden = !p.notes.length; $("notes").innerHTML = p.notes.map(n => `<i class="fa-solid fa-circle-info"></i> ${esc(n)}`).join("<br>");
+  $("diff").innerHTML = rows.map(r => `<tr class="${r.op === "same" ? "" : r.op}"><td class="n">${r.x ?? ""}</td><td class="n">${r.y ?? ""}</td><td class="s">${r.op === "add" ? "+" : r.op === "del" ? "&minus;" : ""}</td><td>${esc(r.t)}</td></tr>`).join("");
+  p.ready = true; paint(); }
+function close() { pending = null; $("review").hidden = true; paint(); }
+$("accept").onclick = () => { if (!pending) return; past.push(source); source = pending.after; close(); $("state").innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando'; setTimeout(() => $("state").innerHTML = '<i class="fa-solid fa-circle-check"></i> Salvo', 700); toast("Alteracao aplicada. Ctrl+Z desfaz tudo de uma vez."); };
+$("discard").onclick = () => { close(); toast("Descartado: o diagrama continua como estava."); };
+document.addEventListener("keydown", (e) => { if (e.ctrlKey && e.key.toLowerCase() === "z" && past.length && !pending && document.activeElement.tagName !== "TEXTAREA") { source = past.pop(); paint(); toast("Alteracao desfeita."); } });
+$("tabNew").onclick = () => { if (pending) { draw(pending.after); $("tabNew").classList.add("on"); $("tabNow").classList.remove("on"); } };
+$("tabNow").onclick = () => { draw(source); $("tabNow").classList.add("on"); $("tabNew").classList.remove("on"); };
+$("giveupClose").onclick = () => $("giveup").hidden = true;
+function reply(s, attempt) { return new Promise((r) => setTimeout(r, 650)); }
+document.querySelectorAll("[data-sim]").forEach((b) => b.onclick = async () => { if (pending) return toast("Decida a alteracao pendente primeiro."); const s = SCEN[b.dataset.sim]; say("u", "", esc(s.user)); await reply(); say("", "", esc(s.say));
+  const after = s.after(source);
+  if (!s.error) return show({ after, say: s.say, notes: s.notes });
+  $("errText").textContent = s.error; $("errbox").hidden = false; $("text").classList.add("bad");
+  say("auto", "Mensagem automatica da ilha", `O diagrama que voce enviou nao passou na validacao do Mermaid: ${esc(s.error)}<br>Corrija e responda de novo com o bloco completo.`);
+  await reply(); say("", "", esc(s.fixSay)); const fixed = s.fixAfter(source);
+  if (s.fixError) { $("errbox").hidden = true; $("giveupText").textContent = `A IA nao conseguiu corrigir o erro: ${s.fixError} O diagrama aberto nao foi alterado.`; $("giveup").hidden = false; return; }
+  $("errbox").hidden = true; show({ after: fixed, say: s.fixSay, notes: [], repair: true, origin: s.error }); });
+$("theme").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "" : "light"; draw(pending && $("tabNew").classList.contains("on") ? pending.after : source); };
+$("reset").onclick = () => { source = START; pending = null; past = []; $("review").hidden = true; $("giveup").hidden = true; $("errbox").hidden = true; $("log").innerHTML = ""; say("", "", "Oi! Peca uma alteracao no diagrama aberto."); paint(); };
+$("reset").onclick();
+</script>
+</body>
+</html>

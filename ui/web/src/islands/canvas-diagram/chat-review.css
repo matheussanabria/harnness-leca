@@ -1,0 +1,191 @@
+/* Review of a chat change in the diagram editor (EP-21.05). Colors come from the shell variables. */
+.chat-review {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel2);
+}
+.chat-review__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.chat-review__head h2 {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.chat-review__tag {
+  padding: 0 0.5rem;
+  border: 1px solid #fbbf24;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  color: #fbbf24;
+}
+.chat-review__counts {
+  font-size: 0.78rem;
+  color: var(--muted, var(--text));
+}
+.chat-review__counts .add {
+  color: #34d399;
+}
+.chat-review__counts .del {
+  color: #f87171;
+}
+.chat-review__acts {
+  display: flex;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+.chat-review__accept:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.chat-review__accept:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.chat-review__say,
+.chat-review__origin,
+.chat-review__notes,
+.chat-review__same {
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.35rem;
+  font-size: 0.8rem;
+}
+.chat-review__say {
+  border-left: 3px solid var(--accent);
+  background: var(--panel);
+}
+.chat-review__say small,
+.chat-review__origin small {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted, var(--text));
+}
+.chat-review__origin {
+  border: 1px dashed #fbbf24;
+}
+.chat-review__origin code {
+  color: #f87171;
+}
+.chat-review__notes {
+  display: grid;
+  gap: 0.2rem;
+  background: rgba(251, 191, 36, 0.1);
+  color: #fbbf24;
+}
+.chat-review__same {
+  background: var(--panel);
+  color: var(--muted, var(--text));
+}
+.chat-review__diff {
+  max-height: 11.5rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--bg);
+}
+.chat-review__diff table {
+  width: 100%;
+  border-collapse: collapse;
+  font:
+    0.75rem / 1.55 ui-monospace,
+    "Cascadia Mono",
+    Consolas,
+    monospace;
+}
+.chat-review__diff td {
+  padding: 0 0.5rem;
+  white-space: pre;
+}
+.chat-review__diff td.n {
+  width: 2.2rem;
+  text-align: right;
+  color: var(--muted, var(--text));
+  border-right: 1px solid var(--line);
+  user-select: none;
+}
+.chat-review__diff td.s {
+  width: 1.1rem;
+  text-align: center;
+  user-select: none;
+}
+.chat-review__row--add {
+  background: rgba(52, 211, 153, 0.14);
+}
+.chat-review__row--add td.s {
+  color: #34d399;
+}
+.chat-review__row--del {
+  background: rgba(248, 113, 113, 0.14);
+}
+.chat-review__row--del td.s {
+  color: #f87171;
+}
+.chat-review__gap td {
+  padding: 0.1rem 0.5rem;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--muted, var(--text));
+  background: var(--panel2);
+}
+.chat-review__giveup,
+.chat-review__repairing,
+.chat-review__undo,
+.chat-review__hold {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+.chat-review__giveup {
+  background: rgba(248, 113, 113, 0.1);
+  color: #f87171;
+}
+.chat-review__giveup .diagram-btn {
+  margin-left: auto;
+}
+.chat-review__repairing {
+  background: rgba(251, 191, 36, 0.1);
+  color: #fbbf24;
+}
+.chat-review__undo {
+  background: var(--panel2);
+}
+.chat-review__undo .diagram-btn {
+  margin-left: auto;
+}
+.chat-review__hold {
+  border: 0;
+  border-top: 1px solid var(--line);
+  color: #fbbf24;
+}
+.chat-review__preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.chat-review__tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.78rem;
+  color: var(--muted, var(--text));
+}
+.chat-review__tabs [aria-selected="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
