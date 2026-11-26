@@ -10,6 +10,9 @@ const ROOT = path.join(__dirname, "..");
 const BUILT = fs.readdirSync(path.join(ROOT, "ui/public/dist/islands"), { withFileTypes: false }).some((f) => f.startsWith("canvas-diagram-"));
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "harness-diagram-e2e-"));
 process.env.HARNESS_DB_PATH = path.join(TMP, "h.sqlite");
+const SLUG = "e2e-diagrama";
+process.env.HARNESS_PROJECTS_DIR = path.join(TMP, "projects");
+fs.mkdirSync(path.join(TMP, "projects", SLUG), { recursive: true });
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const SLOW = { timeout: 120000 };
@@ -23,7 +26,7 @@ let base;
 
 async function newPage(options = {}) {
   const page = await browser.newPage({ viewport: { width: 1400, height: 800 }, ...options });
-  await page.goto(`${base}/?p=harness-leca#/canvas-diagram`);
+  await page.goto(`${base}/diagramas?p=${SLUG}`);
   return page;
 }
 
