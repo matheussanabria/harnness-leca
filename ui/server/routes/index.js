@@ -23,6 +23,7 @@ const { stateRoutes } = require("./state.routes");
 const { orchestrationRoutes } = require("./orchestration.routes");
 const { orchestrationStreamRoutes } = require("./orchestration-stream.routes");
 const { projectRoutes } = require("./project.routes");
+const { projectMetaRoutes } = require("./project-meta.routes");
 const { projectSkillsRoutes } = require("./project-skills.routes");
 const { layersRoutes } = require("./layers.routes");
 const { projectServicesRoutes } = require("./project-services.routes");
@@ -59,6 +60,7 @@ const ROUTES = [
   ...orchestrationRoutes,
   ...orchestrationStreamRoutes,
   ...projectRoutes,
+  ...projectMetaRoutes,
   ...projectSkillsRoutes,
   ...layersRoutes,
   ...projectServicesRoutes,
