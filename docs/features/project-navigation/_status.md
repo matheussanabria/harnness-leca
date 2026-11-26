@@ -16,4 +16,4 @@ updated: 2026-11-26
 | Development (dev) | done | | `ui/public/js/shared/projetos-model.js` | 145 lines, one file |
 | Tests (tests) | done | | `tests/projetos-model.test.js` | 11 tests, CP-01 to CP-11 |
 | Review (review) | done | | | self review of the diff |
-| Commit and PR (commit-pr) | open | | | commit on the story branch; no merge or PR without the user |
+| Commit and PR (commit-pr) | done | | | merged to main in fcc86f9 with the user approval (no PR) |

@@ -16,4 +16,4 @@ updated: 2026-11-26
 | Development (dev) | done | | `ui/server/controllers/project-meta.controller.js` | controller, routes file, aggregator line, listMeta optimization |
 | Tests (tests) | done | | `tests/project-meta-http.test.js` | 9 tests; regression server, overview, route-registry 25 of 25 |
 | Review (review) | done | | | self review of the diff |
-| Commit and PR (commit-pr) | open | | | commit on the story branch; no merge or PR without the user |
+| Commit and PR (commit-pr) | done | | | merge to main approved by the user on 2026-11-26 (no PR) |
