@@ -45,7 +45,8 @@ function askClaude(prompt, model) {
   const args = ["-p", "--tools", "", "--no-session-persistence", "--output-format", "text", ...(model ? ["--model", model] : [])];
   // O prompt vai por stdin; cwd numa pasta temporária. shell:false com caminho absoluto: nada passa pelo cmd.exe.
   const r = spawnSync(bin, args, { input: prompt, encoding: "utf8", shell: false, windowsHide: true, cwd: os.tmpdir(), timeout: TIMEOUT_MS, maxBuffer: MAX_BUFFER });
-  if (r.status !== 0) throw new Error(String(r.stderr || r.error || "falha").slice(0, 300));
+  // Numa falha (limite de uso, por exemplo) o Claude Code escreve o motivo no stdout; o stderr pode ter só avisos.
+  if (r.status !== 0) throw new Error(String(String(r.stdout || "").trim() || r.stderr || r.error || `claude saiu com código ${r.status}`).slice(0, 300));
   return r.stdout.trim();
 }
 

@@ -25,27 +25,45 @@ function percentile(xs, p) {
 /** Hard failures only: codes that start with `note:` are observations. @param {string[]} codes */
 const hard = (codes) => codes.filter((c) => !c.startsWith("note:"));
 
-/** @param {Row[]} rows */
+/** Calls that got an answer. A call error (usage limit, outage) says nothing about the model, so it never counts as a miss. @param {Row[]} rows */
+const answeredOf = (rows) => rows.filter((r) => !r.error);
+
+/** Rates are over answered calls only; `errors` is reported on its own. @param {Row[]} rows */
 function summary(rows) {
-  const answered = rows.filter((r) => !r.error);
-  const firstPass = rows.filter((r) => r.first.verdict === "PASS").length;
-  const finalPass = rows.filter((r) => r.verdict === "PASS").length;
-  const invalid = rows.filter((r) => r.first.codes.includes("PARSE_ERROR"));
+  const answered = answeredOf(rows);
+  const firstPass = answered.filter((r) => r.first.verdict === "PASS").length;
+  const finalPass = answered.filter((r) => r.verdict === "PASS").length;
+  const invalid = answered.filter((r) => r.first.codes.includes("PARSE_ERROR"));
   const fixed = invalid.filter((r) => r.afterRepair && r.afterRepair.verdict === "PASS").length;
   const ms = answered.map((r) => r.ms || 0).filter(Boolean);
   const out = answered.map((r) => (r.usage ? r.usage.output : 0)).filter(Boolean);
   const reasoning = answered.map((r) => (r.usage ? r.usage.reasoning : 0)).filter(Boolean);
-  return { total: rows.length, firstPass, finalPass, invalid: invalid.length, fixed, errors: rows.length - answered.length, p50: percentile(ms, 50), p90: percentile(ms, 90), output: avg(out), reasoning: avg(reasoning) };
+  return { total: answered.length, firstPass, finalPass, invalid: invalid.length, fixed, errors: rows.length - answered.length, p50: percentile(ms, 50), p90: percentile(ms, 90), output: out.length ? avg(out) : null, reasoning: out.length ? avg(reasoning) : null };
 }
 
-/** Verdict of one model against the threshold, on the generated scenarios (the ones that have a size). @param {Row[]} rows */
+/**
+ * Verdict of one model against the threshold, on the generated scenarios (the ones that have a size). `missing` counts
+ * the sized scenarios that never got an answer: with any of them the model is not judged.
+ * @param {Row[]} rows
+ */
 function verdictOf(rows) {
   const sized = rows.filter((r) => r.size);
-  const sm = sized.filter((r) => r.size !== "large");
-  const lg = sized.filter((r) => r.size === "large");
+  const answered = answeredOf(sized);
+  const missing = unique(sized.map((r) => r.scenario)).filter((id) => !answered.some((r) => r.scenario === id)).length;
+  const sm = answered.filter((r) => r.size !== "large");
+  const lg = answered.filter((r) => r.size === "large");
   const smRate = rate(sm.filter((r) => r.verdict === "PASS").length, sm.length);
   const lgRate = rate(lg.filter((r) => r.verdict === "PASS").length, lg.length);
-  return { smRate, lgRate, passes: sm.length > 0 && lg.length > 0 && smRate >= THRESHOLD.smallMedium && lgRate >= THRESHOLD.large };
+  return { smRate, lgRate, missing, passes: missing === 0 && sm.length > 0 && lg.length > 0 && smRate >= THRESHOLD.smallMedium && lgRate >= THRESHOLD.large };
+}
+
+/** "passed/answered CODES", plus how many calls failed; "sem resposta" when none was answered. @param {Row[]} hits */
+function scenarioCell(hits) {
+  const answered = answeredOf(hits);
+  const errors = hits.length - answered.length;
+  if (!answered.length) return `sem resposta (${errors} erros)`;
+  const codes = unique(answered.flatMap((r) => hard(r.codes)));
+  return `${answered.filter((r) => r.verdict === "PASS").length}/${answered.length}${codes.length ? ` ${codes.join(",")}` : ""}${errors ? ` (+${errors} erros)` : ""}`;
 }
 
 /** @param {Row[]} rows @param {{ date?: string, repeat?: number, note?: string }} [meta] */
@@ -65,16 +83,19 @@ function toDiagramReport(rows, meta = {}) {
     lines.push("## Resumo por modelo (diagramas)", "", "| Modelo | Execuções | 1ª tentativa | Após 1 reparo | Reparos que funcionaram | Mediana | p90 | Tokens de saída (média) | Raciocínio (média) | Erros de chamada |", "|---|---|---|---|---|---|---|---|---|---|");
     for (const model of models) {
       const s = summary(by(diagram, model));
-      if (!s.total) continue;
-      lines.push(`| ${model} | ${s.total} | ${pct(s.firstPass, s.total)} | ${pct(s.finalPass, s.total)} | ${pct(s.fixed, s.invalid)} | ${(s.p50 / 1000).toFixed(1)} s | ${(s.p90 / 1000).toFixed(1)} s | ${s.output} | ${s.reasoning} | ${s.errors} |`);
+      if (!s.total && !s.errors) continue;
+      lines.push(`| ${model} | ${s.total} | ${pct(s.firstPass, s.total)} | ${pct(s.finalPass, s.total)} | ${pct(s.fixed, s.invalid)} | ${(s.p50 / 1000).toFixed(1)} s | ${(s.p90 / 1000).toFixed(1)} s | ${s.output ?? "-"} | ${s.reasoning ?? "-"} | ${s.errors} |`);
     }
     lines.push("", "## Veredito pelo limiar (cenários com tamanho)", "", "| Modelo | Pequeno e médio, após reparo | Grande, após reparo | Passa |", "|---|---|---|---|");
     for (const model of models) {
       const v = verdictOf(by(diagram, model));
-      lines.push(`| ${model} | ${Math.round(v.smRate * 100)}% | ${Math.round(v.lgRate * 100)}% | ${v.passes ? "sim" : "nao"} |`);
+      lines.push(`| ${model} | ${Math.round(v.smRate * 100)}% | ${Math.round(v.lgRate * 100)}% | ${v.missing ? `incompleto (${v.missing} cenários sem resposta)` : v.passes ? "sim" : "não"} |`);
     }
     const families = unique(diagram.map((r) => r.family));
-    const cell = (/** @type {Row[]} */ list) => (list.length ? `${Math.round((100 * list.filter((r) => r.first.verdict === "PASS").length) / list.length)}% / ${Math.round((100 * list.filter((r) => r.verdict === "PASS").length) / list.length)}%` : "-");
+    const cell = (/** @type {Row[]} */ all) => {
+      const list = answeredOf(all);
+      return list.length ? `${Math.round((100 * list.filter((r) => r.first.verdict === "PASS").length) / list.length)}% / ${Math.round((100 * list.filter((r) => r.verdict === "PASS").length) / list.length)}%` : "-";
+    };
     lines.push("", "## Por tipo (1ª tentativa / após reparo)", "", `| Tipo | ${models.join(" | ")} |`, `|---|${models.map(() => "---").join("|")}|`);
     for (const family of families) lines.push(`| ${family} | ${models.map((m) => cell(by(diagram, m).filter((r) => r.family === family))).join(" | ")} |`);
     lines.push("", "## Por tamanho (1ª tentativa / após reparo)", "", `| Tamanho | ${models.join(" | ")} |`, `|---|${models.map(() => "---").join("|")}|`);
@@ -84,14 +105,13 @@ function toDiagramReport(rows, meta = {}) {
       lines.push(`| ${scenario} | ${models.map((m) => {
         const hits = by(diagram, m).filter((r) => r.scenario === scenario);
         if (!hits.length) return "-";
-        const codes = unique(hits.flatMap((r) => (r.error ? ["ERROR"] : hard(r.codes))));
-        return `${hits.filter((r) => r.verdict === "PASS").length}/${hits.length}${codes.length ? ` ${codes.join(",")}` : ""}`;
+        return scenarioCell(hits);
       }).join(" | ")} |`);
     }
     lines.push("", "## Códigos de falha na primeira tentativa", "");
     for (const model of models) {
       const counts = /** @type {Record<string, number>} */ ({});
-      for (const r of by(diagram, model)) for (const code of r.error ? ["ERROR"] : hard(r.first.codes)) counts[code] = (counts[code] || 0) + 1;
+      for (const r of answeredOf(by(diagram, model))) for (const code of hard(r.first.codes)) counts[code] = (counts[code] || 0) + 1;
       lines.push(`- ${model}: ${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} ${n}`).join(", ") || "nenhum"}`);
     }
   }
@@ -101,14 +121,14 @@ function toDiagramReport(rows, meta = {}) {
       lines.push(`| ${scenario} | ${models.map((m) => {
         const hits = by(legacy, m).filter((r) => r.scenario === scenario);
         if (!hits.length) return "-";
-        const codes = unique(hits.flatMap((r) => (r.error ? ["ERROR"] : hard(r.codes))));
-        return `${hits.filter((r) => r.verdict === "PASS").length}/${hits.length}${codes.length ? ` ${codes.join(",")}` : ""}`;
+        return scenarioCell(hits);
       }).join(" | ")} |`);
     }
     lines.push("", "Taxa de aprovação:");
     for (const model of models) {
-      const list = by(legacy, model);
-      if (list.length) lines.push(`- ${model}: ${pct(list.filter((r) => r.verdict === "PASS").length, list.length)}`);
+      const list = answeredOf(by(legacy, model));
+      const errors = by(legacy, model).length - list.length;
+      if (list.length || errors) lines.push(`- ${model}: ${pct(list.filter((r) => r.verdict === "PASS").length, list.length)}${errors ? `, ${errors} erros de chamada` : ""}`);
     }
   }
   return lines.join("\n");

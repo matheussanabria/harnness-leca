@@ -43,7 +43,7 @@ async function runDiagram({ env, ask, model, scenario, run, repair = true, allow
 async function runLegacy({ env, ask, model, scenario, run, allowPaid = false, engine = "opencode" }) {
   const base = { model, scenario: scenario.id, family: scenario.kind, size: null, run };
   try {
-    const got = timed(ask, { engine: "opencode", model, prompt: buildPrompt(env, scenario), allowPaid });
+    const got = timed(ask, { engine, model, prompt: buildPrompt(env, scenario), allowPaid });
     const verdict = judge(env, scenario, got.text);
     return { ...base, ...verdict, first: { verdict: verdict.verdict, codes: verdict.codes }, repaired: false, afterRepair: null, ms: got.ms, usage: got.usage };
   } catch (error) {
@@ -51,4 +51,19 @@ async function runLegacy({ env, ask, model, scenario, run, allowPaid = false, en
   }
 }
 
-module.exports = { runDiagram, runLegacy, addUsage };
+/**
+ * Stops a run when the engine keeps failing (a usage limit or an outage): further calls only spend quota and time.
+ * `record` returns true once `max` rows IN A ROW ended in a call error.
+ * @param {number} max
+ */
+function createErrorBreaker(max) {
+  let streak = 0;
+  return {
+    record: (/** @type {{ error?: string }} */ row) => {
+      streak = row.error ? streak + 1 : 0;
+      return streak >= max;
+    },
+  };
+}
+
+module.exports = { runDiagram, runLegacy, addUsage, createErrorBreaker };

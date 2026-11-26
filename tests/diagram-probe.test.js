@@ -7,7 +7,7 @@ const { DIAGRAM_SCENARIOS, STARTERS } = require("../tools/lib/canvas-probe/scena
 const { SCENARIOS } = require("../tools/lib/canvas-probe/scenarios");
 const { loadBridgeEnv } = require("../tools/lib/canvas-probe/bridge-env");
 const { judgeDiagram, countElements } = require("../tools/lib/canvas-probe/diagram-judge");
-const { runDiagram, runLegacy, addUsage } = require("../tools/lib/canvas-probe/run");
+const { runDiagram, runLegacy, addUsage, createErrorBreaker } = require("../tools/lib/canvas-probe/run");
 const { toDiagramReport, verdictOf, percentile } = require("../tools/lib/canvas-probe/diagram-report");
 const { parseOpencodeUsage } = require("../tools/lib/llm");
 
@@ -168,7 +168,7 @@ test("report: first-try and after-repair rates, the threshold verdict, latency a
   assert.match(md, /Sonda de diagramas e do chat do canvas \(EP-21\.06\), 2026-11-26/);
   assert.match(md, /\| good \| 15 \| 90% \(9\/10\)|\| good \| 15 \| 87% \(13\/15\)/, "first-try rate counts the first verdict");
   assert.match(md, /\| good \| 100% \| 80% \| sim \|/);
-  assert.match(md, /\| weak \| 20% \| 0% \| nao \|/);
+  assert.match(md, /\| weak \| 20% \| 0% \| não \|/);
   assert.match(md, /Repetições por cenário: 3/);
   const mixed = toDiagramReport([row("a/fast", "dg-er-small", "small", "PASS", "PASS"), { ...row("b/slow", "dg-er-small", "small", "PASS", "PASS"), run: 3 }]);
   assert.match(mixed, /Repetições por cenário: fast 1, slow 3\./, "models run a different number of times are listed one by one");
@@ -188,4 +188,34 @@ test("llm: token usage is summed from the step_finish events and everything else
   ].map((e) => JSON.stringify(e)).join("\n");
   assert.deepEqual(parseOpencodeUsage(`${events}\nnot json`), { input: 2371, output: 10, reasoning: 5, cacheRead: 1284, cost: 0.5 });
   assert.deepEqual(parseOpencodeUsage(""), { input: 0, output: 0, reasoning: 0, cacheRead: 0, cost: 0 });
+});
+test("run: the older scenarios use the chosen engine", async () => {
+  const engines = [];
+  const ask = (req) => { engines.push(req.engine); return { text: "Mapas são radiais.", usage: null }; };
+  const mapChat = SCENARIOS.find((s) => s.id === "mm-chat-only");
+  await runLegacy({ env, ask, model: "claude-haiku-5-5", scenario: mapChat, run: 1, engine: "claude" });
+  await runLegacy({ env, ask, model: "m", scenario: mapChat, run: 1 });
+  assert.deepEqual(engines, ["claude", "opencode"]);
+});
+
+test("run: the breaker stops after consecutive call errors only, and an answer resets the streak", () => {
+  const breaker = createErrorBreaker(3);
+  const results = [{ error: "x" }, { error: "x" }, {}, { error: "x" }, { error: "x" }, { error: "x" }].map((row) => breaker.record(row));
+  assert.deepEqual(results, [false, false, false, false, false, true]);
+});
+
+test("report: a call error is never a miss of the model; a scenario without any answer leaves the model unjudged", () => {
+  const ok = (scenarioId, size, extra = {}) => ({ model: "m", scenario: scenarioId, family: "er", size, run: 1, verdict: "PASS", codes: [], first: { verdict: "PASS", codes: [] }, repaired: false, afterRepair: null, ms: 1000, usage: null, ...extra });
+  const down = (scenarioId, size) => ok(scenarioId, size, { verdict: "FAIL", first: { verdict: "FAIL", codes: [] }, error: "limit reached", ms: undefined });
+  const partial = [ok("dg-er-small", "small"), down("dg-er-small", "small"), ok("dg-er-large", "large"), down("dg-er-medium", "medium")];
+  const v = verdictOf(partial);
+  assert.deepEqual([v.smRate, v.lgRate, v.missing, v.passes], [1, 1, 1, false]);
+  const md = toDiagramReport(partial);
+  assert.match(md, /\| m \| 2 \| 100% \(2\/2\) \| 100% \(2\/2\) \|/, "rates over answered calls");
+  assert.match(md, /\| - \| - \| 2 \|/, "no token counts from this engine, and two call errors");
+  assert.match(md, /incompleto \(1 cenários sem resposta\)/);
+  assert.match(md, /\| dg-er-small \| 1\/1 \(\+1 erros\) \|/);
+  assert.match(md, /\| dg-er-medium \| sem resposta \(1 erros\) \|/);
+  assert.match(md, /- m: nenhum/, "errors are not failure codes");
+  assert.equal(verdictOf(partial.filter((r) => r.scenario !== "dg-er-medium").concat(ok("dg-er-medium", "medium"))).passes, true);
 });
