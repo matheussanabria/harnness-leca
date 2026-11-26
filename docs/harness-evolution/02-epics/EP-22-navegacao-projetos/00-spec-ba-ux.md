@@ -43,7 +43,7 @@ Valor: reduz o custo de trocar de contexto. Hoje cada troca é rolar, ler 25 nom
 | Fatia | Entrega | Valor sozinha |
 |---|---|---|
 | F1 | Seletor do cabeçalho pesquisável (combobox) com atalho de teclado | Resolve a dor diária sem depender de nada novo no backend |
-| F2 | Metadados do projeto: 1 categoria + tags, gravados em `projects/<slug>/project.json` | Base para tudo que filtra |
+| F2 | Metadados do projeto: 1 categoria + tags, gravados em `projects/<slug>/project-meta.json` | Base para tudo que filtra |
 | F3 | Nova aba "Projetos" (`/projetos`) com busca, filtros por categoria e tags, ordenação e visões cards/tabela | A navegação completa que o pedido descreve |
 | F4 | Editar categoria e tags pela própria aba (sem abrir arquivo) | Fecha o ciclo; sem isso o Matheus edita JSON na mão |
 
@@ -70,8 +70,8 @@ F1 e F3 funcionam com a classificação inicial vinda de uma lista fixa; F2 e F4
 - Cada projeto mostra categoria, até 3 tags (com "+N"), nº de conversas, data do último chat e pendências de revisão.
 
 **Metadados (F2 e F4)**
-- Projeto sem `project.json` aparece como categoria "Sem categoria" e sem tags, sem erro.
-- `project.json` inválido não derruba a listagem: o projeto aparece sem metadados e a tela mostra aviso discreto.
+- Projeto sem `project-meta.json` aparece como categoria "Sem categoria" e sem tags, sem erro.
+- `project-meta.json` inválido não derruba a listagem: o projeto aparece sem metadados e a tela mostra aviso discreto.
 - Alterar categoria ou tags grava de forma atômica e só é aceito de loopback (mesma regra das outras escritas do harness).
 - Tags são normalizadas (minúsculas, sem espaços nas pontas, até 24 caracteres, no máximo 8 por projeto, sem duplicata).
 
@@ -296,7 +296,7 @@ Sugestão de arquivos novos (seguindo as convenções do `MAPA.md`; o DEV e o AR
 
 | Camada | Arquivo | Papel |
 |---|---|---|
-| Backend | `ui/server/services/project-meta.service.js` | Lê e grava `projects/<slug>/project.json` de forma atômica; normaliza tags; lê `global/project-taxonomy.json` |
+| Backend | `ui/server/services/project-meta.service.js` | Lê e grava `projects/<slug>/project-meta.json` de forma atômica; normaliza tags; lê `global/project-taxonomy.json` |
 | Backend | `ui/server/controllers/project-meta.controller.js` | `GET /api/projects` (lista leve: slug, categoria, tags, fixado, arquivado, nº de chats, último chat, pendências) e `POST /api/project/:slug/meta` (somente loopback) |
 | Backend | `ui/server/routes/project-meta.routes.js` | Agrupa as rotas, para manter `router.js` abaixo do teto |
 | Frontend | `ui/public/projetos.html` | Página nova, com `<header data-app-header data-current="projetos">` |
@@ -315,7 +315,7 @@ Pontos que o DEV precisa decidir com o UX:
 ## 2.10 Como validar depois de pronto
 
 - Medir: tempo para abrir `meus-treinos` partindo de qualquer tela, antes (rolar o `<select>`) e depois (`Ctrl+K`, digitar, Enter). Meta: menos de 5 segundos.
-- Verificação visual do seletor e da aba em 1440 px, 768 px e 390 px, nos estados da seção 2.7.
+- Verificação visual do seletor e da aba em 1440 px, 768 px, 390 px e 320 px, nos estados da seção 2.7, sem rolagem horizontal em 320 px, exceto tabelas de dados (WCAG 1.4.10).
 - Teste só com teclado: abrir, buscar, escolher e voltar sem usar o mouse.
 - Teste com leitor de tela do anúncio "Mostrando N de 25 projetos".
 
