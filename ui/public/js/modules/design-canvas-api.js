@@ -83,14 +83,16 @@ export function createCanvasApi(slug, fetcher = fetch) {
 
   return {
     /**
-     * Boards of one kind only, newest updatedAt first.
+     * Boards of one catalog kind only, newest updatedAt first. The "diagram" catalog also lists `flow` boards
+     * (EP-21.08): both open in the same Design tab.
      * @param {string} kind
      */
     async list(kind) {
       const data = await call(`${base}?${q}`);
       const boards = Array.isArray(data.boards) ? data.boards : [];
+      const kinds = kind === "diagram" ? ["diagram", "flow"] : [kind];
       return boards
-        .filter((board) => board.kind === kind)
+        .filter((board) => kinds.includes(board.kind))
         .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
     },
 

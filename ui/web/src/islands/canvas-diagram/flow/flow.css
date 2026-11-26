@@ -1,0 +1,171 @@
+/* Flow editor (EP-21.08). Colors come from the shell variables, so light and dark follow the shell. */
+.flow-editor {
+  position: relative;
+}
+.flow-workspace {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr) 15rem;
+  flex: 1;
+  min-height: 0;
+}
+.flow-palette,
+.flow-props {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem;
+  overflow: auto;
+  border-color: var(--line);
+  border-style: solid;
+  border-width: 0 1px 0 0;
+}
+.flow-props {
+  border-width: 0 0 0 1px;
+}
+.flow-palette h2,
+.flow-props h2 {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted, var(--text));
+}
+.flow-props label,
+.flow-labeled {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.7rem;
+  color: var(--muted, var(--text));
+}
+.flow-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted, var(--text));
+}
+.flow-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--flow-color);
+  border-radius: 0.4rem;
+  background: var(--panel2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: grab;
+}
+.flow-chip:hover {
+  border-color: var(--accent);
+  border-left-color: var(--flow-color);
+}
+.flow-chip:focus-visible,
+.flow-field:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.flow-field {
+  min-width: 0;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--panel2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+}
+.flow-purpose {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+}
+.flow-param {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.25rem;
+}
+.flow-stage {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.flow-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 150px;
+  height: 56px;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--flow-color);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  color: var(--text);
+}
+.flow-node--selected {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.flow-node--cycle {
+  border-color: #f87171;
+  border-left-color: #f87171;
+  background: rgba(248, 113, 113, 0.14);
+}
+.flow-node__label {
+  overflow: hidden;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.flow-node small {
+  font-size: 0.62rem;
+  color: var(--muted, var(--text));
+}
+.flow-node__group {
+  position: absolute;
+  top: -0.6rem;
+  left: 0.5rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--panel2);
+  font-size: 0.62rem;
+  color: var(--muted, var(--text));
+}
+.flow-port.react-flow__handle {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--muted, var(--text));
+  background: var(--panel);
+}
+.flow-port.react-flow__handle:hover,
+.flow-port.react-flow__handle.connectingto {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.flow-port__label {
+  position: absolute;
+  right: 12px;
+  top: -1px;
+  font-size: 0.56rem;
+  color: var(--muted, var(--text));
+  pointer-events: none;
+}
+.flow-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.4rem;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.8rem;
+  transform: translateX(-50%);
+}

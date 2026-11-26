@@ -1,7 +1,7 @@
 // @ts-check
 // Canvas catalog markup and mounting for the Design workspace (plain ES module, no bundler).
 import { esc } from "../shared/dom.js";
-import { diagramStarter, diagramTemplateMenuHtml, findDiagramTemplate } from "./design-canvas-diagram-templates.js";
+import { diagramStarter, diagramTemplateMenuHtml, FLOW_TEMPLATE, findDiagramTemplate, flowStarter } from "./design-canvas-diagram-templates.js";
 
 /** Labels, icons and copy per canvas kind. */
 const KINDS = {
@@ -74,11 +74,12 @@ function itemHtml(item, info, state) {
   }
   const active = item.id === state.selectedId ? " active" : "";
   const detail = esc(`Atualizado ${formatUpdatedAt(item.updatedAt)}`);
+  const isFlow = item.kind === "flow"; // the diagram catalog also lists flows (EP-21.08)
   return `
     <div class="proto-item-wrap">
       <button type="button" class="proto-item-card${active}" data-canvas-id="${id}">
-        <span class="proto-item-heading"><strong>${title}</strong><span class="proto-card-badge">${esc(info.badge)}</span></span>
-        <span class="proto-item-detail"><i class="fa-solid ${info.icon}"></i> ${detail}</span>
+        <span class="proto-item-heading"><strong>${title}</strong><span class="proto-card-badge">${esc(isFlow ? "Fluxo" : info.badge)}</span></span>
+        <span class="proto-item-detail"><i class="fa-solid ${isFlow ? "fa-route" : info.icon}"></i> ${detail}</span>
       </button>
       <button type="button" class="proto-item-edit" data-canvas-edit="${id}" title="Renomear" aria-label="Renomear ${title}"><i class="fa-solid fa-pen"></i></button>
       <button type="button" class="proto-item-delete" data-canvas-delete="${id}" title="Excluir" aria-label="Excluir ${title}"><i class="fa-solid fa-trash-can"></i></button>
@@ -163,10 +164,12 @@ export function mountCanvasCatalog(host, options) {
   /** @param {string} [templateKey] diagram kind only: the type picked in the menu */
   const createBoard = (templateKey) => guarded(async () => {
     state.menuOpen = false;
-    const template = kind === "diagram" ? findDiagramTemplate(templateKey) : null;
-    const created = template
-      ? await api.create(kind, template.title, diagramStarter(template))
-      : await api.create(kind, info.createTitle);
+    const template = kind === "diagram" && templateKey !== FLOW_TEMPLATE.key ? findDiagramTemplate(templateKey) : null;
+    const created = templateKey === FLOW_TEMPLATE.key && kind === "diagram"
+      ? await api.create("flow", FLOW_TEMPLATE.title, flowStarter())
+      : template
+        ? await api.create(kind, template.title, diagramStarter(template))
+        : await api.create(kind, info.createTitle);
     onSelect(created.id);
   });
 

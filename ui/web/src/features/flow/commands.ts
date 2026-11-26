@@ -127,3 +127,31 @@ export function setGroup(doc: FlowData, ids: string[], group: string): FlowData 
   });
   return changed ? { ...doc, graph: { ...doc.graph, nodes } } : doc;
 }
+
+/** Ctrl+D: copies label, type, params and group to `newId`, offset by 30 units. Edges are not copied. */
+export function duplicateNode(doc: FlowData, id: string, newId: string): FlowData {
+  const source = doc.graph.nodes.find((node) => node.id === id);
+  const at = doc.layout.positions[id];
+  if (!source || !at || doc.graph.nodes.length >= MAX_NODES || doc.graph.nodes.some((node) => node.id === newId))
+    return doc;
+  const copy: FlowNode = { ...source, id: newId, params: { ...source.params } };
+  return {
+    ...doc,
+    graph: { ...doc.graph, nodes: [...doc.graph.nodes, copy] },
+    layout: { ...doc.layout, positions: { ...doc.layout.positions, [newId]: { x: at.x + 30, y: at.y + 30 } } },
+  };
+}
+
+/** Changes the node type; edges whose port no longer exists on the new type are dropped with it. */
+export function setNodeType(doc: FlowData, id: string, type: string): FlowData {
+  const node = doc.graph.nodes.find((item) => item.id === id);
+  if (!node || node.type === type || !isNodeType(type)) return doc;
+  const nodes = doc.graph.nodes.map((item) => (item.id === id ? { ...item, type } : item));
+  const typeOf = new Map(nodes.map((item) => [item.id, item.type]));
+  const edges = doc.graph.edges.filter(
+    (edge) =>
+      resolvePort(typeOf.get(edge.from) ?? "", "from", edge.fromPort) !== null &&
+      resolvePort(typeOf.get(edge.to) ?? "", "to", edge.toPort) !== null,
+  );
+  return { ...doc, graph: { nodes, edges } };
+}
