@@ -3,7 +3,7 @@ domain: frontend
 module: canvas
 feature: canvas-flow-island
 summary: Flow editor (EP-21.08): palette, React Flow canvas, properties panel, shortcuts, autosave, export, in the Diagramas tab.
-paths: [ui/web/src/islands/canvas-diagram/flow/*, ui/web/src/islands/canvas-diagram/useBoardKind.ts, tests/flow-island-*.test.js, docs/features/flow-island/*]
+paths: [ui/web/src/islands/canvas-diagram/flow/*, ui/web/src/islands/canvas-diagram/useBoardKind.ts, tests/flow-island-*.test.js, tests/flow-layout-browser.test.js, docs/features/flow-island/*]
 keywords: [flow, fluxo, react flow, xyflow, ilha, paleta, nos, portas, propriedades, atalhos, autosave, conflito, exportar, diagramas, 21.08]
 updated: 2026-11-26
 ---
@@ -27,3 +27,4 @@ Shell wiring (plain JS): the "Novo" menu of the Diagramas tab ends with "Fluxo" 
 | `ui/web/src/islands/canvas-diagram/flow/flow.css` | Layout and node styles from the shell variables. |
 | `tests/flow-island-logic.test.js` | Pure logic and wiring: add node, type change, duplicate, session, reader, export plan, starter parity, catalog kinds, build layout (CP-01, 02, 05, 07, 08, 09). |
 | `tests/flow-island-browser.test.js` | Real Chrome and real server: create, palette, connect and refusals, panel, shortcuts, cycles, autosave and conflict, export (CP-01 to CP-09). |
+| `ui/web/src/islands/canvas-diagram/flow/FlowLayoutMenu.tsx`, `useFlowLayout.ts`, `fit.ts` | EP-21.09: the Organizar menu (left to right, top to bottom); the hook loads ELK, applies the positions as one history step on the newest document and frames the view; also places a flow stored without coordinates once, on open. |

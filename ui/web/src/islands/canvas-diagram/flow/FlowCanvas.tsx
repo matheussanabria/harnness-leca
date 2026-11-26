@@ -18,13 +18,13 @@ import { findCycleNodes } from "../../../features/flow/cycles.ts";
 import { newId } from "../../../features/flow/ids.ts";
 import { addNodeAtCenter } from "./addNode.ts";
 import { FlowNodeView, type FlowRfNode } from "./FlowNodeView";
+import { FIT } from "./fit.ts";
 import { PALETTE_MIME } from "./Palette";
 import type { FlowDoc } from "./useFlowDoc.ts";
 
 const nodeTypes = { flow: FlowNodeView };
 const GRID: [number, number] = [10, 10];
-// A flow without a saved viewport opens framed, so nothing hides behind the side panels; never zoomed in past 100%.
-const FIT = { padding: 0.25, maxZoom: 1 };
+// A flow without a saved viewport opens framed, so nothing hides behind the side panels.
 
 export function FlowCanvas({
   editor,
