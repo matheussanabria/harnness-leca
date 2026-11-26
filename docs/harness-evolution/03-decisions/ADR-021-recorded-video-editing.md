@@ -29,7 +29,7 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 ## Consequences
 - ffmpeg becomes an external prerequisite for recorded video only. It is GPL-3.0 and is called as a separate process through `child_process.spawn` with an argument vector and no shell; nothing is embedded in the repository.
 - Cuts keep word boundaries and padding because they are planned from word timing (27.05), not from audio energy alone.
-- A source with invalid timestamps must be re-encoded by the probe (27.03) before any other step.
+- A file that makes `mediabunny` fail on timestamps looked healthy to ffprobe (27.03 check), so the probe cannot warn about it. This only matters for the optional `mediabunny` fallback; the ffmpeg path was not affected.
 - The validators are pure. Duration, probe data and the limit come from the caller, so the same code serves the CLI, the API and the agent tools.
 
 ## Alternatives considered
@@ -38,6 +38,12 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 - **Word captions as `motion@1`:** exceeds the track limit for a 60 s video.
 - **`whisper.cpp`:** no official Windows binary and no compiler on the reference machine.
 - **No duration ceiling:** a typo in a limit could queue a multi-hour render; the 6 hour cap keeps a mistake bounded.
+
+## Implementation notes (27.03)
+- The probe runs `ffprobe -v error -print_format json -show_format -show_streams -i <file>` with an argument vector and no shell, a 60 s timeout and a 20 MB cap on the output, and writes `trabalho/sonda.json` atomically (`video-probe@1`).
+- `video-probe@1` holds `sizeBytes`, `durationMs`, `width` and `height` already corrected by rotation (display matrix or the legacy `rotate` tag) and by the pixel aspect ratio, the stored size, `rotation`, `fps`, `fpsVariable` (average against nominal rate, tolerance 2%), `video` and `audio` details, `hasAudio`, `container`, `source` and `warnings`.
+- Warning codes: `variable_fps`, `no_audio`, `odd_start_time`, `frame_count_mismatch`, `hdr_source`, `non_square_pixels`. Error codes: `file_not_found`, `ffprobe_missing`, `ffprobe_failed`, `probe_timeout`, `not_media`, `invalid_probe_output`, `no_video_stream`, `no_duration`, `too_large`, `too_long`.
+- Default limits: 8 GiB per file and 6 hours per video, both overridable downwards or upwards for size, never above 6 hours for duration.
 
 ## Open points
 - Real Portuguese speech has not been measured: the default model may change after that.

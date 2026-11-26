@@ -57,7 +57,7 @@ Tarefa: manter 3 trechos de 10 s (30 s de saida, 900 quadros), reencodar em H.26
 O que impede escalar para horas:
 1. **`route.fulfill` do Playwright quebra acima de ~512 MB** (converte o corpo inteiro em texto: `Cannot create a string longer than 0x1fffffe8`). O caminho do encoder atual serve arquivos assim e nao serve para video longo. A saida foi servir por HTTP local com `Range`.
 2. **A saida do `mediabunny` fica toda em memoria** (`BufferTarget` mais base64 para sair do navegador). Cresce com a duracao da saida.
-3. **Timestamps invalidos derrubam o `mediabunny`:** um arquivo gerado por `-stream_loop` com `-c copy` falhou com `Timestamps cannot be smaller than the largest timestamp of the previous GOP (largest 1844674407370 s)`. A sonda da 27.03 precisa detectar timestamps anormais e mandar recodificar.
+3. **Um arquivo derrubou o `mediabunny`:** o gerado por `-stream_loop` com `-c copy` falhou com `Timestamps cannot be smaller than the largest timestamp of the previous GOP (largest 1844674407370 s)`. **Correcao de 2026-11-26 (27.03):** o `ffprobe` nao ve nada de errado nesse arquivo (varredura de todos os pacotes: dts sem regressao, pts sem duplicata, sem buracos, audio normal), entao uma sonda baseada no ffprobe nao detecta o problema. A falha e especifica da leitura do `mediabunny` nesse arquivo e so afeta o plano B.
 4. A transcricao e a composicao crescem linearmente (~0,12x e ~0,4x do tempo real); 2 h de video levariam ~15 min de transcricao e ~50 min de composicao com os mesmos parametros.
 
 ## Recomendacao
@@ -65,7 +65,7 @@ O que impede escalar para horas:
 2. **Camada de legenda por estado**, nao por quadro (Spike B). Confirma o desenho da 27.06.
 3. **Motor de transcricao:** `faster-whisper` com `base` como padrao e `small` opcional, com `vad_filter`. Decidir o padrao so depois de medir com fala real.
 4. **Duracao maxima:** 180 s como padrao configuravel no EP-27; 10 min foi medido e funciona ponta a ponta nas etapas de sonda, audio, transcricao e corte. Acima disso fica para o EP-28.
-5. **Sonda (27.03):** validar timestamps, reamostrar audio para 48 kHz estereo quando preciso e recusar arquivos acima do limite.
+5. **Sonda (27.03):** recusar arquivos acima do limite, avisar fps variavel, rotacao e HDR, e reamostrar audio para 48 kHz estereo quando o caminho por `mediabunny` for usado. Nao ha detector de timestamps invalidos (ver a correcao no item 3 de Spike C).
 6. **Servir arquivos grandes ao navegador por HTTP com `Range`**, nunca por `route.fulfill`.
 
 ## Pendente
