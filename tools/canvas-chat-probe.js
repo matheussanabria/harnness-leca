@@ -1,62 +1,91 @@
 #!/usr/bin/env node
 // @ts-check
 "use strict";
-// P-109: checks whether real models obey the <mindmap> and <board> chat formats of the Canvas bridges.
-// Builds the real prompt, asks the engine, and judges the answer with the app's own extractors and parsers.
+// P-109 and EP-21.06: checks whether real models obey the chat formats of the Canvas bridges (<mindmap>, <board>, <diagram>).
+// Builds the real prompt, asks the engine, and judges the answer with the app's own extractors, parsers and validation.
 const fs = require("node:fs");
 const { opt, flag, CliError, runAsScript } = require("./lib/cli");
 const { SCENARIOS } = require("./lib/canvas-probe/scenarios");
+const { DIAGRAM_SCENARIOS, stateOf } = require("./lib/canvas-probe/scenarios-diagram");
 const { loadBridgeEnv } = require("./lib/canvas-probe/bridge-env");
 const { buildPrompt } = require("./lib/canvas-probe/prompts");
-const { judge } = require("./lib/canvas-probe/judge");
 const { toMarkdown } = require("./lib/canvas-probe/report");
+const { toDiagramReport } = require("./lib/canvas-probe/diagram-report");
+const { runDiagram, runLegacy } = require("./lib/canvas-probe/run");
 
-const USAGE = `Usage: node tools/canvas-chat-probe.js [--list] [--dry] [--engine opencode|claude --allow-claude] [--allow-paid] [--model a,b] [--only id,id] [--repeat n] [--out file.md] [--raw file.json]
+const USAGE = `Usage: node tools/canvas-chat-probe.js [--kind legacy|diagram|all] [--list] [--dry] [--engine opencode|claude --allow-claude] [--allow-paid]
+  [--model a,b] [--only id,id] [--repeat n] [--no-repair] [--rows file.json] [--from a.json,b.json] [--date AAAA-MM-DD] [--note text] [--out file.md] [--raw file.json]
+  --kind    legacy (default): the 14 mind-map and board scenarios; diagram: the Mermaid diagram scenarios (with one automatic repair); all
   --dry     print the prompts without calling any model
+  --rows    write the result rows as JSON (one process per model can run in parallel; merge them later with --from)
+  --from    build the report from rows files, without calling any model
   --allow-paid  lets opencode use non-free models (9router combos, openrouter); they may cost
   claude    only runs with --allow-claude (it spends quota); the default engine is the free opencode`;
 
+/** @param {string} kind */
+function pick(kind) {
+  if (!["legacy", "diagram", "all"].includes(kind)) throw new CliError(USAGE);
+  return [...(kind === "diagram" ? [] : SCENARIOS), ...(kind === "legacy" ? [] : DIAGRAM_SCENARIOS)];
+}
+
+/** @param {any[]} rows @param {string[]} argv */
+function report(rows, argv) {
+  const hasDiagram = rows.some((r) => String(r.scenario).startsWith("dg-"));
+  return hasDiagram ? toDiagramReport(rows, { date: opt("date", argv) || undefined, note: opt("note", argv) || undefined }) : toMarkdown(rows);
+}
+
 /** @param {string[]} argv */
 async function main(argv, io = console) {
-  if (flag("list", argv)) return SCENARIOS.forEach((s) => io.log(`${s.id}\t${s.kind}\t${s.request}`));
+  if (opt("from", argv)) {
+    const rows = /** @type {string} */ (opt("from", argv)).split(",").flatMap((f) => JSON.parse(fs.readFileSync(f, "utf8")));
+    const markdown = report(rows, argv);
+    io.log(markdown);
+    if (opt("out", argv)) fs.writeFileSync(/** @type {string} */ (opt("out", argv)), `${markdown}\n`);
+    return;
+  }
+  const kind = opt("kind", argv) || "legacy";
+  if (flag("list", argv)) return pick(kind).forEach((s) => io.log(`${s.id}\t${s.kind}\t${s.request}`));
   const engine = opt("engine", argv) || "opencode";
   if (engine === "claude" && !flag("allow-claude", argv)) throw new CliError("Refused: the claude engine spends quota; pass --allow-claude to confirm.");
   if (!["opencode", "claude"].includes(engine)) throw new CliError(USAGE);
   const only = (opt("only", argv) || "").split(",").filter(Boolean);
-  const scenarios = SCENARIOS.filter((s) => !only.length || only.includes(s.id));
+  const scenarios = pick(kind).filter((s) => !only.length || only.includes(s.id));
   if (!scenarios.length) throw new CliError(`No scenario matches --only. ${USAGE}`);
   const env = await loadBridgeEnv();
 
   if (flag("dry", argv)) {
-    for (const s of scenarios) io.log(`===== ${s.id} =====\n${buildPrompt(env, s)}\n`);
+    for (const s of scenarios) io.log(`===== ${s.id} =====\n${buildPrompt(env, s.kind === "diagram" ? { ...s, state: stateOf(s) } : s)}\n`);
     return;
   }
-  const { ask, DEFAULT_OPENCODE_MODEL } = require("./lib/llm");
+  const { askDetailed, DEFAULT_OPENCODE_MODEL } = require("./lib/llm");
   const models = (opt("model", argv) || (engine === "opencode" ? DEFAULT_OPENCODE_MODEL : "")).split(",");
   const repeat = Math.max(1, Number(opt("repeat", argv)) || 1);
+  const allowPaid = flag("allow-paid", argv);
+  const repair = !flag("no-repair", argv);
+  /** @type {{ validate: Function, close: () => Promise<void> } | null} */
+  let validator = null;
+  if (scenarios.some((s) => s.kind === "diagram")) validator = await require("./lib/canvas-probe/mermaid-validator").createMermaidValidator();
+  const runEnv = { ...env, validate: (/** @type {string} */ source) => /** @type {any} */ (validator).validate(source) };
   /** @type {any[]} */ const rows = [];
-  /** @type {any[]} */ const raw = [];
-  for (const model of models) {
-    for (const s of scenarios) {
-      const prompt = buildPrompt(env, s);
-      for (let run = 1; run <= repeat; run += 1) {
-        const started = Date.now();
-        try {
-          const answer = ask({ engine, model: model || undefined, prompt, allowPaid: flag("allow-paid", argv) });
-          const verdict = judge(env, s, answer);
-          rows.push({ model: model || engine, scenario: s.id, run, ...verdict, ms: Date.now() - started });
-          raw.push({ model, scenario: s.id, run, answer });
-        } catch (error) {
-          rows.push({ model: model || engine, scenario: s.id, run, verdict: "FAIL", codes: [], error: String(error.message || error).slice(0, 200) });
+  try {
+    for (const model of models) {
+      for (const scenario of scenarios) {
+        for (let run = 1; run <= repeat; run += 1) {
+          const args = { env: runEnv, ask: askDetailed, model: model || engine, scenario, run, allowPaid, engine };
+          const row = scenario.kind === "diagram" ? await runDiagram({ ...args, model: model || undefined, repair }) : await runLegacy({ ...args, model: model || undefined });
+          rows.push({ ...row, model: model || engine });
+          io.log(`${model || engine} ${scenario.id} #${run}: ${row.verdict}${row.repaired ? " (after repair)" : ""} ${(row.codes || []).filter((/** @type {string} */ c) => !c.startsWith("note:")).join(",") || row.error || ""}`);
         }
-        io.log(`${model || engine} ${s.id} #${run}: ${rows[rows.length - 1].verdict} ${rows[rows.length - 1].codes?.join(",") || rows[rows.length - 1].error || ""}`);
       }
     }
+  } finally {
+    if (validator) await validator.close();
   }
-  const markdown = toMarkdown(rows);
+  const markdown = report(rows, argv);
   io.log(`\n${markdown}`);
   if (opt("out", argv)) fs.writeFileSync(/** @type {string} */ (opt("out", argv)), `${markdown}\n`);
-  if (opt("raw", argv)) fs.writeFileSync(/** @type {string} */ (opt("raw", argv)), JSON.stringify(raw, null, 2));
+  if (opt("rows", argv)) fs.writeFileSync(/** @type {string} */ (opt("rows", argv)), JSON.stringify(rows, null, 2));
+  if (opt("raw", argv)) fs.writeFileSync(/** @type {string} */ (opt("raw", argv)), JSON.stringify(rows.map((r) => ({ model: r.model, scenario: r.scenario, run: r.run, source: r.details && r.details.source })), null, 2));
 }
 
 module.exports = { main };

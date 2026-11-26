@@ -66,8 +66,34 @@ function parseOpencodeEvents(stdout) {
   return events.map((e) => (e.part && e.part.type === "text" ? e.part.text : "")).join("").trim();
 }
 
+/**
+ * Tokens and cost of an `opencode run --format json` answer: the `step_finish` events carry them (measured on a free
+ * model: about 2.3k input tokens are the agent system prompt, so compare models on `output`, not on `input`).
+ * @param {string} stdout
+ */
+function parseOpencodeUsage(stdout) {
+  const usage = { input: 0, output: 0, reasoning: 0, cacheRead: 0, cost: 0 };
+  for (const line of stdout.split(/\r?\n/).filter(Boolean)) {
+    let event;
+    try { event = JSON.parse(line); } catch { continue; }
+    const tokens = event.type === "step_finish" && event.part && event.part.tokens;
+    if (!tokens) continue;
+    usage.input += tokens.input || 0;
+    usage.output += tokens.output || 0;
+    usage.reasoning += tokens.reasoning || 0;
+    usage.cacheRead += (tokens.cache && tokens.cache.read) || 0;
+    usage.cost += event.part.cost || 0;
+  }
+  return usage;
+}
+
 /** @param {string} prompt @param {string} [model] @param {{ allowPaid?: boolean }} [opts] */
-function askOpencode(prompt, model = DEFAULT_OPENCODE_MODEL, { allowPaid = false } = {}) {
+function askOpencode(prompt, model = DEFAULT_OPENCODE_MODEL, opts = {}) {
+  return runOpencode(prompt, model, opts).text;
+}
+
+/** @param {string} prompt @param {string} [model] @param {{ allowPaid?: boolean }} [opts] @returns {{ text: string, usage: ReturnType<typeof parseOpencodeUsage> }} */
+function runOpencode(prompt, model = DEFAULT_OPENCODE_MODEL, { allowPaid = false } = {}) {
   if (!MODEL_RE.test(model) || !model.includes("/")) throw new Error("--model inválido para o opencode (use provedor/modelo, ex.: " + DEFAULT_OPENCODE_MODEL + ")");
   if (!isFreeOpencodeModel(model) && !allowPaid) {
     throw new Error(`"${model}" não é um modelo gratuito do OpenCode e pode gerar custo na sua conta. Use um opencode/...-free ou passe --allow-paid.`);
@@ -86,7 +112,7 @@ function askOpencode(prompt, model = DEFAULT_OPENCODE_MODEL, { allowPaid = false
     const text = parseOpencodeEvents(r.stdout || "");
     if (r.status !== 0 && !text) throw new Error(String(r.stderr || `opencode saiu com código ${r.status}`).slice(0, 300));
     if (!text) throw new Error("opencode devolveu uma resposta vazia");
-    return text;
+    return { text, usage: parseOpencodeUsage(r.stdout || "") };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -121,4 +147,14 @@ function ask({ engine = "claude", model, prompt, allowPaid }) {
   throw new Error(`motor "${engine}" não suportado na extração (use claude, opencode ou ollama)`);
 }
 
-module.exports = { ask, askClaude, askOpencode, askOllama, parseOpencodeEvents, opencodeConfig, isFreeOpencodeModel, DEFAULT_OPENCODE_MODEL };
+/**
+ * Same as `ask`, plus the token usage when the engine reports it (opencode does; the others give `usage: null`).
+ * @param {{ engine?: string, model?: string, prompt: string, allowPaid?: boolean }} req
+ * @returns {{ text: string, usage: ReturnType<typeof parseOpencodeUsage> | null }}
+ */
+function askDetailed(req) {
+  if (req.engine === "opencode") return runOpencode(req.prompt, req.model, { allowPaid: req.allowPaid });
+  return { text: ask(req), usage: null };
+}
+
+module.exports = { ask, askDetailed, askClaude, askOpencode, askOllama, parseOpencodeEvents, parseOpencodeUsage, opencodeConfig, isFreeOpencodeModel, DEFAULT_OPENCODE_MODEL };

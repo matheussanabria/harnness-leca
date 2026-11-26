@@ -38,7 +38,7 @@ tests/                           node:test suites
 | `planning` | epics, product, projects | 8 | 17.8 KB |
 | `process` | architecture, conteudo, delivery | 3 | 4.2 KB |
 | `telemetry` | program, usage | 9 | 30.3 KB |
-| `tools` | canvas, coverage, engines, exec-log, gates, mapa, pacote-revisao, rastreio, reporting, setup, testing, vault, video | 38 | 89.7 KB |
+| `tools` | canvas, coverage, engines, exec-log, gates, mapa, pacote-revisao, rastreio, reporting, setup, testing, vault, video | 38 | 91.6 KB |
 <!-- mapa:index:end -->
 
 ## Map file format

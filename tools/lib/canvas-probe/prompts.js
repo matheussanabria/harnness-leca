@@ -15,4 +15,14 @@ function buildPrompt(env, scenario, opts = {}) {
   return `Conversa até aqui:\n\n[Usuário]\n${first}\n\n[Assistente]\n${scenario.history.answer}\n\n[Usuário]\n${followUp}`;
 }
 
-module.exports = { buildPrompt };
+/**
+ * The turn after an invalid diagram answer (EP-21.06): the transcript so far, then the repair message the island sends by
+ * itself, wrapped as the app wraps a resumed turn (one-line reminder, the rules are not repeated).
+ * @param {{ bridge: any }} env @param {string} firstPrompt @param {string} firstAnswer @param {string} repairText
+ */
+function buildRepairPrompt(env, firstPrompt, firstAnswer, repairText) {
+  const followUp = env.bridge.wrapCanvasPrompt(repairText, { resumed: true });
+  return `Conversa até aqui:\n\n[Usuário]\n${firstPrompt}\n\n[Assistente]\n${firstAnswer}\n\n[Usuário]\n${followUp}`;
+}
+
+module.exports = { buildPrompt, buildRepairPrompt };
