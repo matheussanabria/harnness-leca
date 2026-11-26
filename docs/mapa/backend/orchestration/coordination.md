@@ -3,7 +3,7 @@ domain: backend
 module: orchestration
 feature: coordination
 summary: Automatic multi-agent coordination CLI, library, ledger, events, inboxes and ADR.
-paths: [tools/route.js, tools/lib/routing/**, tests/routing.test.js, tools/lib/routing/routing-matrix.json, .agents/skills/multi-agent-coordination/references/roteamento-por-tier.md, tools/coordination.js, tools/lib/coordination/**, tests/coordination-flow.test.js, tests/coordination-sprint-args.test.js, .agents/skills/multi-agent-coordination/references/scrum-multiagent-flow.md, docs/harness-evolution/03-decisions/ADR-007-ledger-coordenacao-agentes.md]
+paths: [tools/route.js, tools/lib/routing/**, tests/routing.test.js, tests/routing-suggest.test.js, tools/lib/routing/routing-matrix.json, .agents/skills/multi-agent-coordination/references/roteamento-por-tier.md, tools/coordination.js, tools/lib/coordination/**, tests/coordination-flow.test.js, tests/coordination-sprint-args.test.js, .agents/skills/multi-agent-coordination/references/scrum-multiagent-flow.md, docs/harness-evolution/03-decisions/ADR-007-ledger-coordenacao-agentes.md]
 keywords: [coordination, claim, handoff, ledger, inbox, agents]
 updated: 2026-10-31
 ---
@@ -21,6 +21,8 @@ updated: 2026-10-31
 | `tools/lib/routing/matrix.js` | Loads the routing matrix, classifies a task (script, lookup, surgical, then the SDLC types of `hia/combo-map.js`) and validates tiers and fallbacks. |
 | `tools/lib/routing/routing-matrix.json` | Routing matrix: tiers T0 to T3 mapped to models, and per task type the executor, limit and fallback. Edit here when a model fails. |
 | `tests/routing.test.js` | Matrix validity, classification to tier and broken-fallback detection. |
+| `tools/lib/routing/suggest.js` | `suggestRouted(prompt)`: combo suggestion from the matrix (same shape as `suggestCombo` plus `tier`); executors that are not a `harness-*` combo map to the general combo so the picked model is kept; falls back to the keyword map on any error. Used by `tools/lib/hia/router.js`. |
+| `tests/routing-suggest.test.js` | Combo and tier from the matrix, session-only tasks keep the picked model, end to end with `resolveComboModel`. |
 | `.agents/skills/multi-agent-coordination/references/roteamento-por-tier.md` | Playbook: ask the matrix before delegating, respect limits, fall back one tier once. |
 | `tools/lib/coordination/` | Config of the four providers, backlog import, reducer, lock/persistence and projections. |
 | `projects/<slug>/coordination/state.json` | Canonical versioned ledger of the project. |

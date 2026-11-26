@@ -38,7 +38,7 @@ updated: 2026-10-31
 | `tests/hia-benchmark.test.js` | F4: unit tests of the benchmark runner. |
 | `tools/lib/hia/model-registry.js` | F5: canonical catalog of models, contexts, tiers and technical capabilities. |
 | `tools/lib/hia/router.js` | F5: layered smart router (Script-First, Local-First, Cloud) with feature flag `HIA_ROUTING_ENABLED`. Cloud decisions also carry an informative `suggestedCombo`. |
-| `tools/lib/hia/combo-map.js` | Pure map from SDLC task type to 9Router combo (`9router/harness-*`): keyword classifier and `suggestCombo`; experiment combos (fusion, smart) are excluded. |
+| `tools/lib/hia/combo-map.js` | Pure map from SDLC task type to 9Router combo (`9router/harness-*`): keyword classifier and `suggestCombo`; experiment combos (fusion, smart) are excluded. The router now suggests through `tools/lib/routing/suggest.js` (routing matrix), which keeps this classifier as its fallback. |
 | `tests/hia-combo-map.test.js` | Unit tests of the classifier, the general fallback and the model reference format. |
 | `tools/lib/hia/quality-gate.js` | Model-free answer check used by the opencode engine: flags empty, truncated (`finish: length`) and fake tool-call answers that 9Router returns as HTTP 200; flags only, never retries. |
 | `tests/hia-quality-gate.test.js` | Quality gate tests with real fake tool-call outputs, plus false-positive and truncation cases. |

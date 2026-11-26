@@ -5,7 +5,7 @@
 const { getTool } = require("./registry");
 const { getHardwareSnapshot } = require("./hardware-profiler");
 const { getModel } = require("./model-registry");
-const { suggestCombo } = require("./combo-map");
+const { suggestRouted } = require("../routing/suggest");
 
 /**
  * @typedef {Object} RoutingDecision
@@ -147,7 +147,7 @@ function routeTask(input) {
     reason: "Tarefa com complexidade de raciocínio, dependência de código longo ou histórico interativo.",
     deterministic: false,
     estimatedTokensSaved: 0,
-    suggestedCombo: suggestCombo(prompt),
+    suggestedCombo: suggestRouted(prompt),
   };
 }
 
