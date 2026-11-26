@@ -155,3 +155,20 @@ export function setNodeType(doc: FlowData, id: string, type: string): FlowData {
   );
   return { ...doc, graph: { nodes, edges } };
 }
+
+/**
+ * Replaces the positions of the listed nodes in one step (the automatic layout is a single undo). Unknown ids are
+ * ignored and nodes not listed keep their position; the same reference comes back when nothing moves.
+ */
+export function setPositions(doc: FlowData, positions: Readonly<Record<string, FlowPosition>>): FlowData {
+  const known = new Set(doc.graph.nodes.map((node) => node.id));
+  const next = { ...doc.layout.positions };
+  let changed = false;
+  for (const [id, at] of Object.entries(positions)) {
+    const current = next[id];
+    if (!known.has(id) || (current?.x === at.x && current?.y === at.y)) continue;
+    next[id] = { x: at.x, y: at.y };
+    changed = true;
+  }
+  return changed ? { ...doc, layout: { ...doc.layout, positions: next } } : doc;
+}

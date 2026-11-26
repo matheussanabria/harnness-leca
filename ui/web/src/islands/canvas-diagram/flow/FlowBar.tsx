@@ -4,8 +4,10 @@ import type { FlowExportInput } from "../../../features/flow/exportPlan.ts";
 import type { FlowPurpose } from "../../../features/flow/types.ts";
 import { SaveStatus } from "../SaveStatus";
 import { FlowExportMenu } from "./FlowExportMenu";
+import { FlowLayoutMenu } from "./FlowLayoutMenu";
 import type { FlowActions } from "./useFlowActions.ts";
 import type { FlowDoc } from "./useFlowDoc.ts";
+import type { FlowLayoutApi } from "./useFlowLayout.ts";
 import type { FlowSave } from "./useFlowSave.ts";
 
 export function FlowBar({
@@ -17,6 +19,7 @@ export function FlowBar({
   onCommitTitle,
   exportInput,
   onNote,
+  layout,
 }: {
   editor: FlowDoc;
   actions: FlowActions;
@@ -26,6 +29,7 @@ export function FlowBar({
   onCommitTitle: () => void;
   exportInput: () => FlowExportInput;
   onNote: (note: string) => void;
+  layout: FlowLayoutApi;
 }) {
   const { doc, selection } = editor;
   return (
@@ -89,6 +93,7 @@ export function FlowBar({
       >
         <i className="fa-solid fa-trash" aria-hidden="true" /> Apagar
       </button>
+      <FlowLayoutMenu layout={layout} disabled={doc.graph.nodes.length === 0} />
       <SaveStatus state={save.saveState} detail={save.errorMessage} />
       <FlowExportMenu input={exportInput} onNote={onNote} />
     </header>

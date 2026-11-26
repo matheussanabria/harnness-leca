@@ -4,6 +4,7 @@ import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DiagramBoard } from "../../../features/diagram/types.ts";
 import type { FlowApi } from "../../../features/flow/api.ts";
+import { missingPositions } from "../../../features/flow/layout.ts";
 import type { FlowData } from "../../../features/flow/types.ts";
 import { useShellTheme } from "../../canvas-board/useShellTheme";
 import { ConflictBanner } from "../SaveStatus";
@@ -14,6 +15,7 @@ import { Palette } from "./Palette";
 import { PropsPanel } from "./PropsPanel";
 import { useFlowActions } from "./useFlowActions.ts";
 import { useFlowDoc } from "./useFlowDoc.ts";
+import { useFlowLayout } from "./useFlowLayout.ts";
 import { useFlowLoad } from "./useFlowLoad.ts";
 import { useFlowSave } from "./useFlowSave.ts";
 import "./flow.css";
@@ -44,7 +46,7 @@ export function FlowEditor({ api, id }: { api: FlowApi; id: string }) {
   return <OpenFlow api={api} board={state.board} data={state.data} reload={reload} />;
 }
 
-function OpenFlow({
+function OpenFlowBody({
   api,
   board,
   data,
@@ -71,6 +73,15 @@ function OpenFlow({
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // Organizar, and the first placement of a flow that arrived without coordinates (an AI answer): once, on open.
+  const layout = useFlowLayout(editor, say);
+  const placed = useRef(false);
+  useEffect(() => {
+    if (placed.current) return;
+    placed.current = true;
+    if (missingPositions(data)) void layout.run("RIGHT");
+  }, [data, layout]);
+
   async function commitTitle() {
     const next = title.trim();
     if (!next || next === savedTitle) return setTitle(savedTitle);
@@ -95,11 +106,10 @@ function OpenFlow({
         onCommitTitle={() => void commitTitle()}
         exportInput={() => ({ title: savedTitle, data: editor.doc, dark })}
         onNote={say}
+        layout={layout}
       />
       {save.saveState === "conflict" && <ConflictBanner onLoadSaved={reload} onKeepMine={() => void save.keepMine()} />}
-      <ReactFlowProvider>
-        <Workspace editor={editor} actions={actions} dark={dark} onNotice={say} />
-      </ReactFlowProvider>
+      <Workspace editor={editor} actions={actions} dark={dark} onNotice={say} />
       {notice && (
         <p className="flow-toast" role="alert">
           <i className="fa-solid fa-ban" aria-hidden="true" /> {notice}
@@ -151,5 +161,14 @@ function Workspace({
       <FlowCanvas editor={editor} dark={dark} onNotice={onNotice} stageRef={stageRef} />
       <PropsPanel editor={editor} />
     </div>
+  );
+}
+
+// The provider wraps the whole editor, not just the canvas: the bar's "Organizar" frames the view with `fitView`.
+function OpenFlow(props: React.ComponentProps<typeof OpenFlowBody>) {
+  return (
+    <ReactFlowProvider>
+      <OpenFlowBody {...props} />
+    </ReactFlowProvider>
   );
 }

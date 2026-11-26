@@ -239,7 +239,7 @@ test("CP-09 exporting downloads SVG, PNG and JSON named after the title", SLOW, 
   const page = await createFlow();
   const names = {};
   for (const [label, ext] of [["SVG", ".svg"], ["PNG", ".png"], ["JSON (flow@1)", ".json"]]) {
-    await page.click(".diagram-menu-wrap > button");
+    await page.click('.flow-editor button:has-text("Exportar")');
     const [download] = await Promise.all([page.waitForEvent("download"), page.click(`[role="menuitem"]:has-text("${label}")`)]);
     assert.ok(download.suggestedFilename().endsWith(ext), `${label}: ${download.suggestedFilename()}`);
     names[ext] = download;
