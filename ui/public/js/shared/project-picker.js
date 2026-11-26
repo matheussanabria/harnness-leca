@@ -2,7 +2,7 @@
 // EP-22.04: searchable project picker. Mountable next to any project <select>, which stays (hidden) as the source of
 // the active project and of the fallback list. Opening shows that list at once; GET /api/projects completes it.
 import { projectSelection } from "./project-selection.js";
-import { nextIndex, shortcutAction } from "./project-picker-keys.js";
+import { NO_SHORTCUT_SELECTOR, nextIndex, shortcutAction } from "./project-picker-keys.js";
 import { buildSections, chooseProject, fetchProjects, mergeWithOptions, reducedProjects } from "./project-picker-data.js";
 import { renderBody, renderChips, renderPanel, renderTrigger } from "./project-picker-view.js";
 
@@ -156,8 +156,13 @@ export function mountProjectPicker(select, { fetchImpl = (url) => fetch(url), se
     return undefined;
   });
 
+  // A canvas pane takes no focus, so a click on it leaves the focus on the body: remember where the click was.
+  let lastPointer = /** @type {any} */ (null);
+  doc.addEventListener("pointerdown", (event) => { lastPointer = event.target; }, true);
   doc.addEventListener("keydown", (event) => {
-    if (event.defaultPrevented || dialog.open || shortcutAction(event, doc.activeElement) !== "open") return;
+    const focused = doc.activeElement;
+    const target = focused === doc.body && lastPointer?.closest?.(NO_SHORTCUT_SELECTOR) ? lastPointer : focused;
+    if (event.defaultPrevented || dialog.open || shortcutAction(event, target) !== "open") return;
     event.preventDefault();
     open();
   });

@@ -134,6 +134,8 @@ test("CP-13: unsaved changes show the shared dialog; cancel keeps the project an
   };
   await pick();
   assert.match(await page.textContent("dialog.unsaved-dialog"), /arquivo-pendente\.js/);
+  const button = await page.locator("dialog.unsaved-dialog button").first().boundingBox();
+  assert.ok(button.height >= 44, "the dialog is styled: 44 px buttons");
   await capture(page, "troca-bloqueada-1440");
   await page.click("dialog.unsaved-dialog button:has-text('Cancelar')");
   await page.waitForFunction(() => !document.querySelector("dialog.unsaved-dialog"));
@@ -214,4 +216,40 @@ test("CP-16: in the office Ctrl+K opens, typed keys stay in the panel and the pr
   await page.waitForFunction(() => document.querySelector("#projectSelect").value === "meus-treinos");
   await page.waitForFunction(() => document.querySelector(".hp-trigger__name").textContent === "meus-treinos");
   t.diagnostic(`office page errors: ${errors.join(" | ") || "none"}`);
+});
+
+test("CP-19: the real Studio source editor keeps Ctrl+K, and so does a click on the canvas stage", { timeout: 120000 }, async (t) => {
+  if (!browser) return t.skip("no browser available");
+  const { page, errors } = await openPage(t);
+  await page.click("#btnToggleStudio");
+  await page.click("#btnViewSource");
+  await page.waitForSelector("#studioSourceEditor", { state: "attached" });
+  await page.evaluate(() => { // what opening a file does: show the code shell instead of the empty state
+    document.getElementById("studioSourceCodeShell").hidden = false;
+    document.getElementById("studioSourceEmpty").style.display = "none";
+  });
+  await page.waitForSelector("#studioSourceEditor", { state: "visible" });
+  await page.focus("#studioSourceEditor");
+  await page.keyboard.press("Control+k");
+  await page.keyboard.press("/");
+  assert.equal(await isOpen(page), false, "typing in the real source editor");
+  await page.evaluate(() => {
+    document.activeElement.blur();
+    const stage = document.createElement("div");
+    stage.id = "canvasStage";
+    stage.style.cssText = "position:fixed;left:0;bottom:0;width:200px;height:120px;z-index:2147483647";
+    document.body.append(stage);
+  });
+  await page.mouse.click(60, 860);
+  await page.keyboard.press("Control+k");
+  assert.equal(await isOpen(page), false, "the last click was on the canvas, which takes no focus");
+  await page.evaluate(() => {
+    const outside = document.createElement("div");
+    outside.style.cssText = "position:fixed;right:0;bottom:0;width:200px;height:120px;z-index:2147483647";
+    document.body.append(outside);
+  });
+  await page.mouse.click(1380, 860);
+  await page.keyboard.press("Control+k");
+  assert.equal(await isOpen(page), true, "a click outside gives the shortcut back");
+  assert.deepEqual(errors, []);
 });

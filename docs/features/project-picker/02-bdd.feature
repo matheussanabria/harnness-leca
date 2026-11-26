@@ -105,8 +105,14 @@ Funcionalidade: Trocar de projeto por um painel de busca
     Quando filtro e desenho o painel
     Entao leva menos de 100 ms
 
+  @auto
+  Cenario: CP-19 Editor do Studio e canvas ficam com o atalho
+    Dado o editor de codigo do Studio aberto ou o ultimo clique no canvas
+    Quando aperto Ctrl+K
+    Entao o seletor nao abre, e um clique fora devolve o atalho
+
   @manual
   Cenario: CP-18 Leitor de tela e telas reais
-    Dado um leitor de tela, o Studio e o canvas reais
+    Dado um leitor de tela e um canvas com a ilha carregada
     Quando uso o seletor
     Entao a quantidade de resultados e anunciada e os atalhos nao interferem na edicao

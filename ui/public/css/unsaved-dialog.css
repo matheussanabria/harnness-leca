@@ -1,0 +1,11 @@
+/* Unsaved-changes dialog (js/shared/unsaved-dialog.js) for the pages that switch projects: Home and Office.
+   Same look the dialog already has on Catalogo and Visao geral. */
+dialog.unsaved-dialog { box-sizing: border-box; max-width: min(420px, calc(100vw - 32px)); padding: 18px 20px; background: var(--panel, #161b22); color: var(--text, #e6edf3); border: 1px solid var(--line, #30363d); border-radius: 14px; }
+dialog.unsaved-dialog::backdrop { background: rgba(0, 0, 0, .55); }
+dialog.unsaved-dialog h2 { margin: 0 0 8px; font-size: 16px; }
+dialog.unsaved-dialog p { margin: 0 0 14px; color: var(--mute, #8b949e); font-size: 13.5px; }
+dialog.unsaved-dialog ul { margin: 0 0 14px; padding-left: 18px; font-size: 13.5px; }
+.unsaved-dialog-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.unsaved-dialog-btn { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line, #30363d); background: var(--panel2, var(--bg, #0d1117)); color: var(--text, #e6edf3); font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.unsaved-dialog-btn.is-primary { background: var(--accent, #d97757); border-color: var(--accent, #d97757); color: #fff; font-weight: 600; }
+.unsaved-dialog-btn:focus-visible { outline: 2px solid var(--accent, #d97757); outline-offset: 2px; }

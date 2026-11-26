@@ -3,7 +3,7 @@ domain: frontend
 module: projects
 feature: project-navigation
 summary: Pure model of the project list and the searchable project picker (Ctrl+K) of Home and Office.
-paths: [ui/public/js/shared/projetos-model.js, tests/projetos-model.test.js, ui/public/js/shared/project-picker.js, ui/public/js/shared/project-picker-data.js, ui/public/js/shared/project-picker-view.js, ui/public/js/shared/project-picker-keys.js, ui/public/css/project-picker.css, tests/project-picker.test.js, tests/project-picker-browser.test.js]
+paths: [ui/public/js/shared/projetos-model.js, tests/projetos-model.test.js, ui/public/js/shared/project-picker.js, ui/public/js/shared/project-picker-data.js, ui/public/js/shared/project-picker-view.js, ui/public/js/shared/project-picker-keys.js, ui/public/css/project-picker.css, ui/public/css/unsaved-dialog.css, tests/project-picker.test.js, tests/project-picker-browser.test.js]
 keywords: [projetos, project list, search, filter, facets, picker, recent, pinned, screen-state, EP-22]
 updated: 2026-11-26
 ---
@@ -20,4 +20,5 @@ One ES module with every rule of the project list, so the header picker and the 
 | `ui/public/js/shared/project-picker-view.js` | Escaped markup: button, panel, chips, options, loading, error and empty states. |
 | `ui/public/js/shared/project-picker-keys.js` | Pure rules: `nextIndex`, `shortcutAction`, selectors where the shortcuts are ignored. |
 | `ui/public/css/project-picker.css` | Styles; full screen below 640 px; compact header. Pages opt in with `<select data-project-picker>`, mounted by `app-header.js`. |
-| `tests/project-picker.test.js`, `tests/project-picker-browser.test.js` | CP-01 to CP-17 of `docs/features/project-picker/02-bdd.feature`; the browser file runs on a temporary root and saves screenshots with `HARNESS_CAPTURE_DIR`. |
+| `tests/project-picker.test.js`, `tests/project-picker-browser.test.js` | CP-01 to CP-19 of `docs/features/project-picker/02-bdd.feature`; the browser file runs on a temporary root and saves screenshots with `HARNESS_CAPTURE_DIR`. |
+| `ui/public/css/unsaved-dialog.css` | Style of the unsaved-changes dialog on Home and Office. |
