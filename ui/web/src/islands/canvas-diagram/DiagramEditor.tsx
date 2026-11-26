@@ -1,11 +1,14 @@
 // Editor screen: title, save status, export, text on the left and live preview on the right (approved prototype).
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { actionsFor } from "../../features/diagram/actions/index.ts";
 import type { DiagramApi } from "../../features/diagram/api.ts";
 import { detectType } from "../../features/diagram/detect.ts";
 import type { DiagramBoard, DiagramData, DiagramTheme } from "../../features/diagram/types.ts";
 import { useShellTheme } from "../canvas-board/useShellTheme";
+import { ActionExplanation, ActionPanel } from "./ActionPanel";
 import { ChatReview } from "./ChatReview";
 import { ExportMenu } from "./ExportMenu";
+import { useActionPanel } from "./panel/useActionPanel.ts";
 import { ReviewPreview } from "./ReviewPreview";
 import { ConflictBanner, SaveStatus } from "./SaveStatus";
 import { SourceEditor } from "./SourceEditor";
@@ -13,6 +16,7 @@ import { useDiagramChat } from "./useDiagramChat";
 import { useDiagramLoad } from "./useDiagramLoad";
 import { useDiagramSave } from "./useDiagramSave";
 import { usePreview } from "./usePreview";
+import { useTextHistory } from "./useTextHistory.ts";
 
 function Notice({ icon, children }: { icon: string; children: React.ReactNode }) {
   return (
@@ -68,8 +72,22 @@ function OpenDiagram({
     save.touch(next, found.kind === "supported" ? found.type : data.diagramType);
   }
 
-  // A change accepted from the chat goes through the same path as typing: the text, then the autosave.
-  const chat = useDiagramChat({ boardId: board.id, title: savedTitle, source, onApply: edit });
+  // One undo history for everything that changes the code: typing, a panel action and an accepted chat change. Each
+  // of them reaches `edit`, so they all save the same way.
+  const area = useRef<HTMLTextAreaElement>(null);
+  const underReview = useRef(false);
+  const history = useTextHistory({ initial: data.source, area, locked: () => underReview.current, onText: edit });
+  const chat = useDiagramChat({
+    boardId: board.id,
+    title: savedTitle,
+    source,
+    onApply: (next) => history.write(next, "step"),
+    onUndo: history.undo,
+  });
+  const panel = useActionPanel({ source, area, onWrite: (next) => history.write(next, "step"), onUndo: history.undo });
+  const actions = actionsFor(type);
+  const locked = chat.review !== null;
+  underReview.current = locked;
 
   async function commitTitle() {
     const next = title.trim();
@@ -111,9 +129,18 @@ function OpenDiagram({
         </p>
       )}
       <ChatReview chat={chat} />
-      <div className="diagram-editor__split">
+      <div className={actions.length ? "diagram-editor__split diagram-editor__split--panel" : "diagram-editor__split"}>
+        {actions.length > 0 && <ActionPanel actions={actions} panel={panel} source={source} locked={locked} />}
         <div className="diagram-editor__source">
-          <SourceEditor value={source} errorLine={error?.line} onChange={edit} locked={chat.review !== null} />
+          <SourceEditor
+            value={source}
+            errorLine={error?.line}
+            onChange={(next) => history.write(next, "type")}
+            locked={locked}
+            marked={panel.marked}
+            textRef={area}
+          />
+          <ActionExplanation panel={panel} />
           {chat.review && (
             <p className="chat-review__hold" role="status">
               <i className="fa-solid fa-lock" aria-hidden="true" /> O código fica como está até você decidir.

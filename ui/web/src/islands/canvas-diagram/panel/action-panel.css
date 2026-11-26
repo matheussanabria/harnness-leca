@@ -1,0 +1,187 @@
+/* Action panel of the Mermaid editor (EP-21.14). Colors come from the shell variables. */
+.diagram-editor__split.diagram-editor__split--panel {
+  grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 1fr);
+}
+.action-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+.action-panel h2 {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted, var(--text));
+  border-bottom: 1px solid var(--line);
+}
+.action-panel__intro {
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--muted, var(--text));
+  border-bottom: 1px solid var(--line);
+}
+.action-item > button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+.action-item > button span {
+  flex: 1;
+}
+.action-item > button:hover,
+.action-item--open > button {
+  background: var(--panel2);
+}
+.action-item > button:focus-visible,
+.action-field__control:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.action-form {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.action-form__hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted, var(--text));
+}
+.action-field {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.75rem;
+}
+.action-field small,
+.action-field__hint {
+  color: var(--muted, var(--text));
+  font-size: 0.68rem;
+}
+.action-field__control {
+  min-width: 0;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--panel2);
+  color: var(--text);
+  font: inherit;
+}
+textarea.action-field__control {
+  min-height: 4.2rem;
+  resize: vertical;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+.action-form__error {
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.35rem;
+  background: rgba(248, 113, 113, 0.1);
+  color: #f87171;
+  font-size: 0.75rem;
+}
+.action-form__run {
+  justify-content: center;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.action-form__run:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.action-explain {
+  display: grid;
+  gap: 0.3rem;
+  max-height: 9rem;
+  overflow: auto;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--line);
+  background: var(--panel2);
+  font-size: 0.8rem;
+}
+.action-explain small {
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted, var(--text));
+}
+.action-explain p {
+  margin: 0;
+}
+.action-explain .diagram-btn {
+  justify-self: start;
+}
+/* Highlight of the written lines: a layer behind the transparent textarea, scrolled together with it. */
+.diagram-editor__codewrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+}
+.diagram-editor__marks {
+  position: absolute;
+  inset: 0;
+  padding: 0.5rem 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.diagram-editor__mark {
+  height: 1.6em;
+}
+.diagram-editor__mark--on {
+  background: rgba(251, 191, 36, 0.28);
+}
+.diagram-editor__codewrap .diagram-editor__text {
+  position: relative;
+  background: transparent;
+}
+.diagram-editor__line--new {
+  border-radius: 3px;
+  background: #fbbf24;
+  color: #000;
+}
+@media (max-width: 900px) {
+  .diagram-editor__split.diagram-editor__split--panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(12rem, 1fr) minmax(12rem, 1fr);
+  }
+  .action-panel {
+    max-height: 14rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+/* The editor shares the screen with the catalog and the chat, so what matters is ITS width, not the window's: when it
+   is narrow, the panel and the code share the first row and the drawing takes the whole second one. */
+.diagram-editor {
+  container-type: inline-size;
+}
+@container (max-width: 760px) {
+  .diagram-editor__split.diagram-editor__split--panel {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-rows: minmax(14rem, 1fr) minmax(12rem, 1fr);
+  }
+  .diagram-editor__split--panel > :last-child {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+  }
+}

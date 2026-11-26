@@ -61,7 +61,7 @@ Funcionalidade: Montar diagramas Mermaid sem escrever codigo
   Cenario: CP-10 Painel no navegador
     Dado a aba Diagramas aberta em um diagrama de sequencia e em um ER
     Quando uso so o painel
-    Entao vejo o codigo aparecer, a linha inserida destacada e a explicacao, e um Ctrl+Z desfaz a acao
+    Entao vejo o codigo aparecer, a linha inserida destacada e a explicacao, e um Ctrl+Z desfaz a acao, no mesmo historico da digitacao
 
   @manual
   Cenario: CP-11 Aceite da pessoa

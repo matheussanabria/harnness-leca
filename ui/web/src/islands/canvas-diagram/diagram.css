@@ -10,6 +10,10 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  /* The workspace column behind the island is dark in both themes: without its own background the light theme drew
+     dark text on it. */
+  background: var(--panel);
+  color: var(--text);
 }
 .diagram-editor__bar {
   display: flex;
