@@ -4,10 +4,12 @@ import type { DiagramApi } from "../../features/diagram/api.ts";
 import { detectType } from "../../features/diagram/detect.ts";
 import type { DiagramBoard, DiagramData, DiagramTheme } from "../../features/diagram/types.ts";
 import { useShellTheme } from "../canvas-board/useShellTheme";
+import { ChatReview } from "./ChatReview";
 import { ExportMenu } from "./ExportMenu";
-import { PreviewPane } from "./PreviewPane";
+import { ReviewPreview } from "./ReviewPreview";
 import { ConflictBanner, SaveStatus } from "./SaveStatus";
 import { SourceEditor } from "./SourceEditor";
+import { useDiagramChat } from "./useDiagramChat";
 import { useDiagramLoad } from "./useDiagramLoad";
 import { useDiagramSave } from "./useDiagramSave";
 import { usePreview } from "./usePreview";
@@ -66,6 +68,9 @@ function OpenDiagram({
     save.touch(next, found.kind === "supported" ? found.type : data.diagramType);
   }
 
+  // A change accepted from the chat goes through the same path as typing: the text, then the autosave.
+  const chat = useDiagramChat({ boardId: board.id, title: savedTitle, source, onApply: edit });
+
   async function commitTitle() {
     const next = title.trim();
     if (!next || next === savedTitle) return setTitle(savedTitle);
@@ -105,9 +110,15 @@ function OpenDiagram({
           <i className="fa-solid fa-circle-info" aria-hidden="true" /> {note}
         </p>
       )}
+      <ChatReview chat={chat} />
       <div className="diagram-editor__split">
         <div className="diagram-editor__source">
-          <SourceEditor value={source} errorLine={error?.line} onChange={edit} />
+          <SourceEditor value={source} errorLine={error?.line} onChange={edit} locked={chat.review !== null} />
+          {chat.review && (
+            <p className="chat-review__hold" role="status">
+              <i className="fa-solid fa-lock" aria-hidden="true" /> O código fica como está até você decidir.
+            </p>
+          )}
           <div className={error ? "diagram-errbox diagram-errbox--bad" : "diagram-errbox"} role="status">
             {error ? (
               <>
@@ -120,7 +131,7 @@ function OpenDiagram({
             )}
           </div>
         </div>
-        <PreviewPane state={preview.state} />
+        <ReviewPreview review={chat.review} current={preview.state} theme={theme} boardId={board.id} />
       </div>
     </section>
   );

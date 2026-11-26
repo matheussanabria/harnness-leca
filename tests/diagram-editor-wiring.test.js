@@ -52,10 +52,11 @@ test("CP-12 the Diagramas tab is registered everywhere a Design view must be kno
   assert.ok(SCREENS.some((screen) => screen.id === "canvas-diagram"));
 });
 
-test("CP-12 the workspace opens the diagram view without a canvas chat mode, and mind maps and boards are unchanged", async () => {
+test("CP-12 the workspace gives the diagram view a canvas chat mode (EP-21.05), and mind maps and boards are unchanged", async () => {
   const source = read("ui/public/js/modules/design-canvas-workspace.js");
   assert.match(source, /"canvas-diagram": \{ kind: "diagram"/);
-  assert.match(source, /info\.kind === "diagram" \? null : \{ kind: info\.kind, slug \}/);
+  assert.match(source, /setCanvasChatContext\(\{ kind: info\.kind, slug \}\)/);
+  assert.doesNotMatch(source, /info\.kind === "diagram" \? null/, "no kind is left without a chat mode");
   assert.match(source, /"canvas-mindmap": \{ kind: "mindmap"/);
   assert.match(source, /"canvas-board": \{ kind: "board"/);
   const { canvasWorkspaceHtml } = await modules("design-canvas-workspace.js");

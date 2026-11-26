@@ -5,10 +5,13 @@ export function SourceEditor({
   value,
   errorLine,
   onChange,
+  locked = false,
 }: {
   value: string;
   errorLine: number | undefined;
   onChange: (next: string) => void;
+  /** True while a chat change is under review: the text stays visible but cannot change. */
+  locked?: boolean;
 }) {
   const gutter = useRef<HTMLDivElement>(null);
   const count = value.split("\n").length;
@@ -33,6 +36,7 @@ export function SourceEditor({
         aria-invalid={errorLine !== undefined}
         spellCheck={false}
         value={value}
+        readOnly={locked}
         onChange={(event) => onChange(event.target.value)}
         onScroll={(event) => {
           if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop;

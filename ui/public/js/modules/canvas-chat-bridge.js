@@ -6,6 +6,7 @@
 // blocks of the answer back to the island with `harness:canvas-apply` (legacy and islands never share modules).
 import { showToast } from "../shared/dom.js";
 import { CHAT_PREFILL_EVENT, fillChatComposer } from "./canvas-chat-carousel.js";
+import { CHAT_SEND_EVENT, sendChatFromEvent } from "./canvas-chat-send.js";
 import { boardKind, extractBoardBlocks } from "./canvas-chat-kinds/board.js";
 import { carouselKind } from "./canvas-chat-kinds/carousel.js";
 import { diagramKind, extractDiagramBlocks } from "./canvas-chat-kinds/diagram.js";
@@ -45,6 +46,7 @@ export function setCanvasChatContext(next) {
   if (next && !listening && typeof window !== "undefined") {
     window.addEventListener(CANVAS_STATE_EVENT, onState);
     window.addEventListener(CHAT_PREFILL_EVENT, (event) => void fillChatComposer(event));
+    window.addEventListener(CHAT_SEND_EVENT, (event) => latest && void sendChatFromEvent(event, latest.boardId));
     listening = true;
   }
 }
