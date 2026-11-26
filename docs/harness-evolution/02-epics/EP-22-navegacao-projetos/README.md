@@ -53,6 +53,8 @@ Seletor `Ctrl+K`, página `/projetos` (tabela e cards, busca, categoria, tags, o
 4. **Tags no mockup são ilustrativas.** A única classificação deduzida é a de categorias (spec §1.9); as tags reais começam vazias e são criadas pelo usuário.
 5. **Metadados em arquivo próprio (2026-11-26).** Categoria, tags, fixado e arquivado ficam em `projects/<slug>/project-meta.json`, e não em `project.json`. O ADR-017 (aceito em 2026-11-16) define `project.json` como overlay da máquina ("machine-specific values only"), lido por `tools/lib/project-root.js`, `skill-mirror` e `layers`. Os metadados são estado de trabalho do harness (organização do usuário), não valor de máquina, e assim nenhum arquivo lido por essas ferramentas é reescrito. O contrato `{ schema: 1, category, tags, pinned, archived, updatedAt }` não muda. `projects/<slug>/project.json` e `projects/_template/project.json` não são alterados.
 
+6. **Páginas com seletor (2026-11-26).** Só o Início e o Escritório têm `<select>` de projeto; o seletor da 22.04 vive nessas duas. Visão geral, Diário, Consumo, Catálogo e Deploy seguem sem seletor e sem `Ctrl+K`.
+
 ## Ordem e paralelismo
 
 ```
