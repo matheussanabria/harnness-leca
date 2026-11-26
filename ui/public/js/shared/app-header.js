@@ -66,8 +66,20 @@ export function mountAppHeader(header) {
   header.dataset.appHeaderReady = "1";
 }
 
+// EP-22.04: a page opts in with <select data-project-picker>. If the module fails to load, the select stays usable.
+function mountProjectPickers(doc) {
+  const selects = doc.querySelectorAll("select[data-project-picker]");
+  if (!selects.length) return;
+  import("./project-picker.js")
+    .then(({ mountProjectPicker }) => selects.forEach((select) => mountProjectPicker(select)))
+    .catch((error) => console.error("[app-header] project picker unavailable:", error));
+}
+
 if (typeof document !== "undefined") {
-  const run = () => mountAppHeader(document.querySelector("header[data-app-header]"));
+  const run = () => {
+    mountAppHeader(document.querySelector("header[data-app-header]"));
+    mountProjectPickers(document);
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
 }

@@ -110,6 +110,7 @@ Object.assign(window, {
   state.S.active = start;
   if (sel) {
     sel.value = start;
+    sel.dispatchEvent(new Event("harness:project-sync")); // the project picker repaints its button
     sel.onchange = async (e) => {
       const select = /** @type {HTMLSelectElement} */ (e.target);
       if (isActiveChatStreaming()) {

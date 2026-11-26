@@ -1,0 +1,58 @@
+/* EP-22.04: project picker. Colours come from each page's :root, with fallbacks for pages that miss a token. */
+.hp-trigger { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 340px; height: 36px; padding: 0 12px; background: var(--panel, #161b22); color: var(--text, #e6edf3); border: 1px solid var(--line, #30363d); border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; }
+.hp-trigger:hover { border-color: var(--accent, #d97757); }
+.hp-trigger__name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.hp-kbd { font: inherit; font-size: 11px; color: var(--mute, #8b949e); border: 1px solid var(--line, #30363d); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.hp-dialog { box-sizing: border-box; width: min(520px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 80px)); margin: 8vh auto auto; padding: 0; background: var(--panel, #161b22); color: var(--text, #e6edf3); border: 1px solid var(--line, #30363d); border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); overflow: hidden; }
+.hp-dialog[open] { display: flex; flex-direction: column; }
+.hp-dialog::backdrop { background: rgba(0, 0, 0, .55); }
+.hp-dialog *, .hp-dialog *::before, .hp-dialog *::after { box-sizing: border-box; }
+.hp-search { display: flex; align-items: center; gap: 10px; flex: none; margin: 12px 12px 8px; padding: 0 4px 0 12px; height: 46px; border: 1px solid var(--line, #30363d); border-radius: 10px; color: var(--mute, #8b949e); }
+.hp-search:focus-within { border-color: var(--accent, #d97757); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #d97757) 25%, transparent); }
+.hp-input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text, #e6edf3); font: inherit; }
+.hp-close { width: 44px; height: 40px; background: transparent; border: 0; color: var(--mute, #8b949e); cursor: pointer; border-radius: 8px; }
+.hp-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: none; padding: 0 12px 8px; }
+.hp-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--line, #30363d); border-radius: 999px; background: var(--bg, #0d1117); color: var(--text, #e6edf3); font: inherit; font-size: 13px; cursor: pointer; }
+.hp-chip[aria-pressed="true"] { border-color: var(--accent, #d97757); background: color-mix(in srgb, var(--accent, #d97757) 18%, transparent); }
+.hp-count { margin: 0; padding: 0 16px 4px; font-size: 12px; color: var(--mute, #8b949e); }
+.hp-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.hp-group { padding: 8px 16px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute, #8b949e); }
+.hp-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px; cursor: pointer; }
+.hp-option:hover, .hp-option.is-active { background: color-mix(in srgb, var(--accent, #d97757) 16%, transparent); }
+.hp-option.is-active { box-shadow: inset 3px 0 0 var(--accent, #d97757); }
+.hp-option__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-option mark { background: transparent; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.hp-pill { font-size: 11px; border: 1px solid var(--accent, #d97757); color: var(--accent, #d97757); border-radius: 999px; padding: 0 7px; }
+.hp-cat { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border: 1px solid currentColor; border-radius: 999px; font-size: 11.5px; white-space: nowrap; color: var(--mute, #8b949e); }
+.hp-cat--trabalho { color: var(--info, #6ea8fe); }
+.hp-cat--negocios { color: var(--warn, #e5b45a); }
+.hp-cat--pessoal { color: var(--ok, #7ccf9b); }
+.hp-cat--plataforma-ia { color: var(--violet, #b69cff); }
+.hp-state { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 16px; text-align: center; }
+.hp-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 6px 16px; font-size: 12.5px; color: var(--mute, #8b949e); }
+.hp-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; background: var(--bg, #0d1117); color: var(--text, #e6edf3); border: 1px solid var(--line, #30363d); border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; }
+.hp-skeleton { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; }
+.hp-skeleton span { height: 32px; border-radius: 8px; background: var(--line, #30363d); opacity: .5; animation: hp-pulse 1.2s ease-in-out infinite; }
+.hp-hints { display: flex; flex-wrap: wrap; gap: 14px; flex: none; padding: 8px 16px; border-top: 1px solid var(--line, #30363d); font-size: 12px; color: var(--mute, #8b949e); }
+.hp-trigger:focus-visible, .hp-chip:focus-visible, .hp-btn:focus-visible, .hp-close:focus-visible { outline: 2px solid var(--accent, #d97757); outline-offset: 2px; }
+@keyframes hp-pulse { 50% { opacity: .2; } }
+@media (max-width: 639px) {
+  .hp-trigger { height: 44px; max-width: 100%; }
+  .hp-trigger .hp-kbd { display: none; }
+  .hp-dialog { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .hp-chip, .hp-btn { min-height: 44px; }
+  .hp-close { height: 44px; }
+  .hp-option { flex-wrap: wrap; row-gap: 2px; }
+  .hp-hints { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-skeleton span { animation: none; }
+}
+/* The trigger already carries the folder icon. */
+.dai-project-dropdown:has(.hp-trigger) #topProjectIcon { display: none; }
+@media (max-width: 639px) {
+  /* Compact header: the picker takes the left slot; the "active in the harness" badge gives it the room. */
+  .app-header [data-slot="left"]:has(.hp-trigger) { flex: 1 1 0; min-width: 0; }
+  .app-header [data-slot="left"] .hp-trigger { flex: 1; }
+  .app-header [data-slot="left"] .hp-trigger ~ .badge { display: none; }
+}
