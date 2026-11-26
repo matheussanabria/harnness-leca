@@ -315,7 +315,7 @@ Pontos que o DEV precisa decidir com o UX:
 ## 2.10 Como validar depois de pronto
 
 - Medir: tempo para abrir `meus-treinos` partindo de qualquer tela, antes (rolar o `<select>`) e depois (`Ctrl+K`, digitar, Enter). Meta: menos de 5 segundos.
-- Verificação visual do seletor e da aba em 1440 px, 768 px e 390 px, nos estados da seção 2.7.
+- Verificação visual do seletor e da aba em 1440 px, 768 px, 390 px e 320 px, nos estados da seção 2.7, sem rolagem horizontal em 320 px, exceto tabelas de dados (WCAG 1.4.10).
 - Teste só com teclado: abrir, buscar, escolher e voltar sem usar o mouse.
 - Teste com leitor de tela do anúncio "Mostrando N de 25 projetos".
 

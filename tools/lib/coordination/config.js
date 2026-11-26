@@ -44,6 +44,13 @@ const PROVIDERS = {
     transport: "inbox",
     reason: "EP-13: export nao destrutivo e projecao da memoria para os motores.",
   },
+  "claude/navegacao": {
+    label: "Claude Code — Navegacao",
+    enabled: true,
+    autoDispatch: false,
+    transport: "inbox",
+    reason: "EP-22: navegacao de projetos (seletor, aba Projetos) e menu lateral.",
+  },
   "opencode/memoria": {
     label: "OpenCode — Memoria",
     enabled: true,
@@ -75,6 +82,7 @@ const EPIC_OWNERS = {
   "EP-11": "opencode/qualidade",
   "EP-12": "codex",
   "EP-13": "opencode/memoria",
+  "EP-22": "claude/navegacao",
 };
 
 /**

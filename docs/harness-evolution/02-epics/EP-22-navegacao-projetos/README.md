@@ -32,7 +32,8 @@ Seletor `Ctrl+K`, página `/projetos` (tabela e cards, busca, categoria, tags, o
 ## Aceite do épico
 
 - Abrir `meus-treinos` partindo de qualquer tela leva menos de 5 segundos (`Ctrl+K`, digitar, Enter), contra rolar o `<select>` hoje.
-- Filtrar por categoria e tags na aba Projetos funciona com mouse, teclado e leitor de tela, em 1440, 768 e 390 px.
+- Filtrar por categoria e tags na aba Projetos funciona com mouse, teclado e leitor de tela, em 1440, 768, 390 e 320 px.
+- Sem rolagem horizontal em 320 px, exceto tabelas de dados (WCAG 1.4.10).
 - Categoria e tags de um projeto são editadas sem abrir arquivo, e um `project.json` inválido não derruba nenhuma tela.
 
 ## Regras que valem para todas as histórias
@@ -60,9 +61,17 @@ Seletor `Ctrl+K`, página `/projetos` (tabela e cards, busca, categoria, tags, o
 
 22.01 e 22.03 não dependem uma da outra e podem ir em paralelo. Cada história é um commit.
 
+Ordem decidida (2026-11-26):
+
+1. 22.01 e 22.03 em paralelo.
+2. 22.02.
+3. 22.04: o seletor nasce como componente montável em qualquer contêiner, para servir ao cabeçalho de hoje e à barra lateral depois.
+4. Menu lateral.
+5. 22.05 e 22.06.
+
 ## Frente e coordenação
 
-Sem owner definido em `EPIC_OWNERS` (`tools/lib/coordination/config.js`): definir a frente antes de abrir a primeira história e rodar `node tools/coordination.js sync`.
+Owner `claude/navegacao` (`EPIC_OWNERS` em `tools/lib/coordination/config.js`), decidido em 2026-11-26. Escopo: navegação de projetos (seletor, aba Projetos) e menu lateral.
 
 ## Histórias
 
