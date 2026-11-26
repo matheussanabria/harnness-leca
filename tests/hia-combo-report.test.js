@@ -35,7 +35,7 @@ test("combo-report - filters by project and date; sample has only previews, newe
 });
 
 test("combo-report - empty input yields a zeroed report", () => {
-  assert.deepEqual(summarize([]), { total: 0, generalShare: 0, byType: {}, byCombo: {}, byEngine: {}, sample: [] });
+  assert.deepEqual(summarize([]), { total: 0, generalShare: 0, byType: {}, byTier: {}, byCombo: {}, byEngine: {}, sample: [] });
 });
 
 test("combo-report - CLI argument parsing", () => {

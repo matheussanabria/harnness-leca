@@ -38,6 +38,8 @@ function main() {
   }
   console.log("\nBy type:");
   for (const [k, v] of Object.entries(report.byType)) console.log(`  ${k.padEnd(12)} ${v}`);
+  console.log("\nBy tier (routing matrix; empty before 2026-11-26):");
+  for (const [k, v] of Object.entries(report.byTier)) console.log(`  ${k.padEnd(12)} ${v}`);
   console.log("\nBy engine:");
   for (const [k, v] of Object.entries(report.byEngine)) console.log(`  ${k.padEnd(12)} ${v}`);
   console.log(`\nSample for manual review (${report.sample.length}, newest first):`);

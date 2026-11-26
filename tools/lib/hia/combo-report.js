@@ -51,6 +51,7 @@ function summarize(recs, opts = {}) {
     total,
     generalShare: total ? Math.round((general / total) * 100) : 0,
     byType: countBy(filtered, "suggestedType"),
+    byTier: countBy(filtered, "suggestedTier"),
     byCombo: countBy(filtered, "suggestedCombo"),
     byEngine: countBy(filtered, "executorId"),
     sample,

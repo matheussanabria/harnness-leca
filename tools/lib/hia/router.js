@@ -14,7 +14,7 @@ const { suggestRouted } = require("../routing/suggest");
  * @property {string} reason
  * @property {boolean} deterministic
  * @property {number} estimatedTokensSaved
- * @property {{type: string, combo: string, modelRef: string, source: string}} [suggestedCombo] Combo do 9Router sugerido (somente rota cloud).
+ * @property {{type: string, combo: string, modelRef: string, source: string, tier?: string}} [suggestedCombo] Combo do 9Router sugerido (somente rota cloud).
  */
 
 const MAX_DETERMINISTIC_PROMPT = 240;
