@@ -25,7 +25,8 @@ function fetchRemoteInfo(port) {
       });
     });
     req.on("error", () => resolve(null));
-    req.setTimeout(2000, () => { req.destroy(); resolve(null); });
+    // /api/remote/info resolve o projeto ativo e pode levar vários segundos; 2 s derrubava o túnel à toa.
+    req.setTimeout(20000, () => { req.destroy(); resolve(null); });
   });
 }
 
@@ -91,7 +92,12 @@ async function main() {
 
   // Um túnel público sobre servidor sem PIN entregaria a máquina a quem tiver a URL: confirma o modo antes de abrir.
   const info = await fetchRemoteInfo(PORT);
-  if (!info || !info.isRemote || !info.pin) {
+  if (!info) {
+    console.error("❌ O servidor do Harness não respondeu a /api/remote/info a tempo (ou devolveu erro). Verifique o servidor e tente de novo.");
+    if (serverProcess) serverProcess.kill();
+    process.exit(1);
+  }
+  if (!info.isRemote || !info.pin) {
     console.error("❌ O servidor do Harness não está em modo remoto com PIN. Reinicie com: npm run ui:dev:remote -- --pin <6+ caracteres>");
     if (serverProcess) serverProcess.kill();
     process.exit(1);
