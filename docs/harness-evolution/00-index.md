@@ -49,6 +49,7 @@ Uma caixa só pode ser marcada com aceite e evidência registrados na história.
 | [EP-23](02-epics/EP-23-host-execucao-persistente/README.md) | Host de execução persistente: motores em processo separado, diário em SQLite, retomar e seletor de host | P0 | Encerrado; 23.01 a 23.07 aceitas | 7/7 |
 | [EP-24](02-epics/EP-24-motion-design/README.md) | Motion design no Atelier: timeline declarativa, player, tools do agente e exportação de vídeo (ADR-018) | P1 | Concluído; 24.01 a 24.06 aceitas em 2026-11-21 (inclui a correção do portão HTTP para PUT/DELETE de motion e do cabeçalho do Atelier) | 6/6 |
 | [EP-25](02-epics/EP-25-escopos-artefatos-distribuicao/README.md) | Escopos de funcionalidade, posse de artefatos e distribuição aberta: uso sem projeto, mover e copiar artefatos, Docker e abertura do repositório (ADR-019, ADR-020) | P0 | Planejado; histórias 25.01 a 25.09 detalhadas, 25.01 implementada aguardando aceite | 0/13 |
+| [EP-27](02-epics/EP-27-edicao-video-gravado/README.md) | Edição de vídeo gravado: transcrição, cortes, legendas e composição (ADR-021 a escrever na 27.01) | P1 | Planejado; histórias 27.00 a 27.11 detalhadas | 0/12 |
 
 ## 2. Dependências
 
@@ -312,6 +313,20 @@ Títulos ainda não detalhados de EP-02 a EP-11 permanecem provisórios até a c
 - [ ] [25.11](02-epics/EP-25-escopos-artefatos-distribuicao/25.11-servidor-aceita-espaco-pessoal.md) Servidor aceita o espaço pessoal no Design, no estado das telas e na lista de projetos
 - [ ] [25.12](02-epics/EP-25-escopos-artefatos-distribuicao/25.12-spa-sem-projeto-e-rotas.md) SPA com Sem projeto e rotas próprias de quadro livre, mapa mental e diagramas
 - [ ] [25.13](02-epics/EP-25-escopos-artefatos-distribuicao/25.13-mover-copiar-no-catalogo.md) Mover e copiar para projeto no catálogo do Canvas
+
+### EP-27 Edição de vídeo gravado (0/12)
+- [ ] [27.00](02-epics/EP-27-edicao-video-gravado/27.00-spikes-descoberta.md) Spikes A e B e relatorio de descoberta
+- [ ] [27.01](02-epics/EP-27-edicao-video-gravado/27.01-adr-contrato-video-edit.md) ADR de edicao de video gravado e contratos video-edit@1 e captions@1
+- [ ] [27.02](02-epics/EP-27-edicao-video-gravado/27.02-doctor-pastas.md) video-doctor e convencao de pastas do video
+- [ ] [27.03](02-epics/EP-27-edicao-video-gravado/27.03-sonda-midia.md) Sonda de midia
+- [ ] [27.04](02-epics/EP-27-edicao-video-gravado/27.04-transcricao.md) Transcricao com tempo por palavra
+- [ ] [27.05](02-epics/EP-27-edicao-video-gravado/27.05-cortes-por-pausa.md) Cortes automaticos por pausa
+- [ ] [27.06](02-epics/EP-27-edicao-video-gravado/27.06-camada-legenda.md) Camada de legenda captions@1 com PNG e alfa
+- [ ] [27.07](02-epics/EP-27-edicao-video-gravado/27.07-composicao-render-job.md) Composicao e render como job
+- [ ] [27.08](02-epics/EP-27-edicao-video-gravado/27.08-conferencia-automatica.md) Conferencia automatica do video
+- [ ] [27.09](02-epics/EP-27-edicao-video-gravado/27.09-ferramentas-agente-skill.md) Ferramentas de agente, skill e ponto de aprovacao
+- [ ] [27.10](02-epics/EP-27-edicao-video-gravado/27.10-perfil-estilo-referencias.md) Perfil de estilo por referencias
+- [ ] [27.11](02-epics/EP-27-edicao-video-gravado/27.11-painel-react.md) Painel de video em ilha React
 
 ## Trabalho disponível agora
 
