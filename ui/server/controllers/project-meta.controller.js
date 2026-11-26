@@ -16,17 +16,23 @@ function statsOf(slug) {
   }
 }
 
-/** GET /api/projects */
-function apiProjectsList({ res }) {
-  const projects = listMeta(slugs().sort()).map((meta) => ({
-    slug: meta.slug,
-    category: meta.category,
-    tags: meta.tags,
-    pinned: meta.pinned,
-    archived: meta.archived,
-    ...statsOf(meta.slug),
-    invalid: meta.invalid,
-  }));
+const yieldToServer = () => new Promise((resolve) => setImmediate(resolve));
+
+/** GET /api/projects. With a cold cache each project is scanned; yielding between them keeps the server answering. */
+async function apiProjectsList({ res }) {
+  const projects = [];
+  for (const meta of listMeta(slugs().sort())) {
+    projects.push({
+      slug: meta.slug,
+      category: meta.category,
+      tags: meta.tags,
+      pinned: meta.pinned,
+      archived: meta.archived,
+      ...statsOf(meta.slug),
+      invalid: meta.invalid,
+    });
+    await yieldToServer();
+  }
   return send(res, 200, {
     projects,
     taxonomy: readTaxonomy().categories,
