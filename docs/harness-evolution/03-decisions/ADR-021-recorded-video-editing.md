@@ -1,0 +1,45 @@
+# ADR-021: Recorded-video editing is declarative data, with ffmpeg as the engine
+
+- Status: proposed (EP-27, story 27.01, 2026-11-26); needs user acceptance
+- Date: 2026-11-26
+- Related: ADR-018 (motion@1, export without ffmpeg), ADR-013 (identity and audit), ADR-011 (React islands), EP-24, EP-27, EP-28 (long videos and live clipping, not yet created)
+- Evidence: `docs/features/edicao-video-spikes/relatorio.md` (EP-27.00, synthetic material, single runs, real Portuguese speech not yet measured)
+
+## Context
+The Harness renders animated Atelier screens to video (ADR-018) but cannot decode, cut, transcribe or compose a recorded video. The target is a vertical (9:16) reel of 15 to 90 s: cut the silences, caption word by word, add music, and show the result for approval before anything leaves the machine. The six reels studied do the same with Remotion, HyperFrames or FFmpeg.
+
+Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s source at 1080x1920):
+- Cutting 3 segments (30 s out): ffmpeg 9.4 s, `mediabunny` in Chrome 24 s with the whole output held in memory.
+- A transparent caption layer needs `omitBackground`; rendering per frame costs 180 ms, per caption state 338 ms (about 70x less work).
+- Transcription with word timing works in `faster-whisper` (`base` about 7 to 11 s for 61.5 s, 73 s for 10 min).
+- Playwright `route.fulfill` fails above about 512 MB; `mediabunny` aborts on files with invalid timestamps.
+
+## Decision
+1. **Engine: ffmpeg, optional at install time, required by this module.** The path comes from `HARNESS_FFMPEG_PATH`, then PATH. The motion export keeps working without it (ADR-018 decision 5 is not reversed; this ADR extends it to recorded video). `tools/video-doctor.js` (27.02) reports what is missing and never installs anything. `mediabunny` stays as an alternative for short clips only, and is not built in EP-27.
+2. **Transcription engine behind `HARNESS_WHISPER_CMD`.** The reference setup is `faster-whisper` in an isolated Python 3.12 virtual environment outside the repository, model `base` by default and `small` optional, with voice-activity filtering. `whisper.cpp` was dropped because it publishes no Windows binary. Sending audio to a third-party API needs explicit user consent and a secret in the existing vault.
+3. **Two validated contracts, same spirit as `motion@1`** (allow list of keys, limits, errors `{ path, code, message }`, unknown keys rejected):
+   - `video-edit@1`: `fps` (24, 30, 60), `size`, `source`, `cuts` (`auto-silence` with `minPauseMs` and `padMs`, or `manual` with ordered `keep` segments on the source timeline), `captions`, `overlays`, `music`, `style`. All other times are in milliseconds on the output timeline.
+   - `captions@1`: `language`, `layout` (at most 2 lines), `highlight`, and `words` with `startMs` and `endMs`. Word text never carries markup.
+   - Every file reference is a path relative to `projects/<slug>/video/<id>/`: forward slashes only, no absolute path, drive letter, empty segment or `..`, with an extension allow list per field.
+4. **Captions are rendered by state, not by frame.** A dedicated render page reads `captions@1` and implements the same `window.__harnessMotion` contract (`ready`, `seek`, `duration`), so the existing capture code is reused. One transparent PNG is produced when the highlighted word changes (about 200 states per minute of speech), and ffmpeg composes them with `overlay` and `enable='between(t,a,b)'`. `motion@1` is not used for word captions: it is capped at 200 tracks and 60 s on purpose.
+5. **Limits.** Output duration is limited by a configurable value, 180 s by default and never above 6 hours. The contract never assumes a whole file in memory. Large files reach any browser page through HTTP with `Range`, never through `route.fulfill`. Videos of minutes to hours and live clipping belong to EP-28, which reuses these contracts.
+6. **Jobs.** Video render runs in its own queue (one job per project, cancellable, timeout per job), separate from the motion export queue, which keeps its fixed 10 minutes. Outputs are written atomically to `saida/`.
+7. **Agents edit data, not code.** Later stories add tools that patch `video-edit@1` through the same parser, guard and validator path used by the motion tools. Nothing is published without explicit human approval per publication.
+
+## Consequences
+- ffmpeg becomes an external prerequisite for recorded video only. It is GPL-3.0 and is called as a separate process through `child_process.spawn` with an argument vector and no shell; nothing is embedded in the repository.
+- Cuts keep word boundaries and padding because they are planned from word timing (27.05), not from audio energy alone.
+- A source with invalid timestamps must be re-encoded by the probe (27.03) before any other step.
+- The validators are pure. Duration, probe data and the limit come from the caller, so the same code serves the CLI, the API and the agent tools.
+
+## Alternatives considered
+- **`mediabunny` only, no ffmpeg:** works and needs no install, but was 2.5x slower in the spike, keeps output in memory, and fails on bad timestamps. Kept as a possible short-clip fallback.
+- **HyperFrames or Remotion:** heavy dependencies that duplicate what motion already renders, and Remotion has its own license terms.
+- **Word captions as `motion@1`:** exceeds the track limit for a 60 s video.
+- **`whisper.cpp`:** no official Windows binary and no compiler on the reference machine.
+- **No duration ceiling:** a typo in a limit could queue a multi-hour render; the 6 hour cap keeps a mistake bounded.
+
+## Open points
+- Real Portuguese speech has not been measured: the default model may change after that.
+- The spike numbers are single runs on synthetic material; repeat them three times before quoting them elsewhere.
+- Whether `auto-silence` runs inside the render job or as a separate step is decided in 27.05.
