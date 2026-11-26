@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Diagram Action Panel Prototype</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>window.mermaid || document.write('<script src="../../../node_modules/mermaid/dist/mermaid.min.js"><\/script>')</script>
+<!-- EP-21.14 prototype: the action panel of the Mermaid editor. The panel logic below is GENERATED from the real modules
+     (build-prototype.js), so every message, explanation and error is what the final panel will show. Saving is simulated. -->
+<style>
+  :root { --bg:#0f172a; --panel:#111827; --panel2:#1e293b; --line:#334155; --mute:#94a3b8; --text:#e2e8f0; --accent:#818cf8; --ok:#34d399; --warn:#fbbf24; --err:#f87171; --paper:#0b1220; --flash:rgba(251,191,36,.28); }
+  :root[data-theme="light"] { --bg:#f1f5f9; --panel:#fff; --panel2:#e2e8f0; --line:#cbd5e1; --mute:#64748b; --text:#0f172a; --accent:#4f46e5; --ok:#059669; --warn:#b45309; --err:#dc2626; --paper:#f8fafc; --flash:rgba(217,119,6,.22); }
+  * { box-sizing:border-box; }
+  body { margin:0; font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+  .note { max-width:1320px; margin:10px auto; padding:0 16px; color:var(--mute); font-size:12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .btn { padding:5px 10px; font:inherit; font-size:12px; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+  .btn:hover:not(:disabled) { border-color:var(--accent); } .btn:disabled { opacity:.45; cursor:default; } .btn.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .app { max-width:1320px; margin:0 auto 24px; border:1px solid var(--line); border-radius:8px; background:var(--panel); overflow:hidden; display:grid; grid-template-columns:300px minmax(0,1fr); min-height:640px; }
+  .panel { border-right:1px solid var(--line); display:flex; flex-direction:column; overflow:auto; max-height:760px; }
+  .panel h2 { margin:0; padding:10px 12px; font-size:12px; color:var(--mute); text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid var(--line); display:flex; gap:6px; align-items:center; }
+  .intro { margin:0; padding:8px 12px; color:var(--mute); font-size:12px; border-bottom:1px solid var(--line); }
+  .act > button { width:100%; text-align:left; padding:9px 12px; background:none; border:0; border-bottom:1px solid var(--line); color:var(--text); font:inherit; cursor:pointer; display:flex; gap:8px; align-items:center; }
+  .act > button:hover { background:var(--panel2); } .act.open > button { background:var(--panel2); font-weight:600; }
+  .act > button .fa-chevron-down { margin-left:auto; color:var(--mute); transition:transform .15s; } .act.open > button .fa-chevron-down { transform:rotate(180deg); }
+  .form { padding:10px 12px 12px; border-bottom:1px solid var(--line); display:grid; gap:8px; background:var(--paper); }
+  .form .hint { margin:0; color:var(--mute); font-size:12px; }
+  .form label { display:grid; gap:3px; font-size:12px; } .form label small { color:var(--mute); }
+  .form input, .form select, .form textarea { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:5px; padding:5px 7px; font:inherit; font-size:12px; min-width:0; }
+  .form textarea { min-height:64px; resize:vertical; font-family:ui-monospace,Consolas,monospace; }
+  .formerr { margin:0; padding:6px 8px; color:var(--err); background:rgba(248,113,113,.1); border-radius:5px; display:flex; gap:6px; }
+  .formerr[hidden] { display:none; }
+  .none { padding:14px 12px; color:var(--mute); }
+  .main { display:flex; flex-direction:column; min-width:0; }
+  .bar { display:flex; gap:8px; align-items:center; padding:8px 10px; border-bottom:1px solid var(--line); }
+  .bar b { font-size:14px; } .pill { font-size:11px; padding:2px 8px; border-radius:99px; background:var(--panel2); color:var(--mute); border:1px solid var(--line); }
+  .state { margin-left:auto; color:var(--ok); font-size:12px; display:flex; gap:6px; align-items:center; }
+  .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); flex:1; min-height:0; }
+  .src { display:flex; flex-direction:column; border-right:1px solid var(--line); min-width:0; }
+  .editor { display:flex; flex:1; min-height:300px; font:12.5px/20px ui-monospace,"Cascadia Mono",Consolas,monospace; }
+  .gutter { padding:8px 6px 8px 10px; text-align:right; color:var(--mute); background:var(--panel2); user-select:none; min-width:38px; white-space:pre; }
+  .gutter .m { background:var(--warn); color:#000; border-radius:3px; padding:0 3px; }
+  .codewrap { position:relative; flex:1; min-width:0; background:var(--paper); }
+  .hl { position:absolute; inset:0; padding:8px 0; overflow:hidden; pointer-events:none; }
+  .hl div { height:20px; transition:background .8s; } .hl div.m { background:var(--flash); }
+  textarea.code { position:absolute; inset:0; width:100%; height:100%; resize:none; border:0; outline:0; background:transparent; color:var(--text); padding:8px 10px; font:inherit; white-space:pre; overflow:auto; tab-size:2; }
+  .explain { border-top:1px solid var(--line); padding:9px 12px; background:var(--panel2); display:grid; gap:4px; min-height:72px; }
+  .explain small { color:var(--mute); text-transform:uppercase; letter-spacing:.04em; font-size:10px; display:flex; gap:6px; align-items:center; }
+  .explain p { margin:0; } .explain .undo { justify-self:start; }
+  .errbox { border-top:1px solid var(--line); padding:6px 10px; display:flex; gap:8px; color:var(--mute); } .errbox.bad { color:var(--err); background:rgba(248,113,113,.1); }
+  .prev { background:var(--paper); display:flex; flex-direction:column; min-width:0; } .canvas { flex:1; padding:14px; overflow:auto; display:flex; justify-content:center; align-items:flex-start; } .canvas .msg { color:var(--mute); }
+</style>
+</head>
+<body>
+<div class="note"><i class="fa-solid fa-circle-info"></i> Protótipo EP-21.14: abra uma ação no painel, preencha e clique em Adicionar. A lógica é a real; digite no código para ver o painel acompanhar. Ctrl+Z (fora do código) desfaz a última ação.
+  <button class="btn on" data-sample="sequence">Exemplo: sequência</button><button class="btn" data-sample="er">Exemplo: ER</button><button class="btn" data-sample="flow">Exemplo: fluxograma</button>
+  <button class="btn" id="theme"><i class="fa-solid fa-circle-half-stroke"></i> Tema</button></div>
+<div class="app">
+  <aside class="panel" aria-label="Painel de ações">
+    <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Montar sem escrever código</h2>
+    <p class="intro" id="intro"></p>
+    <div id="acts"></div>
+  </aside>
+  <div class="main">
+    <div class="bar"><i class="fa-solid fa-diagram-project"></i><b id="title"></b><span class="pill" id="type"></span><span class="state" id="state"><i class="fa-solid fa-circle-check"></i> Salvo</span></div>
+    <div class="split">
+      <div class="src">
+        <div class="editor"><div class="gutter" id="gutter">1</div><div class="codewrap"><div class="hl" id="hl"></div><textarea class="code" id="code" spellcheck="false" aria-label="Código Mermaid"></textarea></div></div>
+        <div class="explain" id="explain"><small><i class="fa-solid fa-lightbulb"></i> O que a última ação escreveu</small><p>Nenhuma ação ainda. Cada ação mostra aqui a linha que escreveu e o que ela significa.</p></div>
+        <div class="errbox" id="errbox"><i class="fa-solid fa-circle-check"></i> Sintaxe válida</div>
+      </div>
+      <div class="prev"><div class="canvas" id="canvas"></div></div>
+    </div>
+  </div>
+</div>
+<!--LOGIC-START-->
+<script src="prototype-logic/types.js"></script>
+<script src="prototype-logic/text.js"></script>
+<script src="prototype-logic/sequence.js"></script>
+<script src="prototype-logic/er.js"></script>
+<script src="prototype-logic/catalog.js"></script>
+<script src="prototype-logic/index.js"></script>
+<!--LOGIC-END-->
+<script>
+const $ = (id) => document.getElementById(id), A = window.Actions;
+const SAMPLES = {
+  sequence: { title: "Login do aplicativo", type: "sequence", text: "sequenceDiagram\n  participant Usuario as Usuário\n  participant App\n  Usuario->>App: Informa e-mail e senha\n  App-->>Usuario: Mostra a tela inicial\n" },
+  er: { title: "Modelo de pedidos", type: "er", text: 'erDiagram\n  CLIENTE ||--o{ PEDIDO : faz\n  PEDIDO ||--|{ ITEM : "contém"\n' },
+  flow: { title: "Fluxo de compra", type: "flowchart-v2", text: "flowchart TD\n  A[Início] --> B{Pedido válido?}\n  B -->|sim| C[Enviar]\n" },
+};
+let sample = "sequence", text = "", open = null, marked = [], past = [], flashTimer, drawTimer, mmN = 0;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function readValues(spec) { const v = {}; for (const f of spec.fields) { const el = $("f-" + f.name); v[f.name] = el ? el.value : ""; } return v; }
+function fieldHtml(spec, f, values) {
+  const label = esc(A.questionOf(f, values)), id = "f-" + f.name, val = values[f.name] ?? "";
+  const hint = f.hint ? `<small>${esc(f.hint)}</small>` : "";
+  let control;
+  if (f.kind === "textarea") control = `<textarea id="${id}" placeholder="${esc(f.placeholder || "")}">${esc(val)}</textarea>`;
+  else if (f.kind === "choice" || f.kind === "element") {
+    const opts = f.kind === "choice" ? f.choices : A.elementChoices(f.source, text);
+    const blank = f.kind === "element" && f.optional ? '<option value="">(nenhum)</option>' : "";
+    control = `<select id="${id}">${blank}${opts.map((o) => `<option value="${esc(o.value)}" ${o.value === val ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
+  } else control = `<input id="${id}" type="${f.kind === "number" ? "number" : "text"}" ${f.kind === "number" ? 'min="1" max="20"' : ""} value="${esc(val)}" placeholder="${esc(f.placeholder || "")}" />`;
+  return `<label data-field="${f.name}"><span>${label}${f.optional ? " <small>(opcional)</small>" : ""}</span>${control}${hint}</label>`;
+}
+function renderPanel() {
+  const specs = A.actionsFor(SAMPLES[sample].type);
+  $("intro").textContent = specs.length ? "Escolha uma ação. O código aparece ao lado e cada linha vem com uma explicacao." : "";
+  if (!specs.length) { $("acts").innerHTML = `<p class="none"><i class="fa-solid fa-code"></i> Este tipo de diagrama é editado só pelo código. Fluxogramas têm o editor de fluxo; gantt é texto.</p>`; return; }
+  $("acts").innerHTML = specs.map((s) => `<div class="act ${open === s.id ? "open" : ""}" data-id="${s.id}"><button type="button"><i class="${s.icon}"></i> ${esc(s.label)} <i class="fa-solid fa-chevron-down"></i></button>${open === s.id ? `<div class="form" data-form="${s.id}"><p class="hint">${esc(s.hint)}</p>${s.fields.map((f) => fieldHtml(s, f, window.__vals || A.initialValues(s, text))).join("")}<p class="formerr" id="formerr" hidden></p><button type="button" class="btn primary" data-run="${s.id}"><i class="fa-solid fa-plus"></i> Adicionar ao diagrama</button></div>` : ""}</div>`).join("");
+}
+function paint() {
+  const lines = text.split("\n"); if (lines.at(-1) === "") lines.pop();
+  $("code").value = text; $("type").textContent = SAMPLES[sample].type === "flowchart-v2" ? "flowchart" : SAMPLES[sample].type === "er" ? "erDiagram" : "sequenceDiagram";
+  $("gutter").innerHTML = lines.map((_, i) => (marked.includes(i + 1) ? `<span class="m">${i + 1}</span>` : i + 1)).join("\n");
+  $("hl").innerHTML = lines.map((_, i) => `<div class="${marked.includes(i + 1) ? "m" : ""}"></div>`).join("");
+  clearTimeout(drawTimer); drawTimer = setTimeout(draw, 250);
+}
+async function draw() {
+  const c = $("canvas"); if (!window.mermaid) { c.innerHTML = '<span class="msg">Mermaid indisponível offline.</span>'; return; }
+  mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: document.documentElement.dataset.theme === "light" ? "default" : "dark" });
+  try { await mermaid.parse(text); const { svg } = await mermaid.render("mm" + (++mmN), text); c.innerHTML = svg; $("errbox").className = "errbox"; $("errbox").innerHTML = '<i class="fa-solid fa-circle-check"></i> Sintaxe válida'; }
+  catch (e) { $("errbox").className = "errbox bad"; $("errbox").innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> ' + esc(String(e.message || e).split("\n")[0]); }
+}
+function setSample(name) { sample = name; text = SAMPLES[name].text; open = null; marked = []; past = []; window.__vals = null; $("title").textContent = SAMPLES[name].title; document.querySelectorAll("[data-sample]").forEach((b) => b.classList.toggle("on", b.dataset.sample === name)); $("explain").innerHTML = '<small><i class="fa-solid fa-lightbulb"></i> O que a última ação escreveu</small><p>Nenhuma ação ainda. Cada ação mostra aqui a linha que escreveu e o que ela significa.</p>'; renderPanel(); paint(); }
+function run(id) {
+  const spec = A.actionsFor(SAMPLES[sample].type).find((s) => s.id === id), values = readValues(spec), res = spec.run(text, values);
+  if (!res.ok) { const e = $("formerr"); e.hidden = false; e.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${esc(res.message)}`; return; }
+  past.push(text); text = res.text; marked = res.changedLines; window.__vals = null;
+  $("explain").innerHTML = `<small><i class="fa-solid fa-lightbulb"></i> O que a última ação escreveu</small><p>${esc(res.explanation)}</p><button type="button" class="btn undo" id="undo"><i class="fa-solid fa-rotate-left"></i> Desfazer</button>`;
+  $("state").innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando'; setTimeout(() => $("state").innerHTML = '<i class="fa-solid fa-circle-check"></i> Salvo', 600);
+  renderPanel(); paint(); clearTimeout(flashTimer); flashTimer = setTimeout(() => { marked = []; paint(); }, 5000);
+}
+function undo() { if (!past.length) return; text = past.pop(); marked = []; window.__vals = null; $("explain").querySelector("p").textContent = "Ação desfeita."; renderPanel(); paint(); }
+$("acts").addEventListener("click", (ev) => { const run_ = ev.target.closest("[data-run]"); if (run_) return run(run_.dataset.run); const head = ev.target.closest(".act > button"); if (head) { const id = head.parentElement.dataset.id; open = open === id ? null : id; window.__vals = null; renderPanel(); } });
+$("acts").addEventListener("change", (ev) => { const form = ev.target.closest("[data-form]"); if (!form) return; const spec = A.actionsFor(SAMPLES[sample].type).find((s) => s.id === form.dataset.form); window.__vals = readValues(spec); const v = window.__vals; form.querySelectorAll("label[data-field]").forEach((l) => { const f = spec.fields.find((x) => x.name === l.dataset.field); if (f.question) l.querySelector("span").firstChild.textContent = A.questionOf(f, v); }); });
+$("explain").addEventListener("click", (ev) => { if (ev.target.closest("#undo")) undo(); });
+$("code").addEventListener("input", (ev) => { past.push(text); text = ev.target.value; marked = []; if (open) { const spec = A.actionsFor(SAMPLES[sample].type).find((s) => s.id === open); window.__vals = readValues(spec); renderPanel(); } paint(); });
+$("code").addEventListener("scroll", (ev) => { $("hl").scrollTop = ev.target.scrollTop; });
+document.addEventListener("keydown", (ev) => { if (ev.ctrlKey && ev.key.toLowerCase() === "z" && document.activeElement.id !== "code" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { ev.preventDefault(); undo(); } });
+document.querySelectorAll("[data-sample]").forEach((b) => b.onclick = () => setSample(b.dataset.sample));
+$("theme").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "" : "light"; draw(); };
+setSample("sequence");
+</script>
+</body>
+</html>
