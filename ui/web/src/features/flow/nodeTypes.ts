@@ -42,3 +42,9 @@ export function resolvePort(type: string, side: "from" | "to", port?: string): s
   if (port === undefined) return ports[0] ?? null;
   return ports.includes(port) ? port : null;
 }
+
+/** Rendered node size in layout units; the editor and the SVG export share it so both draw the same graph. */
+export const NODE_SIZE = Object.freeze({ width: 150, height: 56 });
+
+/** Vertical position of a port as a fraction of the node height: single ports sit in the middle. */
+export const portFraction = (index: number, count: number): number => (index + 1) / (count + 1);

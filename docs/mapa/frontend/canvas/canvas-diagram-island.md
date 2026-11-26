@@ -5,7 +5,7 @@ feature: canvas-diagram-island
 summary: Mermaid diagram island (EP-21.04): text editor, live preview, autosave with rev, conflict, export, Design tab.
 paths: [ui/web/src/islands/canvas-diagram/**, ui/web/src/features/diagram/templates.ts, ui/web/src/features/diagram/preview.ts, ui/web/src/features/diagram/exportPlan.ts, ui/web/src/features/diagram/session.ts, ui/web/src/features/canvas/autosave.ts, ui/public/js/modules/design-canvas-diagram-templates.js, ui/public/js/modules/design-canvas-catalog.js, ui/public/js/modules/design-canvas-api.js, ui/public/js/modules/design-canvas-workspace.js, ui/public/css/design/07-canvas-catalog.css, tests/diagram-editor-*.test.js]
 keywords: [canvas, diagram, mermaid, island, preview, autosave, rev, conflict, export, templates, design tab, catalog, race]
-updated: 2026-11-23
+updated: 2026-11-26
 ---
 # Canvas Diagram Island (story 21.04)
 
@@ -29,3 +29,5 @@ The canvas chat mode is OFF for this view until 21.05 (`design-canvas-workspace.
 | `tests/diagram-editor-preview.test.js`, `-export.test.js`, `-session.test.js` | Pure logic with fakes: race, export plan, session rev, templates (CP-03 to CP-05, CP-07 to CP-09). |
 | `tests/diagram-editor-wiring.test.js` | Tab registration, catalog and workspace, template parity, lazy Mermaid (CP-07, CP-11, CP-12). |
 | `tests/diagram-editor-browser.test.js` | Real Chrome and real server: create, error line, persistence, export, two-tab conflict, theme (CP-01, 02, 05, 06, 08, 10, 12). |
+
+**EP-21.08:** DiagramIsland.tsx now picks the editor by board kind (useBoardKind.ts): diagram opens this Mermaid editor, low opens the lazy Flow editor (canvas-flow-island.md). In the legacy catalog, design-canvas-api.js lists diagram and low boards for the diagram kind, design-canvas-catalog.js shows the item badge per kind and creates a low board for the menu entry low, and design-canvas-diagram-templates.js holds FLOW_TEMPLATE and lowStarter() (the menu has seven entries).

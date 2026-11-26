@@ -65,12 +65,12 @@ test.after(async () => {
 
 const skip = () => (!BUILT ? "island not built (npm run build:ui)" : !browser ? "no browser available" : false);
 
-test("CP-12 CP-07 CP-01 the Diagramas tab opens, the New menu offers six types and a new ER renders", SLOW, async (t) => {
+test("CP-12 CP-07 CP-01 the Diagramas tab opens, the New menu offers six types plus Fluxo and a new ER renders", SLOW, async (t) => {
   if (skip()) return t.skip(skip());
   const page = await newPage();
   await page.waitForSelector('[data-view="canvas-diagram"]');
   await page.click("[data-canvas-create]");
-  assert.equal(await page.locator("[data-canvas-template]").count(), 6);
+  assert.equal(await page.locator("[data-canvas-template]").count(), 7);
   await page.click('[data-canvas-template="er"]');
   await page.waitForSelector(EDITOR);
   await until(page, () => document.querySelector(".diagram-preview svg"));

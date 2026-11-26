@@ -34,10 +34,10 @@ test("CP-07 a catalog starter is a mermaid@1 payload the island reads back", asy
   assert.equal(findDiagramTemplate("nope").key, "flowchart", "an unknown key falls back to the flowchart");
 });
 
-test("CP-07 the catalog lists the six types in the New menu (diagram kind only)", async () => {
+test("CP-07 the catalog lists the six types plus Fluxo (EP-21.08) in the New menu (diagram kind only)", async () => {
   const { diagramTemplateMenuHtml } = await modules("design-canvas-diagram-templates.js");
   const html = diagramTemplateMenuHtml();
-  assert.equal((html.match(/data-canvas-template=/g) || []).length, 6);
+  assert.equal((html.match(/data-canvas-template=/g) || []).length, 7);
   assert.match(html, /role="menu"/);
   assert.doesNotMatch(read("ui/public/js/modules/design-canvas-diagram-templates.js"), /[\u{1F300}-\u{1FAFF}]/u, "no emojis");
 });
