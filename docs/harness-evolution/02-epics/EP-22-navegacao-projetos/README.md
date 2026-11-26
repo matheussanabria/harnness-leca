@@ -34,7 +34,7 @@ Seletor `Ctrl+K`, página `/projetos` (tabela e cards, busca, categoria, tags, o
 - Abrir `meus-treinos` partindo de qualquer tela leva menos de 5 segundos (`Ctrl+K`, digitar, Enter), contra rolar o `<select>` hoje.
 - Filtrar por categoria e tags na aba Projetos funciona com mouse, teclado e leitor de tela, em 1440, 768, 390 e 320 px.
 - Sem rolagem horizontal em 320 px, exceto tabelas de dados (WCAG 1.4.10).
-- Categoria e tags de um projeto são editadas sem abrir arquivo, e um `project.json` inválido não derruba nenhuma tela.
+- Categoria e tags de um projeto são editadas sem abrir arquivo, e um `project-meta.json` inválido não derruba nenhuma tela.
 
 ## Regras que valem para todas as histórias
 
@@ -51,6 +51,7 @@ Seletor `Ctrl+K`, página `/projetos` (tabela e cards, busca, categoria, tags, o
 2. **Rotas.** As rotas novas entram no agregador `ui/server/routes` (que exporta `ROUTES`), e não no `router.js`. A página `/projetos` precisa de uma entrada em `static.controller.js`, como `/overview` e `/diario`.
 3. **Estado de tela.** A aba guarda filtros, ordenação e visão em `screen-state`, com uma entrada nova `projetos` (escopo global) no registro, como a Visão geral.
 4. **Tags no mockup são ilustrativas.** A única classificação deduzida é a de categorias (spec §1.9); as tags reais começam vazias e são criadas pelo usuário.
+5. **Metadados em arquivo próprio (2026-11-26).** Categoria, tags, fixado e arquivado ficam em `projects/<slug>/project-meta.json`, e não em `project.json`. O ADR-017 (aceito em 2026-11-16) define `project.json` como overlay da máquina ("machine-specific values only"), lido por `tools/lib/project-root.js`, `skill-mirror` e `layers`. Os metadados são estado de trabalho do harness (organização do usuário), não valor de máquina, e assim nenhum arquivo lido por essas ferramentas é reescrito. O contrato `{ schema: 1, category, tags, pinned, archived, updatedAt }` não muda. `projects/<slug>/project.json` e `projects/_template/project.json` não são alterados.
 
 ## Ordem e paralelismo
 
