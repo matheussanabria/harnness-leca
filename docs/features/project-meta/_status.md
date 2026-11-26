@@ -16,4 +16,4 @@ updated: 2026-11-26
 | Development (dev) | done | | `ui/server/services/project-meta.service.js` | normalize (pure), service, global/project-taxonomy.json |
 | Tests (tests) | done | | `tests/project-meta.test.js` | 12 tests, CP-01 to CP-10, all green |
 | Review (review) | done | | | self review of the diff (checklist); one harmless redundant validateCategory call left |
-| Commit and PR (commit-pr) | skipped | Sem merge nem PR sem o usuario | | commit on the story branch only; merge and PR wait for the user |
+| Commit and PR (commit-pr) | done | | | merged to main in b0b6ec4 with the user approval (no PR) |

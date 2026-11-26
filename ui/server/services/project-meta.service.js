@@ -25,8 +25,8 @@ class ProjectMetaError extends Error {
 }
 
 /** The slug must be a real project folder; checked before any path is built. @param {unknown} slug @returns {string} */
-function assertSlug(slug) {
-  if (typeof slug !== "string" || !SLUG_RE.test(slug) || !slugs().includes(slug)) {
+function assertSlug(slug, known = null) {
+  if (typeof slug !== "string" || !SLUG_RE.test(slug) || !(known ? known.has(slug) : slugs().includes(slug))) {
     throw new ProjectMetaError("INVALID_PROJECT", "slug", "Projeto inexistente ou identificador invalido.", 404);
   }
   return slug;
@@ -48,7 +48,7 @@ function readTaxonomy() {
 }
 
 /** @param {string} slug @returns {{ meta: any } | { invalid: { code: string, field: string, message: string } } | null} null when the file is absent */
-function load(slug) {
+function load(slug, taxonomy = null) {
   const file = fileOf(slug);
   let text;
   try {
@@ -63,24 +63,31 @@ function load(slug) {
   } catch {
     return { invalid: { code: "INVALID_JSON", field: "file", message: text.trim() ? "JSON invalido." : "Arquivo vazio." } };
   }
-  const checked = validateMeta(data, readTaxonomy());
+  const checked = validateMeta(data, taxonomy || readTaxonomy());
   return checked.ok ? { meta: checked.value } : { invalid: checked.error };
 }
 
-/** Never throws for content problems; throws only for a bad slug. @param {string} slug */
-function readMeta(slug) {
-  assertSlug(slug);
-  const found = load(slug);
+/** The slug is already validated. @param {string} slug @param {any} [taxonomy] */
+function readChecked(slug, taxonomy = null) {
+  const found = load(slug, taxonomy);
   if (!found) return { ...defaultMeta(), invalid: false };
   if ("invalid" in found) return { ...defaultMeta(), invalid: true, reason: found.invalid };
   return { ...found.meta, invalid: false };
 }
 
-/** @param {string[]} [list] defaults to every real project */
+/** Never throws for content problems; throws only for a bad slug. @param {string} slug */
+function readMeta(slug) {
+  assertSlug(slug);
+  return readChecked(slug);
+}
+
+/** One slug listing and one taxonomy read for the whole list. @param {string[]} [list] defaults to every real project */
 function listMeta(list) {
-  const wanted = list || slugs();
-  for (const slug of wanted) assertSlug(slug);
-  return wanted.map((slug) => ({ slug, ...readMeta(slug) }));
+  const known = new Set(slugs());
+  const wanted = list || [...known];
+  for (const slug of wanted) assertSlug(slug, known);
+  const taxonomy = readTaxonomy();
+  return wanted.map((slug) => ({ slug, ...readChecked(slug, taxonomy) }));
 }
 
 /** Merge write: only the sent fields change; updatedAt is the server's. @param {string} slug @param {Record<string, unknown>} patch */

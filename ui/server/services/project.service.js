@@ -152,6 +152,7 @@ function overviewProject(slug) {
     slug,
     chats: rows ? rows.length : listDir(path.join(dir, "chats")).filter((c) => c.name.endsWith(".md")).length,
     lastChat: list.length && list[0].fim ? list[0].fim.slice(0, 10) : null,
+    lastChatAt: list.length && list[0].fim ? list[0].fim : null, // full date and time, for GET /api/projects
     extraction: {
       total: list.length,
       ok: list.filter((r) => r.status === "ok").length,
