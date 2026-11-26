@@ -60,6 +60,18 @@ O que impede escalar para horas:
 3. **Um arquivo derrubou o `mediabunny`:** o gerado por `-stream_loop` com `-c copy` falhou com `Timestamps cannot be smaller than the largest timestamp of the previous GOP (largest 1844674407370 s)`. **Correcao de 2026-11-26 (27.03):** o `ffprobe` nao ve nada de errado nesse arquivo (varredura de todos os pacotes: dts sem regressao, pts sem duplicata, sem buracos, audio normal), entao uma sonda baseada no ffprobe nao detecta o problema. A falha e especifica da leitura do `mediabunny` nesse arquivo e so afeta o plano B.
 4. A transcricao e a composicao crescem linearmente (~0,12x e ~0,4x do tempo real); 2 h de video levariam ~15 min de transcricao e ~50 min de composicao com os mesmos parametros.
 
+## Complemento de 2026-11-26 (27.04): memoria em audio longo
+O Spike C mediu so 10 min e nao mostrava o limite: o `faster-whisper` decodifica o arquivo inteiro para a memoria. Com o modelo `tiny`:
+
+| Audio | Arquivo inteiro | Em janelas de 10 min |
+|---|---|---|
+| 10 min: pico | 545 MB | 568 MB (uma janela); 249 MB com janelas de 60 s |
+| 51 min: pico | 2107 MB | 588 MB |
+| 51 min: tempo | 241 s | 206 s |
+| 51 min: erro de palavras | 0,0395 | 0,0408 |
+
+Material sintetico e repetido, uma execucao por medida. Os modelos `base` e `small` em audio longo nao foram medidos em memoria depois das janelas.
+
 ## Recomendacao
 1. **Decisao 1 mantida: ffmpeg opcional por `HARNESS_FFMPEG_PATH`** para corte, concatenacao, composicao e audio. Motivos medidos: 2,5x mais rapido, saida direto em disco e entrada por seek sem carregar o arquivo. O `mediabunny` fica como alternativa sem instalacao para clipes curtos (ate ~90 s), nao como caminho principal.
 2. **Camada de legenda por estado**, nao por quadro (Spike B). Confirma o desenho da 27.06.
