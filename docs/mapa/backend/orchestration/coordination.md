@@ -22,7 +22,7 @@ updated: 2026-10-31
 | `tools/lib/routing/routing-matrix.json` | Routing matrix: tiers T0 to T3 mapped to models, and per task type the executor, limit and fallback. Edit here when a model fails. |
 | `tests/routing.test.js` | Matrix validity, classification to tier and broken-fallback detection. |
 | `tools/lib/routing/suggest.js` | `suggestRouted(prompt)`: combo suggestion from the matrix (same shape as `suggestCombo` plus `tier`); executors that are not a `harness-*` combo map to the general combo so the picked model is kept; falls back to the keyword map on any error. Used by `tools/lib/hia/router.js`. |
-| `tests/routing-suggest.test.js` | Combo and tier from the matrix, session-only tasks keep the picked model, end to end with `resolveComboModel`. |
+| `tests/routing-suggest.test.js` | Combo and tier from the matrix, carousel editor preamble ignored by the classifier, session-only tasks keep the picked model, end to end with `resolveComboModel`. |
 | `.agents/skills/multi-agent-coordination/references/roteamento-por-tier.md` | Playbook: ask the matrix before delegating, respect limits, fall back one tier once. |
 | `tools/lib/coordination/` | Config of the four providers, backlog import, reducer, lock/persistence and projections. |
 | `projects/<slug>/coordination/state.json` | Canonical versioned ledger of the project. |

@@ -193,6 +193,7 @@ async function handleChatWithHia({ engine, model, prompt, slug, sessionId, histo
         tokensSaved: 0,
         suggestedCombo: decision.suggestedCombo.combo,
         suggestedType: decision.suggestedCombo.type,
+        suggestedTier: decision.suggestedCombo.tier || "",
         ...(comboModel ? { appliedCombo: comboModel } : {}),
         project: slug,
         // Short redacted excerpt so the suggestion can be audited by hand; never the full prompt.

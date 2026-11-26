@@ -29,6 +29,14 @@ test("session-only tasks fall to the general combo, so the picked model is kept"
   }
 });
 
+const RULES = "Você está no editor de Carrosséis de Instagram do harness. Regras: layout, testes, português correto, review. Para apenas conversar, responda sem o bloco.";
+
+test("the carousel editor preamble does not decide the class", () => {
+  assert.strictEqual(suggestRouted(RULES).combo, GENERAL_COMBO);
+  assert.strictEqual(suggestRouted(`${RULES}\nescreva o README do modulo`).combo, "harness-documentacao");
+  assert.strictEqual(suggestRouted("Lembrete do editor de Carrosséis: layout e testes.").combo, GENERAL_COMBO);
+});
+
 test("a combo task is applied end to end when the flag is on", () => {
   resetComboMemory();
   const s = suggestRouted("escreva o README do modulo");
