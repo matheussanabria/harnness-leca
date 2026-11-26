@@ -10,10 +10,10 @@ updated: 2026-11-26
 |---|---|---|---|---|
 | Start (start) | done | | `_status.md` | |
 | Story (story) | done | | `../../harness-evolution/02-epics/EP-22-navegacao-projetos/22.04-seletor-projeto.md` | |
-| BDD (bdd) | open | | | written after the prototype answers, together with the tests |
-| Prototype (prototype) | open | | `03-prototype.md` | existing Atelier prototype; waiting for the user's approval and five decisions |
-| Modeling (modeling) | open | | | |
-| Development (dev) | open | | | not started: new visual element needs approval first |
-| Tests (tests) | open | | `tests/project-picker.test.js` | |
-| Review (review) | open | | | |
-| Commit and PR (commit-pr) | open | | | |
+| BDD (bdd) | done | | `02-bdd.feature` | CP-01 to CP-17 @auto, CP-18 @manual |
+| Prototype (prototype) | done | | `03-prototype.md` | approved by the user on 2026-11-26; screenshots in `evidence/` |
+| Modeling (modeling) | skipped | Contrato já definido na história | | files and roles in section 5 of the story; no new API or file format |
+| Development (dev) | done | | `ui/public/js/shared/project-picker.js` | plus data, view and keys modules and CSS |
+| Tests (tests) | done | | `tests/project-picker.test.js` | unit and Chrome (`project-picker-browser.test.js`) |
+| Review (review) | done | | | self review of the diff and screenshots; three visual defects fixed |
+| Commit and PR (commit-pr) | open | | | commit on the story branch; merge waits for the user |

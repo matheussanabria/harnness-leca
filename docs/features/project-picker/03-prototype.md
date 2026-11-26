@@ -25,3 +25,7 @@ Protótipo existente no Ateliê do projeto harness-leca: **Navegação de projet
 
 1. As quatro telas acima são o desenho do seletor.
 2. As cinco propostas da tabela são aceitas ou corrigidas.
+
+## Decisão (2026-11-26)
+
+O usuário aprovou o protótipo e as propostas 1 a 5. Correção posterior do item 1: a premissa estava errada. As duas telas já trocam de projeto com o diálogo compartilhado (`unsaved-dialog.js`), que oferece **Salvar** quando a página sabe salvar, além de Descartar e Cancelar. O seletor repassa a escolha para essa troca, então o RF5 vale como escrito na história. Aguarda a confirmação do usuário.
