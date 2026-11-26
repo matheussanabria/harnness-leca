@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flow Editor Prototype</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<!-- EP-21.08 prototype: the Flow editor in the "Diagramas" tab. Plain DOM and SVG (no React Flow); the rules mirror
+     ui/web/src/features/flow (ports, duplicates, self-links, executable cycles). Saving and export are simulated. -->
+<style>
+  :root { --bg:#0f172a; --panel:#111827; --panel2:#1e293b; --line:#334155; --mute:#94a3b8; --text:#e2e8f0; --accent:#818cf8; --ok:#34d399; --warn:#fbbf24; --err:#f87171; --paper:#0b1220; }
+  :root[data-theme="light"] { --bg:#f1f5f9; --panel:#fff; --panel2:#e2e8f0; --line:#cbd5e1; --mute:#64748b; --text:#0f172a; --accent:#4f46e5; --ok:#059669; --warn:#b45309; --err:#dc2626; --paper:#f8fafc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+  .note { max-width:1240px; margin:10px auto; padding:0 16px; color:var(--mute); font-size:12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .btn { padding:5px 9px; font-size:12px; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+  .btn:hover:not(:disabled) { border-color:var(--accent); } .btn:disabled { opacity:.4; cursor:default; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .app { max-width:1240px; margin:0 auto 24px; border:1px solid var(--line); border-radius:8px; background:var(--panel); overflow:hidden; position:relative; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 10px; border-bottom:1px solid var(--line); }
+  .bar input.title { background:transparent; border:1px solid transparent; color:var(--text); font-size:14px; font-weight:600; padding:4px 6px; border-radius:5px; width:200px; }
+  .bar input.title:hover, .bar input.title:focus { border-color:var(--line); }
+  select, input.f { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:5px; padding:4px 6px; font:inherit; min-width:0; }
+  .state { margin-left:auto; display:flex; gap:6px; align-items:center; color:var(--ok); font-size:12px; }
+  .body { display:grid; grid-template-columns:170px 1fr 240px; height:560px; }
+  .pal { border-right:1px solid var(--line); padding:10px; display:flex; flex-direction:column; gap:6px; overflow:auto; }
+  .pal h2, .props h2 { margin:0 0 2px; font-size:11px; color:var(--mute); text-transform:uppercase; letter-spacing:.04em; }
+  .chip { display:flex; gap:8px; align-items:center; padding:7px 8px; border:1px solid var(--line); border-left:4px solid var(--c); border-radius:6px; cursor:grab; background:var(--panel2); }
+  .stage { position:relative; overflow:hidden; background:var(--paper); background-image:radial-gradient(var(--line) 1px,transparent 1px); background-size:20px 20px; }
+  svg.edges { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  svg.edges path { fill:none; stroke:var(--mute); stroke-width:2; pointer-events:stroke; cursor:pointer; }
+  svg.edges path.sel { stroke:var(--accent); stroke-width:3; } svg.edges path.ghost { stroke:var(--accent); stroke-dasharray:5 4; pointer-events:none; }
+  .node { position:absolute; width:150px; height:56px; background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--c); border-radius:8px; padding:6px 10px; cursor:move; user-select:none; display:flex; flex-direction:column; justify-content:center; }
+  .node.sel { box-shadow:0 0 0 2px var(--accent); } .node.cyc { border-color:var(--err); border-left-color:var(--err); background:rgba(248,113,113,.14); }
+  .node b { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .node small { color:var(--mute); font-size:10px; }
+  .node .grp { position:absolute; top:-9px; left:8px; font-size:10px; padding:0 6px; background:var(--panel2); border:1px solid var(--line); border-radius:99px; color:var(--mute); }
+  .port { position:absolute; width:14px; height:14px; border-radius:50%; background:var(--panel); border:2px solid var(--mute); cursor:crosshair; }
+  .port:hover, .port.hot { border-color:var(--accent); background:var(--accent); }
+  .port.in { left:-9px; } .port.out { right:-9px; }
+  .plab { position:absolute; right:10px; font-size:9px; color:var(--mute); pointer-events:none; }
+  .props { border-left:1px solid var(--line); padding:10px; display:flex; flex-direction:column; gap:8px; overflow:auto; }
+  .props label { display:grid; gap:3px; font-size:11px; color:var(--mute); } .row { display:grid; grid-template-columns:1fr 1fr 24px; gap:4px; }
+  .toast { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); background:var(--err); color:#fff; padding:7px 12px; border-radius:6px; font-size:12px; display:flex; gap:8px; align-items:center; z-index:5; }
+  .toast[hidden], .menu[hidden], .conflict[hidden] { display:none; }
+  .menu { position:absolute; right:10px; top:44px; z-index:10; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px; width:190px; box-shadow:0 12px 32px rgba(0,0,0,.4); }
+  .menu button { display:flex; width:100%; gap:8px; align-items:center; padding:7px 8px; background:none; border:0; color:var(--text); border-radius:5px; cursor:pointer; font-size:12px; }
+  .menu button:hover { background:var(--panel2); }
+  .conflict { display:flex; gap:8px; align-items:center; padding:8px 10px; background:rgba(251,191,36,.12); color:var(--warn); border-bottom:1px solid var(--line); }
+  .hint { color:var(--mute); font-size:12px; }
+</style>
+</head>
+<body>
+<div class="note"><i class="fa-solid fa-circle-info"></i> Prototipo EP-21.08: arraste um tipo da paleta (ou clique), ligue da bolinha de saida (direita) para a de entrada (esquerda), edite no painel. Atalhos: Delete, Ctrl+Z, Ctrl+Y, Ctrl+D, setas.
+  <button class="btn" id="theme"><i class="fa-solid fa-circle-half-stroke"></i> Tema</button>
+  <button class="btn" id="sim"><i class="fa-solid fa-triangle-exclamation"></i> Simular conflito</button></div>
+<div class="app">
+  <div class="conflict" id="conflict" hidden><i class="fa-solid fa-code-merge"></i> Outra aba salvou uma versao mais nova.
+    <button class="btn" id="keep">Manter a minha</button><button class="btn" id="take">Usar a do servidor</button></div>
+  <div class="bar">
+    <i class="fa-solid fa-route"></i><input class="title" id="title" value="Revisao de historia" aria-label="Titulo" />
+    <label>Finalidade <select id="purpose"><option value="doc">Documentacao</option><option value="executable">Executavel</option></select></label>
+    <button class="btn" id="undo" title="Ctrl+Z"><i class="fa-solid fa-rotate-left"></i></button>
+    <button class="btn" id="redo" title="Ctrl+Y"><i class="fa-solid fa-rotate-right"></i></button>
+    <button class="btn" id="dup" title="Ctrl+D"><i class="fa-regular fa-clone"></i> Duplicar</button>
+    <button class="btn" id="del" title="Delete"><i class="fa-solid fa-trash"></i> Apagar</button>
+    <button class="btn" id="exp"><i class="fa-solid fa-download"></i> Exportar</button>
+    <span class="state" id="state"><i class="fa-solid fa-check"></i> Salvo</span>
+  </div>
+  <div class="menu" id="menu" hidden><button data-x="SVG"><i class="fa-solid fa-vector-square"></i> SVG</button><button data-x="PNG"><i class="fa-regular fa-image"></i> PNG</button><button data-x="JSON"><i class="fa-solid fa-file-code"></i> JSON (flow@1)</button></div>
+  <div class="body">
+    <aside class="pal" id="pal"><h2>Elementos</h2></aside>
+    <div class="stage" id="stage" tabindex="0"><svg class="edges" id="edges"></svg><div class="toast" id="toast" hidden></div></div>
+    <aside class="props" id="props"></aside>
+  </div>
+</div>
+<script>
+const T = { start:{l:"Inicio",i:"fa-play",c:"#2f9e44",in:[],out:["out"]}, end:{l:"Fim",i:"fa-flag-checkered",c:"#c92a2a",in:["in"],out:[]},
+  step:{l:"Passo",i:"fa-square",c:"#1971c2",in:["in"],out:["out"]}, decision:{l:"Decisao",i:"fa-code-branch",c:"#e8590c",in:["in"],out:["yes","no"]},
+  agent:{l:"Agente",i:"fa-robot",c:"#7048e8",in:["in"],out:["out"]}, tool:{l:"Ferramenta",i:"fa-screwdriver-wrench",c:"#0b7285",in:["in"],out:["out"]}, note:{l:"Nota",i:"fa-note-sticky",c:"#868e96",in:[],out:[]} };
+const $ = (id) => document.getElementById(id), W = 150, H = 56;
+let doc = { purpose:"doc", nodes:[], edges:[], pos:{} }, sel = null, selEdge = null, past = [], future = [], seq = 1, drag = null, link = null, toastT;
+const clone = (d) => JSON.parse(JSON.stringify(d));
+function commit(next) { past.push(clone(doc)); future = []; doc = next; render(true); }
+function add(type, x, y, label) { const id = "n" + seq++; doc.nodes.push({ id, type, label: label || T[type].l, params:{} }); doc.pos[id] = { x, y }; return id; }
+function conn(f, t, fp) { doc.edges.push({ id:"e" + seq++, from:f, to:t, fromPort:fp }); }
+const a = add("start",30,230), b = add("step",230,230,"Analisar"), c = add("decision",430,230,"Aprovado?"), d = add("agent",640,130,"Revisor"), e = add("end",640,330);
+conn(a,b); conn(b,c); conn(c,d,"yes"); conn(c,e,"no");
+function port(n, side, i) { const sp = T[n.type][side === "in" ? "in" : "out"], p = doc.pos[n.id]; return { x: p.x + (side === "in" ? 0 : W), y: p.y + H * (sp.length > 1 ? (i + 1) / (sp.length + 1) : .5) }; }
+function reach(from, target) { const seen = new Set(), st = [from]; while (st.length) { const x = st.pop(); if (x === target) return true; if (seen.has(x)) continue; seen.add(x); doc.edges.filter(q => q.from === x).forEach(q => st.push(q.to)); } return false; }
+function cycleNodes() { return doc.nodes.filter(n => doc.edges.some(q => q.from === n.id && reach(q.to, n.id))).map(n => n.id); }
+function why(f, fp, t) {
+  const A = doc.nodes.find(n => n.id === f), B = doc.nodes.find(n => n.id === t), port = fp || T[A.type].out[0];
+  if (f === t) return "Um no nao pode ligar a ele mesmo."; if (!T[B.type].in.length) return "O no de destino nao tem porta de entrada.";
+  if (doc.edges.some(q => q.from === f && q.to === t && (q.fromPort || T[A.type].out[0]) === port)) return "Essas portas ja estao ligadas.";
+  if (doc.purpose === "executable" && reach(t, f)) return "Um fluxo executavel nao pode ter ciclos."; return "";
+}
+function toast(msg) { const x = $("toast"); x.innerHTML = '<i class="fa-solid fa-ban"></i> ' + msg; x.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => x.hidden = true, 2600); }
+function saved() { $("state").innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando'; clearTimeout(saved.t); saved.t = setTimeout(() => $("state").innerHTML = '<i class="fa-solid fa-check"></i> Salvo', 700); }
+function render(save) {
+  const st = $("stage"); st.querySelectorAll(".node").forEach(n => n.remove()); const cyc = doc.purpose === "executable" ? cycleNodes() : [];
+  doc.nodes.forEach(n => { const p = doc.pos[n.id], el = document.createElement("div"); el.className = "node" + (n.id === sel ? " sel" : "") + (cyc.includes(n.id) ? " cyc" : "");
+    el.dataset.id = n.id; el.style.cssText = `left:${p.x}px;top:${p.y}px;--c:${T[n.type].c}`;
+    el.innerHTML = `${n.group ? `<span class="grp">${n.group}</span>` : ""}<b><i class="fa-solid ${T[n.type].i}"></i> ${n.label}</b><small>${T[n.type].l}</small>`;
+    T[n.type].in.forEach(() => { const q = document.createElement("span"); q.className = "port in"; q.dataset.n = n.id; q.style.top = "21px"; el.append(q); });
+    T[n.type].out.forEach((o, i, all) => { const q = document.createElement("span"), top = H * (all.length > 1 ? (i + 1) / (all.length + 1) : .5) - 7; q.className = "port out"; q.dataset.n = n.id; q.dataset.p = o; q.style.top = top + "px"; el.append(q);
+      if (all.length > 1) { const l = document.createElement("span"); l.className = "plab"; l.style.top = top - 1 + "px"; l.textContent = o === "yes" ? "sim" : "nao"; el.append(l); } });
+    st.append(el); });
+  const g = $("edges"); g.innerHTML = ""; const path = (A, B) => `M${A.x},${A.y} C${A.x + 60},${A.y} ${B.x - 60},${B.y} ${B.x},${B.y}`;
+  doc.edges.forEach(q => { const A = doc.nodes.find(n => n.id === q.from), B = doc.nodes.find(n => n.id === q.to), i = Math.max(0, T[A.type].out.indexOf(q.fromPort || T[A.type].out[0]));
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", path(port(A, "out", i), port(B, "in", 0))); p.dataset.e = q.id; if (q.id === selEdge) p.setAttribute("class", "sel"); g.append(p); });
+  if (link) { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", path(link.a, link.b)); p.setAttribute("class", "ghost"); g.append(p); }
+  $("purpose").value = doc.purpose; $("undo").disabled = !past.length; $("redo").disabled = !future.length; props(); if (save) saved();
+}
+function props() {
+  const n = doc.nodes.find(x => x.id === sel), el = $("props"); if (!n) { el.innerHTML = '<h2>Propriedades</h2><p class="hint">Selecione um no para editar rotulo, tipo, grupo e parametros.</p>'; return; }
+  el.innerHTML = `<h2>Propriedades</h2><label>Rotulo<input class="f" id="pl" value="${n.label}"></label>
+    <label>Tipo<select id="pt">${Object.keys(T).map(k => `<option value="${k}" ${k === n.type ? "selected" : ""}>${T[k].l}</option>`).join("")}</select></label>
+    <label>Grupo<input class="f" id="pg" value="${n.group || ""}" placeholder="sem grupo"></label><h2>Parametros</h2>
+    ${Object.entries(n.params).map(([k, v]) => `<div class="row"><input class="f" value="${k}" disabled><input class="f" data-k="${k}" value="${v}"><button class="btn" data-rm="${k}" aria-label="Remover"><i class="fa-solid fa-xmark"></i></button></div>`).join("")}
+    <div class="row"><input class="f" id="nk" placeholder="chave"><input class="f" id="nv" placeholder="valor"><button class="btn" id="na" aria-label="Adicionar"><i class="fa-solid fa-plus"></i></button></div>`;
+  $("pl").onchange = (ev) => { const x = clone(doc); x.nodes.find(q => q.id === sel).label = ev.target.value; commit(x); };
+  $("pt").onchange = (ev) => { const x = clone(doc); x.nodes.find(q => q.id === sel).type = ev.target.value; x.edges = x.edges.filter(q => { const A = x.nodes.find(m => m.id === q.from), B = x.nodes.find(m => m.id === q.to); return T[A.type].out.includes(q.fromPort || T[A.type].out[0]) && T[B.type].in.length; }); commit(x); };
+  $("pg").onchange = (ev) => { const x = clone(doc), q = x.nodes.find(m => m.id === sel); ev.target.value.trim() ? q.group = ev.target.value.trim() : delete q.group; commit(x); };
+  $("na").onclick = () => { const k = $("nk").value.trim(); if (!k) return; const x = clone(doc); x.nodes.find(q => q.id === sel).params[k] = $("nv").value; commit(x); };
+  el.querySelectorAll("[data-k]").forEach(i => i.onchange = () => { const x = clone(doc), p = x.nodes.find(q => q.id === sel).params; i.value ? p[i.dataset.k] = i.value : delete p[i.dataset.k]; commit(x); });
+  el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const x = clone(doc); delete x.nodes.find(q => q.id === sel).params[b.dataset.rm]; commit(x); });
+}
+const rel = (ev) => { const r = $("stage").getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+function create(type, x, y) { const x2 = clone(doc); const keep = doc; doc = x2; const id = add(type, Math.max(0, x - W / 2), Math.max(0, y - H / 2)); doc = keep; sel = id; selEdge = null; commit(x2); }
+Object.keys(T).forEach(k => { const c = document.createElement("div"); c.className = "chip"; c.draggable = true; c.style.setProperty("--c", T[k].c); c.innerHTML = `<i class="fa-solid ${T[k].i}"></i> ${T[k].l}`;
+  c.ondragstart = (ev) => ev.dataTransfer.setData("text/plain", k); c.onclick = () => create(k, 80 + Math.random() * 300, 60 + Math.random() * 300); $("pal").append(c); });
+$("stage").ondragover = (ev) => ev.preventDefault(); $("stage").ondrop = (ev) => { ev.preventDefault(); const p = rel(ev); create(ev.dataTransfer.getData("text/plain"), p.x, p.y); };
+$("stage").onmousedown = (ev) => { $("stage").focus(); const pt = ev.target.closest(".port.out"), nd = ev.target.closest(".node"), ed = ev.target.dataset && ev.target.dataset.e;
+  if (pt) { const A = doc.nodes.find(n => n.id === pt.dataset.n), i = T[A.type].out.indexOf(pt.dataset.p); link = { from:A.id, fp:pt.dataset.p, a:port(A, "out", i), b:rel(ev) }; return; }
+  if (nd) { sel = nd.dataset.id; selEdge = null; const p = doc.pos[sel], m = rel(ev); drag = { id:sel, dx:m.x - p.x, dy:m.y - p.y, snap:clone(doc), moved:false }; render(); return; }
+  sel = null; selEdge = ed || null; render(); };
+addEventListener("mousemove", (ev) => { if (link) { link.b = rel(ev); render(); document.querySelectorAll(".port.in").forEach(q => q.classList.toggle("hot", q === ev.target)); }
+  else if (drag) { const m = rel(ev); doc.pos[drag.id] = { x:Math.round((m.x - drag.dx) / 10) * 10, y:Math.round((m.y - drag.dy) / 10) * 10 }; drag.moved = true; render(); } });
+addEventListener("mouseup", (ev) => { if (link) { const tgt = ev.target.closest && ev.target.closest(".port.in"); if (tgt) { const msg = why(link.from, link.fp, tgt.dataset.n);
+      if (msg) toast(msg); else { const x = clone(doc); x.edges.push({ id:"e" + seq++, from:link.from, to:tgt.dataset.n, fromPort:link.fp }); link = null; commit(x); return; } } link = null; render(); }
+  if (drag) { if (drag.moved) { past.push(drag.snap); future = []; render(true); } drag = null; } });
+function undo() { if (!past.length) return; future.push(clone(doc)); doc = past.pop(); sel = null; render(true); }
+function redo() { if (!future.length) return; past.push(clone(doc)); doc = future.pop(); sel = null; render(true); }
+function remove() { const x = clone(doc); if (sel) { x.nodes = x.nodes.filter(n => n.id !== sel); x.edges = x.edges.filter(q => q.from !== sel && q.to !== sel); delete x.pos[sel]; sel = null; commit(x); } else if (selEdge) { x.edges = x.edges.filter(q => q.id !== selEdge); selEdge = null; commit(x); } }
+function dup() { if (!sel) return; const x = clone(doc), n = x.nodes.find(q => q.id === sel), id = "n" + seq++; x.nodes.push({ ...clone(n), id }); x.pos[id] = { x:x.pos[sel].x + 30, y:x.pos[sel].y + 30 }; sel = id; commit(x); }
+$("undo").onclick = undo; $("redo").onclick = redo; $("del").onclick = remove; $("dup").onclick = dup;
+$("stage").onkeydown = (ev) => { const k = ev.key, ctrl = ev.ctrlKey || ev.metaKey;
+  if (k === "Delete" || k === "Backspace") remove(); else if (ctrl && k.toLowerCase() === "z") undo(); else if (ctrl && k.toLowerCase() === "y") redo(); else if (ctrl && k.toLowerCase() === "d") { ev.preventDefault(); dup(); }
+  else if (sel && k.startsWith("Arrow")) { ev.preventDefault(); const x = clone(doc), s = ev.shiftKey ? 50 : 10; x.pos[sel].x += k === "ArrowRight" ? s : k === "ArrowLeft" ? -s : 0; x.pos[sel].y += k === "ArrowDown" ? s : k === "ArrowUp" ? -s : 0; commit(x); } };
+$("purpose").onchange = (ev) => { const x = clone(doc); x.purpose = ev.target.value; commit(x); if (x.purpose === "executable" && cycleNodes().length) toast("Ha ciclo: os nos em vermelho precisam ser desfeitos."); };
+$("exp").onclick = () => $("menu").hidden = !$("menu").hidden; $("menu").onclick = (ev) => { const b = ev.target.closest("button"); if (b) { $("menu").hidden = true; toast("Exportado como " + $("title").value.toLowerCase().replace(/\s+/g, "-") + "." + b.dataset.x.toLowerCase()); } };
+$("sim").onclick = () => $("conflict").hidden = false; $("keep").onclick = $("take").onclick = () => $("conflict").hidden = true;
+$("theme").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "" : "light"; };
+render();
+</script>
+</body>
+</html>
