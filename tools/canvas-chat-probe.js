@@ -11,10 +11,11 @@ const { loadBridgeEnv } = require("./lib/canvas-probe/bridge-env");
 const { buildPrompt } = require("./lib/canvas-probe/prompts");
 const { toMarkdown } = require("./lib/canvas-probe/report");
 const { toDiagramReport } = require("./lib/canvas-probe/diagram-report");
-const { runDiagram, runLegacy } = require("./lib/canvas-probe/run");
+const { runDiagram, runLegacy, createErrorBreaker } = require("./lib/canvas-probe/run");
 
 const USAGE = `Usage: node tools/canvas-chat-probe.js [--kind legacy|diagram|all] [--list] [--dry] [--engine opencode|claude --allow-claude] [--allow-paid]
-  [--model a,b] [--only id,id] [--repeat n] [--no-repair] [--rows file.json] [--from a.json,b.json] [--date AAAA-MM-DD] [--note text] [--out file.md] [--raw file.json]
+  [--model a,b] [--only id,id] [--repeat n] [--no-repair] [--max-errors n] [--rows file.json] [--from a.json,b.json] [--date AAAA-MM-DD] [--note text] [--out file.md] [--raw file.json]
+  --max-errors  stop after this many call errors in a row (default 5): a usage limit or an outage, not the model
   --kind    legacy (default): the 14 mind-map and board scenarios; diagram: the Mermaid diagram scenarios (with one automatic repair); all
   --dry     print the prompts without calling any model
   --rows    write the result rows as JSON (one process per model can run in parallel; merge them later with --from)
@@ -67,14 +68,20 @@ async function main(argv, io = console) {
   if (scenarios.some((s) => s.kind === "diagram")) validator = await require("./lib/canvas-probe/mermaid-validator").createMermaidValidator();
   const runEnv = { ...env, validate: (/** @type {string} */ source) => /** @type {any} */ (validator).validate(source) };
   /** @type {any[]} */ const rows = [];
+  const breaker = createErrorBreaker(Math.max(1, Number(opt("max-errors", argv)) || 5));
+  let aborted = "";
   try {
-    for (const model of models) {
+    probing: for (const model of models) {
       for (const scenario of scenarios) {
         for (let run = 1; run <= repeat; run += 1) {
           const args = { env: runEnv, ask: askDetailed, model: model || engine, scenario, run, allowPaid, engine };
           const row = scenario.kind === "diagram" ? await runDiagram({ ...args, model: model || undefined, repair }) : await runLegacy({ ...args, model: model || undefined });
           rows.push({ ...row, model: model || engine });
           io.log(`${model || engine} ${scenario.id} #${run}: ${row.verdict}${row.repaired ? " (after repair)" : ""} ${(row.codes || []).filter((/** @type {string} */ c) => !c.startsWith("note:")).join(",") || row.error || ""}`);
+          if (breaker.record(row)) {
+            aborted = String(row.error);
+            break probing;
+          }
         }
       }
     }
@@ -86,6 +93,8 @@ async function main(argv, io = console) {
   if (opt("out", argv)) fs.writeFileSync(/** @type {string} */ (opt("out", argv)), `${markdown}\n`);
   if (opt("rows", argv)) fs.writeFileSync(/** @type {string} */ (opt("rows", argv)), JSON.stringify(rows, null, 2));
   if (opt("raw", argv)) fs.writeFileSync(/** @type {string} */ (opt("raw", argv)), JSON.stringify(rows.map((r) => ({ model: r.model, scenario: r.scenario, run: r.run, source: r.details && r.details.source })), null, 2));
+  // The rows and the report were already written: what was measured is kept.
+  if (aborted) throw new CliError(`Stopped: too many call errors in a row. Last error: ${aborted}`);
 }
 
 module.exports = { main };
