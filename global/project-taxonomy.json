@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "categories": [
+    { "id": "trabalho", "label": "Trabalho", "icon": "fa-solid fa-briefcase" },
+    { "id": "negocios", "label": "Negócios", "icon": "fa-solid fa-store" },
+    { "id": "pessoal", "label": "Pessoal", "icon": "fa-solid fa-user" },
+    { "id": "plataforma-ia", "label": "Plataforma e IA", "icon": "fa-solid fa-microchip" }
+  ]
+}
