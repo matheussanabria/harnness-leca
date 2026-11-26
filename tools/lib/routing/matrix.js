@@ -1,6 +1,6 @@
 // @ts-check
 "use strict";
-// Task -> tier -> executor routing. Reads context/routing-matrix.json; classification reuses the SDLC keywords of
+// Task -> tier -> executor routing. Reads routing-matrix.json (same folder); classification reuses the SDLC keywords of
 // tools/lib/hia/combo-map.js and adds the cheapest classes (script, lookup) plus "surgical".
 const fs = require("fs");
 const path = require("path");
