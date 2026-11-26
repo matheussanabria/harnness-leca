@@ -7,6 +7,7 @@ const S = require("../../../tools/lib/state");
 const MR = require("../../../tools/lib/memory-review");
 const skillsLib = require("../../../tools/lib/skills");
 const procManager = require("../../../tools/lib/proc-manager");
+const { projectApp } = require("./project-app.service");
 
 /**
  * Conversation date: `fim` from the frontmatter, then `inicio`, then the file mtime (legacy files without metadata).
@@ -105,43 +106,7 @@ function project(slug) {
     };
   });
 
-  let appConfig = null;
-  const appJsonFile = path.join(dir, "app.json");
-  if (fs.existsSync(appJsonFile)) {
-    try {
-      appConfig = JSON.parse(fs.readFileSync(appJsonFile, "utf8").replace(/^\uFEFF/, ""));
-    } catch {}
-  } else {
-    const mcpJsonFile = path.join(dir, "mcp.json");
-    if (fs.existsSync(mcpJsonFile)) {
-      try {
-        const mcpCfg = JSON.parse(fs.readFileSync(mcpJsonFile, "utf8").replace(/^\uFEFF/, ""));
-        if (mcpCfg && mcpCfg.app) appConfig = mcpCfg.app;
-      } catch {}
-    }
-  }
-
-  // Completa/sincroniza com as instruções e memórias do projeto
-  const docsAppConfig = procManager.extractAppConfigFromDocs(slug);
-  if (!appConfig) {
-    appConfig = {
-      name: slug,
-      url: docsAppConfig.url,
-      command: docsAppConfig.command,
-      cwd: docsAppConfig.cwd,
-      routes: [{ label: "Início", path: "/" }],
-    };
-  } else {
-    if ((!appConfig.url || appConfig.url.includes("4200")) && docsAppConfig.url && !docsAppConfig.url.includes("4200")) {
-      appConfig.url = docsAppConfig.url;
-    }
-    if (!appConfig.command && docsAppConfig.command) {
-      appConfig.command = docsAppConfig.command;
-    }
-    if (!appConfig.cwd && docsAppConfig.cwd) {
-      appConfig.cwd = docsAppConfig.cwd;
-    }
-  }
+  const appConfig = projectApp(slug);
 
   return {
     slug,

@@ -138,10 +138,9 @@ function getActiveAppUrl() {
   try {
     const act = active();
     if (act) {
-      const p = require("./services/project.service").project(act);
-      if (p && p.app && p.app.url) return p.app.url;
-      const docsConfig = procManager.extractAppConfigFromDocs(act);
-      if (docsConfig && docsConfig.url) return docsConfig.url;
+      // Lightweight resolver: the full project() scans every chat and takes seconds.
+      const app = require("./services/project-app.service").projectApp(act);
+      if (app && app.url) return app.url;
     }
   } catch {}
   return "http://127.0.0.1:4200";
