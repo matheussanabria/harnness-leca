@@ -45,6 +45,13 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 - Warning codes: `variable_fps`, `no_audio`, `odd_start_time`, `frame_count_mismatch`, `hdr_source`, `non_square_pixels`. Error codes: `file_not_found`, `ffprobe_missing`, `ffprobe_failed`, `probe_timeout`, `not_media`, `invalid_probe_output`, `no_video_stream`, `no_duration`, `too_large`, `too_long`.
 - Default limits: 8 GiB per file and 6 hours per video, both overridable downwards or upwards for size, never above 6 hours for duration.
 
+## Implementation notes (27.04)
+- Flow: ffmpeg extracts `trabalho/audio-16k.wav` (mono, 16 kHz), an engine prints one JSON object per line (`info`, `segment` with words, `done` or `error`), the service writes `trabalho/transcricao.json` (`transcription@1`: language, model, engine, `remote`, `vad`, source, `durationMs`, words) and `trabalho/transcricao.srt`. Segments are appended to `transcricao.partial.jsonl` as they arrive; the partial file stays after a failure (resuming from it is not implemented).
+- A custom `HARNESS_WHISPER_CMD` receives `--audio --model --language [--no-vad] [--allow-download]` and must follow the same line protocol. `HARNESS_WHISPER_MODEL` overrides the default model (`base`, still provisional).
+- Offline by default: the worker loads only a model already on the machine; downloading it needs `--download-model`. A remote engine needs explicit consent before the audio is extracted. No remote engine exists yet.
+- Long audio: faster-whisper decodes a whole file into memory (measured with `tiny`: 545 MB peak at 10 min, 2107 MB at 51 min). The worker reads the WAV in 10 min windows cut at the quietest point of the last 30 s: 588 MB peak at 51 min, 205.8 s of work, word error rate 0.0408 against 0.0395 for the whole file (synthetic repeated speech). The recogniser context restarts at each window.
+- The `captions@1` cap of 50000 words does not apply to a transcription.
+
 ## Open points
 - Real Portuguese speech has not been measured: the default model may change after that.
 - The spike numbers are single runs on synthetic material; repeat them three times before quoting them elsewhere.

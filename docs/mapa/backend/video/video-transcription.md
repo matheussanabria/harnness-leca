@@ -1,0 +1,22 @@
+---
+domain: backend
+module: video
+feature: video-transcription
+summary: Local transcription with word timing: audio extraction, windowed faster-whisper worker, json and srt (EP-27.04).
+paths: [ui/server/services/video-transcribe*.service.js, tools/video-transcribe.js, tools/lib/video/transcribe_worker.py, tests/video-transcribe.test.js, docs/features/video-transcricao/**]
+keywords: [video, transcription, whisper, faster-whisper, audio, srt, words, meeting, EP-27]
+updated: 2026-11-26
+---
+# Video transcription
+
+Rules: `docs/harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` (27.04 notes). Offline by default; the audio never leaves the machine without explicit consent.
+
+| File | Responsibility |
+|---|---|
+| `ui/server/services/video-transcribe.service.js` | ffmpeg audio extraction, engine run with progress and cancel, `transcricao.partial.jsonl`, `transcricao.json` (`transcription@1`) and `.srt`. |
+| `ui/server/services/video-transcribe-engine.service.js` | Engine interface and local worker adapter (one JSON object per line), model allow list, `HARNESS_WHISPER_CMD`. |
+| `ui/server/services/video-transcribe-words.service.js` | Pure: engine words to `{ text, startMs, endMs }` and SRT cues. |
+| `tools/lib/video/transcribe_worker.py` | faster-whisper worker: reads the WAV in 10 min windows cut at silence; downloads a model only with `--allow-download`. |
+| `tools/video-transcribe.js` | CLI: `node tools/video-transcribe.js <project> <video-id> <path> [--model] [--language] [--no-vad] [--download-model]`. |
+| `tests/video-transcribe.test.js` | CP-01 to CP-09; CP-09 needs the transcription environment. |
+| `docs/features/video-transcricao/` | Dossier: BDD and `_status.md`. |
