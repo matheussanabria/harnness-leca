@@ -10,6 +10,15 @@ function cleanTitle(value) {
   return value.replace(/\s+\(HAR-\d+\)\s*$/, "").trim();
 }
 
+/** True when the story document says `dependencias: []` on purpose: no dependency, so no sequential fallback. */
+function declaresNoDependencies(indexFile, document) {
+  if (!document) return false;
+  const file = path.resolve(path.dirname(indexFile), document);
+  if (!fs.existsSync(file)) return false;
+  const head = fs.readFileSync(file, "utf8").split(/^---\s*$/m)[1] || "";
+  return head.split(/\r?\n/).some((line) => /^dependencias\s*:\s*\[\s*\]\s*(#.*)?$/.test(line.trim()));
+}
+
 function declaredDependencies(indexFile, document) {
   if (!document) return [];
   const evolutionDir = path.dirname(indexFile);
@@ -24,12 +33,14 @@ function readBacklog(root) {
   const file = path.join(root, "docs", "harness-evolution", "00-index.md");
   if (!fs.existsSync(file)) throw new Error(`Indice de evolucao nao encontrado: ${file}`);
   const stories = {};
+  const noDependencies = new Set();
   for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
     const match = line.match(ITEM);
     if (!match) continue;
     const id = `EP-${match[2]}`;
     const epic = `EP-${match[2].slice(0, 2)}`;
     if (stories[id]) continue;
+    if (declaresNoDependencies(file, match[3])) noDependencies.add(id);
     stories[id] = {
       id,
       epic,
@@ -45,7 +56,7 @@ function readBacklog(root) {
     };
   }
   for (const item of Object.values(stories)) {
-    if (item.dependencies.length) continue;
+    if (item.dependencies.length || noDependencies.has(item.id)) continue;
     const number = Number(item.id.slice(-2));
     if (number <= 1) continue;
     const previous = `${item.epic}.${String(number - 1).padStart(2, "0")}`;
