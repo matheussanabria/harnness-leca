@@ -38,7 +38,7 @@ updated: 2026-11-11
 | `ui/public/js/modules/chat-execution-store.js` | Canonical execution lifecycle (`idle`, `streaming`, `waiting_approval`, `cancelled`, `error`), reactive listeners, granular cancel. |
 | `ui/public/js/modules/chat-send.js` | Sends messages in single or compare mode with isolated AbortController and canonical sessions. |
 | `ui/public/js/modules/chat-send-compare.js` | Compare mode: fires the selected engines in parallel and fills the comparison turn. |
-| `ui/public/js/modules/chat-stream-resume.js` | Reads the chat SSE stream and reattaches by `seq` after a screen lock or app switch; the stop button also stops the run on the server. |
+| `ui/public/js/modules/chat-stream-resume.js` | Reads the chat SSE stream and reattaches by `seq` after a drop (a hidden tab keeps reattaching) or when the tab returns to a stalled stream (`isStreamStale`); the stop button also stops the run on the server. |
 | `ui/public/js/modules/chat-interrupted.js` | EP-23.04: "Interrompida" card (reason, `Retomar`/`Reenviar`) and what each action sends; no DOM. |
 | `ui/public/js/modules/chat-interrupted-actions.js` | EP-23.04: `resumeInterruptedTurn`/`resendInterruptedTurn` handlers (window, via `chat.js`). |
 | `ui/public/js/modules/chat-connection-banner.js` | EP-23.05: "Reconectando" banner while a stream reattaches; refused text back to the composer. |

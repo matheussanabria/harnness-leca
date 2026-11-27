@@ -8,6 +8,8 @@ import { wrapAtelierPrompt, applyAtelierReply, getAtelierChatContext } from "./p
 import { runAtelierAgentStream } from "./prototype-atelier-agent-dispatcher.js";
 import { cs } from "./chat-store.js";
 import { isChatOrigin } from "./chat-origin-guard.js";
+import { scheduleChatRender, cancelChatRender } from "./chat-render-scheduler.js";
+import { markChatStreaming } from "./chat-streaming-marker.js";
 import { setChatStatus, setStreamingUI } from "./chat-stream-ui.js";
 import { errorInfoFrom, clientErrorInfo, applyPermissionEvent } from "./chat-errors-permissions.js";
 import { renderChatHistory } from "./chat-render.js";
@@ -91,6 +93,7 @@ export async function sendChatMessage(presentation = "main", options = {}) {
   };
   state.chatTurns.push(assistantTurn);
   setChatStreaming(P.slug, chatId, true, engine);
+  const releaseStreamingMark = markChatStreaming(P.slug, chatId); // a project switch now asks first
   setStreamingUI(true);
   setChatStatus(`Conectando com ${engine}...`);
   renderChatHistory();
@@ -169,12 +172,12 @@ export async function sendChatMessage(presentation = "main", options = {}) {
             assistantTurn.phase = "answering";
             assistantTurn.text += data.text;
             setChatStatus("Recebendo resposta...");
-            renderChatHistory();
+            scheduleChatRender();
           } else if (data.type === "thinking" && data.text) {
             assistantTurn.phase = "thinking";
             assistantTurn.thinking = (assistantTurn.thinking || "") + data.text;
             setChatStatus(hiaStatusFromThinking(data.text) || "Pensando (raciocínio interno)...");
-            renderChatHistory();
+            scheduleChatRender();
           } else if (data.type === "permission" || data.type === "permission_resolved") {
             applyPermissionEvent(assistantTurn, data);
             renderChatHistory(true);
@@ -211,6 +214,8 @@ export async function sendChatMessage(presentation = "main", options = {}) {
     }
   } finally {
     hideReconnecting();
+    releaseStreamingMark();
+    cancelChatRender(); // the synchronous redraw below replaces the one waiting for a frame
     setChatAbortController(P.slug, chatId, engine, null);
     setChatStreaming(P.slug, chatId, false);
     // Screen-level steps (buttons, status, focus, autosave) belong to the chat on screen. If the screen already
