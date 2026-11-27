@@ -6,6 +6,7 @@ const fs = require("fs");
 const path = require("path");
 
 const FILE = ".moved.json";
+const SLUG = /^[a-z0-9][a-z0-9_-]{0,59}$/i;
 
 /** @param {string} chatsDir @returns {Record<string, { to: string, at: string }>} */
 function readMoved(chatsDir) {
@@ -36,4 +37,24 @@ function clearMoved(chatsDir, shortId) {
 /** @param {string} chatsDir @param {string} shortId */
 const isMoved = (chatsDir, shortId) => Object.hasOwn(readMoved(chatsDir), shortId);
 
-module.exports = { readMoved, markMoved, clearMoved, isMoved };
+/**
+ * The chats folder that should receive a chat now: follows the tombstones from project to project.
+ * Returns the given folder when the chat never moved, and null when the trail is broken (invalid or missing
+ * project, or a loop), so the caller writes nothing instead of recreating the chat in a wrong place.
+ * @param {string} chatsDir <projects>/<slug>/chats @param {string} shortId @returns {string|null}
+ */
+function destinationOf(chatsDir, shortId) {
+  const seen = new Set();
+  let dir = chatsDir;
+  while (isMoved(dir, shortId)) {
+    seen.add(path.resolve(dir));
+    const { to } = readMoved(dir)[shortId];
+    if (!SLUG.test(String(to))) return null;
+    const project = path.join(dir, "..", "..", to);
+    dir = path.join(project, "chats");
+    if (!fs.existsSync(project) || seen.has(path.resolve(dir))) return null;
+  }
+  return dir;
+}
+
+module.exports = { readMoved, markMoved, clearMoved, isMoved, destinationOf };

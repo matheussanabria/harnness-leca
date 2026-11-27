@@ -11,7 +11,7 @@ const { moveChat, MoveError } = require("../tools/lib/chat-manager/move");
 const { listChats, shortIdOf } = require("../tools/lib/chat-manager/inventory");
 const { createSuggester } = require("../tools/lib/chat-manager/suggest");
 const { writeChat } = require("../tools/lib/chat-store");
-const { isMoved } = require("../tools/lib/chat-manager/moved");
+const { isMoved, markMoved } = require("../tools/lib/chat-manager/moved");
 const { run } = require("../tools/chats");
 
 const SESSION = "aaaa1111-0000-0000-0000-000000000000";
@@ -36,7 +36,7 @@ test("moving a chat moves the file, leaves a tombstone and keeps the importers f
     assert.equal(r.newFile, file);
     assert.ok(fs.existsSync(path.join(dir, "beta", "chats", file)));
     assert.ok(!fs.existsSync(path.join(dir, "alfa", "chats", file)));
-    // The next sync of the same source session targets alfa again: it must be skipped.
+    // The next sync of the same source session targets alfa again: unchanged, and nothing is recreated there.
     assert.equal(sync(dir, "alfa", file).state, "sem mudança");
     assert.ok(!fs.existsSync(path.join(dir, "alfa", "chats", file)));
     assert.equal(isMoved(path.join(dir, "alfa", "chats"), "aaaa1111"), true);
@@ -152,6 +152,59 @@ test("CLI move with --dry-run changes nothing and prints the plan", () => {
     run(["move", "--from", "alfa", "--to", "beta", "--file", file, "--dry-run"], { log: (l) => lines.push(l) }, { projectsDir: dir, repo: null });
     assert.match(lines[0], /\[dry-run\] alfa\/chats\/.* -> beta\/chats\//);
     assert.ok(fs.existsSync(path.join(dir, "alfa", "chats", file)));
+  } finally {
+    done();
+  }
+});
+
+const withTurn = (turn, session = SESSION) => chatText("Assunto", turn, session);
+const syncTurn = (dir, file, turn) =>
+  writeChat({ chatsDir: path.join(dir, "alfa", "chats"), name: file, sessionId: SESSION, shortId: "aaaa1111", text: withTurn(turn) });
+
+test("CP-01: a new turn of a moved chat is written in the destination, not recreated in the source", () => {
+  const { dir, done } = fixture();
+  try {
+    const file = "2026-11-20-assunto-aaaa1111.md";
+    fs.writeFileSync(path.join(dir, "alfa", "chats", file), withTurn("turno 1"));
+    moveChat({ projectsDir: dir, from: "alfa", to: "beta", file });
+    assert.equal(syncTurn(dir, file, "turno 2").state, "atualizada");
+    assert.match(fs.readFileSync(path.join(dir, "beta", "chats", file), "utf8"), /turno 2/);
+    assert.ok(!fs.existsSync(path.join(dir, "alfa", "chats", file)));
+  } finally {
+    done();
+  }
+});
+
+test("CP-02: chained moves and a suffixed name keep one updated file and leave other sessions alone", () => {
+  const { dir, done } = fixture();
+  try {
+    fs.mkdirSync(path.join(dir, "gama", "chats"), { recursive: true });
+    const file = "2026-11-20-assunto-aaaa1111.md";
+    const other = withTurn("outra sessao", "ffff9999-1");
+    fs.writeFileSync(path.join(dir, "alfa", "chats", file), withTurn("turno 1"));
+    fs.writeFileSync(path.join(dir, "beta", "chats", file), other);
+    const first = moveChat({ projectsDir: dir, from: "alfa", to: "beta", file });
+    assert.equal(first.newFile, "2026-11-20-assunto-aaaa1111-2.md");
+    moveChat({ projectsDir: dir, from: "beta", to: "gama", file: first.newFile });
+    syncTurn(dir, file, "turno 2");
+    const inGama = fs.readdirSync(path.join(dir, "gama", "chats")).filter((f) => f.endsWith(".md"));
+    assert.equal(inGama.length, 1);
+    assert.match(fs.readFileSync(path.join(dir, "gama", "chats", inGama[0]), "utf8"), /turno 2/);
+    assert.equal(fs.readFileSync(path.join(dir, "beta", "chats", file), "utf8"), other);
+    assert.deepEqual(fs.readdirSync(path.join(dir, "alfa", "chats")).filter((f) => f.endsWith(".md")), []);
+  } finally {
+    done();
+  }
+});
+
+test("CP-03: a tombstone pointing to a missing project writes nothing", () => {
+  const { dir, done } = fixture();
+  try {
+    const file = "2026-11-20-assunto-aaaa1111.md";
+    markMoved(path.join(dir, "alfa", "chats"), "aaaa1111", "sumiu");
+    assert.equal(syncTurn(dir, file, "turno 2").state, "sem mudança");
+    assert.ok(!fs.existsSync(path.join(dir, "sumiu")));
+    assert.ok(!fs.existsSync(path.join(dir, "alfa", "chats", file)));
   } finally {
     done();
   }
