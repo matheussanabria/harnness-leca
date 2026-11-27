@@ -72,6 +72,24 @@ O Spike C mediu so 10 min e nao mostrava o limite: o `faster-whisper` decodifica
 
 Material sintetico e repetido, uma execucao por medida. Os modelos `base` e `small` em audio longo nao foram medidos em memoria depois das janelas.
 
+## Complemento de 2026-11-27: fala real em portugues
+Uma gravacao de reuniao do usuario (25,5 min, 1800x1080, fps variavel, mais de uma pessoa, termos tecnicos). O arquivo e o conteudo ficam fora do repositorio. Uma execucao por modelo, CPU, janelas de 10 min, com filtro de voz.
+
+| Medida | base | small |
+|---|---|---|
+| Tempo (extracao e transcricao) | 398 s (0,26x o tempo real) | 708 s (0,46x) |
+| Pico de memoria do motor | 683 MB | 854 MB |
+| Palavras | 2699 | 2623 |
+| Pausas de 0,4 s ou mais / 3 s ou mais | 238 / 38 | 248 / 43 |
+| Maior trecho sem palavras | 52,6 s | 50,8 s |
+| Repeticao de 6 palavras em sequencia (laco do motor) | 0 | 0 |
+
+- Divergencia entre os modelos: 31,2% das palavras (distancia de edicao sobre o small). **Isso nao e acuracia:** falta a referencia corrigida pelo usuario.
+- Leitura qualitativa: os dois erram termos tecnicos do dominio; o small os escreve de forma mais consistente.
+- Trechos sem palavras: dos 16 de 5 s ou mais no base, 1 tinha som na maior parte (limiar de -35 dB); o small achou 11 palavras em 3 deles. Os dois maiores foram trabalho na tela, sem fala.
+- Corte automatico (pausa de 0,4 s e folga de 80 ms) tiraria 8,1 min, 32% da reuniao. **Nao serve para gravacao de tela:** o que importa acontece no silencio.
+- As estimativas anteriores, baseadas na fala sintetica, estavam erradas: o base levou o dobro do previsto, e o small custou 1,8x o base, nao cerca de 5x.
+
 ## Recomendacao
 1. **Decisao 1 mantida: ffmpeg opcional por `HARNESS_FFMPEG_PATH`** para corte, concatenacao, composicao e audio. Motivos medidos: 2,5x mais rapido, saida direto em disco e entrada por seek sem carregar o arquivo. O `mediabunny` fica como alternativa sem instalacao para clipes curtos (ate ~90 s), nao como caminho principal.
 2. **Camada de legenda por estado**, nao por quadro (Spike B). Confirma o desenho da 27.06.

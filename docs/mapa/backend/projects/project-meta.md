@@ -3,7 +3,7 @@ domain: backend
 module: projects
 feature: project-meta
 summary: Per-project category, tags, pinned and archived, the category taxonomy and the list and write endpoints.
-paths: [ui/server/services/project-meta.service.js, ui/server/services/project-meta-normalize.js, global/project-taxonomy.json, tests/project-meta.test.js, ui/server/controllers/project-meta.controller.js, ui/server/routes/project-meta.routes.js, tests/project-meta-http.test.js]
+paths: [ui/server/services/project-meta.service.js, ui/server/services/project-meta-normalize.js, global/project-taxonomy.json, tests/project-meta.test.js, ui/server/controllers/project-meta.controller.js, ui/server/routes/project-meta.routes.js, tests/project-meta-http.test.js, tests/project-list-yield.test.js]
 keywords: [project-meta, metadata, category, tags, pinned, archived, taxonomy, EP-22]
 updated: 2026-11-26
 ---
@@ -20,3 +20,4 @@ Contract `projects/<slug>/project-meta.json`: `{ schema: 1, category: id|null, t
 | `ui/server/controllers/project-meta.controller.js` | `GET /api/projects` (one record per project: metadata from the service plus `chatCount`, `lastChatAt`, `pendingReviews` from the overview cache, `taxonomy`, `invalidCount`) and `POST /api/project/:slug/meta` (loopback only, merge write, structured `{ error, code, field }`). |
 | `ui/server/routes/project-meta.routes.js` | The two routes above; registered in `ui/server/routes/index.js` right after `projectRoutes`. |
 | `tests/project-meta-http.test.js` | CP-01 to CP-09 of `docs/features/project-list-api/02-bdd.feature` on a real server: defaults, archived, invalid metadata, merge write, 403/404/400, no extra scan, 100 projects. |
+| `tests/project-list-yield.test.js` | The list yields to the event loop between projects, so a cold cache does not hold other requests. |

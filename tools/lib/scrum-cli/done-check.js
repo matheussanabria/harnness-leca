@@ -26,7 +26,8 @@ const hasCriteria = (value) => (Array.isArray(value) ? value.length > 0 : String
 function stagesPart(story, opt, dossierRoot) {
   if (hasDossier(story, dossierRoot)) return stageItems(story, dossierRoot);
   const j = judge(opt.stages);
-  return [{ item: 'Delivery stages recorded', done: j.done, note: j.done ? j.note : 'no dossier for this story (run the workflow, or declare --stages na:<reason>)' }];
+  const where = dossierRoot ? ` in ${dossierRoot}` : '';
+  return [{ item: 'Delivery stages recorded', done: j.done, note: j.done ? j.note : `no dossier for this story${where} (run the workflow, point at the folder with --dossiers <dir>, or declare --stages na:<reason>)` }];
 }
 
 function doneCheck(story, opt, ctx = {}) {

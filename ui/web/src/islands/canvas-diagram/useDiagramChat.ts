@@ -40,20 +40,23 @@ interface Options {
   boardId: string;
   title: string;
   source: string;
-  /** Puts new text in the editor and saves it. */
+  /** Puts new text in the editor and saves it, as one step of the editor's undo history. */
   onApply: (next: string) => void;
+  /** One step back in that history. */
+  onUndo: () => void;
 }
 
 const asOutline = (source: string): string =>
   source.length > OUTLINE_CAP ? `${source.slice(0, OUTLINE_CAP)}\n%% (diagrama truncado para o chat)` : source;
 
-export function useDiagramChat({ boardId, title, source, onApply }: Options): DiagramChat {
+export function useDiagramChat({ boardId, title, source, onApply, onUndo }: Options): DiagramChat {
   const [review, setReview] = useState<ReadyReview | null>(null);
   const [repairing, setRepairing] = useState<RepairingNote | null>(null);
   const [giveUp, setGiveUp] = useState("");
-  const [undoTo, setUndoTo] = useState<{ before: string; after: string } | null>(null);
-  const latest = useRef({ boardId, source, onApply });
-  latest.current = { boardId, source, onApply };
+  /** The text the last accepted change produced: the undo offer stands only while it is still the code. */
+  const [applied, setApplied] = useState<string | null>(null);
+  const latest = useRef({ boardId, source, onApply, onUndo });
+  latest.current = { boardId, source, onApply, onUndo };
   const phase = useRef<{ value: RepairPhase; since: number; origin?: string }>({ value: "idle", since: 0 });
 
   // The chat reads the diagram from this state, debounced; leaving the editor clears it.
@@ -102,34 +105,19 @@ export function useDiagramChat({ boardId, title, source, onApply }: Options): Di
 
   const accept = useCallback(() => {
     if (!review) return;
-    const before = latest.current.source;
     latest.current.onApply(review.after);
-    setUndoTo({ before, after: review.after });
+    setApplied(review.after);
     setReview(null);
   }, [review]);
 
   // Undo only while the text is still exactly what the chat produced: a manual edit makes it moot.
-  const canUndo = undoTo !== null && undoTo.after === source;
+  const canUndo = applied !== null && applied === source;
   const undo = useCallback(() => {
-    if (undoTo && undoTo.after === latest.current.source) {
-      latest.current.onApply(undoTo.before);
-      setUndoTo(null);
+    if (applied !== null && applied === latest.current.source) {
+      latest.current.onUndo();
+      setApplied(null);
     }
-  }, [undoTo]);
-
-  useEffect(() => {
-    if (!canUndo) return;
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
-      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "z") {
-        event.preventDefault();
-        undo();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [canUndo, undo]);
+  }, [applied]);
 
   return {
     review,

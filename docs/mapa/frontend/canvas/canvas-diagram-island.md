@@ -33,3 +33,5 @@ The canvas chat mode is OFF for this view until 21.05 (`design-canvas-workspace.
 **EP-21.08:** DiagramIsland.tsx now picks the editor by board kind (useBoardKind.ts): diagram opens this Mermaid editor, low opens the lazy Flow editor (canvas-flow-island.md). In the legacy catalog, design-canvas-api.js lists diagram and low boards for the diagram kind, design-canvas-catalog.js shows the item badge per kind and creates a low board for the menu entry low, and design-canvas-diagram-templates.js holds FLOW_TEMPLATE and lowStarter() (the menu has seven entries).
 
 **EP-21.05:** the Mermaid editor has a chat mode: the island publishes the diagram, the answers become a review the person accepts or discards, and an invalid answer is repaired once. See `canvas-diagram-chat.md`.
+
+**EP-21.14:** sequence and ER diagrams have an action panel next to the code, and the editor has its own undo history (typing, panel and chat in one). The editor also paints its own background: the workspace column behind it is dark in both themes. See `canvas-diagram-actions.md`.
