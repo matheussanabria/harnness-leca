@@ -115,6 +115,14 @@ async function main() {
     await page.unroute("**/api/features");
     await page.waitForSelector(".launcher-group");
 
+    // base.css turns every <main> into a two-column grid; on a wide screen the launcher once stayed squeezed in the first column.
+    await page.setViewportSize({ width: 1900, height: 1030 });
+    const wide = await page.evaluate(() => {
+      const r = document.querySelector(".launcher").getBoundingClientRect();
+      return { width: r.width, left: r.left, right: window.innerWidth - r.right };
+    });
+    check(wide.width > 1000, `CP-07 the launcher uses the wide screen (${Math.round(wide.width)}px at 1900)`);
+    check(Math.abs(wide.left - wide.right) < 40, "CP-07 the launcher is centered at 1900px");
     for (const [name, width, height] of [["1440", 1440, 900], ["768", 768, 1024], ["390", 390, 844]]) {
       await page.setViewportSize({ width, height });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);

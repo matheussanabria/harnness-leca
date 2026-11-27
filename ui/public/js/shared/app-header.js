@@ -5,8 +5,8 @@
 // The header only needs data-current="<nav id>" to mark the active screen.
 
 export const NAV_ITEMS = [
-  { id: "home", href: "/", icon: "fa-house", label: "Início", title: "Projetos e conversas" },
-  { id: "launcher", href: "/funcionalidades", icon: "fa-table-cells-large", label: "Recursos", title: "Todas as funcionalidades, com ou sem projeto" },
+  // EP-25: the launcher is the home. The old home (conversations and project list) stays at "/" and is a card in the launcher.
+  { id: "launcher", href: "/funcionalidades", icon: "fa-house", label: "Início", title: "Todas as funcionalidades, com ou sem projeto" },
   { id: "overview", href: "/overview", icon: "fa-chart-simple", label: "Visão geral", title: "Resumo de todos os projetos e ações do sistema" },
   { id: "diario", href: "/diario", icon: "fa-book", label: "Diário", title: "Diário de atividade: o que foi pedido e feito, dia a dia" },
   { id: "conversas", href: "/conversas", icon: "fa-comments", label: "Conversas", title: "Gestor de conversas por projeto: triar e mover" },
@@ -17,7 +17,7 @@ export const NAV_ITEMS = [
 ];
 
 export function renderBrand() {
-  return '<a class="app-brand" href="/"><img class="app-brand-logo" src="/img/harness-logo.png" alt="" width="32" height="32"> <span>Harness</span></a>';
+  return '<a class="app-brand" href="/funcionalidades"><img class="app-brand-logo" src="/img/harness-logo.png" alt="" width="32" height="32"> <span>Harness</span></a>';
 }
 
 export function renderNav(current) {

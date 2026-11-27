@@ -8,6 +8,9 @@ const { validateManifest } = require("./validate");
 /** @type {import("./validate").Feature[]} */
 const FEATURES = [
   // --- scope "optional": works alone, improves with a project ---
+  { id: "conversas", titulo: "Conversas e projetos", escopo: "optional", icone: "fa-regular fa-message",
+    rota: "/", janela: "chats", artefatos: ["conversa"], escopoNaUrl: true,
+    descricao: "Suas conversas salvas e a lista de projetos." },
   { id: "chat", titulo: "Chat universal", escopo: "optional", icone: "fa-solid fa-comments",
     rota: "/escritorio#chat", janela: "chat", artefatos: ["conversa"],
     descricao: "Converse com os agentes, com ou sem projeto." },

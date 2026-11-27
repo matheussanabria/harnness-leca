@@ -1,8 +1,6 @@
 /* Launcher island (EP-25.05). Uses the shell variables from css/base.css (dark by default, light by media query). */
 .launcher {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: 0 0 48px;
   color: var(--text);
 }
 .launcher h1 {

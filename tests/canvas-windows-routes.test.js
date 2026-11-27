@@ -45,3 +45,15 @@ test("the manifest routes of the three Canvas windows are the ones the router kn
     assert.ok(CANVAS_PATHS[feature.rota], id);
   }
 });
+
+test("the launcher is the home: the header brand and the first nav item lead to it, and the old home keeps a card", async () => {
+  const header = await import(pathToFileURL(path.join(__dirname, "..", "ui", "public", "js", "shared", "app-header.js")).href);
+  assert.equal(header.NAV_ITEMS[0].id, "launcher");
+  assert.equal(header.NAV_ITEMS[0].label, "Início");
+  assert.equal(header.NAV_ITEMS[0].href, "/funcionalidades");
+  assert.equal(header.NAV_ITEMS.filter((i) => i.label === "Início").length, 1, "no second Início");
+  assert.match(header.renderBrand(), /href="\/funcionalidades"/);
+  const { FEATURES } = require("../ui/server/features/manifest");
+  const old = FEATURES.find((f) => f.id === "conversas");
+  assert.deepEqual([old.rota, old.escopoNaUrl], ["/", true], "the conversations page stays reachable at /");
+});
