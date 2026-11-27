@@ -7,6 +7,9 @@ import { openInteractiveChat } from "./chat-stream-ui.js";
 import { switchEngine } from "./chat-engines.js";
 import { state } from "../shared/state.js";
 import { cs } from "./chat-store.js";
+import { chatSwapBlocked } from "./chat-origin-guard.js";
+
+const SWAPPING_ACTIONS = new Set(["open_chat", "resume_session", "continue_context", "new_chat"]);
 
 /**
  * Publica um evento de auditoria no log da 09.02 se loopback disponível.
@@ -46,6 +49,8 @@ export async function emitSessionActionEvent(slug, type, payload) {
 export async function executeSessionAction(actionId, session, options) {
   const { slug, reRender } = options;
   if (!session) return false;
+  // Actions that swap the chat (or its engine) must wait for the running answer: it would land in the wrong chat.
+  if (SWAPPING_ACTIONS.has(actionId) && chatSwapBlocked()) return false;
 
   const artifacts = Array.isArray(session.artifacts) ? session.artifacts : [];
   const primaryArtifact = artifacts[0]?.path || artifacts[0]?.relPath || session.relPath || "";

@@ -1,6 +1,7 @@
 // @ts-check
 import { state } from "../shared/state.js";
 import { cs } from "./chat-store.js";
+import { isChatOrigin } from "./chat-origin-guard.js";
 import { setChatStatus, setStreamingUI } from "./chat-stream-ui.js";
 import { errorInfoFrom, clientErrorInfo, applyPermissionEvent } from "./chat-errors-permissions.js";
 import { renderChatHistory } from "./chat-render.js";
@@ -140,6 +141,7 @@ export async function runComparison(P, chatId, promptText, input) {
 
   await Promise.allSettled(streamPromises);
   setChatStreaming(P.slug, chatId, false);
+  if (!isChatOrigin(P.slug, chatId)) return; // the screen moved on: do not unlock or save another conversation
   setStreamingUI(false);
   setChatStatus("Comparação concluída!");
   renderChatHistory();
