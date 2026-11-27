@@ -72,6 +72,21 @@ function createChatRepo(db) {
     return getConversation(id);
   }
 
+  /**
+   * Reassigns a conversation to another project (and file name). Messages and engine sessions follow the id.
+   * Returns null when the id is unknown; throws when the target project already links that file.
+   * @param {string} id @param {string} projectId @param {string|null} [sourceFile] @returns {Conversation|null}
+   */
+  function moveConversation(id, projectId, sourceFile) {
+    const current = getConversation(id);
+    if (!current) return null;
+    const file = sourceFile === undefined ? current.sourceFile : sourceFile;
+    const taken = file ? findByFile(projectId, file) : null;
+    if (taken && taken.id !== id) throw new Error(`o projeto ${projectId} já tem uma conversa em ${file}`);
+    prepare("UPDATE chat_conversations SET project_id = ?, source_file = ?, updated_at = ? WHERE id = ?").run(projectId, file, now(), id);
+    return getConversation(id);
+  }
+
   /** @param {string} conversationId @param {string} engine @param {string} engineSessionId @param {"active"|"expired"} [status] */
   function setEngineSession(conversationId, engine, engineSessionId, status = "active") {
     const at = now();
@@ -137,7 +152,7 @@ function createChatRepo(db) {
       }));
   }
 
-  return { createConversation, getConversation, findByFile, ensureForFile, listConversations, updateConversation, setEngineSession, getEngineSessions, appendMessages, countMessages, readMessages, transaction };
+  return { createConversation, getConversation, findByFile, ensureForFile, listConversations, updateConversation, moveConversation, setEngineSession, getEngineSessions, appendMessages, countMessages, readMessages, transaction };
 }
 
 module.exports = { createChatRepo };
