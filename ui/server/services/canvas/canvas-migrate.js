@@ -1,4 +1,5 @@
 // @ts-check
+const { validateLinks } = require("./canvas-links");
 const { invalidStoredBoard, unsupportedVersion } = require("./canvas-errors");
 const { KINDS, ID_RE } = require("./canvas-validate");
 
@@ -60,8 +61,24 @@ function migrateBoard(raw, migrators = MIGRATORS, targetVersion = CURRENT_VERSIO
     updatedAt: typeof board.updatedAt === "string" ? board.updatedAt : new Date(0).toISOString(),
     data: board.data,
   };
+  const links = storedLinks(board.links);
+  if (links.length) normalized.links = links;
 
   return { board: normalized, from, changed: version !== from };
+}
+
+/**
+ * EP-21.11: an optional root field; a corrupt value is dropped instead of failing the board.
+ * @param {unknown} value
+ * @returns {Array<{ type: string, id: string }>}
+ */
+function storedLinks(value) {
+  if (value === undefined) return [];
+  try {
+    return validateLinks(value);
+  } catch {
+    return [];
+  }
 }
 
 module.exports = {

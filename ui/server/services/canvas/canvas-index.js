@@ -42,15 +42,17 @@ function isValidIndex(value) {
 
 /**
  * @param {Record<string, any>} board
- * @returns {{ id: string, title: string, kind: string, rev: number, updatedAt: string }}
+ * @returns {{ id: string, title: string, kind: string, rev: number, updatedAt: string, links?: Array<{ type: string, id: string }> }}
  */
 function summaryOf(board) {
+  const links = Array.isArray(board.links) && board.links.length ? { links: board.links } : {};
   return {
     id: board.id,
     title: board.title,
     kind: board.kind,
     rev: board.rev,
     updatedAt: board.updatedAt,
+    ...links,
   };
 }
 
