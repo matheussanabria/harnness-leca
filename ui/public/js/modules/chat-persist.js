@@ -11,6 +11,7 @@ import { renderChatHistory } from "./chat-render.js";
 import { getEngineSession, setEngineSession, activateEngineSessions, moveEngineSessions, reconcileEngineSessions } from "./chat-session-store.js";
 import { isAtelierChatActive } from "./prototype-chat-bridge.js";
 import { isCanvasChatActive } from "./canvas-chat-bridge.js";
+import { chatSwapBlocked } from "./chat-origin-guard.js";
 
 // Motores que podem assinar um turno e assinar o cabeçalho da conversa.
 const ASSISTANT_ENGINES = new Set(["claude", "opencode", "gemini", "codex", "ollama"]);
@@ -102,7 +103,7 @@ export async function saveCurrentChat(auto = false) {
 
 export async function resumeExistingChat(chatName, preferStudio = false, { silent = false } = {}) {
   const P = state.P;
-  if (!P) return;
+  if (!P || chatSwapBlocked()) return;
   // silent: restore the turns in the background (no alerts, no dialog, no focus); nothing is shown on failure.
   const fail = (message) => (silent ? undefined : alert(message));
   try {

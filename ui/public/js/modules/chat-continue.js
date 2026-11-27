@@ -8,6 +8,7 @@ import { setChatStatus } from "./chat-stream-ui.js";
 import { renderChatHistory } from "./chat-render.js";
 import { resumeExistingChat } from "./chat-persist.js";
 import { clearEngineSessions } from "./chat-session-store.js";
+import { chatSwapBlocked } from "./chat-origin-guard.js";
 
 export function openContinueChatModal() {
   const P = state.P;
@@ -102,6 +103,7 @@ export function renderContinueChatList() {
 }
 
 export function resetChatSession() {
+  if (chatSwapBlocked()) return;
   const slug = state.P ? state.P.slug : null;
   state.chatTurns = [];
   state.currentChatFile = null;
