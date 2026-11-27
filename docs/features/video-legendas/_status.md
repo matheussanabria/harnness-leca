@@ -2,7 +2,7 @@
 feature: video-legendas
 story: EP-27.06
 route: completa
-updated: 2026-11-26
+updated: 2026-11-27
 ---
 # video-legendas: word captions layer
 
@@ -10,10 +10,10 @@ updated: 2026-11-26
 |---|---|---|---|---|
 | Start (start) | done | | `_status.md` | no claim: the story depends on 27.01 and 27.05, still open; cuts (27.05) are not built, so words are assumed to be on the output timeline |
 | Story (story) | done | | `../../harness-evolution/02-epics/EP-27-edicao-video-gravado/27.06-camada-legenda.md` | |
-| BDD (bdd) | open | | `02-bdd.feature` | layout scenarios done; render scenarios after the prototype is approved |
-| Prototype (prototype) | open | | `03-prototype.html` | waiting for the user's choice of style, font, position and size; screenshots in `evidence/` |
+| BDD (bdd) | done | | `02-bdd.feature` | |
+| Prototype (prototype) | done | | `03-prototype.html` | approved by the user on 2026-11-27: all three styles available, picked at generation time; screenshots in `evidence/` |
 | Modeling (modeling) | done | | `../../harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` | pages and states, see the 27.06 notes in the ADR |
-| Development (dev) | open | | `ui/server/services/video-captions-layout.service.js` | pure layout done; render page and capture not started |
-| Tests (tests) | open | | `tests/video-captions.test.js` | CP-01 to CP-06 |
+| Development (dev) | done | | `ui/server/services/video-captions*`, `ui/public/video-captions/`, `tools/video-captions.js` | cuts (27.05) are not applied yet |
+| Tests (tests) | done | | `tests/video-captions.test.js`, `tests/video-captions-render.test.js` | CP-01 to CP-13; CP-09 to CP-11 need Windows with Chrome or Edge |
 | Review (review) | open | | | |
 | Commit and PR (commit-pr) | open | | | |

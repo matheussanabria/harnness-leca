@@ -1,0 +1,20 @@
+/* EP-27.06: looks approved from docs/features/video-legendas/03-prototype.html. Coordinates are 1080x1920; the
+   safe area is 90 px on the sides, 220 px on top and 420 px at the bottom. The background stays transparent. */
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+.cap { position: absolute; left: 90px; right: 90px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; line-height: 1.18; }
+.cap.bottom { bottom: 460px; }
+.cap.middle { top: 50%; transform: translateY(-50%); }
+.cap.top { top: 280px; }
+.cap .ln { white-space: nowrap; }
+.cap.upper { text-transform: uppercase; }
+
+.yellow { color: #fff; text-shadow: 0 0 6px rgba(0, 0, 0, .9), 0 5px 18px rgba(0, 0, 0, .85); }
+.yellow .on { color: #ffd400; }
+
+.box { color: #fff; text-shadow: 0 4px 14px rgba(0, 0, 0, .85); }
+.box .w { padding: 0 10px; margin: 0 -10px; border-radius: 18px; }
+.box .on { background: #6d28d9; text-shadow: none; }
+
+.band .ln { background: rgba(2, 6, 23, .78); border-radius: 20px; padding: 6px 28px; color: #94a3b8; }
+.band .done { color: #fff; }
+.band .on { color: #38bdf8; }

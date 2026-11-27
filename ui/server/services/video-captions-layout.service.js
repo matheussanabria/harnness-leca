@@ -18,7 +18,7 @@ const SENTENCE_END = /[.!?]["')\]]?$/;
 
 /**
  * @param {Word[]} words words on the output timeline
- * @param {{ language?: string, highlight?: "word" | "none", maxLines?: number, maxCharsPerLine?: number, position?: string }} [options]
+ * @param {{ language?: string, highlight?: "word" | "none", maxLines?: number, maxCharsPerLine?: number, position?: string, style?: object }} [options]
  */
 function buildCaptions(words, options = {}) {
   const layout = {
@@ -29,6 +29,7 @@ function buildCaptions(words, options = {}) {
   const doc = {
     schema: SCHEMA, language: options.language || "pt", layout, highlight: options.highlight || "word",
     words: words.map((w) => ({ text: w.text, startMs: w.startMs, endMs: w.endMs })),
+    ...(options.style ? { style: options.style } : {}),
   };
   const check = validateCaptions(doc);
   if (!check.ok) throw Object.assign(new Error(`captions@1 invalido: ${check.errors[0].code} em ${check.errors[0].path}`), { code: "invalid_captions", errors: check.errors });

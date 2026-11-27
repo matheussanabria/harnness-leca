@@ -52,10 +52,12 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 - Long audio: faster-whisper decodes a whole file into memory (measured with `tiny`: 545 MB peak at 10 min, 2107 MB at 51 min). The worker reads the WAV in 10 min windows cut at the quietest point of the last 30 s: 588 MB peak at 51 min, 205.8 s of work, word error rate 0.0408 against 0.0395 for the whole file (synthetic repeated speech). The recogniser context restarts at each window.
 - The `captions@1` cap of 50000 words does not apply to a transcription.
 
-## Implementation notes (27.06, layout only)
+## Implementation notes (27.06)
 - Words are cut into pages of at most two lines (default 22 characters per line). A page also ends after a pause of 600 ms or at the end of a sentence; only a single word may exceed the line length.
 - Pages become contiguous visual states `{ startMs, endMs, page, active }`: the highlight stays on a word until the next one starts, a page stays 300 ms after its last word, then the layer is clear. On the frame grid the ranges are half-open `[startFrame, endFrame)`, which the composition (27.07) must respect: `between(t,a,b)` in ffmpeg includes both ends.
-- The look (style, font, position, size) is decided from the 27.06 prototype. In the prototype, 22 characters per line fit the 900 px safe width at 72 px but not at 88 px, so the render page must fit the text or shorten the lines.
+- Prototype approved on 2026-11-27: three presets (`yellow`, `box`, `band`) stay available and the user picks one at generation time. `captions@1` gained the optional `style` object `{ preset, font, fontSize, uppercase }`; rendering refuses captions without it. Fonts: Montserrat (default, 72 px) and Poppins from Google Fonts, or the local Segoe UI; a font that does not load is an error (`font_unavailable`), never a silent fallback.
+- Render: `ui/public/video-captions/` served by a throw-away server on 127.0.0.1 and opened with the motion capture service, which gained an opt-in `transparent` screenshot. Output in `trabalho/legenda/`: PNG per visual state (none for clear states) and `estados.json` (`caption-states@1`: fps, size, style, `totalFrames`, items with `image`, `startFrame`, `endFrame`). Only 9:16 sizes; at most 3000 images. A page wider than the safe area is shrunk to fit.
+- The look was first compared in the 27.06 prototype. In the prototype, 22 characters per line fit the 900 px safe width at 72 px but not at 88 px, so the render page must fit the text or shorten the lines.
 - Cuts are not built yet (27.05): the layout assumes the words are already on the output timeline.
 
 ## Open points

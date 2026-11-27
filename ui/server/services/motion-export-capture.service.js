@@ -32,10 +32,14 @@ async function openScreen(browser, { url, width, height, scale }) {
   return {
     /** @returns {Promise<number>} */
     duration: () => page.evaluate(() => /** @type {any} */ (window).__harnessMotion.duration()),
-    /** Seeks to `ms` (the runtime waits two animation frames) and returns a PNG of the viewport. @param {number} ms */
-    shot: async (ms) => {
+    /**
+     * Seeks to `ms` (the runtime waits two animation frames) and returns a PNG of the viewport; `transparent` keeps
+     * the page background see-through (video captions, EP-27.06).
+     * @param {number} ms @param {{ transparent?: boolean }} [shotOptions]
+     */
+    shot: async (ms, shotOptions) => {
       await page.evaluate((t) => /** @type {any} */ (window).__harnessMotion.seek(t), ms);
-      return page.screenshot({ type: "png", animations: "allow", caret: "initial" });
+      return page.screenshot({ type: "png", animations: "allow", caret: "initial", ...(shotOptions?.transparent ? { omitBackground: true } : {}) });
     },
     close: () => context.close().catch(() => undefined),
   };
