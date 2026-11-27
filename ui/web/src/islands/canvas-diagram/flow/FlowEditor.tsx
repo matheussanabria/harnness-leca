@@ -11,9 +11,12 @@ import { ConflictBanner } from "../SaveStatus";
 import { addNodeAtCenter } from "./addNode.ts";
 import { FlowBar } from "./FlowBar";
 import { FlowCanvas } from "./FlowCanvas";
+import { FlowChatReview } from "./FlowChatReview";
+import { FlowReviewStage } from "./FlowReviewStage";
 import { Palette } from "./Palette";
 import { PropsPanel } from "./PropsPanel";
 import { useFlowActions } from "./useFlowActions.ts";
+import { useFlowChatBridge } from "./useFlowChatBridge.ts";
 import { useFlowDoc } from "./useFlowDoc.ts";
 import { useFlowLayout } from "./useFlowLayout.ts";
 import { useFlowLoad } from "./useFlowLoad.ts";
@@ -62,6 +65,7 @@ function OpenFlowBody({
   const editor = useFlowDoc(data, save.touch);
   const actions = useFlowActions(editor);
   const [title, setTitle] = useState(board.title);
+  const chat = useFlowChatBridge(board.id, board.title, editor);
   const [savedTitle, setSavedTitle] = useState(board.title);
   const [notice, setNotice] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -109,7 +113,10 @@ function OpenFlowBody({
         layout={layout}
       />
       {save.saveState === "conflict" && <ConflictBanner onLoadSaved={reload} onKeepMine={() => void save.keepMine()} />}
-      <Workspace editor={editor} actions={actions} dark={dark} onNotice={say} />
+      <FlowChatReview chat={chat} />
+      <FlowReviewStage chat={chat} dark={dark}>
+        <Workspace editor={editor} actions={actions} dark={dark} onNotice={say} />
+      </FlowReviewStage>
       {notice && (
         <p className="flow-toast" role="alert">
           <i className="fa-solid fa-ban" aria-hidden="true" /> {notice}

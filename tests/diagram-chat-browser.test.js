@@ -188,12 +188,14 @@ test("CP-08 when the repair is invalid too, the person gets a note, nothing chan
   await page.close();
 });
 
-test("CP-09 a flow board in the same tab gets no diagram rules: the chat text goes through untouched", SLOW, async (t) => {
+test("CP-09 a flow board in the same tab gets the flow rules, never the Mermaid ones", SLOW, async (t) => {
   if (skip()) return t.skip(skip());
   const page = await openEr();
   await page.click("[data-canvas-create]");
   await page.click('[data-canvas-template="flow"]');
   await page.waitForSelector(".flow-editor .react-flow__node", { timeout: 60000 });
-  await eventually(() => page.evaluate(() => window.__bridge.wrapCanvasPrompt("oi")), (value) => value === "oi", "a flow must not receive Mermaid rules");
+  const prompt = await eventually(() => page.evaluate(() => window.__bridge.wrapCanvasPrompt("oi")), (value) => /Fluxo atual/.test(value), "the flow did not publish its state");
+  assert.match(prompt, /editor de Fluxos/);
+  assert.doesNotMatch(prompt, /Mermaid|<diagram/, "a flow must not receive Mermaid rules");
   await page.close();
 });
