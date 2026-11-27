@@ -5,6 +5,7 @@
  * It is data for the caption render page (27.06), never markup. Times are ms on the output timeline.
  */
 const { isObject, isUint, checkKeys, UNSAFE_TEXT_RE } = require("./video-schema-common");
+const { checkStyle } = require("./video-captions-style");
 
 /** @typedef {import("./video-schema-common").Issue} Issue */
 
@@ -74,7 +75,8 @@ function validateCaptions(doc, options = {}) {
     errors.push({ path: "", code: "invalid_document", message: "document must be an object" });
     return { ok: false, errors, warnings };
   }
-  checkKeys(errors, doc, ["schema", "language", "layout", "highlight", "words"], "");
+  checkKeys(errors, doc, ["schema", "language", "layout", "highlight", "style", "words"], "");
+  if (doc.style !== undefined) checkStyle(errors, doc.style);
   if (doc.schema !== SCHEMA) errors.push({ path: "schema", code: "invalid_schema", message: `schema must be "${SCHEMA}"` });
   if (typeof doc.language !== "string" || !LANGUAGE_RE.test(doc.language)) {
     errors.push({ path: "language", code: "invalid_language", message: 'language must look like "pt" or "pt-BR"' });

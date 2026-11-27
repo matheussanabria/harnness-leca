@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototipo: estilo da legenda (EP-27.06)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Poppins:wght@700&display=swap" />
+<!-- EP-27.06 prototype: look of the word captions on a 9:16 reel. The background only simulates a video.
+     Pagination mirrors video-captions-layout.service.js. Not production code. -->
+<style>
+  :root { --bg:#0f172a; --panel:#111827; --btn:#1e293b; --line:#334155; --mute:#94a3b8; --text:#e2e8f0; --accent:#818cf8; --ok:#34d399; --err:#f87171; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; font:13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  h1 { font-size:16px; margin:0 0 4px; }
+  p { margin:0 0 12px; color:var(--mute); }
+  .bar { display:flex; flex-wrap:wrap; gap:14px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:14px; }
+  .bar label { display:flex; gap:6px; align-items:center; color:var(--mute); }
+  select, button { background:var(--btn); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 8px; font:inherit; cursor:pointer; }
+  input[type=range] { accent-color:var(--accent); }
+  #time { width:260px; }
+  .row { display:flex; flex-wrap:wrap; gap:18px; }
+  .option { background:var(--panel); border:2px solid var(--line); border-radius:12px; padding:10px; width:324px; cursor:pointer; }
+  .option.chosen { border-color:var(--accent); }
+  .option h2 { font-size:13px; margin:0 0 8px; display:flex; justify-content:space-between; }
+  .phone { width:300px; height:533.33px; overflow:hidden; border-radius:10px; position:relative; }
+  .stage { width:1080px; height:1920px; transform:scale(.27778); transform-origin:0 0; position:relative; }
+  .stage.dark { background:radial-gradient(circle at 50% 34%, #6b7f99 0 190px, transparent 192px), radial-gradient(ellipse at 50% 80%, #46566e 0 430px, transparent 432px), linear-gradient(#1f2a3d, #0b1120); }
+  .stage.light { background:radial-gradient(circle at 50% 34%, #d6a98c 0 190px, transparent 192px), radial-gradient(ellipse at 50% 80%, #e9edf3 0 430px, transparent 432px), linear-gradient(#ffffff, #cfd8e3); }
+  .safe { position:absolute; left:90px; right:90px; top:220px; bottom:420px; border:5px dashed var(--ok); pointer-events:none; }
+  .safe.hidden { display:none; }
+  .cap { position:absolute; left:90px; right:90px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; font-weight:800; line-height:1.18; }
+  .cap.bottom { bottom:460px; } .cap.middle { top:50%; transform:translateY(-50%); } .cap.top { top:280px; }
+  .cap .ln { white-space:nowrap; }
+  .a .cap { color:#fff; text-shadow:0 0 6px rgba(0,0,0,.9), 0 5px 18px rgba(0,0,0,.85); }
+  .a .cap .on { color:#ffd400; }
+  .b .cap { color:#fff; text-shadow:0 4px 14px rgba(0,0,0,.85); }
+  .b .cap span.w { padding:0 10px; margin:0 -10px; border-radius:18px; }
+  .b .cap .on { background:#6d28d9; text-shadow:none; }
+  .c .cap .ln { background:rgba(2,6,23,.78); border-radius:20px; padding:6px 28px; color:#94a3b8; }
+  .c .cap .done { color:#fff; }
+  .c .cap .on { color:#38bdf8; }
+  .status { margin-top:8px; font-size:12px; color:var(--ok); }
+  .status.bad { color:var(--err); }
+  .choice { margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  code { color:var(--accent); font-size:13px; }
+</style>
+</head>
+<body>
+<h1>Estilo da legenda palavra por palavra</h1>
+<p>Clique no estilo que prefere, ajuste os controles e me envie a linha <b>Sua escolha</b>. A moldura tracejada é a zona segura proposta (topo 220, base 420, laterais 90 px em 1080x1920); ela não foi conferida contra as regras de cada rede social.</p>
+
+<div class="bar">
+  <button id="play" type="button"><i class="fa-solid fa-play"></i></button>
+  <label><i class="fa-regular fa-clock"></i><input id="time" type="range" min="0" max="1000" value="1500" step="10" /><span id="clock"></span></label>
+  <label>Fonte <select id="font"><option value="Montserrat">Montserrat (Google Fonts)</option><option value="Poppins">Poppins (Google Fonts)</option><option value="Segoe UI">Segoe UI (só Windows)</option></select></label>
+  <label>Posição <select id="position"><option value="bottom">Baixo</option><option value="middle">Meio</option><option value="top">Topo</option></select></label>
+  <label>Tamanho <input id="size" type="range" min="52" max="104" value="72" step="2" /><span id="sizeValue"></span></label>
+  <label>Letras por linha <input id="chars" type="range" min="12" max="30" value="22" step="1" /><span id="charsValue"></span></label>
+  <label>Maiúsculas <input id="upper" type="checkbox" /></label>
+  <label>Fundo claro <input id="light" type="checkbox" /></label>
+  <label>Zona segura <input id="safe" type="checkbox" checked /></label>
+</div>
+
+<div class="row" id="row"></div>
+<div class="choice">Sua escolha: <code id="choice"></code></div>
+
+<script>
+const STYLES = [["a", "A. Palavra em amarelo"], ["b", "B. Caixa na palavra"], ["c", "C. Faixa escura"]];
+const TEXT = "Olá, pessoal! Hoje eu vou mostrar como editar um vídeo vertical de forma automática. Primeiro, o sistema transcreve a fala e descobre o tempo de cada palavra. Depois, ele corta os silêncios sem cortar no meio de uma palavra.";
+let at = 0;
+const words = TEXT.split(" ").map((text) => {
+  const word = { text, startMs: at, endMs: at + 180 + text.length * 35 };
+  at = word.endMs + (/[.!?]$/.test(text) ? 800 : 60);
+  return word;
+});
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+let chosen = params.get("style") || "a";
+let timer = null;
+
+function paginate(maxChars) {
+  const pages = [];
+  let lines = [], length = 0;
+  const flush = () => { if (lines.length) pages.push(lines); lines = []; length = 0; };
+  words.forEach((word, i) => {
+    const prev = words[i - 1];
+    if (prev && (word.startMs - prev.endMs >= 600 || /[.!?]$/.test(prev.text))) flush();
+    if (lines.length && length + 1 + word.text.length <= maxChars) { lines[lines.length - 1].push(i); length += 1 + word.text.length; return; }
+    if (lines.length >= 2) flush();
+    lines.push([i]); length = word.text.length;
+  });
+  flush();
+  return pages;
+}
+
+function render() {
+  const t = Number($("time").value);
+  const pages = paginate(Number($("chars").value));
+  const page = pages.filter((p) => words[p[0][0]].startMs <= t).pop();
+  const visible = page && t < words[page.flat().pop()].endMs + 300 ? page : null;
+  const active = visible ? visible.flat().filter((i) => words[i].startMs <= t).pop() : null;
+  document.querySelectorAll(".option").forEach((option) => {
+    option.classList.toggle("chosen", option.dataset.style === chosen);
+    const stage = option.querySelector(".stage");
+    stage.className = `stage ${option.dataset.style} ${$("light").checked ? "light" : "dark"}`;
+    option.querySelector(".safe").classList.toggle("hidden", !$("safe").checked);
+    const cap = option.querySelector(".cap");
+    cap.className = `cap ${$("position").value}`;
+    cap.style.fontFamily = `"${$("font").value}", system-ui, sans-serif`;
+    cap.style.fontSize = `${$("size").value}px`;
+    cap.style.textTransform = $("upper").checked ? "uppercase" : "none";
+    cap.innerHTML = (visible || []).map((line) => `<div class="ln">${line.map((i) => `<span class="w ${i === active ? "on" : i < active ? "done" : ""}">${words[i].text}</span>`).join(" ")}</div>`).join("");
+  });
+  // widest line of any page, per style, with the padding included, against the 900 px of the safe area
+  document.querySelectorAll(".option").forEach((option) => {
+    const probe = option.querySelector(".cap");
+    const keep = probe.innerHTML;
+    let widest = 0;
+    for (const p of pages) {
+      probe.innerHTML = p.map((line) => `<div class="ln">${line.map((i) => `<span class="w on">${words[i].text}</span>`).join(" ")}</div>`).join("");
+      probe.querySelectorAll(".ln").forEach((el) => { widest = Math.max(widest, el.offsetWidth); });
+    }
+    probe.innerHTML = keep;
+    const el = option.querySelector(".status");
+    const bad = widest > 900;
+    el.className = `status ${bad ? "bad" : ""}`;
+    el.innerHTML = bad ? `<i class="fa-solid fa-triangle-exclamation"></i> linha mais larga: ${widest} px, passa da zona segura` : `<i class="fa-solid fa-circle-check"></i> linha mais larga: ${widest} de 900 px`;
+  });
+  $("clock").textContent = `${(t / 1000).toFixed(1)} s`;
+  $("sizeValue").textContent = `${$("size").value} px`;
+  $("charsValue").textContent = $("chars").value;
+  $("choice").textContent = `estilo ${chosen.toUpperCase()}, fonte ${$("font").value}, posição ${$("position").selectedOptions[0].text.toLowerCase()}, tamanho ${$("size").value} px, ${$("chars").value} letras por linha, ${$("upper").checked ? "maiúsculas" : "como escrito"}`;
+}
+
+$("row").innerHTML = STYLES.map(([id, name]) => `<div class="option" data-style="${id}"><h2><span>${name}</span></h2><div class="phone"><div class="stage"><div class="safe"></div><div class="cap"></div></div></div><div class="status"></div></div>`).join("");
+$("time").max = String(words[words.length - 1].endMs + 300);
+if (params.has("t")) $("time").value = params.get("t");
+if (params.has("light")) $("light").checked = true;
+document.querySelectorAll(".option").forEach((o) => o.addEventListener("click", () => { chosen = o.dataset.style; render(); }));
+["time", "font", "position", "size", "chars", "upper", "light", "safe"].forEach((id) => $(id).addEventListener("input", render));
+$("play").addEventListener("click", () => {
+  if (timer) { clearInterval(timer); timer = null; }
+  else timer = setInterval(() => { $("time").value = (Number($("time").value) + 40) % Number($("time").max); render(); }, 40);
+  $("play").innerHTML = `<i class="fa-solid ${timer ? "fa-pause" : "fa-play"}"></i>`;
+});
+render();
+document.fonts.ready.then(render);
+</script>
+</body>
+</html>
