@@ -45,3 +45,13 @@ test('the dossier is found by the story key, not by folder name', () => {
   assert.deepEqual(stageItems(story, root), []);
   assert.equal(hasDossier(story, path.join(root, 'missing')), false);
 });
+
+test('CP-01 the dossier is also found by the ledger id of the story, and an empty name matches nothing', () => {
+  const root = dossierRoot(['| Historia (story) | done |  | 01-story.md | x |'], 'EP-21.05');
+  assert.equal(hasDossier({ key: 'US-1', ledgerId: 'EP-21.05' }, root), true);
+  assert.equal(hasDossier({ key: 'US-1', ledgerId: 'ep-21.05' }, root), true);
+  assert.equal(hasDossier({ key: 'US-1', ledgerId: 'EP-21.06' }, root), false);
+  assert.equal(stageItems({ key: 'US-1', ledgerId: 'EP-21.05' }, root).length, 1);
+  const orphan = dossierRoot(['| Historia (story) | done |  | 01-story.md | x |'], '');
+  assert.equal(hasDossier({ key: 'US-1', ledgerId: null }, orphan), false, 'a dossier without story: belongs to nobody');
+});

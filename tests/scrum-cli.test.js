@@ -67,3 +67,32 @@ test('done-check lists open items, accepts na with a reason and exits 0 only whe
   assert.equal(full.code, 0, full.err);
   assert.equal(JSON.parse(full.out).ready, true);
 });
+
+test('CP-02 CP-03 done-check by ledger id reads the dossiers of --dossiers; a missing folder is an error', () => {
+  const made = JSON.parse(run('story', 'capture', '--title', 'Diagram panel', ...AGENT).out);
+  const id = made.story.id;
+  assert.equal(run('story', 'link', id, '--ledger', 'EP-21.14', ...AGENT).code, 0);
+  assert.equal(run('story', 'update', id, '--json', '{"acceptanceCriteria":["Panel writes code"]}', ...AGENT).code, 0);
+  const dossiers = path.join(root, 'dossiers');
+  fs.mkdirSync(path.join(dossiers, 'panel'), { recursive: true });
+  const status = ['---', 'story: EP-21.14', '---', '| Stage | Status | Reason | File | Note |', '|---|---|---|---|---|', '| Tests (tests) | done | | t | |', '| Review (review) | open | | | |', ''].join('\n');
+  fs.writeFileSync(path.join(dossiers, 'panel', '_status.md'), status);
+  const evidence = ['--tests', 'pass', '--lint', 'pass', '--browser', 'pass', '--map', 'pass', '--commit', 'abc1234'];
+
+  const without = run('story', 'done-check', 'EP-21.14', ...evidence);
+  assert.equal(without.code, 3);
+  assert.match(without.out, /no dossier for this story in /, 'it says where it looked');
+
+  const found = run('story', 'done-check', 'EP-21.14', ...evidence, '--dossiers', dossiers);
+  assert.equal(found.code, 3, found.err);
+  const result = JSON.parse(found.out);
+  assert.deepEqual(result.items.filter((i) => !i.done).map((i) => i.item), ['Stage Review (review)']);
+
+  const missing = run('story', 'done-check', 'EP-21.14', '--dossiers', path.join(root, 'nowhere'));
+  assert.equal(missing.code, 1);
+  assert.match(missing.err, /--dossiers: folder not found/);
+
+  const twin = JSON.parse(run('story', 'capture', '--title', 'Another one entirely', ...AGENT).out);
+  run('story', 'link', twin.story.id, '--ledger', 'EP-21.14', ...AGENT);
+  assert.match(run('story', 'get', 'EP-21.14').err, /is linked to 2 stories/);
+});

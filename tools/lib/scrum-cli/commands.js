@@ -1,5 +1,7 @@
 'use strict';
 // Story and epic commands. Every function returns plain JSON-able data; nothing prints here.
+const fs = require('node:fs');
+const path = require('node:path');
 const svc = require('../../../ui/server/services/project-scrum.service');
 const { captureStory } = require('../../../ui/server/services/project-scrum-capture');
 const guard = require('./guard');
@@ -11,10 +13,14 @@ const UPDATABLE = ['ledgerId', 'title', 'description', 'acceptanceCriteria', 'ep
 
 const view = (s) => ({ id: s.id, key: s.key, title: s.title, laneId: s.laneId, maturity: s.maturity || 'ready', epicId: s.epicId || null, ledgerId: s.ledgerId || null, sprintId: s.sprintId || null, points: s.points ?? null });
 const stories = (c) => svc.loadProjectScrum(c.slug, c.projectDir, c.repoRoot).scrum.stories;
+/** By id or key; else by ledger id (EP-21.05) when exactly one story carries it. */
 const find = (c, id) => {
-  const story = stories(c).find((s) => s.id === id || s.key === id);
-  if (!story) throw new Error(`Story '${id}' not found.`);
-  return story;
+  const all = stories(c);
+  const direct = all.find((s) => s.id === id || s.key === id);
+  if (direct) return direct;
+  const linked = all.filter((s) => s.ledgerId && s.ledgerId === id);
+  if (linked.length === 1) return linked[0];
+  throw new Error(linked.length > 1 ? `'${id}' is linked to ${linked.length} stories; use the story id.` : `Story '${id}' not found.`);
 };
 
 function list(c, o) {
@@ -62,7 +68,18 @@ function maturity(c, id, state, o) {
   return view(find(c, story.id));
 }
 
-const check = (c, id, o) => doneCheck(find(c, id), o, { dossierRoot: resolveDossierRoot(c.projectDir).root });
+/**
+ * Dossiers come from the project's configured folder; `--dossiers <dir>` points elsewhere for this read (a project
+ * without a configured repository, whose dossiers live in a checkout).
+ */
+function dossierRootOf(c, o) {
+  if (o.dossiers === undefined) return resolveDossierRoot(c.projectDir).root;
+  const root = path.resolve(String(o.dossiers));
+  if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new Error(`--dossiers: folder not found: ${root}`);
+  return root;
+}
+
+const check = (c, id, o) => doneCheck(find(c, id), o, { dossierRoot: dossierRootOf(c, o) });
 
 function epics(c) {
   return svc.loadProjectScrum(c.slug, c.projectDir, c.repoRoot).scrum.epics || [];
