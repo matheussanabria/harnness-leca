@@ -33,6 +33,22 @@ const HTML = `<!doctype html><meta charset="utf-8"><title>validator</title>
 async function createMermaidValidator(options = {}) {
   const launch = options.launch || (() => require("../../atelier-pilot/lib/browser").launchBrowser());
   const { browser } = await launch();
+  // The caller only gets `close` when the setup succeeds, so a failed setup (a slow machine past the timeout, a bad
+  // page) must close the browser here: an open one keeps the process alive forever and hangs the test run.
+  try {
+    const page = await openValidatorPage(browser);
+    return {
+      validate: (source) => page.evaluate((text) => /** @type {any} */ (window).validateDiagram(text), source),
+      close: () => browser.close(),
+    };
+  } catch (error) {
+    await browser.close().catch(() => {});
+    throw error;
+  }
+}
+
+/** The page that runs the app's validator, with the sources served from disk. @param {any} browser */
+async function openValidatorPage(browser) {
   const roots = { "/src/": WEB_SRC, "/mm/": packageDist("mermaid"), "/dp/": packageDist("dompurify") };
   const page = await browser.newPage();
   await page.route(`${ORIGIN}/**`, async (/** @type {any} */ route) => {
@@ -48,10 +64,7 @@ async function createMermaidValidator(options = {}) {
   });
   await page.goto(`${ORIGIN}/`);
   await page.waitForFunction(() => /** @type {any} */ (window).__ready === true, null, { timeout: 30000 });
-  return {
-    validate: (source) => page.evaluate((text) => /** @type {any} */ (window).validateDiagram(text), source),
-    close: () => browser.close(),
-  };
+  return page;
 }
 
 module.exports = { createMermaidValidator };
