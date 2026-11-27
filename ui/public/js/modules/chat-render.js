@@ -1,7 +1,7 @@
 // @ts-check
 // Renderização do histórico do chat.
 import { $, esc } from "../shared/dom.js";
-import { md } from "../shared/markdown.js";
+import { cachedMd } from "./chat-md-cache.js";
 import { userBubbleHtml } from "./chat-user-turn.js";
 import { state } from "../shared/state.js";
 import { cs } from "./chat-store.js";
@@ -106,9 +106,9 @@ export function renderChatHistory(keepScroll = false) {
               const isUserAbort = /Interrompido/i.test(resp.error);
               bodyHtml = isUserAbort || !resp.errorInfo
                 ? `<p style="color:${isUserAbort ? "var(--mute)" : "#ef4444"};font-size:12px;padding:8px 10px;background:${isUserAbort ? "var(--bg)" : "rgba(239,68,68,0.1)"};border-radius:6px;border:1px solid ${isUserAbort ? "var(--line)" : "rgba(239,68,68,0.2)"}">${isUserAbort ? '<i class="fa-solid fa-stop"></i>' : '<i class="fa-solid fa-triangle-exclamation"></i>'} <b>${isUserAbort ? "Parado:" : "Erro:"}</b> ${esc(resp.error)}</p>`
-                : (resp.text ? md(resp.text) : "") + errorHtml(resp.errorInfo);
+                : (resp.text ? cachedMd(resp.text, { streaming: isStreaming }) : "") + errorHtml(resp.errorInfo);
             } else if (resp.text) {
-              bodyHtml = md(resp.text);
+              bodyHtml = cachedMd(resp.text, { streaming: isStreaming });
             } else if (isStreaming) {
               if (phase === "connecting" && !resp.thinking) {
                 bodyHtml = `
@@ -174,9 +174,9 @@ export function renderChatHistory(keepScroll = false) {
       const cleanText = stripToolTags(t.text);
       let bodyHtml = "";
       if (t.errorInfo) {
-        bodyHtml = (cleanText ? md(cleanText) : "") + errorHtml(t.errorInfo);
+        bodyHtml = (cleanText ? cachedMd(cleanText, { streaming: isLastStreaming }) : "") + errorHtml(t.errorInfo);
       } else if (cleanText) {
-        bodyHtml = md(cleanText);
+        bodyHtml = cachedMd(cleanText, { streaming: isLastStreaming });
       } else if (isLastStreaming) {
         if (!t.thinking) {
           bodyHtml = `
