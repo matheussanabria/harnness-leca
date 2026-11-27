@@ -61,7 +61,7 @@ async function jsonBody(req) {
 
 function apiCanvasBoardsList({ res, url }) {
   try {
-    return send(res, 200, listBoards(projectFrom(url)));
+    return send(res, 200, listBoards(projectFrom(url), url && url.searchParams ? url.searchParams.get("link") : null));
   } catch (error) {
     return fail(res, error);
   }

@@ -3,9 +3,9 @@ domain: backend
 module: canvas
 feature: canvas-store
 summary: Per-project Canvas boards and assets: validation, atomic files, rev conflicts, migrations, index cache, REST routes.
-paths: [ui/server/services/canvas/*.js, ui/server/controllers/canvas.controller.js, ui/server/routes/canvas.routes.js, tests/canvas-*.test.js, ui/server/controllers/canvas-assets.controller.js, tests/helpers/canvas-http-fake.js]
+paths: [ui/server/services/canvas/*.js, ui/server/controllers/canvas.controller.js, ui/server/routes/canvas.routes.js, tests/canvas-*.test.js, docs/features/canvas-links/*, ui/server/controllers/canvas-assets.controller.js, tests/helpers/canvas-http-fake.js]
 keywords: [canvas, board, mindmap, diagram, flow, kinds, ep-21, store, rev, migration, trash, index, adr-011, assets, sha256, upload, magic-bytes]
-updated: 2026-11-24
+updated: 2026-11-27
 ---
 # Canvas Store and Assets (stories 19.01 and 19.02, formerly 16.01 and 16.02)
 
@@ -33,3 +33,5 @@ Assets (16.02): `POST /api/canvas/boards/:id/assets` and `GET /api/canvas/boards
 | `ui/server/controllers/canvas-assets.controller.js` | Upload (checks the board before reading the body) and download with fixed Content-Type, nosniff, sandbox CSP and inline/attachment disposition. |
 | `tests/helpers/canvas-http-fake.js` | Fake request/response, paced upload stream and byte fixtures for the asset HTTP tests. |
 | `tests/canvas-assets-types.test.js`, `tests/canvas-assets.test.js`, `tests/canvas-assets-http.test.js` | Type detection, assets service (dedupe, quota, symlinks, trash) and HTTP contract. |
+| `ui/server/services/canvas/canvas-links.js` | EP-21.11: root `links` field (`{type: story|epic|agent|project, id}`, max 20, deduplicated), `parseLinkFilter` for `GET /api/canvas/boards?link=type:id`; the index keeps links and the migrator drops corrupt ones. |
+| `tests/canvas-links.test.js` | CP-01 to CP-05 of the links slice (dossier `docs/features/canvas-links/`). |
