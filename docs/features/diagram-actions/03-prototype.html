@@ -110,7 +110,7 @@ function fieldHtml(spec, f, values) {
 function renderPanel() {
   const specs = A.actionsFor(SAMPLES[sample].type);
   $("intro").textContent = specs.length ? "Escolha uma ação. O código aparece ao lado e cada linha vem com uma explicacao." : "";
-  if (!specs.length) { $("acts").innerHTML = `<p class="none"><i class="fa-solid fa-code"></i> Este tipo de diagrama é editado só pelo código. Fluxogramas têm o editor de fluxo; gantt é texto.</p>`; return; }
+  if (!specs.length) { $("acts").innerHTML = `${SAMPLES[sample].type === "flowchart-v2" ? `<p class="none"><i class="fa-solid fa-code-branch"></i> Fluxogramas são editados no editor de fluxo, com nós e ligações.</p><p class="none"><a class="btn on" href="../flow-island/03-prototype.html"><i class="fa-solid fa-diagram-project"></i> Abrir no editor de fluxo</a></p>` : `<p class="none"><i class="fa-solid fa-code"></i> Este tipo de diagrama é editado só pelo código. Fluxogramas têm o editor de fluxo; gantt é texto.</p>`}`; return; }
   $("acts").innerHTML = specs.map((s) => `<div class="act ${open === s.id ? "open" : ""}" data-id="${s.id}"><button type="button"><i class="${s.icon}"></i> ${esc(s.label)} <i class="fa-solid fa-chevron-down"></i></button>${open === s.id ? `<div class="form" data-form="${s.id}"><p class="hint">${esc(s.hint)}</p>${s.fields.map((f) => fieldHtml(s, f, window.__vals || A.initialValues(s, text))).join("")}<p class="formerr" id="formerr" hidden></p><button type="button" class="btn primary" data-run="${s.id}"><i class="fa-solid fa-plus"></i> Adicionar ao diagrama</button></div>` : ""}</div>`).join("");
 }
 function paint() {
