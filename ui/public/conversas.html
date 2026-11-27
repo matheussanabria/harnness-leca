@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness · Conversas</title>
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="/css/consumo.css">
+<link rel="stylesheet" href="/css/conversas.css">
+<link rel="stylesheet" href="/css/app-header.css">
+</head>
+<body>
+<header data-app-header data-current="conversas">
+</header>
+<main>
+  <h1>Conversas</h1>
+  <p class="sub">Veja onde cada conversa está, receba uma sugestão de projeto e mova as que ficaram no lugar errado.</p>
+  <div class="cv-toolbar">
+    <label>Projeto de origem <select id="cvProject"></select></label>
+    <div class="cv-tabs" role="tablist">
+      <button type="button" role="tab" id="cvTabAll" aria-selected="true"><i class="fa-solid fa-list" aria-hidden="true"></i> Todas</button>
+      <button type="button" role="tab" id="cvTabSug" aria-selected="false"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Sugestões de troca</button>
+    </div>
+    <input id="cvSearch" type="search" placeholder="Filtrar por título" aria-label="Filtrar por título">
+  </div>
+  <div class="cv-actions">
+    <label>Mover selecionadas para <select id="cvTarget"></select></label>
+    <button type="button" class="btn-row" id="cvMove" disabled><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> Mover <span id="cvCount">0</span></button>
+    <span id="cvStatus" class="cv-status" aria-live="polite"></span>
+  </div>
+  <div id="cvList"><p class="c-empty">Carregando...</p></div>
+  <p class="sub" id="cvFoot"></p>
+</main>
+<script type="module">
+  import { startConversasPage } from "/js/conversas/conversas-page.js";
+  startConversasPage();
+</script>
+<script type="module" src="/js/shared/app-header.js"></script>
+</body>
+</html>
