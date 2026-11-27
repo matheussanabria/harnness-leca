@@ -101,10 +101,14 @@ test("CP-02 CP-07 the chat gets the flow rules and the graph without positions; 
   assert.deepEqual(await ids(page), before, "nothing changed yet");
   assert.equal(await page.locator(".flow-review__organize input").isChecked(), false, "reorganize is off by default");
 
-  await page.click('[role="tab"]:has-text("Como ficaria")');
+  // The review opens on the proposal, with the new nodes and edges highlighted.
   await page.waitForSelector('img[alt^="Como o fluxo ficaria"]', { timeout: 30000 });
+  const drawing = decodeURIComponent(await page.locator(".flow-review__after").getAttribute("src"));
+  assert.equal(drawing.match(/data-mark="add"/g).length, 3, "one new node and two new edges");
   await page.click('[role="tab"]:has-text("Atual")');
   assert.equal(await page.locator(".flow-review__overlay").count(), 0);
+  await page.click('[role="tab"]:has-text("Como ficaria")');
+  await page.waitForSelector(".flow-review__after");
   await page.close();
 });
 

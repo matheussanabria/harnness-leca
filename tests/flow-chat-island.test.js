@@ -142,3 +142,17 @@ test("CP-03 a new node never lands on top of another one, even when there is no 
       assert.ok(Math.abs(a.x - b.x) >= NODE_SIZE.width || Math.abs(a.y - b.y) >= NODE_SIZE.height, `${id} ${JSON.stringify(a)} covers ${other} ${JSON.stringify(b)}`);
     }
 });
+
+test("CP-07 the after drawing highlights new and changed nodes and new edges; an export has no highlight", async () => {
+  const { flowMarks, planFlowReview } = await feature("chatReview.ts");
+  const { flowToSvg } = await feature("toSvg.ts");
+  const doc = await base();
+  const plan = planFlowReview(doc, [block({ ...INSERT, nodes: [...INSERT.nodes, { id: "fim", label: "Encerrado" }] })], "x");
+  const marks = flowMarks(doc, plan.after);
+  assert.deepEqual(marks.nodes, { fim: "change", revisar: "add" });
+  assert.equal(marks.edges.size, 2);
+  const svg = flowToSvg(plan.after, { dark: true, marks });
+  assert.equal(svg.match(/data-mark="add"/g).length, 3);
+  assert.equal(svg.match(/data-mark="change"/g).length, 1);
+  assert.doesNotMatch(flowToSvg(plan.after, { dark: true }), /data-mark/);
+});

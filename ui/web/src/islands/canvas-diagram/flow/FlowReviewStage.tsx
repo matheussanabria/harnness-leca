@@ -1,15 +1,17 @@
 // Wraps the editor workspace while a chat change is under review: tabs "Atual" and "Como ficaria" and, on the second,
 // a read-only picture of the flow as accept would leave it (the same SVG the export uses), over the real canvas.
 import { useEffect, useMemo, useState } from "react";
+import { flowMarks } from "../../../features/flow/chatReview.ts";
 import { flowToSvg } from "../../../features/flow/toSvg.ts";
 import type { FlowChat } from "./useFlowChatBridge.ts";
 
 function AfterPicture({ chat, dark }: { chat: FlowChat; dark: boolean }) {
-  const { placed } = chat;
-  const url = useMemo(
-    () => (placed ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(flowToSvg(placed, { dark }))}` : ""),
-    [placed, dark],
-  );
+  const { placed, review } = chat;
+  const url = useMemo(() => {
+    if (!placed || !review) return "";
+    const svg = flowToSvg(placed, { dark, marks: flowMarks(review.base, placed) });
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }, [placed, review, dark]);
   if (!placed) {
     return (
       <p className="flow-review__wait" role="status">
@@ -29,11 +31,11 @@ export function FlowReviewStage({
   dark: boolean;
   children: React.ReactNode;
 }) {
-  const [view, setView] = useState<"now" | "after">("now");
+  const [view, setView] = useState<"now" | "after">("after");
   const { review } = chat;
-  // A new review always starts on the drawing the person already knows.
+  // A new review opens on the proposal, with its changes highlighted (approved prototype).
   useEffect(() => {
-    if (review) setView("now");
+    if (review) setView("after");
   }, [review]);
 
   return (

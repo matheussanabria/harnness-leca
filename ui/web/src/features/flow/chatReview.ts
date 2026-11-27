@@ -2,6 +2,7 @@
 // to accept or discard; an invalid one is sent back once with the list of problems, as in the Mermaid chat (21.05).
 import { applyFlowBlocks, type FlowBlock } from "./chatBlocks.ts";
 import { NODE_TYPES } from "./nodeTypes.ts";
+import type { FlowMark, FlowMarks } from "./toSvg.ts";
 import type { FlowData, FlowEdge } from "./types.ts";
 import { validateFlow } from "./validate.ts";
 
@@ -63,6 +64,20 @@ export function flowChanges(before: FlowData, after: FlowData): FlowChange[] {
   for (const e of before.graph.edges)
     if (!newEdges.has(edgeKey(e))) changes.push({ kind: "remove", what: "edge", text: edgeText(before, e) });
   return changes;
+}
+
+/** What the "after" drawing highlights: new and changed nodes, and new edges. */
+export function flowMarks(before: FlowData, after: FlowData): FlowMarks {
+  const old = new Map(before.graph.nodes.map((n) => [n.id, n]));
+  const nodes: Record<string, FlowMark> = {};
+  for (const node of after.graph.nodes) {
+    const was = old.get(node.id);
+    if (!was) nodes[node.id] = "add";
+    else if (was.label !== node.label || was.type !== node.type) nodes[node.id] = "change";
+  }
+  const oldEdges = new Set(before.graph.edges.map(edgeKey));
+  const edges = new Set(after.graph.edges.filter((e) => !oldEdges.has(edgeKey(e))).map((e) => e.id));
+  return { nodes, edges };
 }
 
 export type FlowPlan =
