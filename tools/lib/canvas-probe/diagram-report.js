@@ -68,8 +68,10 @@ function scenarioCell(hits) {
 
 /** @param {Row[]} rows @param {{ date?: string, repeat?: number, note?: string }} [meta] */
 function toDiagramReport(rows, meta = {}) {
-  const diagram = rows.filter((r) => r.scenario.startsWith("dg-"));
-  const legacy = rows.filter((r) => !r.scenario.startsWith("dg-"));
+  // Mermaid (dg-) and flow (fl-, EP-21.10) scenarios share the report: both have sizes, one repair and the same threshold.
+  const structured = (/** @type {Row} */ r) => /^(?:dg|fl)-/.test(r.scenario);
+  const diagram = rows.filter(structured);
+  const legacy = rows.filter((r) => !structured(r));
   const models = unique(rows.map((r) => r.model));
   const by = (/** @type {Row[]} */ list, /** @type {string} */ model) => list.filter((r) => r.model === model);
   const lines = [`# Sonda de diagramas e do chat do canvas (EP-21.06)${meta.date ? `, ${meta.date}` : ""}`, ""];
