@@ -8,7 +8,10 @@ const { isWatchMode, isMainCheckout, warnIfWatchOnMain } = require("../tools/lib
 const { cleanGitEnv, sandboxGit, initSandboxRepo } = require("./helpers/git-sandbox");
 
 // The pre-commit hook exports GIT_* vars; fixtures must not inherit them (tests/helpers/git-sandbox.js).
+// A process started under `node --watch` also hands WATCH_REPORT_DEPENDENCIES to its children, which would make every
+// case look like watch mode: the tests describe their own environment.
 const env = cleanGitEnv();
+delete env.WATCH_REPORT_DEPENDENCIES;
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "ui-dev-guard-"));
 const main = path.join(root, "main");
@@ -27,11 +30,11 @@ function run(execArgv, cwd) {
   return { warned, logs };
 }
 
-test("isWatchMode detects --watch and --watch-path", () => {
-  assert.equal(isWatchMode(["--watch"]), true);
-  assert.equal(isWatchMode(["--watch-path=ui/server"]), true);
-  assert.equal(isWatchMode(["--max-old-space-size=100"]), false);
-  assert.equal(isWatchMode([]), false);
+test("CP-02: isWatchMode detects --watch and --watch-path, whatever the machine's environment says", () => {
+  assert.equal(isWatchMode(["--watch"], {}), true);
+  assert.equal(isWatchMode(["--watch-path=ui/server"], {}), true);
+  assert.equal(isWatchMode(["--max-old-space-size=100"], {}), false);
+  assert.equal(isWatchMode([], {}), false);
 });
 
 test("isMainCheckout distinguishes main from worktree", () => {

@@ -88,10 +88,12 @@ test("sem servidor nenhum: url nula, tentativas descritas, e resolve lança Publ
   });
 });
 
-test("HTTP 401 gera mensagem própria sobre a senha", async () => {
+test("CP-03: HTTP 401 gera mensagem própria sobre a senha", async () => {
   const locked = await listen((req, res) => { res.statusCode = 401; res.end("no"); });
+  // O endereço padrão também é fictício: um opencode de verdade em 63186 não pode responder no lugar do trancado.
+  const defaultUrl = `http://127.0.0.1:${await freePort()}`;
   try {
-    await assert.rejects(D.resolveOpenCodeUrl({ sys: fakeSys([]), env: { OPENCODE_URL: locked.url } }), (err) => {
+    await assert.rejects(D.resolveOpenCodeUrl({ sys: fakeSys([]), env: { OPENCODE_URL: locked.url }, defaultUrl }), (err) => {
       assert.ok(err instanceof PublicError);
       assert.match(err.message, /senha/);
       assert.match(err.message, /OPENCODE_SERVER_PASSWORD/);

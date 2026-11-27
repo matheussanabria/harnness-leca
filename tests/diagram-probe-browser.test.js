@@ -18,6 +18,16 @@ test.before(async () => {
 });
 test.after(async () => { try { await validator?.close(); } catch { /* already gone */ } });
 
+test("CP-01: a validator whose setup fails closes the browser it opened, so the test run cannot hang", async () => {
+  for (const broken of ["goto", "waitForFunction"]) {
+    let closed = 0;
+    const page = { route: async () => {}, goto: async () => {}, waitForFunction: async () => {}, [broken]: async () => { throw new Error(`${broken} failed`); } };
+    const launch = async () => ({ browser: { newPage: async () => page, close: async () => { closed += 1; } } });
+    await assert.rejects(createMermaidValidator({ launch }), new RegExp(`${broken} failed`));
+    assert.equal(closed, 1, `${broken}: the browser was closed`);
+  }
+});
+
 test("the real validator accepts every starter of the six types and refuses what the editor refuses", async (t) => {
   if (!validator) return t.skip("no browser available");
   for (const [family, source] of Object.entries(STARTERS)) assert.equal((await validator.validate(source)).ok, true, family);
