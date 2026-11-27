@@ -1,0 +1,101 @@
+/* Canvas catalog: move and copy buttons, notice and the ownership dialog (EP-25.13). */
+.proto-item-move,
+.proto-item-copy {
+  position: absolute;
+  bottom: 6px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity 0.12s, color 0.12s, background 0.12s;
+}
+.proto-item-copy { right: 32px; }
+.proto-item-move { right: 58px; }
+.proto-item-wrap:hover .proto-item-move,
+.proto-item-wrap:hover .proto-item-copy,
+.proto-item-move:focus-visible,
+.proto-item-copy:focus-visible { opacity: 1; }
+.proto-item-move:hover,
+.proto-item-copy:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
+/* No hover on touch screens: keep the actions visible there. */
+@media (hover: none) {
+  .proto-item-move,
+  .proto-item-copy { opacity: 1; }
+}
+
+.canvas-catalog-notice {
+  margin: 6px 8px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.canvas-notice-undo {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+
+.own-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.own-dialog {
+  width: 520px;
+  max-width: 100%;
+  max-height: 92vh;
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.own-dialog h2 { margin: 0; font-size: 16px; }
+.own-dialog select {
+  padding: 6px 8px;
+  color: var(--text);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font: inherit;
+}
+.own-sec { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.own-sec h3 { margin: 0; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+.own-sec ul { margin: 0; padding-left: 18px; }
+.own-confirm { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.own-warn { border-color: #b45309; }
+.own-bad { border-color: #dc2626; }
+.own-muted { margin: 0; color: var(--mute); }
+.own-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.own-btn {
+  padding: 6px 12px;
+  color: var(--text);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font: inherit;
+  cursor: pointer;
+}
+.own-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.own-primary { color: #fff; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.own-overlay :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
