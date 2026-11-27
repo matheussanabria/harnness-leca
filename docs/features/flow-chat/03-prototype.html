@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flow Chat Review Prototype</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<!-- EP-21.10 prototype: the chat changes the open flow and the person reviews it first. Answers are simulated and the
+     drawing uses a toy layout (the editor uses ELK). Not production code. -->
+<style>
+  :root { --bg:#0f172a; --panel:#111827; --panel2:#1e293b; --line:#334155; --mute:#94a3b8; --text:#e2e8f0; --accent:#818cf8; --ok:#34d399; --warn:#fbbf24; --err:#f87171; --paper:#0b1220; }
+  :root[data-theme="light"] { --bg:#f1f5f9; --panel:#fff; --panel2:#e2e8f0; --line:#cbd5e1; --mute:#64748b; --text:#0f172a; --accent:#4f46e5; --ok:#059669; --warn:#b45309; --err:#dc2626; --paper:#f8fafc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+  .note { max-width:1280px; margin:10px auto; padding:0 16px; color:var(--mute); font-size:12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .btn { padding:5px 10px; font:inherit; font-size:12px; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+  .btn:hover:not(:disabled) { border-color:var(--accent); } .btn:disabled { opacity:.45; cursor:default; } .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; } .btn.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .app { max-width:1280px; margin:0 auto 24px; border:1px solid var(--line); border-radius:8px; background:var(--panel); overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) 310px; min-height:640px; }
+  .main { display:flex; flex-direction:column; min-width:0; border-right:1px solid var(--line); }
+  .bar { display:flex; gap:8px; align-items:center; padding:8px 10px; border-bottom:1px solid var(--line); } .bar b { font-size:14px; }
+  .state { margin-left:auto; color:var(--ok); font-size:12px; display:flex; gap:6px; align-items:center; }
+  .strip { margin:0; padding:7px 12px; display:flex; gap:8px; align-items:center; border-bottom:1px solid var(--line); }
+  .strip[hidden], .review[hidden] { display:none; }
+  .strip.warn { color:var(--warn); background:rgba(251,191,36,.1); } .strip.err { color:var(--err); background:rgba(248,113,113,.1); } .strip .btn { margin-left:auto; }
+  .review { display:grid; gap:8px; padding:10px 12px; background:var(--panel2); border-bottom:1px solid var(--line); }
+  .review header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; } .review h2 { margin:0; font-size:13px; }
+  .tag { font-size:11px; padding:1px 7px; border-radius:99px; border:1px solid var(--warn); color:var(--warn); }
+  .acts { margin-left:auto; display:flex; gap:8px; align-items:center; font-size:12px; }
+  .say { margin:0; padding:7px 10px; border-left:3px solid var(--accent); background:var(--panel); border-radius:0 5px 5px 0; }
+  .say small { display:block; color:var(--mute); text-transform:uppercase; letter-spacing:.04em; font-size:10px; }
+  ul.changes { margin:0; padding:6px 10px; list-style:none; display:grid; gap:3px; background:var(--paper); border:1px solid var(--line); border-radius:5px; max-height:150px; overflow:auto; }
+  ul.changes li { display:flex; gap:8px; align-items:center; } li.add i { color:var(--ok); } li.change i { color:var(--warn); } li.remove i { color:var(--err); } li.remove span { text-decoration:line-through; }
+  .tabs { display:flex; gap:6px; align-items:center; padding:6px 10px; border-bottom:1px solid var(--line); color:var(--mute); font-size:12px; }
+  .stage { flex:1; min-height:300px; overflow:auto; background:var(--paper); }
+  .stage svg { display:block; } .stage rect { fill:var(--panel); stroke:var(--line); stroke-width:1.5; } .stage g.add rect { stroke:var(--ok); stroke-width:3; } .stage g.change rect { stroke:var(--warn); stroke-width:3; }
+  .stage text { fill:var(--text); font-size:12px; } .stage text.k { fill:var(--mute); font-size:10px; } .stage path { fill:none; stroke:var(--mute); stroke-width:2; } .stage path.add { stroke:var(--ok); stroke-width:3; }
+  .chat { display:flex; flex-direction:column; min-width:0; } .chat h2 { margin:0; padding:9px 12px; font-size:12px; color:var(--mute); text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid var(--line); }
+  .log { flex:1; overflow:auto; padding:10px; display:flex; flex-direction:column; gap:8px; }
+  .m { padding:7px 9px; border-radius:7px; background:var(--panel2); max-width:94%; } .m.u { align-self:flex-end; background:var(--accent); color:#fff; } .m.auto { border:1px dashed var(--warn); }
+  .m small { display:block; color:var(--warn); font-size:10px; text-transform:uppercase; }
+  .try { padding:8px; border-top:1px solid var(--line); display:grid; gap:6px; } .try small { color:var(--mute); }
+</style>
+</head>
+<body>
+<div class="note"><i class="fa-solid fa-circle-info"></i> Protótipo EP-21.10: use os botões "Simular" no chat. O fluxo aberto só muda quando você aceita.
+  <button class="btn" id="theme"><i class="fa-solid fa-circle-half-stroke"></i> Tema</button><button class="btn" id="reset"><i class="fa-solid fa-rotate-left"></i> Recomeçar</button></div>
+<div class="app">
+  <div class="main">
+    <div class="bar"><i class="fa-solid fa-route"></i><b>Revisão de pedido</b><span class="state" id="state"><i class="fa-solid fa-circle-check"></i> Salvo</span></div>
+    <p class="strip warn" id="repairing" hidden><i class="fa-solid fa-spinner fa-spin"></i><span></span></p>
+    <p class="strip err" id="giveup" hidden><i class="fa-solid fa-triangle-exclamation"></i><span></span><button class="btn" id="close">Fechar</button></p>
+    <p class="strip" id="undobar" hidden><i class="fa-solid fa-circle-check"></i><span>Alteração da IA aplicada.</span><button class="btn" id="undo"><i class="fa-solid fa-rotate-left"></i> Desfazer (Ctrl+Z)</button></p>
+    <section class="review" id="review" hidden aria-label="Revisão da alteração da IA">
+      <header><h2><i class="fa-solid fa-wand-magic-sparkles"></i> Alteração proposta pela IA</h2><span class="tag" id="fix" hidden>Correção automática</span>
+        <span class="acts"><label><input type="checkbox" id="organize" checked /> Reorganizar o desenho ao aceitar</label>
+        <button class="btn primary" id="accept"><i class="fa-solid fa-check"></i> Aceitar</button><button class="btn" id="discard"><i class="fa-solid fa-xmark"></i> Descartar</button></span></header>
+      <p class="say" id="say"></p>
+      <ul class="changes" id="changes" aria-label="Mudanças"></ul>
+    </section>
+    <div class="tabs" id="tabs"><span>Desenho:</span><button class="btn on" id="tabNow">Atual</button><button class="btn" id="tabNew" disabled>Como ficaria</button></div>
+    <div class="stage" id="stage"></div>
+  </div>
+  <aside class="chat">
+    <h2>Chat do Studio</h2>
+    <div class="log" id="log" role="log"></div>
+    <div class="try"><small>Simular uma resposta da IA:</small>
+      <button class="btn" data-sim="insert"><i class="fa-solid fa-plus"></i> Inserir um revisor no meio</button>
+      <button class="btn" data-sim="rename"><i class="fa-solid fa-pen"></i> Renomear e acrescentar o caminho "não"</button>
+      <button class="btn" data-sim="fix"><i class="fa-solid fa-bug"></i> Resposta com erro, IA corrige</button>
+      <button class="btn" data-sim="fail"><i class="fa-solid fa-ban"></i> Erro que a IA não corrige</button>
+    </div>
+  </aside>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const KIND = { start: "Início", end: "Fim", step: "Passo", decision: "Decisão", agent: "Agente" };
+const START = { nodes: [["inicio","start","Início"],["analisar","step","Analisar"],["decidir","decision","Aprovado?"],["fim","end","Fim"]], edges: [["inicio","analisar"],["analisar","decidir"],["decidir","fim","sim"]], pos: { inicio:[20,110], analisar:[200,110], decidir:[380,110], fim:[560,110] } };
+const clone = (d) => JSON.parse(JSON.stringify(d));
+const SIM = {
+  insert: { user: "Coloque um agente revisor entre analisar e decidir", say: "Inseri o agente Revisor entre Analisar e Aprovado? e removi a ligação direta.", apply: (d) => { d.nodes.push(["revisar","agent","Revisor"]); d.edges = d.edges.filter(e => !(e[0]==="analisar" && e[1]==="decidir")); d.edges.push(["analisar","revisar"],["revisar","decidir"]); } },
+  rename: { user: "Se não for aprovado, volta para análise. E chame a análise de Analisar pedido", say: "Renomeei o passo e liguei o caminho \"não\" de volta para a análise.", apply: (d) => { d.nodes.find(n => n[0]==="analisar")[2] = "Analisar pedido"; d.edges.push(["decidir","analisar","não"]); } },
+  fix: { user: "Avise o cliente quando aprovar", say: "Liguei a aprovação ao aviso.", error: "A ligação decidir -> avisar sai de uma decisão: diga \"sim\" ou \"não\".", fixSay: "Corrigi: o aviso sai pelo caminho \"sim\" e segue até o fim.", apply: (d) => { d.nodes.push(["avisar","step","Avisar cliente"]); d.edges = d.edges.filter(e => !(e[0]==="decidir" && e[1]==="fim")); d.edges.push(["decidir","avisar","sim"],["avisar","fim"]); } },
+  fail: { user: "Ligue o fim de volta ao início", say: "Liguei.", error: "O nó fim não tem porta de saída.", fail: true },
+};
+let doc = clone(START), pending = null, past = [];
+function layout(d) { const level = {}; d.nodes.forEach(n => level[n[0]] = 0); for (let i = 0; i < d.nodes.length; i++) d.edges.forEach(([a,b,p]) => { if (p !== "não") level[b] = Math.max(level[b], level[a] + 1); });
+  const rows = {}; const pos = {}; d.nodes.forEach(n => { const l = level[n[0]]; rows[l] = rows[l] || 0; pos[n[0]] = [20 + l * 175, 110 + rows[l]++ * 90]; }); return pos; }
+function draw(d, marks = {}) {
+  const pos = {}; let free = 0; d.nodes.forEach(n => pos[n[0]] = d.pos[n[0]] || [200 + 175 * free++, 220]);
+  const w = Math.max(...Object.values(pos).map(p => p[0])) + 190, h = Math.max(...Object.values(pos).map(p => p[1])) + 130;
+  const edges = d.edges.map(([a,b,p]) => { const A = pos[a], B = pos[b], x1 = A[0]+140, y1 = A[1]+25, x2 = B[0], y2 = B[1]+25; const back = x2 < x1; const path = back ? `M${A[0]+70},${A[1]+50} C${A[0]+70},${A[1]+125} ${B[0]+70},${B[1]+125} ${B[0]+70},${B[1]+50}` : `M${x1},${y1} C${x1+40},${y1} ${x2-40},${y2} ${x2},${y2}`;
+    const mid = back ? [(A[0]+B[0])/2+70, A[1]+112] : [(x1+x2)/2, (y1+y2)/2-6]; return `<path class="${marks.edges?.includes(a+">"+b) ? "add" : ""}" d="${path}"/>${p ? `<text class="k" x="${mid[0]}" y="${mid[1]}">${p}</text>` : ""}`; }).join("");
+  const nodes = d.nodes.map(([id,t,l]) => `<g class="${marks.nodes?.[id] || ""}"><rect x="${pos[id][0]}" y="${pos[id][1]}" width="140" height="50" rx="8"/><text x="${pos[id][0]+10}" y="${pos[id][1]+22}">${l}</text><text class="k" x="${pos[id][0]+10}" y="${pos[id][1]+39}">${KIND[t]}</text></g>`).join("");
+  $("stage").innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${edges}${nodes}</svg>`;
+}
+function changes(a, b) { const out = [], name = (d, id) => d.nodes.find(n => n[0] === id)?.[2] || id, key = (e) => e.join(">"), marks = { nodes:{}, edges:[] };
+  b.nodes.forEach(n => { const o = a.nodes.find(x => x[0] === n[0]); if (!o) { out.push(["add", `Nó ${n[2]} (${KIND[n[1]]})`]); marks.nodes[n[0]] = "add"; } else if (o[2] !== n[2] || o[1] !== n[1]) { out.push(["change", `Nó ${o[2]} passa a ${n[2]}`]); marks.nodes[n[0]] = "change"; } });
+  a.nodes.filter(n => !b.nodes.some(x => x[0] === n[0])).forEach(n => out.push(["remove", `Nó ${n[2]}`]));
+  b.edges.filter(e => !a.edges.some(x => key(x) === key(e))).forEach(e => { out.push(["add", `Ligação ${name(b,e[0])} -> ${name(b,e[1])}${e[2] ? ` (${e[2]})` : ""}`]); marks.edges.push(e[0]+">"+e[1]); });
+  a.edges.filter(e => !b.edges.some(x => key(x) === key(e))).forEach(e => out.push(["remove", `Ligação ${name(a,e[0])} -> ${name(a,e[1])}`]));
+  return { out, marks }; }
+function say(cls, who, text) { const m = document.createElement("div"); m.className = "m " + cls; if (who) { const s = document.createElement("small"); s.textContent = who; m.append(s); } m.append(text); $("log").append(m); $("log").scrollTop = 1e9; }
+const ICON = { add: "fa-plus", change: "fa-pen", remove: "fa-minus" };
+function show(next, explanation, fixed) { const { out, marks } = changes(doc, next); if ($("organize").checked) next.pos = layout(next); pending = { next, marks, said: explanation };
+  $("fix").hidden = !fixed; $("say").innerHTML = `<small>Explicação da IA</small>`; $("say").append(explanation);
+  $("changes").innerHTML = out.map(([k,t]) => `<li class="${k}"><i class="fa-solid ${ICON[k]}"></i><span>${t}</span></li>`).join(""); $("review").hidden = false; $("tabNew").disabled = false; $("undobar").hidden = true; view("new"); }
+function view(which) { const isNew = which === "new" && pending; $("tabNew").classList.toggle("on", !!isNew); $("tabNow").classList.toggle("on", !isNew); if (isNew) draw(pending.next, pending.marks); else draw(doc); }
+function close() { pending = null; $("review").hidden = true; $("tabNew").disabled = true; view("now"); }
+$("accept").onclick = () => { past.push(doc); const base = pending.next; if (!$("organize").checked) base.pos = { ...doc.pos }; doc = base; close(); $("undobar").hidden = false; $("state").innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando'; setTimeout(() => $("state").innerHTML = '<i class="fa-solid fa-circle-check"></i> Salvo', 600); };
+$("discard").onclick = close;
+$("organize").onchange = () => { if (!pending) return; pending.next.pos = $("organize").checked ? layout(pending.next) : { ...doc.pos }; view("new"); };
+function undo() { if (!past.length || pending) return; doc = past.pop(); $("undobar").hidden = true; view("now"); }
+$("undo").onclick = undo; addEventListener("keydown", (e) => { if (e.ctrlKey && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); } });
+$("tabNow").onclick = () => view("now"); $("tabNew").onclick = () => view("new"); $("close").onclick = () => $("giveup").hidden = true;
+const wait = () => new Promise(r => setTimeout(r, 650));
+document.querySelectorAll("[data-sim]").forEach(b => b.onclick = async () => { if (pending) return; const s = SIM[b.dataset.sim]; $("giveup").hidden = true; say("u", "", s.user); await wait(); say("", "", s.say);
+  if (s.error) { $("repairing").hidden = false; $("repairing").querySelector("span").textContent = `A IA enviou um fluxo com problema: ${s.error} Pedi a correção automaticamente; aguarde.`; say("auto", "Mensagem automática", `O fluxo não pôde ser aplicado: ${s.error} Corrija e responda de novo.`); await wait(); await wait(); $("repairing").hidden = true;
+    if (s.fail) { say("", "", "Tentei de novo."); $("giveup").hidden = false; $("giveup").querySelector("span").textContent = `A IA não conseguiu corrigir: ${s.error} O fluxo aberto não foi alterado.`; return; } say("", "", s.fixSay); }
+  const next = clone(doc); s.apply(next); next.nodes = next.nodes.filter((n, i, a) => a.findIndex(x => x[0] === n[0]) === i); next.edges = next.edges.filter((e, i, a) => a.findIndex(x => x.join() === e.join()) === i); show(next, s.error ? s.fixSay : s.say, !!s.error); });
+$("theme").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "" : "light"; };
+$("reset").onclick = () => { doc = clone(START); past = []; $("log").innerHTML = ""; $("giveup").hidden = $("repairing").hidden = $("undobar").hidden = true; close(); say("", "", "Oi! Peça uma alteração no fluxo aberto."); };
+$("reset").onclick();
+</script>
+</body>
+</html>
