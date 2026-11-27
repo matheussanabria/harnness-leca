@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { readMeta } = require("./chat-format");
+const { isMoved } = require("./chat-manager/moved");
 
 // Compara com o arquivo atual e grava só o que mudou. O nome do arquivo leva o título, que pode mudar quando a
 // conversa cresce: nesse caso o arquivo novo é "nova" e o antigo da MESMA sessão (confirmada pelo cabeçalho, não só
@@ -13,6 +14,8 @@ const { readMeta } = require("./chat-format");
 //   retorna { state: "nova" | "atualizada" | "sem mudança", removed: [nomes removidos] }
 /** @param {import("./types").WriteChatOptions} opts @returns {{ state: import("./types").WriteState, removed: string[] }} */
 function writeChat({ chatsDir, name, sessionId, shortId, text, mtime, dryRun = false }) {
+  // Moved to another project by the chat manager: do not recreate it here.
+  if (isMoved(chatsDir, shortId)) return { state: "sem mudança", removed: [] };
   const incomingAgent = readMeta(text)("agente");
   const suffix = `-${shortId}.md`;
   const candidates = fs.existsSync(chatsDir)
