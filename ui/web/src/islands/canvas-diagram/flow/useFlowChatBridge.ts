@@ -152,15 +152,15 @@ export function useFlowChatBridge(boardId: string, title: string, editor: FlowDo
 
   // Ctrl+Z with the focus outside the canvas (the Accept button was just clicked and is gone): the canvas handles its
   // own focus, so a key it already took (defaultPrevented) or a text field is left alone.
-  const undoRef = useRef(undo);
-  undoRef.current = canUndo ? undo : () => undefined;
+  const offered = useRef<(() => void) | null>(null);
+  offered.current = canUndo ? undo : null;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const typing = event.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
       if (event.defaultPrevented || typing || event.shiftKey || !(event.ctrlKey || event.metaKey)) return;
-      if (event.key.toLowerCase() !== "z") return;
+      if (event.key.toLowerCase() !== "z" || !offered.current) return;
       event.preventDefault();
-      undoRef.current();
+      offered.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

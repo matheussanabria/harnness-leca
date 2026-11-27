@@ -35,7 +35,22 @@ function rowBelow(doc: FlowData): Positions {
   return next;
 }
 
-/** New nodes take the engine's spot shifted by the average gap between the engine and the nodes that stay. */
+type Spot = Positions[string];
+
+const covers = (a: Spot, b: Spot): boolean =>
+  Math.abs(a.x - b.x) < NODE_SIZE.width && Math.abs(a.y - b.y) < NODE_SIZE.height;
+
+/** Slides a spot down until no node is under it. */
+function freeSpot(spot: Spot, taken: Spot[]): Spot {
+  let free = spot;
+  while (taken.some((other) => covers(free, other))) free = { x: free.x, y: free.y + snap(NODE_SIZE.height + GAP) };
+  return free;
+}
+
+/**
+ * New nodes take the engine's spot shifted by the average gap between the engine and the nodes that stay, moved down
+ * when that spot is occupied.
+ */
 function nearKept(doc: FlowData, fresh: Positions): Positions {
   const gaps = doc.graph.nodes.flatMap((node) => {
     const mine = doc.layout.positions[node.id];
@@ -49,7 +64,7 @@ function nearKept(doc: FlowData, fresh: Positions): Positions {
   const next: Positions = { ...doc.layout.positions };
   for (const node of doc.graph.nodes) {
     const spot = fresh[node.id];
-    if (!next[node.id] && spot) next[node.id] = { x: spot.x + dx, y: spot.y + dy };
+    if (!next[node.id] && spot) next[node.id] = freeSpot({ x: spot.x + dx, y: spot.y + dy }, Object.values(next));
   }
   return next;
 }

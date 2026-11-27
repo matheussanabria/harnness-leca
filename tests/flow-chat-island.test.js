@@ -120,3 +120,25 @@ test("CP-03 the chat sees the graph without positions, and a reviewed result kee
   const history = push(createHistory(doc), plan.after);
   assert.equal(undo(history).present, doc, "one undo returns the very document the person had");
 });
+
+test("CP-03 a new node never lands on top of another one, even when there is no room between the nodes that stay", async () => {
+  const { placeReviewed } = await feature("chatPlace.ts");
+  const { planFlowReview } = await feature("chatReview.ts");
+  const { starterFlow } = await feature("templates.ts");
+  const { NODE_SIZE } = await feature("nodeTypes.ts");
+  const doc = starterFlow();
+  const plan = planFlowReview(doc, [block({
+    nodes: [{ id: "revisar", type: "agent" }, { id: "avisar", type: "step" }],
+    edges: [["n2", "revisar"], ["revisar", "n3"], ["n2", "avisar"]],
+    remove: [["n2", "n3"]],
+  })], "x");
+  assert.equal(plan.status, "ready");
+  const { positions } = (await placeReviewed(plan.after, false, engine)).layout;
+  for (const id of ["n1", "n2", "n3"]) assert.deepEqual(positions[id], doc.layout.positions[id], `${id} did not move`);
+  for (const id of ["revisar", "avisar"])
+    for (const [other, b] of Object.entries(positions)) {
+      const a = positions[id];
+      if (other === id) continue;
+      assert.ok(Math.abs(a.x - b.x) >= NODE_SIZE.width || Math.abs(a.y - b.y) >= NODE_SIZE.height, `${id} ${JSON.stringify(a)} covers ${other} ${JSON.stringify(b)}`);
+    }
+});
