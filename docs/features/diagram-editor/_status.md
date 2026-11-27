@@ -16,4 +16,4 @@ updated: 2026-11-25
 | Development (dev) | done | | `ui/web/src/islands/canvas-diagram/` | |
 | Tests (tests) | done | | `tests/diagram-editor-*.test.js` | 33 new tests: logic with fakes (21), wiring (7), real browser (5), plus existing suites updated for 17 screens |
 | Review (review) | done | | `tests/diagram-editor-browser.test.js` | 2026-11-25: size, map, DOMPurify path and autosave read; browser tests were stale after EP-25.12 (hash route, real project dir) and now use `/diagramas` with an isolated project |
-| Commit and PR (commit-pr) | open | | | |
+| Commit and PR (commit-pr) | done | | | merged into main (65073d9) on 2026-11-23; this row was left open by mistake and closed on 2026-11-27; CP-13 (manual) stays with the person |
