@@ -53,6 +53,7 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 - The `captions@1` cap of 50000 words does not apply to a transcription.
 
 ## Open points
-- Real Portuguese speech has not been measured: the default model may change after that.
+- Real Portuguese speech (one 25.5 min meeting, 2026-11-27): `base` 398 s, `small` 708 s, 31% disagreement between them. Accuracy still needs a corrected reference, and the default model may change after it. Domain terms come out wrong in both: a glossary passed to the engine (initial prompt or hotwords) is worth testing.
+- Automatic silence cut must not be the default for screen recordings: it would have removed 32% of that meeting.
 - The spike numbers are single runs on synthetic material; repeat them three times before quoting them elsewhere.
 - Whether `auto-silence` runs inside the render job or as a separate step is decided in 27.05.
