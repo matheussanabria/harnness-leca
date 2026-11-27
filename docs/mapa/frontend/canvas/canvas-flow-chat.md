@@ -20,7 +20,7 @@ The model sends only the semantic graph: `<flow mode="merge|replace">{"nodes":[{
 | `ui/web/src/features/flow/chatPlace.ts` | `placeReviewed`: positions for the accepted flow (new nodes only, or a full ELK layout; a row below the drawing when the engine fails). |
 | `ui/web/src/islands/canvas-diagram/flow/useFlowChatBridge.ts` | Publishes the graph (debounced), listens to the apply event, plans the review, repair request, accept, discard, undo. |
 | `ui/web/src/islands/canvas-diagram/flow/FlowChatReview.tsx` | Review panel (explanation, notes, changes, reorganize option, accept, discard), repairing and give-up strips, undo banner. |
-| `ui/web/src/islands/canvas-diagram/flow/FlowReviewStage.tsx`, `flow-review.css` | Atual / Como ficaria tabs; the after drawing is the export SVG over the canvas. |
+| `ui/web/src/islands/canvas-diagram/flow/FlowReviewStage.tsx`, `flow-review.css` | Atual / Como ficaria tabs (opens on the proposal); the after drawing is the export SVG over the canvas, with new and changed elements highlighted (`flowMarks`). |
 | `tools/lib/canvas-probe/scenarios-flow.js`, `flow-judge.js`, `run-flow.js` | Probe scenarios (linear, decision, executable with a forbidden cycle, large, merge, chat-only), judge by the real review plan, run with one repair. `node tools/canvas-chat-probe.js --kind flow`. |
 | `tests/flow-chat-bridge.test.js` | CP-01 to CP-08, legacy kind and pure logic. |
 | `tests/flow-chat-island.test.js` | Event reader, repair policy, placement (real ELK). |
