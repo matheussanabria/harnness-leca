@@ -11,6 +11,7 @@ const {
   revisionConflict,
   storageError,
 } = require("./canvas-errors");
+const { hasLink, parseLinkFilter, validateLinks } = require("./canvas-links");
 const {
   MAX_BOARD_BYTES,
   requireBody,
@@ -111,12 +112,14 @@ function readRecord(dir, id) {
 
 /**
  * @param {unknown} project
+ * @param {unknown} [link] filter `type:id` (EP-21.11)
  * @returns {{ boards: Array<Record<string, unknown>> }}
  */
-function listBoards(project) {
+function listBoards(project, link) {
   const dir = canvasDirectory(project);
+  const key = parseLinkFilter(link);
   const boards = readIndex(dir)
-    .slice()
+    .filter((entry) => key === null || hasLink(entry, key))
     .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
   return { boards };
 }
@@ -132,6 +135,7 @@ function createBoard(project, input) {
   const kind = validateKind(body.kind);
   const title = validateTitle(body.title);
   const data = body.data === undefined ? {} : checkKindData(kind, validateData(body.data), { allowBlank: true });
+  const links = body.links === undefined ? [] : validateLinks(body.links);
 
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
@@ -144,6 +148,7 @@ function createBoard(project, input) {
     createdAt: now,
     updatedAt: now,
     data,
+    ...(links.length ? { links } : {}),
   };
 
   ensureDirectory(dir);
@@ -182,7 +187,9 @@ function updateBoard(project, id, input) {
 
   const hasTitle = Object.prototype.hasOwnProperty.call(body, "title");
   const hasData = Object.prototype.hasOwnProperty.call(body, "data");
-  if (!hasTitle && !hasData) throw invalidBody();
+  const hasLinks = Object.prototype.hasOwnProperty.call(body, "links");
+  if (!hasTitle && !hasData && !hasLinks) throw invalidBody();
+  const links = hasLinks ? validateLinks(body.links) : null;
   const title = hasTitle ? validateTitle(body.title) : null;
   const data = hasData ? validateData(body.data) : null;
 
@@ -200,6 +207,10 @@ function updateBoard(project, id, input) {
     title: title === null ? current.title : title,
     data: data === null ? current.data : data,
   };
+  if (links !== null) {
+    if (links.length) next.links = links;
+    else delete next.links;
+  }
   atomicWrite(boardFile(dir, boardId), serialize(next));
   updateIndexEntry(dir, summaryOf(next));
   return next;

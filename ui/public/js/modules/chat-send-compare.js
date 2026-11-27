@@ -1,6 +1,9 @@
 // @ts-check
 import { state } from "../shared/state.js";
 import { cs } from "./chat-store.js";
+import { isChatOrigin } from "./chat-origin-guard.js";
+import { scheduleChatRender, cancelChatRender } from "./chat-render-scheduler.js";
+import { markChatStreaming } from "./chat-streaming-marker.js";
 import { setChatStatus, setStreamingUI } from "./chat-stream-ui.js";
 import { errorInfoFrom, clientErrorInfo, applyPermissionEvent } from "./chat-errors-permissions.js";
 import { renderChatHistory } from "./chat-render.js";
@@ -41,6 +44,7 @@ export async function runComparison(P, chatId, promptText, input) {
 
   state.chatTurns.push(compTurn);
   setChatStreaming(P.slug, chatId, true, "compare");
+  const releaseStreamingMark = markChatStreaming(P.slug, chatId); // a project switch now asks first
   setStreamingUI(true);
   setChatStatus(`Comparando ${activeEngines.length} motores em paralelo...`);
   renderChatHistory();
@@ -97,11 +101,11 @@ export async function runComparison(P, chatId, promptText, input) {
             if (data.type === "text" && data.text) {
               compTurn.responses[eng].phase = "answering";
               compTurn.responses[eng].text += data.text;
-              renderChatHistory();
+              scheduleChatRender();
             } else if (data.type === "thinking" && data.text) {
               compTurn.responses[eng].phase = "thinking";
               compTurn.responses[eng].thinking = (compTurn.responses[eng].thinking || "") + data.text;
-              renderChatHistory();
+              scheduleChatRender();
             } else if (data.type === "permission" || data.type === "permission_resolved") {
               applyPermissionEvent(compTurn.responses[eng], data);
               renderChatHistory(true);
@@ -139,7 +143,10 @@ export async function runComparison(P, chatId, promptText, input) {
   });
 
   await Promise.allSettled(streamPromises);
+  releaseStreamingMark();
+  cancelChatRender();
   setChatStreaming(P.slug, chatId, false);
+  if (!isChatOrigin(P.slug, chatId)) return; // the screen moved on: do not unlock or save another conversation
   setStreamingUI(false);
   setChatStatus("Comparação concluída!");
   renderChatHistory();

@@ -102,6 +102,7 @@ export function setStreamingUI(streaming) {
   if (streaming) {
     if (!chatStreamTimer) {
       chatStreamTimer = setInterval(() => {
+        if (document.hidden) return; // nobody sees the redraw; the tab redraws when it returns
         if (!activeChatIsStreaming()) {
           clearInterval(chatStreamTimer);
           chatStreamTimer = null;
