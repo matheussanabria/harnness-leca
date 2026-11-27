@@ -18,20 +18,27 @@ function parseStages(text) {
     .map((m) => ({ label: m[1], id: m[2], status: m[3].toLowerCase(), reason: m[4].trim(), file: m[5].trim() }));
 }
 
-/** Newest _status.md under `dossierRoot` whose frontmatter `story:` is the story key, or null. */
-function findDossier(dossierRoot, storyKey) {
+/**
+ * Newest _status.md under `dossierRoot` whose frontmatter `story:` is one of `names` (the story key or its ledger id,
+ * such as EP-21.05), or null. Empty names never match, so a dossier without `story:` belongs to nobody.
+ * @param {string} dossierRoot @param {string | (string | null | undefined)[]} names
+ */
+function findDossier(dossierRoot, names) {
+  const wanted = new Set([names].flat().map((n) => String(n || '').toLowerCase()).filter(Boolean));
   let dirs = [];
   try { dirs = fs.readdirSync(dossierRoot, { withFileTypes: true }).filter((d) => d.isDirectory()); } catch { return null; }
   const found = dirs.map((d) => path.join(dossierRoot, d.name, '_status.md')).filter((f) => fs.existsSync(f))
     .map((file) => ({ file, text: fs.readFileSync(file, 'utf8'), mtime: fs.statSync(file).mtimeMs }))
-    .filter((d) => frontValue(d.text, 'story').toLowerCase() === String(storyKey || '').toLowerCase())
+    .filter((d) => wanted.has(frontValue(d.text, 'story').toLowerCase()))
     .sort((a, b) => b.mtime - a.mtime);
   return found[0] || null;
 }
 
+const namesOf = (story) => [story.key, story.ledgerId];
+
 /** One gate item per stage of the story's dossier. @returns {{item: string, done: boolean, note: string}[]} */
 function stageItems(story, dossierRoot) {
-  const dossier = dossierRoot ? findDossier(dossierRoot, story.key) : null;
+  const dossier = dossierRoot ? findDossier(dossierRoot, namesOf(story)) : null;
   if (!dossier) return [];
   const stages = parseStages(dossier.text);
   if (!stages.length) return [{ item: 'Delivery stages registered', done: false, note: 'dossier has no stage table' }];
@@ -44,6 +51,6 @@ function stageItems(story, dossierRoot) {
 }
 
 /** True when a dossier of the story exists under `dossierRoot`. */
-const hasDossier = (story, dossierRoot) => Boolean(dossierRoot && findDossier(dossierRoot, story.key));
+const hasDossier = (story, dossierRoot) => Boolean(dossierRoot && findDossier(dossierRoot, namesOf(story)));
 
 module.exports = { stageItems, hasDossier, parseStages, findDossier };
