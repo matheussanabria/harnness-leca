@@ -7,9 +7,12 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 const rules = require("../ui/server/services/video-check-rules.service");
-const { checkVideo, checkAfterRender, reportNames, hashFile } = require("../ui/server/services/video-check.service");
+const { checkVideo, checkAfterRender, captionBoxes, reportNames, hashFile } = require("../ui/server/services/video-check.service");
 const { transparentPng } = require("../ui/server/services/video-compose-plan.service");
-const { resolveBinary } = require("../tools/lib/video/binaries");
+const { resolveBinary, resolveBrowser } = require("../tools/lib/video/binaries");
+const { renderCaptions } = require("../ui/server/services/video-captions-render.service");
+const { buildCaptions } = require("../ui/server/services/video-captions-layout.service");
+const { runProgram } = require("../ui/server/services/video-probe.service");
 
 const ffmpeg = resolveBinary({ name: "ffmpeg", envVar: "HARNESS_FFMPEG_PATH" }).path;
 const ffprobe = resolveBinary({ name: "ffprobe", envVar: "HARNESS_FFPROBE_PATH" }).path;
@@ -113,6 +116,25 @@ test("CP-08: a check that cannot run keeps the video and is reported, without ab
     const check = await checkAfterRender(dir, "saida/final.mp4");
     assert.deepEqual([check.status, check.report, check.problems[0].status], ["error", null, "fail"]);
     assert.ok(!check.problems[0].message.includes(dir));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+const REAL_CAPTIONS = { skip: !(ffmpeg && resolveBrowser().found && process.platform === "win32") && "needs ffmpeg and Windows with Chrome or Edge" };
+
+test("CP-09: the widest line of every caption style stays inside the safe area, highlight included", REAL_CAPTIONS, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "legenda larga "));
+  try {
+    const text = "Este vídeo mostra como o"; // the first page that failed the check with the box style
+    const words = text.split(" ").map((t, i) => ({ text: t, startMs: i * 500, endMs: i * 500 + 400 }));
+    for (const preset of ["yellow", "box", "band"]) {
+      const captions = buildCaptions(words, { language: "pt", style: { preset } });
+      await renderCaptions({ captions, durationMs: 3000, fps: 30, size: { w: 1080, h: 1920 }, outDir: path.join(dir, "trabalho", "legenda") });
+      const boxes = await captionBoxes(dir, /** @type {string} */ (ffmpeg), runProgram);
+      assert.ok(boxes && boxes.length >= 5);
+      assert.deepEqual([preset, rules.checkCaptionBoxes(boxes).status], [preset, "ok"], JSON.stringify(boxes));
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -141,4 +141,4 @@ async function checkAfterRender(dir, output, options = {}) {
   }
 }
 
-module.exports = { checkVideo, checkAfterRender, reportNames, hashFile, CheckError };
+module.exports = { checkVideo, checkAfterRender, captionBoxes, reportNames, hashFile, CheckError };

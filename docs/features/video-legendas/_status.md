@@ -17,3 +17,5 @@ updated: 2026-11-27
 | Tests (tests) | done | | `tests/video-captions.test.js`, `tests/video-captions-render.test.js` | CP-01 to CP-13; CP-09 to CP-11 need Windows with Chrome or Edge |
 | Review (review) | open | | | |
 | Commit and PR (commit-pr) | open | | | |
+
+Fix 2026-11-28 (found by the 27.08 check on an end-to-end run): the `box` highlight passed the safe width by 10 px on each side; regression test CP-09 of `video-conferencia`.

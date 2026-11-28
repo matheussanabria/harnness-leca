@@ -42,3 +42,8 @@ Funcionalidade: Conferencia automatica do video
   Cenario: CP-08 Conferencia que nao roda
     Quando confiro um video pronto
     Entao o video e mantido e o erro aparece sem caminhos absolutos
+
+  @auto
+  Cenario: CP-09 Destaque dentro da zona segura
+    Quando renderizo a linha mais larga em cada estilo de legenda
+    Entao o texto e o destaque ficam dentro da zona segura
