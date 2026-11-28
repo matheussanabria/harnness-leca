@@ -71,6 +71,11 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 - Identity and audit of ADR-013 do not exist yet, so these routes rely on the remote PIN and the same-origin rule (open item).
 - Known limit: Node closes a request after 300 s, so a very slow remote upload of a large file can fail.
 
+## Implementation notes (27.08)
+- Every render (job and CLI) is followed by the check. `video-check@1` (`saida/conferencia[-n].json`) holds output, SHA-256 of the video, status (`passed`, `attention`, `failed`) and items; the `.md` is the same for a person.
+- Failures: duration off by more than 100 ms, not 9:16, caption outside the safe area (90 px sides, 220 px top, 420 px bottom) or touching the edge. Attention: loudness outside -16 +/- 2 LUFS or no sound, picture frozen for 2 s or more.
+- A check that cannot run keeps the video and reports `error`.
+
 ## Open points
 - Real Portuguese speech (one 25.5 min meeting, 2026-11-27): `base` 398 s, `small` 708 s, 31% disagreement between them. Accuracy still needs a corrected reference, and the default model may change after it. Domain terms come out wrong in both: a glossary passed to the engine (initial prompt or hotwords) is worth testing.
 - Automatic silence cut must not be the default for screen recordings: it would have removed 32% of that meeting.

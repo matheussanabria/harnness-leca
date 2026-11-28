@@ -148,6 +148,9 @@ test("CP-18: real ffmpeg: upload, render as a job and download the result with r
   }
   assert.equal(state.status, "done", JSON.stringify(state));
   assert.equal(state.result.output, "saida/final.mp4");
+  assert.equal(state.result.check.report, "saida/conferencia.md", "the check runs before the job is done");
+  const report = await call("GET", "/api/project/demo/video/real/output/conferencia.md");
+  assert.deepEqual([report.status, report.headers.get("content-type")], [200, "text/markdown; charset=utf-8"]);
   assert.ok(!JSON.stringify(state).includes("harness vídeo rotas"), "no absolute path in the answer");
   assert.equal((await call("GET", `/api/project/outro/video-jobs/${job.id}`)).status, 404);
   const whole = await call("GET", "/api/project/demo/video/real/output/final.mp4");

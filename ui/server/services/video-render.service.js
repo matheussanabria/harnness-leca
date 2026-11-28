@@ -151,7 +151,7 @@ async function renderVideo(dir, edit, options = {}) {
     }));
     const output = freeOutput(outDir);
     fs.renameSync(tmp, output);
-    const report = { source: edit.source, output: `saida/${path.basename(output)}`, durationMs, frames, fps, size, fit, timingsMs: timings, warnings };
+    const report = { source: edit.source, output: `saida/${path.basename(output)}`, durationMs, frames, fps, size, fit, captions, timingsMs: timings, warnings };
     fs.writeFileSync(work, `${JSON.stringify(report, null, 2)}\n`);
     return { file: output, ...report };
   } finally {

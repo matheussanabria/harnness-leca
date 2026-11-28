@@ -10,9 +10,12 @@ const { createVideoQueue, cleanupLeftovers } = require("../services/video-queue.
 const { receiveUpload, targetOf, maxUploadBytes } = require("../services/video-upload.service");
 const { prepareEdit, checkRequest } = require("../services/video-render-request.service");
 const { renderVideo } = require("../services/video-render.service");
+const { checkAfterRender } = require("../services/video-check.service");
 const { SUBDIRS, videoDir, ensureVideoDirs, resolveInside } = require("../../../tools/lib/video/paths");
 
-const OUTPUT_RE = /^final(-\d{1,5})?\.mp4$/;
+// The video, and the report and contact sheet of its check.
+const OUTPUT_RE = /^(final(-\d{1,5})?\.mp4|conferencia(-\d{1,5})?\.md|folha-contato(-\d{1,5})?\.jpg)$/;
+const TYPES = { ".mp4": "video/mp4", ".md": "text/markdown; charset=utf-8", ".jpg": "image/jpeg" };
 const REQUEST_TYPES = {
   source: "string", style: "string", captions: "boolean", autoCuts: "boolean", keep: "object", fit: "string", fps: "number",
   position: "string", font: "string", fontSize: "number", music: "string", musicGainDb: "number", loudnorm: "boolean",
@@ -21,7 +24,9 @@ const REQUEST_TYPES = {
 const queue = createVideoQueue({
   run: async (job, ctx) => {
     const edit = await prepareEdit(job.spec.dir, job.spec.request);
-    return renderVideo(job.spec.dir, edit, { signal: ctx.signal, onProgress: ctx.onProgress, timeoutMs: job.timeoutMs, loudnorm: job.spec.request.loudnorm !== false });
+    const result = await renderVideo(job.spec.dir, edit, { signal: ctx.signal, onProgress: ctx.onProgress, timeoutMs: job.timeoutMs, loudnorm: job.spec.request.loudnorm !== false });
+    ctx.onProgress({ step: "check", percent: 0 });
+    return { ...result, check: await checkAfterRender(job.spec.dir, result.output) };
   },
 });
 
@@ -95,7 +100,7 @@ function view(job) {
   const r = job.result;
   return {
     id: job.id, videoId: job.videoId, status: job.status, step: job.step, percent: job.percent, code: job.code, error: clean(job.error),
-    result: r && { output: r.output, durationMs: r.durationMs, frames: r.frames, timingsMs: r.timingsMs, warnings: r.warnings },
+    result: r && { output: r.output, durationMs: r.durationMs, frames: r.frames, timingsMs: r.timingsMs, warnings: r.warnings, check: r.check },
   };
 }
 
@@ -149,7 +154,7 @@ function parseRange(header, size) {
   return { start, end };
 }
 
-/** GET /api/project/:slug/video/:id/output/:name */
+/** GET /api/project/:slug/video/:id/output/:name (final video, check report or contact sheet) */
 async function apiVideoOutput({ req, res, params: [slug, id, name] }) {
   try {
     checkProject(slug);
@@ -159,7 +164,7 @@ async function apiVideoOutput({ req, res, params: [slug, id, name] }) {
     const size = fs.statSync(file).size;
     const range = parseRange(req.headers.range, size);
     res.writeHead(range ? 206 : 200, {
-      "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Content-Length": range ? range.end - range.start + 1 : size,
+      "Content-Type": /** @type {Record<string, string>} */ (TYPES)[path.extname(name)], "Accept-Ranges": "bytes", "Content-Length": range ? range.end - range.start + 1 : size,
       ...(range ? { "Content-Range": `bytes ${range.start}-${range.end}/${size}` } : {}),
       "Content-Disposition": `attachment; filename="${name}"`, "X-Content-Type-Options": "nosniff",
     });

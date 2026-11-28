@@ -14,6 +14,7 @@ const { ProbeError } = require("../ui/server/services/video-probe.service");
 const { STYLE_PRESETS } = require("../ui/server/services/video-captions-style");
 const { renderVideo, RenderError } = require("../ui/server/services/video-render.service");
 const { prepareEdit } = require("../ui/server/services/video-render-request.service");
+const { checkAfterRender } = require("../ui/server/services/video-check.service");
 
 loadEnv();
 const argv = process.argv.slice(2);
@@ -62,6 +63,9 @@ function parseKeep(text) {
   for (const w of result.warnings) console.log(`aviso [${w.code}] ${w.message}`);
   console.log(`${(result.durationMs / 1000).toFixed(1)} s em ${result.size.w}x${result.size.h}. Tempos (s): ${Object.entries(result.timingsMs).map(([k, v]) => `${k} ${(v / 1000).toFixed(1)}`).join(", ")}`);
   console.log(`Gravado em ${result.file}`);
+  const check = await checkAfterRender(dir, result.output);
+  for (const p of check.problems) console.log(`conferencia [${p.status}] ${p.id}: ${p.message}`);
+  console.log(`Conferencia: ${check.status}${check.report ? `. Relatorio: ${path.join(dir, check.report)}` : ""}`);
 })().catch((err) => {
   const known = err instanceof RenderError || err instanceof ProbeError || err instanceof VideoPathError || typeof err.code === "string";
   if (!known) throw err;
