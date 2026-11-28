@@ -64,7 +64,7 @@ function checkCaptionBoxes(boxes, { width = 1080, height = 1920 } = {}) {
   return item("legenda", "ok", `${boxes.length} imagem(ns) de legenda dentro da zona segura.`);
 }
 
-/** @param {Item[]} items */
+/** @param {Item[]} items @returns {"passed" | "attention" | "failed"} */
 const overallStatus = (items) => (items.some((i) => i.status === "fail") ? "failed" : items.some((i) => i.status === "warn") ? "attention" : "passed");
 
 const STATUS_TEXT = { passed: "APROVADO na conferencia automatica", attention: "REVISAR: ha pontos de atencao", failed: "REPROVADO na conferencia automatica" };
