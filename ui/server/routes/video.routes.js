@@ -2,6 +2,7 @@
 // Recorded-video routes (EP-27.07). DELETE and the binary upload are let through by the HTTP gate in ui/server.js
 // and ui/server/config.js.
 const { apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, apiVideoOutput } = require("../controllers/video.controller");
+const p = require("../controllers/video-panel.controller");
 
 const videoRoutes = [
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/upload$/, handler: apiVideoUpload },
@@ -9,6 +10,12 @@ const videoRoutes = [
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/output\/([\w.-]+)$/, handler: apiVideoOutput },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video-jobs\/([0-9a-f]{12})$/, handler: apiVideoJobStatus },
   { method: "DELETE", path: /^\/api\/project\/([\w-]+)\/video-jobs\/([0-9a-f]{12})$/, handler: apiVideoJobCancel },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/videos$/, handler: p.apiVideoList },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/state$/, handler: p.apiVideoState },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/words$/, handler: p.apiVideoWords },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/words$/, handler: p.apiVideoWordsFix },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/jobs$/, handler: p.apiVideoJobStart },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/approve$/, handler: p.apiVideoApprove },
 ];
 
 module.exports = { videoRoutes };

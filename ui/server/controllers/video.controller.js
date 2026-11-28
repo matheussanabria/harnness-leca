@@ -8,9 +8,8 @@ const path = require("path");
 const { getProjects, slugs, send, postOk, readJsonBody } = require("../config");
 const { createVideoQueue, cleanupLeftovers } = require("../services/video-queue.service");
 const { receiveUpload, targetOf, maxUploadBytes } = require("../services/video-upload.service");
-const { prepareEdit, checkRequest } = require("../services/video-render-request.service");
-const { renderVideo } = require("../services/video-render.service");
-const { checkAfterRender } = require("../services/video-check.service");
+const { checkRequest } = require("../services/video-render-request.service");
+const { runVideoJob } = require("../services/video-jobs-run.service");
 const { SUBDIRS, videoDir, ensureVideoDirs, resolveInside } = require("../../../tools/lib/video/paths");
 
 // The video, and the report and contact sheet of its check.
@@ -21,14 +20,7 @@ const REQUEST_TYPES = {
   position: "string", font: "string", fontSize: "number", music: "string", musicGainDb: "number", loudnorm: "boolean",
 };
 
-const queue = createVideoQueue({
-  run: async (job, ctx) => {
-    const edit = await prepareEdit(job.spec.dir, job.spec.request);
-    const result = await renderVideo(job.spec.dir, edit, { signal: ctx.signal, onProgress: ctx.onProgress, timeoutMs: job.timeoutMs, loudnorm: job.spec.request.loudnorm !== false });
-    ctx.onProgress({ step: "check", percent: 0 });
-    return { ...result, check: await checkAfterRender(job.spec.dir, result.output, { signal: ctx.signal }) };
-  },
-});
+const queue = createVideoQueue({ run: runVideoJob });
 
 class HttpError extends Error {
   /** @param {number} status @param {string} code @param {string} message */
@@ -178,4 +170,4 @@ async function apiVideoOutput({ req, res, params: [slug, id, name] }) {
   }
 }
 
-module.exports = { apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, apiVideoOutput, queue };
+module.exports = { HttpError, fail, checkWrite, checkProject, apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, apiVideoOutput, queue };
