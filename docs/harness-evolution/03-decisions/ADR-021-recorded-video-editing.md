@@ -76,6 +76,11 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 - Failures: duration off by more than 100 ms, not 9:16, caption outside the safe area (90 px sides, 220 px top, 420 px bottom) or touching the edge. Attention: loudness outside -16 +/- 2 LUFS or no sound, picture frozen for 2 s or more.
 - A check that cannot run keeps the video and reports `error`.
 
+## Implementation notes (27.09)
+- Tools `video_write_edit` and `video_set_cut` accept only their listed arguments, validate against the real source and rebuild captions from the saved transcription (style kept). A refused adjustment writes nothing. "Re-render only what is needed" means no new transcription or silence detection; the caption layer and composition are rendered again.
+- Surface: `tools/video-edit.js` and the `video-editor` skill. The in-app tool-tag loop is Atelier specific and is not wired.
+- Approval (`video-approval@1`) needs a checked, unchanged, not failed output. `tools/video-approve.js` requires an interactive terminal and a typed word. This stops an agent in a normal tool shell; it is not a security boundary against a process that fakes a terminal or writes the file. No publishing feature exists.
+
 ## Open points
 - Real Portuguese speech (one 25.5 min meeting, 2026-11-27): `base` 398 s, `small` 708 s, 31% disagreement between them. Accuracy still needs a corrected reference, and the default model may change after it. Domain terms come out wrong in both: a glossary passed to the engine (initial prompt or hotwords) is worth testing.
 - Automatic silence cut must not be the default for screen recordings: it would have removed 32% of that meeting.
