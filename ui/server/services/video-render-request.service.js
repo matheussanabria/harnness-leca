@@ -61,7 +61,11 @@ async function prepareEdit(dir, request) {
   }
   // Everything is validated before anything is written: a refused request leaves the last good files untouched.
   const check = validateVideoEdit(edit, { sourceDurationMs: probe.durationMs, maxDurationMs: maxOutputMs() });
-  if (!check.ok) throw new RenderError("invalid_edit", `video-edit@1 invalido: ${check.errors[0].code} em ${check.errors[0].path}`);
+  if (!check.ok) {
+    const first = check.errors[0];
+    if (first.code === "duration_too_long") throw new RenderError("duration_too_long", `O video final teria ${Math.round(probe.durationMs / 1000)} s e o limite e ${Math.round(maxOutputMs() / 1000)} s. Aumente HARNESS_VIDEO_MAX_DURATION_S (maximo 21600) e reinicie o servidor, ou corte o video.`);
+    throw new RenderError("invalid_edit", `video-edit@1 invalido: ${first.code} em ${first.path}`);
+  }
   if (edit.music && !fs.existsSync(resolveInside(dir, edit.music.file))) throw new RenderError("music_missing", `Arquivo de musica nao encontrado: ${edit.music.file}`);
   const editFile = resolveInside(dir, "trabalho/video-edit.json");
   fs.mkdirSync(path.dirname(editFile), { recursive: true });

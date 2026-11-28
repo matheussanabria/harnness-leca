@@ -41,7 +41,7 @@ test("review: a short word inside a longer one is not lost", () => {
 });
 
 test("review: the duration limit is configurable and capped", () => {
-  assert.deepEqual([maxOutputMs({}), maxOutputMs({ HARNESS_VIDEO_MAX_DURATION_S: "600" }), maxOutputMs({ HARNESS_VIDEO_MAX_DURATION_S: "999999" })], [180000, 600000, 21600000]);
+  assert.deepEqual([maxOutputMs({}), maxOutputMs({ HARNESS_VIDEO_MAX_DURATION_S: "600" }), maxOutputMs({ HARNESS_VIDEO_MAX_DURATION_S: "999999" })], [1800000, 600000, 21600000]);
 });
 
 test("review: more than 100 kept segments render with real ffmpeg", REAL, async () => {

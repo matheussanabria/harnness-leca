@@ -1,8 +1,8 @@
 // @ts-check
 "use strict";
-/** Configurable limit of the output duration (ADR-021 decision 5): 180 s by default, never above 6 hours. */
+/** Configurable limit of the output duration (ADR-021 decision 5): 30 min by default, never above 6 hours. */
 
-const DEFAULT_SECONDS = 180;
+const DEFAULT_SECONDS = 1800;
 const ABSOLUTE_SECONDS = 6 * 60 * 60;
 
 /** HARNESS_VIDEO_MAX_DURATION_S in milliseconds. @param {Record<string, string | undefined>} [env] */
