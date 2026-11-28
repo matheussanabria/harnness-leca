@@ -7,6 +7,16 @@ const { createOwnershipFixture } = require("./helpers/artifact-ownership-fixture
 const registry = require("../ui/server/services/artifacts/artifact-registry.service");
 const { ROUTES } = require("../ui/server/routes");
 
+async function get(urlPath) {
+  const pathOnly = urlPath.split("?")[0];
+  const route = ROUTES.find((r) => r.method === "GET" && r.path === pathOnly);
+  let status = 0;
+  let out = "";
+  const res = { writeHead: (s) => { status = s; }, setHeader() {}, end: (b) => { out = String(b || ""); } };
+  await route.handler({ req: { headers: {} }, res, params: [], url: new URL("http://x" + urlPath) });
+  return { status, json: JSON.parse(out) };
+}
+
 async function call(urlPath, body) {
   const route = ROUTES.find((r) => r.method === "POST" && r.path instanceof RegExp && r.path.test(urlPath));
   if (!route) return { status: 404, json: { error: "no route" } };
@@ -62,5 +72,27 @@ test("only well-formed artifact ids reach a handler, and a missing registry answ
     assert.deepEqual([off.status, off.json.code], [503, "REGISTRY_OFF"]);
   } finally {
     registry.setStore(undefined);
+  }
+});
+
+test("GET /api/artifacts lists one owner's artifacts with the fields a catalog needs", async () => {
+  const f = createOwnershipFixture();
+  registry.setStore(f.repo);
+  try {
+    const a = f.board("alfa", "mindmap", "Mapa");
+    f.board("alfa", "board", "Quadro");
+    const copy = await call(`/api/artifacts/${a.artifact.id}/copy`, { destino: "beta" });
+    const mindmaps = await get("/api/artifacts?owner=alfa&type=canvas.mindmap");
+    assert.equal(mindmaps.status, 200);
+    assert.deepEqual(mindmaps.json.artifacts.map((x) => [x.title, x.sourceKey]), [["Mapa", `canvas:alfa:${a.id}`]]);
+    const beta = await get("/api/artifacts?owner=beta");
+    assert.equal(beta.json.artifacts.length, 1);
+    assert.equal(beta.json.artifacts[0].derivedFrom, a.artifact.id, "the copy mark comes from derivedFrom");
+    assert.equal(beta.json.artifacts[0].id, copy.json.id);
+    assert.equal((await get("/api/artifacts?owner=nao-existe")).status, 404);
+    assert.equal((await get("/api/artifacts")).status, 404, "owner is required");
+  } finally {
+    registry.setStore(undefined);
+    f.cleanup();
   }
 });

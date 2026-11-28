@@ -16,4 +16,4 @@ updated: 2026-11-26
 | Development (dev) | done | | `ui/public/js/shared/project-picker.js` | plus data, view and keys modules and CSS |
 | Tests (tests) | done | | `tests/project-picker.test.js` | unit and Chrome (`project-picker-browser.test.js`) |
 | Review (review) | done | | | self review of the diff and screenshots; three visual defects fixed |
-| Commit and PR (commit-pr) | open | | | commit on the story branch; merge waits for the user |
+| Commit and PR (commit-pr) | done | | | merged into main on 2026-11-27 (aa802eb); accepted by the user on 2026-11-28 |

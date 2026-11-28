@@ -66,4 +66,4 @@ function createErrorBreaker(max) {
   };
 }
 
-module.exports = { runDiagram, runLegacy, addUsage, createErrorBreaker };
+module.exports = { runDiagram, runLegacy, addUsage, timed, createErrorBreaker };

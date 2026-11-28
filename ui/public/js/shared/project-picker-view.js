@@ -6,7 +6,9 @@ const NO_CATEGORY = { id: "none", label: "Sem categoria", icon: "fa-regular fa-c
 const icon = (/** @type {string} */ cls) => `<i class="${esc(cls)}" aria-hidden="true"></i>`;
 
 export function renderTrigger({ label = "" } = {}) {
-  return `${icon("fa-solid fa-folder-open")}<span class="hp-trigger__name">${esc(label || "Escolher projeto")}</span><kbd class="hp-kbd">Ctrl K</kbd>`;
+  // The initial shows only where the button is too narrow for the name (the rail of the side menu).
+  const initial = `<span class="hp-initial" aria-hidden="true">${esc([...label.trim()][0]?.toUpperCase() || "?")}</span>`;
+  return `${icon("fa-solid fa-folder-open")}${initial}<span class="hp-trigger__name">${esc(label || "Escolher projeto")}</span><kbd class="hp-kbd">Ctrl K</kbd>`;
 }
 
 /** Category chips; none in reduced mode. @param {{ taxonomy: any[], category: string | null }} state */

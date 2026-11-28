@@ -9,7 +9,7 @@ updated: 2026-11-23
 ---
 # Launcher (stories 25.01 and 25.05)
 
-Page `/funcionalidades` (nav item "Recursos") hosts the `launcher` island through the shared loader. The island reads `GET /api/features` with the `X-Harness-Project` header (`none` selects the personal workspace) and groups the manifest by scope. Opening a feature follows its `rota`; for a project it first calls `POST /api/project/active` so legacy pages, which still read `projects/.active`, follow.
+Page `/funcionalidades` (nav item "Início": the launcher is the home; the header brand points to it too, and the old home at `/` is the "Conversas e projetos" card) hosts the `launcher` island through the shared loader. The island reads `GET /api/features` with the `X-Harness-Project` header (`none` selects the personal workspace) and groups the manifest by scope. Opening a feature follows its `rota`; for a project it first calls `POST /api/project/active` so legacy pages, which still read `projects/.active`, follow.
 
 | File | Responsibility |
 |---|---|
@@ -27,5 +27,6 @@ Page `/funcionalidades` (nav item "Recursos") hosts the `launcher` island throug
 | `tests/canvas-windows-routes.test.js` | Clean addresses map to the Canvas views, hash wins, static shell served, launcher URL carries the scope. |
 | `tests/launcher-model.test.js` | Model, client and storage unit tests (CP-01, CP-02, CP-04 to CP-06). |
 
+- `launcher.html` overrides the two-column grid that `css/base.css` gives every `<main>` (single centered column, up to 1180 px); `scripts/e2e-launcher.js` checks width and centering at 1900 px.
 - The manifest, its validator and the route are mapped in `docs/mapa/backend/core/feature-manifest.md`.
 - Features with `estado: "planejada"` (only the Ateliê now) show "Em breve" until story 25.10 flips it to `ativa`. Mind map, free board and diagrams are active and open `/mapa-mental`, `/quadro-livre` and `/diagramas` with `?p=<project or _pessoal>` (`escopoNaUrl`).

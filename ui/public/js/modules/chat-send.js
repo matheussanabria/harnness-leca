@@ -7,6 +7,9 @@ import { attachmentsBusy, hasAttachments, attachmentLabel, attachmentPrompt, cle
 import { wrapAtelierPrompt, applyAtelierReply, getAtelierChatContext } from "./prototype-chat-bridge.js";
 import { runAtelierAgentStream } from "./prototype-atelier-agent-dispatcher.js";
 import { cs } from "./chat-store.js";
+import { isChatOrigin } from "./chat-origin-guard.js";
+import { scheduleChatRender, cancelChatRender } from "./chat-render-scheduler.js";
+import { markChatStreaming } from "./chat-streaming-marker.js";
 import { setChatStatus, setStreamingUI } from "./chat-stream-ui.js";
 import { errorInfoFrom, clientErrorInfo, applyPermissionEvent } from "./chat-errors-permissions.js";
 import { renderChatHistory } from "./chat-render.js";
@@ -76,24 +79,27 @@ export async function sendChatMessage(presentation = "main", options = {}) {
   if (cs.currentEngine === "compare") return runComparison(P, chatId, promptText, input);
 
   // MODO INDIVIDUAL: motor único
+  // Everything below uses what was captured at send time: the screen may move on while the answer arrives.
+  const engine = cs.currentEngine;
   const assistantTurn = {
     role: "assistant",
     text: "",
     thinking: "",
     phase: "connecting",
-    engine: cs.currentEngine,
-    model: cs.engineSettings[cs.currentEngine]?.model,
-    effort: cs.engineSettings[cs.currentEngine]?.effort,
+    engine: engine,
+    model: cs.engineSettings[engine]?.model,
+    effort: cs.engineSettings[engine]?.effort,
     daiAgent: cs.activeDaiAgent || undefined,
   };
   state.chatTurns.push(assistantTurn);
-  setChatStreaming(P.slug, chatId, true, cs.currentEngine);
+  setChatStreaming(P.slug, chatId, true, engine);
+  const releaseStreamingMark = markChatStreaming(P.slug, chatId); // a project switch now asks first
   setStreamingUI(true);
-  setChatStatus(`Conectando com ${cs.currentEngine}...`);
+  setChatStatus(`Conectando com ${engine}...`);
   renderChatHistory();
 
   const ac = new AbortController();
-  setChatAbortController(P.slug, chatId, cs.currentEngine, ac);
+  setChatAbortController(P.slug, chatId, engine, ac);
 
   try {
     const atelierCtx = getAtelierChatContext();
@@ -102,11 +108,11 @@ export async function sendChatMessage(presentation = "main", options = {}) {
         slug: P.slug,
         protoId: atelierCtx.protoId,
         prompt: promptText,
-        engine: cs.currentEngine,
-        model: cs.engineSettings[cs.currentEngine]?.model,
-        effort: cs.engineSettings[cs.currentEngine]?.effort,
-        sessionId: getEngineSession(P.slug, chatId, cs.currentEngine),
-        onSession: (id) => setEngineSession(P.slug, chatId, cs.currentEngine, id),
+        engine: engine,
+        model: cs.engineSettings[engine]?.model,
+        effort: cs.engineSettings[engine]?.effort,
+        sessionId: getEngineSession(P.slug, chatId, engine),
+        onSession: (id) => setEngineSession(P.slug, chatId, engine, id),
         signal: ac.signal,
         assistantTurn,
         onRender: () => renderChatHistory(),
@@ -129,13 +135,13 @@ export async function sendChatMessage(presentation = "main", options = {}) {
       headers: { "Content-Type": "application/json" },
       signal: ac.signal,
       body: JSON.stringify({
-        engine: cs.currentEngine,
-        prompt: await wrapAtelierPrompt(promptText, { resumed: Boolean(getEngineSession(P.slug, chatId, cs.currentEngine)) }),
+        engine: engine,
+        prompt: await wrapAtelierPrompt(promptText, { resumed: Boolean(getEngineSession(P.slug, chatId, engine)) }),
         slug: P.slug,
-        sessionId: getEngineSession(P.slug, chatId, cs.currentEngine),
+        sessionId: getEngineSession(P.slug, chatId, engine),
         history: state.chatTurns.slice(0, -2).map((t) => ({ role: t.role, text: engineText(t) })),
-        model: cs.engineSettings[cs.currentEngine]?.model,
-        effort: cs.engineSettings[cs.currentEngine]?.effort,
+        model: cs.engineSettings[engine]?.model,
+        effort: cs.engineSettings[engine]?.effort,
         daiAgent: cs.activeDaiAgent || undefined,
         resumedFrom: options.resumedFrom || undefined,
       }),
@@ -159,19 +165,19 @@ export async function sendChatMessage(presentation = "main", options = {}) {
       onEvent: (data) => {
         try {
           if (data.sessionId && !data.hiaRoute) {
-            setEngineSession(P.slug, chatId, cs.currentEngine, data.sessionId);
+            setEngineSession(P.slug, chatId, engine, data.sessionId);
           }
 
           if (data.type === "text" && data.text) {
             assistantTurn.phase = "answering";
             assistantTurn.text += data.text;
             setChatStatus("Recebendo resposta...");
-            renderChatHistory();
+            scheduleChatRender();
           } else if (data.type === "thinking" && data.text) {
             assistantTurn.phase = "thinking";
             assistantTurn.thinking = (assistantTurn.thinking || "") + data.text;
             setChatStatus(hiaStatusFromThinking(data.text) || "Pensando (raciocínio interno)...");
-            renderChatHistory();
+            scheduleChatRender();
           } else if (data.type === "permission" || data.type === "permission_resolved") {
             applyPermissionEvent(assistantTurn, data);
             renderChatHistory(true);
@@ -184,7 +190,7 @@ export async function sendChatMessage(presentation = "main", options = {}) {
             renderChatHistory();
           } else if (data.type === "done") {
             if (data.sessionId && !data.hiaRoute) {
-              setEngineSession(P.slug, chatId, cs.currentEngine, data.sessionId);
+              setEngineSession(P.slug, chatId, engine, data.sessionId);
             }
             applyHiaFeedback(assistantTurn, data, setChatStatus);
             // replaceText: the quality gate retried a bad answer; the streamed text is replaced by the retry's.
@@ -208,11 +214,16 @@ export async function sendChatMessage(presentation = "main", options = {}) {
     }
   } finally {
     hideReconnecting();
-    setChatAbortController(P.slug, chatId, cs.currentEngine, null);
+    releaseStreamingMark();
+    cancelChatRender(); // the synchronous redraw below replaces the one waiting for a frame
+    setChatAbortController(P.slug, chatId, engine, null);
     setChatStreaming(P.slug, chatId, false);
+    // Screen-level steps (buttons, status, focus, autosave) belong to the chat on screen. If the screen already
+    // shows another project or conversation, touching them would unlock or save the wrong one.
+    if (!isChatOrigin(P.slug, chatId)) return;
     setStreamingUI(false);
-    const currentSId = getEngineSession(P.slug, chatId, cs.currentEngine);
-    setChatStatus(currentSId ? `Sessão ativa (${cs.currentEngine}): ${currentSId.slice(0, 14)}...` : "");
+    const currentSId = getEngineSession(P.slug, chatId, engine);
+    setChatStatus(currentSId ? `Sessão ativa (${engine}): ${currentSId.slice(0, 14)}...` : "");
     renderChatHistory();
     const targetInp = $(chatPresentation(presentation).input) || (state.isStudioMode ? $("studioChatInput") : $("chatInput"));
     if (targetInp) targetInp.focus();

@@ -27,9 +27,20 @@ function portPoint(doc: FlowData, node: FlowNode, side: "from" | "to", port?: st
   };
 }
 
+export type FlowMark = "add" | "change";
+export interface FlowMarks {
+  nodes: Readonly<Record<string, FlowMark>>;
+  /** Ids of the edges that are new. */
+  edges: ReadonlySet<string>;
+}
+
 export interface FlowSvgOptions {
   dark: boolean;
+  /** Highlights of a chat change under review (EP-21.10); an export never passes them. */
+  marks?: FlowMarks;
 }
+
+const MARK_COLOR: Record<FlowMark, string> = { add: "#34d399", change: "#fbbf24" };
 
 export function flowToSvg(doc: FlowData, options: FlowSvgOptions): string {
   const ink = options.dark ? "#e2e8f0" : "#0f172a";
@@ -49,9 +60,11 @@ export function flowToSvg(doc: FlowData, options: FlowSvgOptions): string {
     if (!from || !to) return [];
     const a = portPoint(doc, from, "from", edge.fromPort);
     const b = portPoint(doc, to, "to", edge.toPort);
-    return [
-      `<path d="M${a.x},${a.y} C${a.x + 60},${a.y} ${b.x - 60},${b.y} ${b.x},${b.y}" fill="none" stroke="${mute}" stroke-width="2"/>`,
-    ];
+    const added = options.marks?.edges.has(edge.id);
+    const pen = added
+      ? `stroke="${MARK_COLOR.add}" stroke-width="3" data-mark="add"`
+      : `stroke="${mute}" stroke-width="2"`;
+    return [`<path d="M${a.x},${a.y} C${a.x + 60},${a.y} ${b.x - 60},${b.y} ${b.x},${b.y}" fill="none" ${pen}/>`];
   });
 
   const nodes = doc.graph.nodes.map((node) => {
@@ -62,8 +75,12 @@ export function flowToSvg(doc: FlowData, options: FlowSvgOptions): string {
     const group = node.group
       ? `<text x="${at.x + 10}" y="${at.y - 6}" font-size="10" fill="${mute}">${escapeXml(clip(node.group))}</text>`
       : "";
+    const mark = options.marks?.nodes[node.id];
+    const frame = mark
+      ? `stroke="${MARK_COLOR[mark]}" stroke-width="3" data-mark="${mark}"`
+      : `stroke="${color}" stroke-width="1.5"`;
     return (
-      `<g>${group}<rect x="${at.x}" y="${at.y}" width="${NODE_SIZE.width}" height="${NODE_SIZE.height}" rx="8" fill="${card}" stroke="${color}" stroke-width="1.5"/>` +
+      `<g>${group}<rect x="${at.x}" y="${at.y}" width="${NODE_SIZE.width}" height="${NODE_SIZE.height}" rx="8" fill="${card}" ${frame}/>` +
       `<rect x="${at.x}" y="${at.y}" width="5" height="${NODE_SIZE.height}" rx="2" fill="${color}"/>` +
       `<text x="${at.x + 16}" y="${at.y + 25}" font-size="13" font-weight="600" fill="${ink}">${title}</text>` +
       `<text x="${at.x + 16}" y="${at.y + 43}" font-size="10" fill="${mute}">${escapeXml(spec?.label ?? node.type)}</text></g>`

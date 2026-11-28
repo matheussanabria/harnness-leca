@@ -10,18 +10,23 @@ import { CHAT_SEND_EVENT, sendChatFromEvent } from "./canvas-chat-send.js";
 import { boardKind, extractBoardBlocks } from "./canvas-chat-kinds/board.js";
 import { carouselKind } from "./canvas-chat-kinds/carousel.js";
 import { diagramKind, extractDiagramBlocks } from "./canvas-chat-kinds/diagram.js";
+import { extractFlowBlocks, flowKind } from "./canvas-chat-kinds/flow.js";
 import { extractMindmapBlocks, mindmapKind } from "./canvas-chat-kinds/mindmap.js";
 import { dropSupersededBlocks } from "./canvas-chat-kinds/shared.js";
 
 export const CANVAS_STATE_EVENT = "harness:canvas-state";
 export const CANVAS_APPLY_EVENT = "harness:canvas-apply";
-export { dropSupersededBlocks, extractBoardBlocks, extractDiagramBlocks, extractMindmapBlocks };
+export { dropSupersededBlocks, extractBoardBlocks, extractDiagramBlocks, extractFlowBlocks, extractMindmapBlocks };
 
 /** @typedef {{ boardId: string, title: string, selectedId: string, selectedText: string, outline: string, kind?: string }} CanvasState */
 
-const KINDS = { mindmap: mindmapKind, board: boardKind, diagram: diagramKind, carousel: carouselKind };
+const KINDS = { mindmap: mindmapKind, board: boardKind, diagram: diagramKind, flow: flowKind, carousel: carouselKind };
 /** An unknown kind is answered like a mind map, as it always was. @param {string} name */
 const kindOf = (name) => /** @type {Record<string, import("./canvas-chat-kinds/shared.js").ChatKind>} */ (KINDS)[name] || mindmapKind;
+/** A tab that hosts more than one kind of board: the Diagramas tab also opens flows (EP-21.08). */
+const GUESTS = /** @type {Record<string, string[]>} */ ({ diagram: ["flow"] });
+/** The kind of the open board: the tab's own, or the guest kind its state declares. */
+const activeKind = () => (latest?.kind && GUESTS[context?.kind || ""]?.includes(latest.kind) ? latest.kind : context?.kind || "");
 
 /** @type {{ kind: string, slug: string } | null} */
 let context = null;
@@ -34,7 +39,8 @@ let listening = false;
 /** @param {Event} event */
 function onState(event) {
   const detail = /** @type {CustomEvent} */ (event).detail;
-  const valid = detail && typeof detail.boardId === "string" && (!detail.kind || !context || detail.kind === context.kind);
+  const hosted = (/** @type {string} */ kind) => !context || kind === context.kind || Boolean(GUESTS[context.kind]?.includes(kind));
+  const valid = detail && typeof detail.boardId === "string" && (!detail.kind || hosted(detail.kind));
   latest = valid ? /** @type {CanvasState} */ (detail) : null;
 }
 
@@ -78,7 +84,7 @@ export function wrapCanvasPrompt(text, opts = {}) {
   const fresh = !opts.resumed || !sent || sent.boardId !== latest.boardId;
   const changed = fresh || !sent || sent.hash !== hash;
   sent = { boardId: latest.boardId, hash };
-  const t = kindOf(context.kind).texts;
+  const t = kindOf(activeKind()).texts;
   // The rules go once per session, but a model that ignored them (or an engine that buries them under a long project
   // context) needs the format again: every resumed message carries a one-line reminder, with the request last.
   if (!changed) return `${t.reminder}\n\nPedido do usuário:\n${text}`;
@@ -91,11 +97,12 @@ export function wrapCanvasPrompt(text, opts = {}) {
 /** Hands the blocks of an answer to the open canvas. @param {string} fullText */
 export function applyCanvasReply(fullText) {
   if (!context || !latest) return;
-  const kind = kindOf(context.kind);
+  const name = activeKind();
+  const kind = kindOf(name);
   if (!new RegExp(`<\\s*${kind.tag}`, "i").test(fullText || "")) return;
   const blocks = dropSupersededBlocks(kind.extract(fullText), kind.replacing);
   if (!blocks.length) return;
-  const detail = { boardId: latest.boardId, kind: context.kind, blocks, ...kind.detail?.(fullText) };
+  const detail = { boardId: latest.boardId, kind: name, blocks, ...kind.detail?.(fullText) };
   window.dispatchEvent(new CustomEvent(CANVAS_APPLY_EVENT, { detail }));
   showToast(kind.toast(blocks.length));
 }

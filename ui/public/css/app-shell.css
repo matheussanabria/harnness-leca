@@ -1,0 +1,92 @@
+/* EP-22 side menu: the panel itself. Modes (rail, drawer, top bar) and page offsets live in app-shell-modes.css.
+   Pages opt in with <header data-app-header data-app-shell>; colours come from each page's :root. */
+@import "./app-shell-modes.css";
+
+/* The header is only a holder: its parts are fixed to the viewport, so page rules for <header> are reset. */
+header.app-shell { display: block; position: static; margin: 0; padding: 0; border: 0; background: none; backdrop-filter: none; }
+header.app-shell *, header.app-shell *::before, header.app-shell *::after { box-sizing: border-box; }
+
+header.app-shell .sb-panel {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 800;
+  display: flex; flex-direction: column; width: var(--sb-w);
+  padding: max(10px, env(safe-area-inset-top, 0px)) 10px 8px max(10px, env(safe-area-inset-left, 0px));
+  background: var(--panel); color: var(--text); border-right: 1px solid var(--line);
+  font-size: 14px; line-height: 1.4; transition: width .2s;
+}
+header.app-shell .sb-brand { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-left: 4px; }
+header.app-shell .app-brand { min-height: 44px; }
+header.app-shell .sb-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 44px; height: 44px; padding: 0; cursor: pointer; font: inherit;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+}
+header.app-shell .sb-btn[hidden] { display: none; }
+header.app-shell .sb-collapse { margin-left: auto; width: 32px; height: 32px; color: var(--mute); }
+header.app-shell .sb-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Active project: the picker button, plus whatever the page keeps in its left slot (badges). */
+header.app-shell .sb-project { margin: 6px 0 2px; }
+header.app-shell .sb-project-body { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+header.app-shell [data-slot="left"] { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+header.app-shell .hp-trigger { flex: 1 1 100%; max-width: 100%; }
+header.app-shell [data-slot="left"] .hp-trigger { flex: 1 1 140px; } /* a badge that leaves less room wraps below */
+header.app-shell .badge { max-width: 100%; font-size: 12px; color: var(--mute); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+header.app-shell .badge:empty { display: none; }
+header.app-shell[data-own-ctrlk] .hp-kbd { display: none; }
+
+header.app-shell .sb-scroll { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-bottom: 6px; }
+header.app-shell .sb-sec { padding: 12px 10px 4px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--mute); }
+
+/* One look for the panels, the screen actions and the host button. */
+header.app-shell .app-nav { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 2px; overflow: visible; }
+header.app-shell .sb-screen [data-slot="right"] { display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin: 0; }
+header.app-shell .app-nav-item,
+header.app-shell .sb-screen [data-slot="right"] > button,
+header.app-shell .sb-screen [data-slot="right"] > a,
+header.app-shell .sb-screen .host-selector > button {
+  display: flex; flex: none; align-items: center; justify-content: flex-start; gap: 10px;
+  width: 100%; min-height: 34px; margin: 0; padding: 0 10px;
+  background: none; color: var(--text); border: 1px solid transparent; border-radius: 8px; box-shadow: none;
+  font: inherit; font-weight: 400; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+header.app-shell .app-nav-item > i,
+header.app-shell .sb-screen button > i,
+header.app-shell .sb-screen a > i { flex: none; width: 18px; text-align: center; color: var(--mute); }
+header.app-shell .app-nav-item:hover,
+header.app-shell .sb-screen [data-slot="right"] > button:hover,
+header.app-shell .sb-screen .host-selector > button:hover { background: var(--panel2); color: var(--text); }
+header.app-shell .app-nav-item.is-current,
+header.app-shell .sb-screen [data-slot="right"] > button.active,
+header.app-shell .sb-screen [data-slot="right"] > button.nav-module-active {
+  border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+}
+header.app-shell .app-nav-item.is-current > i,
+header.app-shell .sb-screen button.active > i,
+header.app-shell .sb-screen button.nav-module-active > i { color: var(--accent); }
+/* Conversar stands out. */
+/* It sticks to the bottom of the list, so a short window does not hide it. */
+header.app-shell .sb-screen [data-slot="right"] > [data-shell-primary] { position: sticky; bottom: 0; z-index: 1; margin-top: 6px; background: var(--accent); color: #fff; font-weight: 600; }
+header.app-shell .sb-screen [data-slot="right"] > [data-shell-primary]:hover { background: var(--accent); color: #fff; filter: brightness(.94); }
+header.app-shell .sb-screen [data-slot="right"] > [data-shell-primary] > i { color: #fff; }
+header.app-shell .sb-screen .badge { align-self: flex-start; margin: 2px 10px; }
+header.app-shell :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+header.app-shell .sb-screen [data-slot="right"] > [data-shell-primary]:focus-visible { outline-color: var(--text); }
+
+/* Engines in the foot. */
+header.app-shell .sb-foot { padding-top: 8px; padding-bottom: env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--line); }
+header.app-shell .sb-foot .presence-strip { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+header.app-shell .sb-foot .pres-item { display: flex; align-items: center; gap: 8px; padding: 3px 10px; font-size: 12.5px; color: var(--mute); background: none; border: 0; white-space: nowrap; }
+header.app-shell .sb-foot .pres-item > i { width: 18px; text-align: center; }
+header.app-shell .sb-foot .pres-name { color: var(--text); }
+header.app-shell .sb-foot .pres-text { display: inline; margin-left: auto; }
+header.app-shell .pres-dot, header.app-shell .sb-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #b9b6aa; }
+header.app-shell .pres-item--active .pres-dot, header.app-shell .sb-dot--active { background: #2f9e6b; }
+header.app-shell .pres-item--unknown .pres-dot, header.app-shell .sb-dot--unknown { background: repeating-linear-gradient(45deg, #9a978e, #9a978e 2px, transparent 2px, transparent 4px); }
+
+@media (pointer: coarse) {
+  header.app-shell .app-nav-item,
+  header.app-shell .sb-screen [data-slot="right"] > button,
+  header.app-shell .sb-screen [data-slot="right"] > a,
+  header.app-shell .sb-screen .host-selector > button { min-height: 44px; }
+  header.app-shell .sb-collapse { width: 44px; height: 44px; }
+}
