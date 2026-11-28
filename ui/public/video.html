@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness · Vídeo</title>
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/app-header.css">
+<link rel="stylesheet" href="/css/project-picker.css">
+<link rel="stylesheet" href="/css/app-shell.css">
+<style>
+  /* base.css makes every <main> a two-column grid (content + 340px side panel) for the legacy SPA; the launcher
+     is a single centered column, so it overrides that grid here. */
+  main#videoRoot { display: block; width: 100%; max-width: 1180px; margin: 0 auto; padding: 24px 28px; }
+  @media (max-width: 600px) { main#videoRoot { padding: 16px; } }
+</style>
+</head>
+<body>
+<header data-app-header data-current="video" data-app-shell>
+</header>
+<main id="videoRoot" aria-live="polite"></main>
+<script type="module">
+  // The video editor is a React island (ADR-011) mounted into this page through the shared loader.
+  import { getIslandLoader } from "/js/shared/island-loader.js";
+  getIslandLoader().mount("video", { slug: "", params: [] }, document.getElementById("videoRoot"));
+</script>
+<script type="module" src="/js/shared/app-header.js"></script>
+</body>
+</html>

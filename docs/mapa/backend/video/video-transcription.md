@@ -19,4 +19,4 @@ Rules: `docs/harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` (
 | `tools/lib/video/transcribe_worker.py` | faster-whisper worker: reads the WAV in 10 min windows cut at silence; downloads a model only with `--allow-download`. |
 | `tools/video-transcribe.js` | CLI: `node tools/video-transcribe.js <project> <video-id> <path> [--model] [--language] [--no-vad] [--download-model]`. |
 | `tests/video-transcribe.test.js` | CP-01 to CP-09; CP-09 needs the transcription environment. |
-| `docs/features/video-transcricao/` | Dossier: BDD and `_status.md`. |
+| `docs/features/video-transcricao/` | Dossier: BDD, `_status.md` and the recording script `roteiro-gravacao.md`. |

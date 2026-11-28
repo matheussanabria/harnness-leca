@@ -1,0 +1,68 @@
+// Pure rules of the video panel (EP-27.11): steps, job labels and formatting.
+export type Step = "upload" | "transcribe" | "edit" | "review" | "done";
+
+export const STEP_LABELS = ["Enviar", "Transcrever", "Cortes e legenda", "Renderizar", "Conferir e aprovar"] as const;
+
+/** Index of the highlighted stage; a running render shows stage 4 whatever the files say. */
+export function stageIndex(step: Step, rendering: boolean): number {
+  if (rendering) return 3;
+  return { upload: 0, transcribe: 1, edit: 2, review: 4, done: 4 }[step];
+}
+
+export interface CheckItem {
+  id: string;
+  status: "ok" | "warn" | "fail";
+  message: string;
+}
+
+export const ITEM_NAMES: Record<string, string> = {
+  duracao: "Duração",
+  proporcao: "Proporção",
+  volume: "Volume",
+  quadros_congelados: "Imagem parada",
+  legenda: "Legenda",
+  conferencia: "Conferência",
+};
+
+export const VERDICTS: Record<string, string> = {
+  passed: "Aprovado na conferência automática",
+  attention: "Revisar: há pontos de atenção",
+  failed: "Reprovado na conferência: ajuste antes de aprovar",
+  error: "A conferência não rodou: não é possível aprovar",
+};
+
+/** A video can be approved only after the person confirms watching it and the check did not fail. */
+export function canApprove(status: string | undefined, watched: boolean, approved: boolean): boolean {
+  return watched && !approved && (status === "passed" || status === "attention");
+}
+
+/** "1:05" for 65000. */
+export function clock(ms: number): string {
+  const total = Math.round(ms / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+/** Same rule as the server: names the id of a new video. Empty when it is not valid. */
+export function cleanVideoId(text: string): string {
+  const id = text
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9_-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+  return /^[a-z0-9]/.test(id) ? id : "";
+}
+
+export function jobLabel(job: { status: string; step?: string; percent: number }): string {
+  if (job.status === "queued") return "Na fila";
+  const names: Record<string, string> = {
+    transcribe: "Transcrevendo",
+    probe: "Lendo o arquivo",
+    captions: "Preparando a legenda",
+    compose: "Montando o vídeo",
+    check: "Conferindo",
+  };
+  return `${names[job.step ?? ""] ?? "Trabalhando"}, ${job.percent}%`;
+}

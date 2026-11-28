@@ -3,7 +3,7 @@ domain: backend
 module: video
 feature: video-render
 summary: Final video composition with ffmpeg: frame-exact cuts, caption overlay, framing and sound (EP-27.07).
-paths: [ui/server/services/video-render.service.js, ui/server/services/video-compose-plan.service.js, ui/server/services/video-timeline.service.js, tools/video-render.js, ui/server/services/video-queue.service.js, ui/server/services/video-render-files.service.js, tools/lib/video/limits.js, tests/video-review-fixes.test.js, ui/server/services/video-upload.service.js, ui/server/services/video-render-request.service.js, ui/server/controllers/video.controller.js, ui/server/routes/video.routes.js, tests/video-render*.test.js, docs/features/video-composicao/**]
+paths: [ui/server/services/video-panel-state.service.js, ui/server/services/video-jobs-run.service.js, ui/server/controllers/video-panel.controller.js, tests/video-panel.test.js, ui/server/services/video-render.service.js, ui/server/services/video-compose-plan.service.js, ui/server/services/video-timeline.service.js, tools/video-render.js, ui/server/services/video-queue.service.js, ui/server/services/video-render-files.service.js, tools/lib/video/limits.js, tests/video-review-fixes.test.js, ui/server/services/video-upload.service.js, ui/server/services/video-render-request.service.js, ui/server/controllers/video.controller.js, ui/server/routes/video.routes.js, tests/video-render*.test.js, docs/features/video-composicao/**]
 keywords: [video, render, composition, ffmpeg, overlay, music, loudnorm, EP-27]
 updated: 2026-11-28
 ---
@@ -28,3 +28,7 @@ Rules: `docs/harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` (
 | `tools/video-render.js` | CLI: `node tools/video-render.js <project> <video-id> --source <path> --style <style> [--auto-cuts]`. |
 | `tests/video-render.test.js` | CP-01 to CP-10; the real renders need ffmpeg. |
 | `docs/features/video-composicao/` | Dossier: BDD and `_status.md`. |
+| `ui/server/services/video-panel-state.service.js` | Read model: videos of a project, state of one, words and word correction. |
+| `ui/server/services/video-jobs-run.service.js` | What a queued job does by kind: render with check, transcription, cuts. |
+| `ui/server/controllers/video-panel.controller.js` | List, state, words, job start and web approval endpoints. |
+| `tests/video-panel.test.js` | Panel endpoints through the real server. |
