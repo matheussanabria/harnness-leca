@@ -1,0 +1,87 @@
+/* EP-22 side menu: rail, top bar, menu over the page, and the room each page reserves.
+   The mode comes from app-shell-model.js: html[data-shell="full|rail|bar"] and header[data-mode][data-open]. */
+:root { --sb-w: 248px; --sb-rail: 64px; --sb-bar: 56px; --shell-top: 0px; }
+
+html[data-shell] body { box-sizing: border-box; }
+html[data-shell="full"] body { padding-left: var(--sb-w); }
+html[data-shell="rail"] body { padding-left: calc(var(--sb-rail) + env(safe-area-inset-left, 0px)); }
+html[data-shell="bar"] { --shell-top: calc(var(--sb-bar) + env(safe-area-inset-top, 0px)); }
+html[data-shell="bar"] body { padding-top: var(--shell-top); }
+html:has(header.app-shell[data-open="true"]) body { overflow: hidden; }
+
+/* Views that fill the screen below the old header (61 px) now start at the top, or below the top bar. */
+html[data-shell] .design-workspace { height: calc(100vh - var(--shell-top)); }
+html[data-shell] .studio-workspace { width: 100%; height: calc(100vh - var(--shell-top)); }
+/* The full bar takes 248 px, so the two columns of Home need more window to fit. */
+@media (min-width: 1081px) and (max-width: 1327px) {
+  html[data-shell="full"] main#mainDashboard { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  html[data-shell] .design-workspace { height: auto; min-height: calc(100dvh - var(--shell-top)); }
+}
+/* The Studio on a phone hides every header (studio/03): give its room back. */
+@media (max-width: 768px) {
+  html[data-shell] body.studio-active { padding: 0; }
+  html[data-shell] body.studio-active .studio-workspace { height: 100vh !important; }
+}
+
+/* Rail: icons only; names stay for screen readers. */
+header.app-shell.is-rail .sb-panel { width: calc(var(--sb-rail) + env(safe-area-inset-left, 0px)); align-items: center; padding-right: 8px; padding-left: max(8px, env(safe-area-inset-left, 0px)); }
+header.app-shell.is-rail .sb-brand { flex-direction: column; justify-content: center; gap: 4px; padding: 0; }
+header.app-shell.is-rail .sb-collapse { width: 44px; height: 44px; margin: 0; }
+header.app-shell.is-rail :is(.sb-project, .sb-scroll, .sb-foot) { width: 100%; }
+header.app-shell.is-rail :is(.app-brand span, .app-nav-item span, .hdr-label, .hp-trigger__name, .pres-name, .pres-text, .sb-meta) {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
+}
+header.app-shell.is-rail :is(.app-nav-item, .sb-screen [data-slot="right"] > button, .sb-screen [data-slot="right"] > a, .sb-screen .host-selector > button) { justify-content: center; min-height: 44px; padding: 0; gap: 0; }
+@media (pointer: fine) { /* with a mouse the desktop rail can be tighter */
+  header.app-shell[data-mode="desktop"].is-rail :is(.app-nav-item, .sb-screen [data-slot="right"] > button, .sb-screen [data-slot="right"] > a, .sb-screen .host-selector > button) { min-height: 36px; }
+}
+header.app-shell.is-rail .sb-sec { height: 1px; margin: 8px 6px; padding: 0; overflow: hidden; font-size: 0; background: var(--line); }
+header.app-shell.is-rail .badge { display: none; }
+header.app-shell.is-rail [data-slot="left"] { justify-content: center; }
+header.app-shell.is-rail .hp-trigger { justify-content: center; width: 44px; height: 44px; flex: 0 0 44px; margin: 0 auto; padding: 0; font-weight: 700; color: var(--accent); }
+header.app-shell.is-rail .hp-trigger > :is(i, .hp-kbd) { display: none; }
+header.app-shell.is-rail .hp-initial { display: inline; }
+header.app-shell.is-rail .sb-foot .pres-item { justify-content: center; gap: 5px; padding: 3px 0; }
+
+/* Top bar (phones). */
+header.app-shell .sb-bar { display: none; }
+header.app-shell[data-mode="phone"] .sb-bar {
+  position: fixed; top: 0; right: 0; left: 0; z-index: 800;
+  display: flex; align-items: center; gap: 6px; height: calc(var(--sb-bar) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
+  background: var(--panel); color: var(--text); border-bottom: 1px solid var(--line);
+}
+header.app-shell .sb-bar-logo { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 44px; }
+header.app-shell .sb-bar-project { flex: 1; min-width: 0; }
+header.app-shell .sb-bar .sb-project-body { flex-wrap: nowrap; }
+header.app-shell .sb-bar .badge { display: none; }
+header.app-shell .sb-bar .hp-trigger { height: 44px; }
+header.app-shell .sb-bar .hp-kbd { display: none; }
+header.app-shell .sb-dots { display: inline-flex; flex: none; align-items: center; gap: 4px; }
+header.app-shell .sb-btn.sb-talk { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Menu over the page: drawer from the left on phones, full menu over the rail on tablets and lying phones. */
+header.app-shell[data-mode="phone"] .sb-panel { display: none; }
+header.app-shell[data-open="true"] .sb-panel { display: flex; z-index: 10051; box-shadow: 12px 0 40px rgba(0, 0, 0, .25); animation: sb-in .2s ease-out; }
+header.app-shell[data-mode="phone"][data-open="true"] .sb-panel { width: min(86%, 320px); }
+header.app-shell .sb-veil { display: none; }
+header.app-shell[data-open="true"] .sb-veil { display: block; position: fixed; inset: 0; z-index: 10050; background: rgba(0, 0, 0, .38); }
+header.app-shell[data-open="true"] :is(.app-nav-item, .sb-screen [data-slot="right"] > button, .sb-screen [data-slot="right"] > a, .sb-screen .host-selector > button) { min-height: 44px; }
+header.app-shell[data-open="true"] .sb-collapse { width: 44px; height: 44px; }
+header.app-shell[data-open="true"] .hp-trigger { height: 44px; }
+/* No transform stays after the slide: fixed popovers inside the menu keep the viewport as their frame. */
+@keyframes sb-in { from { transform: translateX(-100%); } }
+
+/* Lying phone: every pixel of height counts; project and engines show in the open menu. */
+header.app-shell[data-mode="landscape"].is-rail .sb-panel { padding-top: 6px; }
+header.app-shell[data-mode="landscape"].is-rail :is(.app-brand, .sb-project, .sb-foot) { display: none; }
+header.app-shell[data-mode="landscape"][data-open="true"] .sb-panel { overflow-y: auto; }
+header.app-shell[data-mode="landscape"][data-open="true"] .sb-scroll { flex: none; overflow: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  header.app-shell .sb-panel { transition: none; }
+  header.app-shell[data-open="true"] .sb-panel { animation: none; }
+  header.app-shell .pres-dot { animation: none !important; }
+}

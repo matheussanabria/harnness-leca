@@ -170,10 +170,17 @@ for (const width of [1440, 768, 390, 320]) {
     await capture(page, `fechado-${width}`);
     const shown = await page.evaluate(() => {
       const el = document.querySelector(".hp-trigger__name");
-      return { width: Math.round(el.getBoundingClientRect().width), whole: el.scrollWidth <= el.clientWidth };
+      const initial = document.querySelector(".hp-trigger .hp-initial");
+      return {
+        width: Math.round(el.getBoundingClientRect().width), whole: el.scrollWidth <= el.clientWidth,
+        rail: Boolean(el.closest(".is-rail")), initial: initial.getClientRects().length ? initial.textContent : "",
+      };
     });
-    t.diagnostic(`${width}px: button name ${shown.width} px, whole name ${shown.whole}`);
-    assert.ok(shown.whole || shown.width >= 70, `the button shows the project name (${shown.width} px)`);
+    t.diagnostic(`${width}px: button name ${shown.width} px, whole name ${shown.whole}, rail ${shown.rail}`);
+    if (shown.rail) { // side menu rail (761 to 1099 px): the initial shows and the name stays for screen readers
+      assert.equal(shown.initial, "A");
+      assert.equal(await page.getByRole("button", { name: /alpha-inicial/ }).count(), 1);
+    } else assert.ok(shown.whole || shown.width >= 70, `the button shows the project name (${shown.width} px)`);
     await page.click(".hp-trigger");
     await ready(page);
     const size = await page.evaluate(() => {

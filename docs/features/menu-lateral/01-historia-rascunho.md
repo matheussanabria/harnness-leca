@@ -1,6 +1,6 @@
 # Rascunho de história: menu lateral (EP-22, antes da 22.05)
 
-**Estado:** rascunho aguardando aprovação do Matheus. Ainda não está no índice da evolução nem no ledger.
+**Estado:** aprovada pelo Matheus em 2026-11-28, com as recomendações da tabela de decisões (o nome do arquivo ficou o do rascunho). Ainda não está no índice da evolução nem no ledger.
 **Dono:** `claude/navegacao` (escopo do épico). **Depende de:** 22.04.
 **Protótipo:** `menu-lateral` (versão 2), em `projects/harness-leca/design/prototypes/menu-lateral/` (não versionado).
 
@@ -24,7 +24,7 @@ Como Matheus, quero os menus do Harness em uma barra lateral recolhível, para g
 - [ ] 1440, 768, 390 e 320 px sem rolagem horizontal; gaveta operável só com teclado.
 - [ ] Testes focados, testes em navegador, `npm run check` e mapa.
 
-## Decisões que dependem do Matheus
+## Decisões (aprovadas em 2026-11-28, conforme as recomendações)
 | # | Pergunta | Recomendação |
 |---|---|---|
 | 1 | Aprova as telas do protótipo (barra, tablet, celular, 320 px)? | Sim |
