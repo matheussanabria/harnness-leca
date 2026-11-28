@@ -7,16 +7,13 @@
 //        [--position bottom] [--font Montserrat] [--size 72] [--music imagens/m.mp3] [--music-gain -22] [--no-loudnorm]
 // Captions come from trabalho/transcricao.json (run tools/video-transcribe.js first) and follow the cuts.
 // The user picks the caption style every time. Writes trabalho/video-edit.json and trabalho/captions.json.
-const fs = require("fs");
 const path = require("path");
 const { loadEnv } = require("./lib/env");
-const { projectsRoot, videoDir, resolveInside, VideoPathError } = require("./lib/video/paths");
-const { probeVideo, ProbeError } = require("../ui/server/services/video-probe.service");
-const { snapSegments, remapWords } = require("../ui/server/services/video-timeline.service");
-const { buildCaptions } = require("../ui/server/services/video-captions-layout.service");
+const { projectsRoot, videoDir, VideoPathError } = require("./lib/video/paths");
+const { ProbeError } = require("../ui/server/services/video-probe.service");
 const { STYLE_PRESETS } = require("../ui/server/services/video-captions-style");
 const { renderVideo, RenderError } = require("../ui/server/services/video-render.service");
-const { readCuts } = require("../ui/server/services/video-cuts.service");
+const { prepareEdit } = require("../ui/server/services/video-render-request.service");
 
 loadEnv();
 const argv = process.argv.slice(2);
@@ -46,31 +43,15 @@ function parseKeep(text) {
 
 (async () => {
   const dir = videoDir(projectsRoot(path.join(__dirname, "..")), slug, id);
-  const fps = option("fps") === undefined ? 30 : Number(option("fps"));
   const autoCuts = argv.includes("--auto-cuts");
-  if (autoCuts && option("keep") !== undefined) throw new RenderError("conflicting_cuts", "Use --auto-cuts ou --keep, nao os dois.");
-  const manual = option("keep") === undefined ? undefined : parseKeep(String(option("keep")));
-  const keep = autoCuts ? readCuts(dir, String(source)) : manual;
-  /** @type {any} */ const edit = { schema: "video-edit@1", fps, size: { w: 1080, h: 1920 }, source, fit: option("fit") || "cover" };
-  if (keep) edit.cuts = { mode: "manual", keep };
-  if (option("music") !== undefined) edit.music = { file: option("music"), gainDb: Number(option("music-gain") ?? -22) };
-  if (withCaptions) {
-    const transcriptFile = resolveInside(dir, "trabalho/transcricao.json");
-    if (!fs.existsSync(transcriptFile)) throw new RenderError("no_transcription", "Rode antes: node tools/video-transcribe.js");
-    const transcript = JSON.parse(fs.readFileSync(transcriptFile, "utf8"));
-    if (transcript.source !== source) throw new RenderError("transcription_mismatch", `A transcricao e de ${transcript.source}, nao de ${source}. Transcreva de novo.`);
-    const { probe } = await probeVideo(dir, String(source));
-    const words = remapWords(transcript.words, snapSegments(keep, fps, probe.durationMs), fps);
-    if (!words.length) throw new RenderError("no_speech_left", "Nenhuma palavra ficou dentro dos trechos mantidos. Use --no-captions ou ajuste os cortes.");
-    /** @type {Record<string, unknown>} */ const style = { preset };
-    if (option("font") !== undefined) style.font = option("font");
-    if (option("size") !== undefined) style.fontSize = Number(option("size"));
-    const captions = buildCaptions(words, { language: transcript.language, position: option("position"), style });
-    fs.writeFileSync(resolveInside(dir, "trabalho/captions.json"), `${JSON.stringify(captions, null, 2)}\n`);
-    edit.captions = { mode: "word", file: "trabalho/captions.json" };
-  }
-  fs.mkdirSync(path.dirname(resolveInside(dir, "trabalho/video-edit.json")), { recursive: true });
-  fs.writeFileSync(resolveInside(dir, "trabalho/video-edit.json"), `${JSON.stringify(edit, null, 2)}\n`);
+  const size = option("size") === undefined ? undefined : Number(option("size"));
+  const edit = await prepareEdit(dir, {
+    source: String(source), style: preset, captions: withCaptions, autoCuts,
+    keep: option("keep") === undefined ? undefined : parseKeep(String(option("keep"))),
+    fit: option("fit"), fps: option("fps") === undefined ? undefined : Number(option("fps")),
+    position: option("position"), font: option("font"), fontSize: size,
+    music: option("music"), musicGainDb: option("music-gain") === undefined ? undefined : Number(option("music-gain")),
+  });
   const abort = new AbortController();
   process.once("SIGINT", () => abort.abort());
   const result = await renderVideo(dir, edit, {

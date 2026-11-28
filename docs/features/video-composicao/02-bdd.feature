@@ -1,7 +1,7 @@
 # language: pt
 # Historia: EP-27.07 (Composicao e render do video final)
 # Convencao: cada cenario @auto tem o identificador CP-nn no titulo de um teste em tests/*.test.js.
-# Esta entrega e o nucleo pela linha de comando. Fila de jobs, rotas de envio e download ficam para a proxima.
+# CP-01 a CP-10: nucleo pela linha de comando. CP-11 a CP-18: fila de jobs, envio e download.
 Funcionalidade: Video final com cortes, legenda e som
 
   @auto
@@ -66,3 +66,43 @@ Funcionalidade: Video final com cortes, legenda e som
   Cenario: CP-10 Pasta dos projetos
     Quando HARNESS_PROJECTS_DIR esta definida
     Entao os comandos de video usam essa pasta, como o servidor, e funcionam em worktrees
+
+  @auto
+  Cenario: CP-11 Um job por projeto
+    Quando uso a fila ou as rotas de video
+    Entao um job roda por projeto e o proximo comeca quando ele termina
+
+  @auto
+  Cenario: CP-12 Cancelamento e tempo limite
+    Quando uso a fila ou as rotas de video
+    Entao jobs na fila ou rodando podem ser cancelados e cada job tem o proprio tempo limite
+
+  @auto
+  Cenario: CP-13 Limpeza
+    Quando uso a fila ou as rotas de video
+    Entao so arquivos pela metade e antigos sao removidos, nunca um video pronto
+
+  @auto
+  Cenario: CP-14 Envio
+    Quando uso a fila ou as rotas de video
+    Entao o arquivo vai direto para o disco conforme o tipo e nunca substitui outro
+
+  @auto
+  Cenario: CP-15 Envio recusado
+    Quando uso a fila ou as rotas de video
+    Entao caminho que sai da pasta, outro tipo, arquivo grande ou vazio e origem estranha sao recusados
+
+  @auto
+  Cenario: CP-16 Pedido de render
+    Quando uso a fila ou as rotas de video
+    Entao um pedido invalido e recusado antes de entrar na fila
+
+  @auto
+  Cenario: CP-17 Portao HTTP
+    Quando uso a fila ou as rotas de video
+    Entao consulta e cancelamento passam pelo portao e ficam dentro do projeto
+
+  @auto
+  Cenario: CP-18 Render pelo servidor
+    Quando uso a fila ou as rotas de video
+    Entao com ffmpeg real, envio, job e download com intervalos funcionam sem expor caminhos

@@ -65,6 +65,12 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 - A cut needs a pause between words longer than `minPauseMs` and, when ffmpeg finds silences, only the silent part of that pause is removed. Without ffmpeg, without audio or with no silence found, the words alone decide and a warning says so.
 - Cutting is never implicit (`--auto-cuts`); removing more than 25% raises `large_removal`.
 
+## Implementation notes (27.07, queue and routes)
+- Routes: `POST /api/project/:slug/video/:id/upload?name=` (raw body to `bruto/` or `imagens/`, 2048 MB by default, `HARNESS_VIDEO_MAX_UPLOAD_MB`, never overwrites), `POST .../video/:id/render` (202 with a job), `GET` and `DELETE /api/project/:slug/video-jobs/:jobId`, `GET .../video/:id/output/final*.mp4` with `Range`.
+- Jobs are in memory (a server restart loses them), one running per project, 60 minute default timeout, `timeoutMinutes` from 1 to 360. Only `*.tmp` files older than 24 h are cleaned; finished videos are never removed.
+- Identity and audit of ADR-013 do not exist yet, so these routes rely on the remote PIN and the same-origin rule (open item).
+- Known limit: Node closes a request after 300 s, so a very slow remote upload of a large file can fail.
+
 ## Open points
 - Real Portuguese speech (one 25.5 min meeting, 2026-11-27): `base` 398 s, `small` 708 s, 31% disagreement between them. Accuracy still needs a corrected reference, and the default model may change after it. Domain terms come out wrong in both: a glossary passed to the engine (initial prompt or hotwords) is worth testing.
 - Automatic silence cut must not be the default for screen recordings: it would have removed 32% of that meeting.

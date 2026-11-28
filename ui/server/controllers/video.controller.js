@@ -1,0 +1,176 @@
+// @ts-check
+"use strict";
+// Recorded-video endpoints (EP-27.07): upload a source or music file, queue a render, poll or cancel it and download
+// the result. Writes pass the same-origin guard; the router already enforces the remote PIN. Answers carry no
+// absolute paths.
+const fs = require("fs");
+const path = require("path");
+const { getProjects, slugs, send, postOk, readJsonBody } = require("../config");
+const { createVideoQueue, cleanupLeftovers } = require("../services/video-queue.service");
+const { receiveUpload, targetOf, maxUploadBytes } = require("../services/video-upload.service");
+const { prepareEdit, checkRequest } = require("../services/video-render-request.service");
+const { renderVideo } = require("../services/video-render.service");
+const { SUBDIRS, videoDir, ensureVideoDirs, resolveInside } = require("../../../tools/lib/video/paths");
+
+const OUTPUT_RE = /^final(-\d{1,5})?\.mp4$/;
+const REQUEST_TYPES = {
+  source: "string", style: "string", captions: "boolean", autoCuts: "boolean", keep: "object", fit: "string", fps: "number",
+  position: "string", font: "string", fontSize: "number", music: "string", musicGainDb: "number", loudnorm: "boolean",
+};
+
+const queue = createVideoQueue({
+  run: async (job, ctx) => {
+    const edit = await prepareEdit(job.spec.dir, job.spec.request);
+    return renderVideo(job.spec.dir, edit, { signal: ctx.signal, onProgress: ctx.onProgress, timeoutMs: job.timeoutMs, loudnorm: job.spec.request.loudnorm !== false });
+  },
+});
+
+class HttpError extends Error {
+  /** @param {number} status @param {string} code @param {string} message */
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+/** @param {any} res @param {any} err */
+function fail(res, err) {
+  if (typeof err?.status === "number") return send(res, err.status, { error: err.message, code: err.code });
+  // Errors of the video services carry a code and a message written for a person; anything else stays private.
+  if (typeof err?.code === "string" && /^[a-z_]+$/.test(err.code)) return send(res, 400, { error: String(err.message).slice(0, 300), code: err.code });
+  console.error("[video]", err?.stack || err);
+  return send(res, 500, { error: "Falha interna no video.", code: "internal_error" });
+}
+
+/** @param {string} slug */
+function checkProject(slug) {
+  if (!slugs().includes(slug)) throw new HttpError(404, "project_not_found", `Projeto '${slug}' nao encontrado.`);
+}
+
+/** @param {any} req */
+function checkWrite(req) {
+  if (!postOk(req)) throw new HttpError(403, "forbidden", "Origem nao permitida.");
+}
+
+/** POST /api/project/:slug/video/:id/upload?name=<file> with the binary body. */
+async function apiVideoUpload({ req, res, url, params: [slug, id] }) {
+  try {
+    checkWrite(req);
+    checkProject(slug);
+    const name = url.searchParams.get("name") || "";
+    targetOf(name);
+    const declared = Number(req.headers["content-length"]);
+    if (declared > maxUploadBytes()) {
+      req.resume(); // drain, so the client can read the answer
+      throw new HttpError(413, "too_large", "Arquivo maior que o limite de envio.");
+    }
+    const { dir } = ensureVideoDirs(getProjects(), slug, id);
+    const saved = await receiveUpload(req, { dir, name });
+    return send(res, 201, { ok: true, ...saved });
+  } catch (err) {
+    return fail(res, err);
+  }
+}
+
+/** @param {any} body */
+function renderRequest(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "invalid_json", "O corpo precisa ser um objeto JSON.");
+  const { timeoutMinutes, ...request } = body;
+  for (const [key, value] of Object.entries(request)) {
+    const type = /** @type {Record<string, string>} */ (REQUEST_TYPES)[key];
+    if (!Object.hasOwn(REQUEST_TYPES, key) || typeof value !== type) throw new HttpError(400, "invalid_field", `Campo invalido: ${key.slice(0, 40)}.`);
+  }
+  if (request.keep !== undefined && !Array.isArray(request.keep)) throw new HttpError(400, "invalid_field", "Campo invalido: keep.");
+  if (timeoutMinutes !== undefined && !(Number.isInteger(timeoutMinutes) && timeoutMinutes >= 1 && timeoutMinutes <= 360)) {
+    throw new HttpError(400, "invalid_timeout", "timeoutMinutes precisa ser um inteiro de 1 a 360.");
+  }
+  checkRequest(request);
+  return { request, timeoutMs: timeoutMinutes === undefined ? undefined : timeoutMinutes * 60 * 1000 };
+}
+
+/** @param {any} job public view of a job */
+function view(job) {
+  const clean = (/** @type {string | undefined} */ text) => text?.split(job.spec.dir).join("").replace(/\\/g, "/");
+  const r = job.result;
+  return {
+    id: job.id, videoId: job.videoId, status: job.status, step: job.step, percent: job.percent, code: job.code, error: clean(job.error),
+    result: r && { output: r.output, durationMs: r.durationMs, frames: r.frames, timingsMs: r.timingsMs, warnings: r.warnings },
+  };
+}
+
+/** POST /api/project/:slug/video/:id/render */
+async function apiVideoRender({ req, res, params: [slug, id] }) {
+  try {
+    checkWrite(req);
+    checkProject(slug);
+    const dir = videoDir(getProjects(), slug, id);
+    const body = await readJsonBody(req).catch(() => { throw new HttpError(400, "invalid_json", "O corpo nao e um JSON valido."); });
+    const { request, timeoutMs } = renderRequest(body);
+    if (!fs.existsSync(resolveInside(dir, request.source))) throw new HttpError(404, "file_not_found", "Video de origem nao encontrado.");
+    cleanupLeftovers(SUBDIRS.map((sub) => path.join(dir, sub)), Date.now());
+    const job = queue.enqueue({ slug, videoId: id, spec: { dir, request }, timeoutMs });
+    return send(res, 202, { ok: true, job: view(job) });
+  } catch (err) {
+    return fail(res, err);
+  }
+}
+
+/** @param {string} slug @param {string} jobId */
+function jobOf(slug, jobId) {
+  const job = queue.get(jobId);
+  if (!job || job.slug !== slug) throw new HttpError(404, "job_not_found", "Job de video nao encontrado.");
+  return job;
+}
+
+/** GET /api/project/:slug/video-jobs/:jobId */
+async function apiVideoJobStatus({ res, params: [slug, jobId] }) {
+  try { return send(res, 200, { ok: true, job: view(jobOf(slug, jobId)) }); } catch (err) { return fail(res, err); }
+}
+
+/** DELETE /api/project/:slug/video-jobs/:jobId */
+async function apiVideoJobCancel({ req, res, params: [slug, jobId] }) {
+  try {
+    checkWrite(req);
+    jobOf(slug, jobId);
+    return send(res, 200, { ok: true, cancelled: queue.cancel(jobId) });
+  } catch (err) {
+    return fail(res, err);
+  }
+}
+
+/** One `bytes=a-b` range, or null for the whole file. @param {string | undefined} header @param {number} size */
+function parseRange(header, size) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(header || "");
+  if (!m || (!m[1] && !m[2])) return null;
+  const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (start > end || start >= size) throw new HttpError(416, "invalid_range", "Intervalo fora do arquivo.");
+  return { start, end };
+}
+
+/** GET /api/project/:slug/video/:id/output/:name */
+async function apiVideoOutput({ req, res, params: [slug, id, name] }) {
+  try {
+    checkProject(slug);
+    if (!OUTPUT_RE.test(name)) throw new HttpError(404, "file_not_found", "Arquivo nao encontrado.");
+    const file = resolveInside(videoDir(getProjects(), slug, id), `saida/${name}`);
+    if (!fs.existsSync(file)) throw new HttpError(404, "file_not_found", "Arquivo nao encontrado.");
+    const size = fs.statSync(file).size;
+    const range = parseRange(req.headers.range, size);
+    res.writeHead(range ? 206 : 200, {
+      "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Content-Length": range ? range.end - range.start + 1 : size,
+      ...(range ? { "Content-Range": `bytes ${range.start}-${range.end}/${size}` } : {}),
+      "Content-Disposition": `attachment; filename="${name}"`, "X-Content-Type-Options": "nosniff",
+    });
+    if (req.method === "HEAD") return res.end();
+    const stream = fs.createReadStream(file, range || undefined);
+    stream.on("error", () => res.destroy());
+    res.on("close", () => stream.destroy());
+    return stream.pipe(res);
+  } catch (err) {
+    return fail(res, err);
+  }
+}
+
+module.exports = { apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, apiVideoOutput, queue };
