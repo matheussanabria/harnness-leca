@@ -54,7 +54,7 @@
 .k-treebox{overflow-x:hidden}
 .k-dir>.k-file{width:calc(100% - 14px)}
 @media (max-width:760px){.k-treebox{max-height:40vh}.k-viewer{max-height:none;overflow:visible}#kBrDesc{display:-webkit-box;-webkit-line-clamp:4;line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}}
-@media (max-width:560px){main{padding:20px 14px}.k-tab{padding:8px 10px}.k-search{min-width:0}.k-select{max-width:100%}}
+@media (max-width:560px){main{padding:20px 14px}.k-tabs{flex-wrap:wrap}.k-tab{padding:8px 10px}.k-search{min-width:0}.k-select{max-width:100%}}
 
 .k-vhead .k-actions{margin-left:auto;display:flex;gap:8px}.k-vhead .k-actions .btn-row{margin-left:0}
 .k-editor{width:100%;min-height:55vh;box-sizing:border-box;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;tab-size:2}
@@ -99,7 +99,8 @@
 .ly-editor { margin-top: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
 .ly-edbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 8px; }
 .ly-edtext { width: 100%; min-height: 280px; resize: vertical; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 12.5px/1.5 ui-monospace, Consolas, monospace; }
-@media (max-width: 640px) { .ly-table { display: block; overflow-x: auto; } }
+/* position keeps the hidden header text of the last column inside the scroll block, so the page does not widen. */
+@media (max-width: 640px) { .ly-table { display: block; position: relative; overflow-x: auto; } }
 
 /* Confirmation dialog (js/shared/confirm-dialog.js has no stylesheet of its own). */
 dialog.confirm-dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; max-width: min(420px, calc(100vw - 32px)); }
