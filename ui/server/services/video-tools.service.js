@@ -13,6 +13,7 @@ const { snapSegments, outputFrames, framesToMs, remapWords } = require("./video-
 const { buildCaptions } = require("./video-captions-layout.service");
 const { removeRange, restoreRange, outputToSource } = require("./video-tools-ranges.service");
 const { resolveInside } = require("../../../tools/lib/video/paths");
+const { maxOutputMs, ABSOLUTE_SECONDS } = require("../../../tools/lib/video/limits");
 
 const EDIT_FILE = "trabalho/video-edit.json";
 const MAX_REPORTED_ERRORS = 8;
@@ -64,14 +65,17 @@ function writeJson(file, doc) {
 /** @param {string} dir */
 const readEdit = (dir) => readJson(resolveInside(dir, EDIT_FILE), "video-edit.json");
 
-/** Validates the shape, then the times against the real source. @param {string} dir @param {any} doc @param {{ ffprobe?: string }} options */
-async function checkedEdit(dir, doc, options) {
+/**
+ * Validates the shape, then the times against the real source.
+ * @param {string} dir @param {any} doc @param {{ ffprobe?: string }} options @param {number} [maxDurationMs]
+ */
+async function checkedEdit(dir, doc, options, maxDurationMs = maxOutputMs()) {
   const refuse = (/** @type {{ path: string, code: string, message: string }[]} */ errors) =>
     new ToolError("invalid_edit", `video-edit@1 invalido: ${errors[0].code} em ${errors[0].path}`, errors.slice(0, MAX_REPORTED_ERRORS));
-  const shape = validateVideoEdit(doc);
+  const shape = validateVideoEdit(doc, { maxDurationMs });
   if (!shape.ok) throw refuse(shape.errors);
   const { probe } = await probeVideo(dir, doc.source, options);
-  const check = validateVideoEdit(doc, { sourceDurationMs: probe.durationMs });
+  const check = validateVideoEdit(doc, { sourceDurationMs: probe.durationMs, maxDurationMs });
   if (!check.ok) throw refuse(check.errors);
   return probe;
 }
@@ -97,7 +101,13 @@ async function writeEdit(dir, { doc }, options = {}) {
   const probe = await checkedEdit(dir, doc, options);
   if (doc.cuts?.mode === "auto-silence") throw new ToolError("cuts_not_available", "Envie os trechos em modo manual (veja trabalho/cortes.json).");
   if (doc.captions?.mode === "word" && !fs.existsSync(resolveInside(dir, doc.captions.file))) throw new ToolError("captions_missing", "O arquivo de legendas indicado nao existe.");
-  writeJson(resolveInside(dir, EDIT_FILE), doc);
+  // Captions live on the output timeline: when the source, the cuts or the frame rate change, they are rebuilt.
+  const file = resolveInside(dir, EDIT_FILE);
+  const before = fs.existsSync(file) ? readEdit(dir) : null;
+  const timeline = (/** @type {any} */ e) => JSON.stringify([e?.source, e?.fps, e?.cuts?.keep ?? null]);
+  const captions = timeline(before) === timeline(doc) ? null : rebuiltCaptions(dir, doc, Math.floor(probe.durationMs));
+  if (captions) writeJson(resolveInside(dir, doc.captions.file), captions);
+  writeJson(file, doc);
   return { ok: true, outputMs: outputMs(doc, probe.durationMs), needsRender: true };
 }
 
@@ -111,13 +121,16 @@ async function setCut(dir, { action, fromMs, toMs, timeline = "source" }, option
   if (timeline !== "source" && timeline !== "output") throw new ToolError("invalid_timeline", 'timeline precisa ser "source" ou "output".');
   if (timeline === "output" && action === "restore") throw new ToolError("invalid_timeline", "Um trecho removido nao existe no video final: devolva usando os tempos da gravacao.");
   const edit = readEdit(dir);
-  const probe = await checkedEdit(dir, edit, options);
+  const probe = await checkedEdit(dir, edit, options, ABSOLUTE_SECONDS * 1000);
   const sourceMs = Math.floor(probe.durationMs);
   const keep = edit.cuts?.keep || [{ from: 0, to: sourceMs }];
   const asked = { from: Number(fromMs), to: Math.min(Number(toMs), timeline === "source" ? sourceMs : Number(toMs)) };
   if (asked.to <= asked.from) throw new ToolError("invalid_range", "O trecho fica depois do fim da gravacao.");
-  const targets = timeline === "output" ? outputToSource(keep, asked) : [asked];
-  const next = targets.reduce((list, target) => (action === "remove" ? removeRange(list, target) : restoreRange(list, target)), keep);
+  // The finished video follows the segments snapped to its frames, not the raw milliseconds.
+  const shown = snapSegments(keep, edit.fps, sourceMs).map((s) => ({ from: Math.round((s.from * 1000) / edit.fps), to: Math.round((s.to * 1000) / edit.fps) }));
+  const targets = timeline === "output" ? outputToSource(shown, asked) : [asked];
+  const next = targets.reduce((list, target) => (action === "remove" ? removeRange(list, target) : restoreRange(list, target)), keep)
+    .filter((/** @type {any} */ k) => snapSegments([k], edit.fps, sourceMs).length); // drops slivers shorter than a frame
   if (!next.length) throw new ToolError("empty_output", "O ajuste removeria o video inteiro.");
   if (JSON.stringify(next) === JSON.stringify(keep)) return { ok: true, changed: false, outputMs: outputMs(edit, sourceMs), needsRender: false };
   const updated = { ...edit, cuts: { mode: "manual", keep: next } };

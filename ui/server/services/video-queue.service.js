@@ -76,6 +76,7 @@ function createVideoQueue(deps) {
     timer.unref?.(); // the timeout must never keep the process alive on its own
     try {
       const result = await deps.run(job, { signal: controller.signal, onProgress: ({ step, percent }) => { job.step = step; job.percent = percent; } });
+      if (controller.signal.aborted) throw new Error("aborted"); // a runner that ignored the signal is still cancelled
       finish(job, { status: "done", result, percent: 100 });
     } catch (err) {
       const reason = controller.signal.aborted ? String(controller.signal.reason || "cancelled") : "";

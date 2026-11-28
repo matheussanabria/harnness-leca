@@ -25,8 +25,14 @@ const isWhole = (spec) => spec.segments.length === 1 && spec.segments[0].from ==
 
 /** Expression that is true inside the kept segments; the half-frame margin makes frame times unambiguous. */
 function keepExpression(/** @type {Segment[]} */ segments, /** @type {number} */ fps) {
-  return segments.map((s) => `gte(t,${seconds((s.from - 0.5) / fps)})*lt(t,${seconds((s.to - 0.5) / fps)})`).join("+");
+  const terms = segments.map((s) => `gte(t,${seconds((s.from - 0.5) / fps)})*lt(t,${seconds((s.to - 0.5) / fps)})`);
+  // A flat a+b+c... of 100 or more terms is rejected by the ffmpeg expression parser: sum them as a balanced tree.
+  const sum = (/** @type {string[]} */ list) => (list.length === 1 ? list[0] : `(${sum(list.slice(0, list.length >> 1))}+${sum(list.slice(list.length >> 1))})`);
+  return sum(terms);
 }
+
+/** Non-square source pixels become square before framing, or the picture would come out stretched. */
+const SQUARE_PIXELS = "scale=w='trunc(iw*sar/2)*2':h=ih";
 
 /** @param {PlanSpec} spec */
 function buildFilter(spec) {
@@ -36,7 +42,7 @@ function buildFilter(spec) {
   const frame = spec.fit === "contain"
     ? `scale=${size.w}:${size.h}:force_original_aspect_ratio=decrease,pad=${size.w}:${size.h}:(ow-iw)/2:(oh-ih)/2:color=black`
     : `scale=${size.w}:${size.h}:force_original_aspect_ratio=increase,crop=${size.w}:${size.h}`;
-  const video = [`fps=${fps}:start_time=0`, ...(whole ? [] : [`select='${keepExpression(segments, fps)}'`]), `setpts=N/(${fps}*TB)`, frame, "setsar=1"];
+  const video = [`fps=${fps}:start_time=0`, ...(whole ? [] : [`select='${keepExpression(segments, fps)}'`]), `setpts=N/(${fps}*TB)`, SQUARE_PIXELS, frame, "setsar=1"];
   /** @type {string[]} */ const chains = [];
   chains.push(`[0:v:0]${video.join(",")}${spec.captions ? "[base]" : ",format=yuv420p[v]"}`);
   if (spec.captions) {

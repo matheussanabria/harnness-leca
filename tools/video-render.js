@@ -52,6 +52,7 @@ function parseKeep(text) {
     fit: option("fit"), fps: option("fps") === undefined ? undefined : Number(option("fps")),
     position: option("position"), font: option("font"), fontSize: size,
     music: option("music"), musicGainDb: option("music-gain") === undefined ? undefined : Number(option("music-gain")),
+    loudnorm: !argv.includes("--no-loudnorm"),
   });
   const abort = new AbortController();
   process.once("SIGINT", () => abort.abort());

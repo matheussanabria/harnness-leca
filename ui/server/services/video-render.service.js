@@ -15,6 +15,8 @@ const { snapSegments, outputFrames, framesToMs } = require("./video-timeline.ser
 const { buildFilter, buildArgs, captionList, transparentPng } = require("./video-compose-plan.service");
 const { resolveBinary } = require("../../../tools/lib/video/binaries");
 const { resolveInside } = require("../../../tools/lib/video/paths");
+const { maxOutputMs } = require("../../../tools/lib/video/limits");
+const { layerHash, readRenderOptions } = require("./video-render-files.service");
 
 const MIN_TIMEOUT_MS = 10 * 60 * 1000;
 const TIMEOUT_PER_OUTPUT_MS = 10;
@@ -91,14 +93,16 @@ async function renderVideo(dir, edit, options = {}) {
     timings[step] = Date.now() - started;
     return result;
   };
-  const shape = validateVideoEdit(edit, { maxDurationMs: options.maxDurationMs });
+  const maxDurationMs = options.maxDurationMs ?? maxOutputMs();
+  const loudnorm = options.loudnorm ?? readRenderOptions(dir).loudnorm;
+  const shape = validateVideoEdit(edit, { maxDurationMs });
   if (!shape.ok) throw new RenderError("invalid_edit", `video-edit@1 invalido: ${shape.errors[0].code} em ${shape.errors[0].path}`);
   assertSupported(edit);
   const ffmpeg = options.ffmpeg || resolveBinary({ name: "ffmpeg", envVar: "HARNESS_FFMPEG_PATH" }).path;
   if (!ffmpeg) throw new RenderError("ffmpeg_missing", "ffmpeg nao encontrado. Rode: node tools/video-doctor.js");
 
   const { probe, warnings } = await timed("probe", () => probeVideo(dir, edit.source, { ffprobe: options.ffprobe }));
-  const check = validateVideoEdit(edit, { maxDurationMs: options.maxDurationMs, sourceDurationMs: probe.durationMs });
+  const check = validateVideoEdit(edit, { maxDurationMs, sourceDurationMs: probe.durationMs });
   if (!check.ok) throw new RenderError("invalid_edit", `video-edit@1 invalido: ${check.errors[0].code} em ${check.errors[0].path}`);
   const { fps, size } = edit;
   const segments = snapSegments(edit.cuts?.keep, fps, probe.durationMs);
@@ -136,7 +140,7 @@ async function renderVideo(dir, edit, options = {}) {
   /** @type {import("./video-compose-plan.service").PlanSpec} */
   const spec = {
     segments, sourceFrames: Math.floor((probe.durationMs * fps) / 1000), fps, size, fit, hasAudio: probe.hasAudio, captions,
-    music: edit.music ? { gainDb: edit.music.gainDb } : null, loudnorm: options.loudnorm !== false,
+    music: edit.music ? { gainDb: edit.music.gainDb } : null, loudnorm,
   };
   const filterFile = path.join(workDir, "compose.filter");
   fs.writeFileSync(filterFile, buildFilter(spec).script);
@@ -144,6 +148,7 @@ async function renderVideo(dir, edit, options = {}) {
   fs.mkdirSync(outDir, { recursive: true });
   const tmp = path.join(outDir, `render-${process.pid}-${Date.now()}.tmp`);
   const durationMs = framesToMs(frames, fps);
+  const captionsHash = captions ? layerHash(path.join(workDir, "legenda")) : null; // the layer this output is made of
   try {
     await timed("compose", () => runFfmpeg(ffmpeg, buildArgs({ ...spec, source: resolveInside(dir, edit.source), captionList: path.join(workDir, "legenda.ffconcat"), musicFile, filterFile, output: tmp }), {
       timeoutMs: options.timeoutMs ?? Math.max(MIN_TIMEOUT_MS, durationMs * TIMEOUT_PER_OUTPUT_MS), signal: options.signal,
@@ -151,7 +156,7 @@ async function renderVideo(dir, edit, options = {}) {
     }));
     const output = freeOutput(outDir);
     fs.renameSync(tmp, output);
-    const report = { source: edit.source, output: `saida/${path.basename(output)}`, durationMs, frames, fps, size, fit, captions, timingsMs: timings, warnings };
+    const report = { source: edit.source, output: `saida/${path.basename(output)}`, durationMs, frames, fps, size, fit, captions, captionsHash, timingsMs: timings, warnings };
     fs.writeFileSync(work, `${JSON.stringify(report, null, 2)}\n`);
     return { file: output, ...report };
   } finally {

@@ -17,5 +17,5 @@ Delivered in two parts: the command-line core, then the job queue and the upload
 | Modeling (modeling) | done | | `../../harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` | 27.07 notes: `fit` key, `caption-states@1` use, `render.json` |
 | Development (dev) | done | | `ui/server/services/video-render*.service.js`, `video-queue.service.js`, `video-upload.service.js`, `ui/server/controllers/video.controller.js`, `tools/video-render.js` | |
 | Tests (tests) | done | | `tests/video-render.test.js`, `tests/video-render-queue.test.js` | CP-01 to CP-18 pass; no 60 s real recording yet |
-| Review (review) | open | | | |
+| Review (review) | done | | `../../../tests/video-review-fixes.test.js` | code review of 2026-11-28: 10 findings, all fixed |
 | Commit and PR (commit-pr) | open | | | |

@@ -26,7 +26,7 @@ const queue = createVideoQueue({
     const edit = await prepareEdit(job.spec.dir, job.spec.request);
     const result = await renderVideo(job.spec.dir, edit, { signal: ctx.signal, onProgress: ctx.onProgress, timeoutMs: job.timeoutMs, loudnorm: job.spec.request.loudnorm !== false });
     ctx.onProgress({ step: "check", percent: 0 });
-    return { ...result, check: await checkAfterRender(job.spec.dir, result.output) };
+    return { ...result, check: await checkAfterRender(job.spec.dir, result.output, { signal: ctx.signal }) };
   },
 });
 

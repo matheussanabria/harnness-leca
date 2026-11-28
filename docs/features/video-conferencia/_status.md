@@ -15,5 +15,5 @@ updated: 2026-11-28
 | Modeling (modeling) | done | | `../../harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` | new file contract `video-check@1`, see the 27.08 notes |
 | Development (dev) | done | | `ui/server/services/video-check*.service.js`, `tools/video-check.js` | |
 | Tests (tests) | done | | `tests/video-check.test.js` | synthetic videos only |
-| Review (review) | open | | | |
+| Review (review) | done | | `../../../tests/video-review-fixes.test.js` | code review of 2026-11-28: 10 findings, all fixed |
 | Commit and PR (commit-pr) | open | | | |

@@ -17,5 +17,5 @@ Delivered through the command line, so the project chat engines can use it throu
 | Modeling (modeling) | done | | `../../harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` | new file contract `video-approval@1`, see the 27.09 notes |
 | Development (dev) | open | | `ui/server/services/video-tools*.service.js`, `video-approval.service.js`, `tools/video-edit.js`, `tools/video-approve.js` | in-app chat wiring not built |
 | Tests (tests) | open | | `tests/video-tools.test.js` | CP-07 not run with a real chat |
-| Review (review) | open | | | |
+| Review (review) | done | | `../../../tests/video-review-fixes.test.js` | code review of 2026-11-28: 10 findings, all fixed |
 | Commit and PR (commit-pr) | open | | | |

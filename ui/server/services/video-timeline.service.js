@@ -35,7 +35,8 @@ const framesToMs = (frames, fps) => Math.floor((frames * 1000) / fps);
  */
 function remapWords(words, segments, fps) {
   const total = framesToMs(outputFrames(segments), fps);
-  words = [...words].sort((a, b) => a.startMs - b.startMs);
+  // Ordered by the middle, which decides the segment: a short word inside a long one is not skipped.
+  words = [...words].sort((a, b) => a.startMs + a.endMs - (b.startMs + b.endMs));
   /** @type {{ text: string, startMs: number, endMs: number }[]} */ const out = [];
   let offset = 0;
   let next = 0;
@@ -51,7 +52,7 @@ function remapWords(words, segments, fps) {
     }
     offset += to - from;
   }
-  return out;
+  return out.sort((a, b) => a.startMs - b.startMs);
 }
 
 module.exports = { snapSegments, outputFrames, framesToMs, remapWords };

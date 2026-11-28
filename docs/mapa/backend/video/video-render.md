@@ -3,7 +3,7 @@ domain: backend
 module: video
 feature: video-render
 summary: Final video composition with ffmpeg: frame-exact cuts, caption overlay, framing and sound (EP-27.07).
-paths: [ui/server/services/video-render.service.js, ui/server/services/video-compose-plan.service.js, ui/server/services/video-timeline.service.js, tools/video-render.js, ui/server/services/video-queue.service.js, ui/server/services/video-upload.service.js, ui/server/services/video-render-request.service.js, ui/server/controllers/video.controller.js, ui/server/routes/video.routes.js, tests/video-render*.test.js, docs/features/video-composicao/**]
+paths: [ui/server/services/video-render.service.js, ui/server/services/video-compose-plan.service.js, ui/server/services/video-timeline.service.js, tools/video-render.js, ui/server/services/video-queue.service.js, ui/server/services/video-render-files.service.js, tools/lib/video/limits.js, tests/video-review-fixes.test.js, ui/server/services/video-upload.service.js, ui/server/services/video-render-request.service.js, ui/server/controllers/video.controller.js, ui/server/routes/video.routes.js, tests/video-render*.test.js, docs/features/video-composicao/**]
 keywords: [video, render, composition, ffmpeg, overlay, music, loudnorm, EP-27]
 updated: 2026-11-28
 ---
@@ -17,6 +17,9 @@ Rules: `docs/harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` (
 | `ui/server/services/video-compose-plan.service.js` | Pure: ffmpeg filter script, argument vector, caption list and blank PNG. |
 | `ui/server/services/video-render.service.js` | Probe, validation, caption layer, ffmpeg with progress, timeout and cancel, atomic `saida/final.mp4`. |
 | `ui/server/services/video-render-request.service.js` | Choices of a render to `captions.json` and `video-edit.json`; shared by the CLI and the route. |
+| `ui/server/services/video-render-files.service.js` | Caption layer hash and the remembered render options (`render-options.json`). |
+| `tools/lib/video/limits.js` | Configurable output duration limit (`HARNESS_VIDEO_MAX_DURATION_S`, 180 s, at most 6 h). |
+| `tests/video-review-fixes.test.js` | Regressions of the 2026-11-28 code review. |
 | `ui/server/services/video-queue.service.js` | In-memory job queue: one per project, cancel, per-job timeout, old `.tmp` cleanup. |
 | `ui/server/services/video-upload.service.js` | Streams an upload to disk with type, size and no-overwrite rules. |
 | `ui/server/controllers/video.controller.js` | Upload, render, job status and cancel, download with `Range`. |

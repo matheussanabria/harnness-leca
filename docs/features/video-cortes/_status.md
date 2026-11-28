@@ -15,5 +15,5 @@ updated: 2026-11-28
 | Modeling (modeling) | done | | `../../harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` | new file contract `cuts@1`, see the 27.05 notes |
 | Development (dev) | done | | `ui/server/services/video-cuts*.service.js`, `tools/video-cuts.js` | |
 | Tests (tests) | done | | `tests/video-cuts.test.js` | not tried on real speech |
-| Review (review) | open | | | |
+| Review (review) | done | | `../../../tests/video-review-fixes.test.js` | code review of 2026-11-28: 10 findings, all fixed |
 | Commit and PR (commit-pr) | open | | | |

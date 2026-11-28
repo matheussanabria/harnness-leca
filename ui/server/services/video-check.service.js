@@ -10,6 +10,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { probeVideo, runProgram } = require("./video-probe.service");
 const rules = require("./video-check-rules.service");
+const { layerHash } = require("./video-render-files.service");
 const { resolveBinary } = require("../../../tools/lib/video/binaries");
 const { resolveInside } = require("../../../tools/lib/video/paths");
 
@@ -74,11 +75,16 @@ async function captionBoxes(dir, ffmpeg, run) {
 
 /**
  * @param {string} dir absolute folder of the video
- * @param {{ output?: string, ffmpeg?: string, ffprobe?: string, run?: typeof runProgram }} [options]
+ * @param {{ output?: string, ffmpeg?: string, ffprobe?: string, run?: typeof runProgram, signal?: AbortSignal }} [options]
  *   without `output`, the last render (trabalho/render.json) is checked
  */
 async function checkVideo(dir, options = {}) {
-  const run = options.run || runProgram;
+  const base = options.run || runProgram;
+  /** @type {typeof runProgram} */
+  const run = (file, args, opts) => {
+    if (options.signal?.aborted) throw new CheckError("cancelled", "Conferencia cancelada.");
+    return base(file, args, { ...opts, signal: options.signal });
+  };
   const renderFile = resolveInside(dir, "trabalho/render.json");
   /** @type {any} */ const render = fs.existsSync(renderFile) ? JSON.parse(fs.readFileSync(renderFile, "utf8")) : null;
   const output = options.output || render?.output;
@@ -109,7 +115,9 @@ async function checkVideo(dir, options = {}) {
   // A freeze still open at the end of the video has a start and no duration.
   items.push(rules.checkFreezes(starts.map((s, i) => ({ startMs: s * 1000, durationMs: lengths[i] === undefined ? probe.durationMs - s * 1000 : lengths[i] * 1000 }))));
 
-  const boxes = !isLast || render.captions === undefined ? null : render.captions ? await captionBoxes(dir, ffmpeg, run) : [];
+  // A later render that did not finish may have replaced the layer on disk.
+  const sameLayer = () => Boolean(render.captionsHash) && render.captionsHash === layerHash(resolveInside(dir, "trabalho/legenda"));
+  const boxes = !isLast || render.captions === undefined ? null : !render.captions ? [] : sameLayer() ? await captionBoxes(dir, ffmpeg, run) : null;
   items.push(rules.checkCaptionBoxes(boxes, { width: probe.width, height: probe.height }));
 
   const frames = Math.max(1, Math.floor((probe.durationMs / 1000) * (probe.fps || 30)));
@@ -136,6 +144,7 @@ async function checkAfterRender(dir, output, options = {}) {
     const r = await checkVideo(dir, { ...options, output });
     return { status: r.status, report: r.report, sheet: r.sheetPath, problems: r.items.filter((i) => i.status !== "ok") };
   } catch (err) {
+    if (options.signal?.aborted) throw err;
     const message = String(/** @type {Error} */ (err).message || err).split(dir).join("").slice(0, 300);
     return { status: "error", report: null, sheet: null, problems: [{ id: "conferencia", status: "fail", message }] };
   }

@@ -9,6 +9,7 @@ const { spawnSync } = require("child_process");
 const rules = require("../ui/server/services/video-check-rules.service");
 const { checkVideo, checkAfterRender, captionBoxes, reportNames, hashFile } = require("../ui/server/services/video-check.service");
 const { transparentPng } = require("../ui/server/services/video-compose-plan.service");
+const { layerHash } = require("../ui/server/services/video-render-files.service");
 const { resolveBinary, resolveBrowser } = require("../tools/lib/video/binaries");
 const { renderCaptions } = require("../ui/server/services/video-captions-render.service");
 const { buildCaptions } = require("../ui/server/services/video-captions-layout.service");
@@ -87,6 +88,8 @@ test("CP-06: real ffmpeg: frozen picture and a caption below the safe area are f
     make(dir, ["-f", "lavfi", "-i", "color=black:size=1080x1920:rate=30:duration=4", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "saida/final.mp4"]);
     make(dir, ["-f", "lavfi", "-i", "color=black@0.0:size=1080x1920,format=rgba,drawbox=x=300:y=1700:w=400:h=100:color=white@1:t=fill:replace=1", "-frames:v", "1", "trabalho/legenda/00000.png"]);
     fs.writeFileSync(path.join(dir, "trabalho", "legenda", "estados.json"), JSON.stringify({ items: [{ image: "00000.png" }, { image: null }] }));
+    const pin = () => fs.writeFileSync(path.join(dir, "trabalho", "render.json"), JSON.stringify({ output: "saida/final.mp4", durationMs: 4000, captions: true, captionsHash: layerHash(path.join(dir, "trabalho", "legenda")) }));
+    pin();
     const result = await checkVideo(dir);
     const of = (/** @type {string} */ id) => result.items.find((i) => i.id === id);
     assert.equal(result.status, "failed");
@@ -94,6 +97,7 @@ test("CP-06: real ffmpeg: frozen picture and a caption below the safe area are f
     assert.match(of("legenda")?.message || "", /zona segura/);
     assert.equal(of("volume")?.message, "O video nao tem som.");
     fs.writeFileSync(path.join(dir, "trabalho", "legenda", "00000.png"), transparentPng(1080, 1920));
+    pin();
     assert.equal((await checkVideo(dir)).items.find((i) => i.id === "legenda")?.status, "ok");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

@@ -81,6 +81,11 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 - Surface: `tools/video-edit.js` and the `video-editor` skill. The in-app tool-tag loop is Atelier specific and is not wired.
 - Approval (`video-approval@1`) needs a checked, unchanged, not failed output. `tools/video-approve.js` requires an interactive terminal and a typed word. This stops an agent in a normal tool shell; it is not a security boundary against a process that fakes a terminal or writes the file. No publishing feature exists.
 
+## Implementation notes (review of 2026-11-28)
+- The output limit comes from `HARNESS_VIDEO_MAX_DURATION_S` (180 s by default). `video_set_cut` applies it to the result, not to the edit being cut.
+- Choices outside `video-edit@1` (loudness normalization) are kept in `trabalho/render-options.json`. `render.json` holds the hash of the caption layer; the check measures captions only when it matches.
+- Requests and edits are validated before anything is written. Non-square source pixels are squared before framing.
+
 ## Open points
 - Real Portuguese speech (one 25.5 min meeting, 2026-11-27): `base` 398 s, `small` 708 s, 31% disagreement between them. Accuracy still needs a corrected reference, and the default model may change after it. Domain terms come out wrong in both: a glossary passed to the engine (initial prompt or hotwords) is worth testing.
 - Automatic silence cut must not be the default for screen recordings: it would have removed 32% of that meeting.
