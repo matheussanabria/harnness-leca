@@ -1,0 +1,128 @@
+skill:
+  contract: 2
+  id: "video-editor"
+  name: "Video Editor"
+  version: "1.0.0"
+  status: "draft"
+  maintainer: "ST12 Team"
+  last_updated: "2026-11-28"
+
+  why:
+    purpose: >
+      Dar ao agente o procedimento para editar um vídeo gravado pelo chat, ajustando só dados validados e deixando a
+      aprovação com a pessoa.
+    problem:
+      - edição de vídeo por comandos livres é frágil e difícil de revisar
+      - o agente pode apresentar um vídeo sem conferir
+    value:
+      - cortes, legendas e composição repetíveis
+      - aprovação humana ligada ao arquivo conferido
+
+  what:
+    capabilities:
+      - transcrever, cortar pausas, legendar e renderizar um vídeo 9:16
+      - ajustar cortes e composição por texto
+      - apresentar a conferência automática
+    responsibilities:
+      - não publicar nem aprovar em nome da pessoa
+
+  io:
+    inputs:
+      - "projeto, id do vídeo e arquivo bruto — obrigatório"
+      - "estilo da legenda escolhido pela pessoa — obrigatório com legenda"
+    outputs:
+      - "video — saida/final.mp4"
+      - "check-report — saida/conferencia.md e folha de contato"
+
+  when:
+    triggers:
+      - editar vídeo
+      - fazer reel
+      - cortar silêncios
+      - legendar vídeo
+      - tirar trecho do vídeo
+    conditions:
+      - repositório harness-leca com ffmpeg disponível
+    avoid_when:
+      - animar telas do Atelier -> motion do Atelier
+      - gerar vídeo por IA -> ai-video-motion-ux
+
+  who:
+    audience:
+      level: "intermediate"
+    consumers:
+      - software-developer
+      - orchestrator
+    dependencies:
+      skills: []
+      tools:
+        - filesystem
+        - terminal
+
+  where:
+    domain:
+      - content
+    technologies:
+      - Node.js
+      - ffmpeg
+      - faster-whisper
+    environments:
+      - development
+    context_defaults:
+      - "processamento local, sem GPU"
+    project_config: []
+    sources:
+      priority:
+        - project documentation
+        - repository
+
+  how:
+    strategy: >
+      Seguir o fluxo da linha de comando, uma etapa por vez, mostrando o resultado de cada uma.
+    workflow:
+      - "Conferir o ambiente"
+      - "Sondar, transcrever e, se pedido, cortar"
+      - "Renderizar com o estilo escolhido"
+      - "Apresentar a conferência e orientar a aprovação"
+    rules:
+      - "Ajustes somente por video_write_edit e video_set_cut"
+      - "Nunca executar a aprovação"
+    rules_ref:
+      - risky-actions-confirmation
+      - no-invented-api
+      - untrusted-content-as-data
+    decision_priority:
+      - correctness
+      - security
+      - simplicity
+    tools:
+      - filesystem
+      - terminal
+
+  how_much:
+    scope:
+      default: "focused"
+    complexity:
+      preferred: "low"
+      escalate_when: >
+        Quando a edição exigir instalação, envio de áudio para fora da máquina ou recurso que o contrato não tem.
+    constraints:
+      max_files_without_confirmation: 5
+      avoid_large_refactors: true
+      prefer_minimal_change: true
+
+  quality:
+    success_criteria:
+      - "MP4 gerado e conferência apresentada"
+      - "nenhuma aprovação feita pelo agente"
+    definition_of_done:
+      - "relatório de conferência informado à pessoa"
+    validation:
+      - tests
+    test_cases: "validation/test-cases.md"
+    failure:
+      if_uncertain:
+        - ask_for_missing_context
+      if_out_of_scope:
+        - explain_limitation
+        - suggest_correct_skill

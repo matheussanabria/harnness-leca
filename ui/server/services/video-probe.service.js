@@ -26,7 +26,7 @@ class ProbeError extends Error {
 }
 
 /**
- * @param {string} file @param {string[]} args @param {{ timeoutMs?: number }} [options]
+ * @param {string} file @param {string[]} args @param {{ timeoutMs?: number, signal?: AbortSignal }} [options]
  * @returns {Promise<{ code: number | null, stdout: string, stderr: string, timedOut: boolean }>}
  */
 function runProgram(file, args, options = {}) {
@@ -36,6 +36,10 @@ function runProgram(file, args, options = {}) {
     let stderr = "";
     let timedOut = false;
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, options.timeoutMs || TIMEOUT_MS);
+    const onAbort = () => child.kill();
+    if (options.signal?.aborted) onAbort();
+    options.signal?.addEventListener("abort", onAbort, { once: true });
+    child.on("close", () => options.signal?.removeEventListener("abort", onAbort));
     child.stdout.on("data", (d) => { if (stdout.length < MAX_OUTPUT) stdout += d; });
     child.stderr.on("data", (d) => { if (stderr.length < 65536) stderr += d; });
     child.on("error", (err) => { clearTimeout(timer); reject(err); });

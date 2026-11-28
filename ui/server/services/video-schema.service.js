@@ -17,7 +17,7 @@ const MAX_KEEP = 1000;
 const MAX_OVERLAYS = 100;
 const SOURCE_EXT = [".mp4", ".mov", ".mkv", ".webm"];
 const MUSIC_EXT = [".mp3", ".wav", ".m4a", ".ogg"];
-const TOP_KEYS = ["schema", "fps", "size", "source", "cuts", "captions", "overlays", "music", "style"];
+const TOP_KEYS = ["schema", "fps", "size", "source", "fit", "cuts", "captions", "overlays", "music", "style"];
 
 /** @param {Issue[]} errors @param {Record<string, unknown>} cuts @param {number | null} sourceMs */
 function checkCuts(errors, cuts, sourceMs) {
@@ -139,6 +139,9 @@ function validateVideoEdit(doc, options = {}) {
   if (!FPS.has(/** @type {number} */ (doc.fps))) errors.push({ path: "fps", code: "invalid_fps", message: "fps must be 24, 30 or 60" });
   checkSize(errors, doc.size, "size");
   checkRelPath(errors, doc.source, "source", SOURCE_EXT);
+  if (doc.fit !== undefined && doc.fit !== "cover" && doc.fit !== "contain") {
+    errors.push({ path: "fit", code: "invalid_fit", message: 'fit must be "cover" (crop) or "contain" (bars)' });
+  }
   /** @type {number | null} */ let outputMs = sourceMs;
   if (doc.cuts !== undefined) {
     if (isObject(doc.cuts)) outputMs = checkCuts(errors, doc.cuts, sourceMs);

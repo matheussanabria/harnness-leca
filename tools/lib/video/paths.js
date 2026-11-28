@@ -28,6 +28,15 @@ function assertName(value, what) {
 }
 
 /**
+ * Folder that holds the projects: HARNESS_PROJECTS_DIR (the same variable the server reads, needed in git worktrees,
+ * which have no projects/ folder) or `<repository>/projects`.
+ * @param {string} repoRoot @param {Record<string, string | undefined>} [env]
+ */
+function projectsRoot(repoRoot, env = process.env) {
+  return env.HARNESS_PROJECTS_DIR ? path.resolve(env.HARNESS_PROJECTS_DIR) : path.join(repoRoot, "projects");
+}
+
+/**
  * Absolute folder of one video. Does not create it.
  * @param {string} projectsRoot absolute folder that holds the projects
  * @param {string} slug @param {string} id
@@ -68,4 +77,4 @@ function ensureVideoDirs(projectsRoot, slug, id) {
   return { dir, created };
 }
 
-module.exports = { SUBDIRS, VideoPathError, videoDir, resolveInside, ensureVideoDirs, assertName };
+module.exports = { SUBDIRS, VideoPathError, projectsRoot, videoDir, resolveInside, ensureVideoDirs, assertName };

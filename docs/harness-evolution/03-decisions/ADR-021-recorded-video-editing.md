@@ -60,8 +60,33 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 - The look was first compared in the 27.06 prototype. In the prototype, 22 characters per line fit the 900 px safe width at 72 px but not at 88 px, so the render page must fit the text or shorten the lines.
 - Cuts are not built yet (27.05): the layout assumes the words are already on the output timeline.
 
+## Implementation notes (27.05)
+- Auto cuts are a separate step, not part of the render job: `tools/video-cuts.js` writes `trabalho/cortes.json` (`cuts@1`: source, source duration, `minPauseMs` 400, `padMs` 80, `noiseDb` -35, `silence`, `keep`, removed and output milliseconds, warnings). The render receives the segments as a manual cut, so they can be reviewed and edited without transcribing again. `renderVideo` still refuses `auto-silence`.
+- A cut needs a pause between words longer than `minPauseMs` and, when ffmpeg finds silences, only the silent part of that pause is removed. Without ffmpeg, without audio or with no silence found, the words alone decide and a warning says so.
+- Cutting is never implicit (`--auto-cuts`); removing more than 25% raises `large_removal`.
+
+## Implementation notes (27.07, queue and routes)
+- Routes: `POST /api/project/:slug/video/:id/upload?name=` (raw body to `bruto/` or `imagens/`, 2048 MB by default, `HARNESS_VIDEO_MAX_UPLOAD_MB`, never overwrites), `POST .../video/:id/render` (202 with a job), `GET` and `DELETE /api/project/:slug/video-jobs/:jobId`, `GET .../video/:id/output/final*.mp4` with `Range`.
+- Jobs are in memory (a server restart loses them), one running per project, 60 minute default timeout, `timeoutMinutes` from 1 to 360. Only `*.tmp` files older than 24 h are cleaned; finished videos are never removed.
+- Identity and audit of ADR-013 do not exist yet, so these routes rely on the remote PIN and the same-origin rule (open item).
+- Known limit: Node closes a request after 300 s, so a very slow remote upload of a large file can fail.
+
+## Implementation notes (27.08)
+- Every render (job and CLI) is followed by the check. `video-check@1` (`saida/conferencia[-n].json`) holds output, SHA-256 of the video, status (`passed`, `attention`, `failed`) and items; the `.md` is the same for a person.
+- Failures: duration off by more than 100 ms, not 9:16, caption outside the safe area (90 px sides, 220 px top, 420 px bottom) or touching the edge. Attention: loudness outside -16 +/- 2 LUFS or no sound, picture frozen for 2 s or more.
+- A check that cannot run keeps the video and reports `error`.
+
+## Implementation notes (27.09)
+- Tools `video_write_edit` and `video_set_cut` accept only their listed arguments, validate against the real source and rebuild captions from the saved transcription (style kept). A refused adjustment writes nothing. "Re-render only what is needed" means no new transcription or silence detection; the caption layer and composition are rendered again.
+- Surface: `tools/video-edit.js` and the `video-editor` skill. The in-app tool-tag loop is Atelier specific and is not wired.
+- Approval (`video-approval@1`) needs a checked, unchanged, not failed output. `tools/video-approve.js` requires an interactive terminal and a typed word. This stops an agent in a normal tool shell; it is not a security boundary against a process that fakes a terminal or writes the file. No publishing feature exists.
+
+## Implementation notes (review of 2026-11-28)
+- The output limit comes from `HARNESS_VIDEO_MAX_DURATION_S` (180 s by default). `video_set_cut` applies it to the result, not to the edit being cut.
+- Choices outside `video-edit@1` (loudness normalization) are kept in `trabalho/render-options.json`. `render.json` holds the hash of the caption layer; the check measures captions only when it matches.
+- Requests and edits are validated before anything is written. Non-square source pixels are squared before framing.
+
 ## Open points
 - Real Portuguese speech (one 25.5 min meeting, 2026-11-27): `base` 398 s, `small` 708 s, 31% disagreement between them. Accuracy still needs a corrected reference, and the default model may change after it. Domain terms come out wrong in both: a glossary passed to the engine (initial prompt or hotwords) is worth testing.
 - Automatic silence cut must not be the default for screen recordings: it would have removed 32% of that meeting.
 - The spike numbers are single runs on synthetic material; repeat them three times before quoting them elsewhere.
-- Whether `auto-silence` runs inside the render job or as a separate step is decided in 27.05.

@@ -13,13 +13,19 @@ function isMotionWrite(/** @type {string} */ method, /** @type {string} */ url) 
   return false;
 }
 
+/** Video render cancel (EP-27.07) is the only video write that needs DELETE. */
+function isVideoCancel(/** @type {string} */ method, /** @type {string} */ url) {
+  return method === "DELETE" && /^\/api\/project\/[\w-]+\/video-jobs\/[0-9a-f]{12}$/.test(url.split("?")[0]);
+}
+
 function createServer() {
   const server = http.createServer(async (req, res) => {
     try {
       // PUT e DELETE existem só para a API do Canvas (/api/canvas/*, EP-16) e para a de motion (EP-24): a timeline de
-      // uma tela (PUT, com rev) e o cancelamento de uma exportação (DELETE). Todo o resto continua 405.
+      // uma tela (PUT, com rev) e o cancelamento de uma exportação (DELETE); a de vídeo (EP-27) só cancela jobs (DELETE).
+      // Todo o resto continua 405.
       const canvasWrite = ((req.method === "PUT" || req.method === "DELETE") && /^\/api\/canvas\//.test(req.url || ""))
-        || isMotionWrite(req.method || "", req.url || "");
+        || isMotionWrite(req.method || "", req.url || "") || isVideoCancel(req.method || "", req.url || "");
       if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "POST" && req.method !== "PATCH" && !canvasWrite) {
         return send(res, 405, { error: "método não permitido" });
       }

@@ -37,6 +37,7 @@ const { artifactOwnershipRoutes } = require("./artifact-ownership.routes");
 const { projectDocsRoutes } = require("./project-docs.routes");
 const { dbRoutes } = require("./db.routes");
 const { hostsRoutes } = require("./hosts.routes");
+const { videoRoutes } = require("./video.routes");
 
 // method + path (exact text or RegExp). HEAD uses the GET route.
 const ROUTES = [
@@ -74,6 +75,7 @@ const ROUTES = [
   ...projectDocsRoutes,
   ...dbRoutes,
   ...hostsRoutes,
+  ...videoRoutes,
 ];
 
 module.exports = { ROUTES };

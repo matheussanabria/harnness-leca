@@ -3,6 +3,7 @@
 (() => {
   "use strict";
   const SAFE_WIDTH = 900;
+  const BOX_OVERHANG = 10;
   const MIN_FITTED = 20;
   let data = null;
   const fitted = new Map();
@@ -60,9 +61,11 @@
     if (fitted.has(pageIndex)) return fitted.get(pageIndex);
     let size = data.style.fontSize;
     build(data.pages[pageIndex], () => "on");
+    // The box highlight reaches past both ends of its line (.box .w), which offsetWidth does not include.
+    const overhang = data.style.preset === "box" ? 2 * BOX_OVERHANG : 0;
     for (;;) {
       cap().style.fontSize = `${size}px`;
-      const widest = Math.max(...[...cap().children].map((row) => row.offsetWidth));
+      const widest = overhang + Math.max(...[...cap().children].map((row) => row.offsetWidth));
       if (widest <= SAFE_WIDTH || size <= MIN_FITTED) break;
       size = Math.max(MIN_FITTED, Math.min(size - 1, Math.floor((size * SAFE_WIDTH) / widest)));
     }
