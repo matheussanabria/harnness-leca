@@ -54,14 +54,14 @@ test("CP-03: paths that leave the video folder are rejected", () => {
 
 test("CP-04: the duration limit is configurable and capped at 6 hours", () => {
   const bare = { overlays: undefined, captions: undefined };
-  const long = edit({ cuts: { mode: "manual", keep: [{ from: 0, to: 200000 }] }, ...bare });
+  const long = edit({ cuts: { mode: "manual", keep: [{ from: 0, to: 2000000 }] }, ...bare });
   assert.deepEqual(codes(validateVideoEdit(long)), ["duration_too_long"]);
-  assert.equal(DEFAULT_MAX_DURATION_MS, 180000);
-  assert.equal(validateVideoEdit(long, { maxDurationMs: 600000 }).ok, true);
+  assert.equal(DEFAULT_MAX_DURATION_MS, 1800000);
+  assert.equal(validateVideoEdit(long, { maxDurationMs: 3600000 }).ok, true);
   const huge = edit({ cuts: { mode: "manual", keep: [{ from: 0, to: ABSOLUTE_MAX_DURATION_MS + 1 }] }, ...bare });
   assert.deepEqual(codes(validateVideoEdit(huge, { maxDurationMs: Number.MAX_SAFE_INTEGER })), ["duration_too_long"]);
   const auto = edit({ cuts: { mode: "auto-silence", minPauseMs: 400, padMs: 80 }, ...bare });
-  assert.deepEqual(codes(validateVideoEdit(auto, { sourceDurationMs: 300000 })), ["duration_too_long"]);
+  assert.deepEqual(codes(validateVideoEdit(auto, { sourceDurationMs: 2000000 })), ["duration_too_long"]);
 });
 
 test("CP-05: overlapping segments and segments beyond the source are rejected", () => {

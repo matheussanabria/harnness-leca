@@ -11,7 +11,7 @@ const { isObject, isUint, checkKeys, checkRelPath, checkSize, ID_RE } = require(
 
 const SCHEMA = "video-edit@1";
 const FPS = new Set([24, 30, 60]);
-const DEFAULT_MAX_DURATION_MS = 180000;
+const DEFAULT_MAX_DURATION_MS = 1800000;
 const ABSOLUTE_MAX_DURATION_MS = 6 * 60 * 60 * 1000;
 const MAX_KEEP = 1000;
 const MAX_OVERLAYS = 100;
@@ -122,7 +122,7 @@ function checkMusic(errors, music) {
  * Validates a video-edit@1 document.
  * @param {unknown} doc
  * @param {{ maxDurationMs?: number, sourceDurationMs?: number }} [options]
- *   maxDurationMs is the configurable output limit (default 180000, never above 6 h); sourceDurationMs comes from the probe
+ *   maxDurationMs is the configurable output limit (default 1800000, never above 6 h); sourceDurationMs comes from the probe
  * @returns {{ ok: boolean, errors: Issue[], warnings: Issue[], outputDurationMs: number | null }}
  */
 function validateVideoEdit(doc, options = {}) {
