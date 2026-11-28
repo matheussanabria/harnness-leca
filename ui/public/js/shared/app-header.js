@@ -3,6 +3,7 @@
 //   [data-slot="left"]  after the brand (project select, page badge)
 //   [data-slot="right"] after the nav (screen-only actions)
 // The header only needs data-current="<nav id>" to mark the active screen.
+// With data-app-shell the page gets the side menu of app-shell.js instead (EP-22); this header stays as its fallback.
 
 export const NAV_ITEMS = [
   // EP-25: the launcher is the home. The old home (conversations and project list) stays at "/" and is a card in the launcher.
@@ -76,11 +77,23 @@ function mountProjectPickers(doc) {
     .catch((error) => console.error("[app-header] project picker unavailable:", error));
 }
 
+// The side menu moves the slots and may add the project <select>, so it mounts before the pickers.
+async function mountChrome(doc) {
+  const header = doc.querySelector("header[data-app-header]");
+  if (header?.hasAttribute("data-app-shell")) {
+    try {
+      const { mountAppShell } = await import("./app-shell.js");
+      mountAppShell(header);
+    } catch (error) {
+      console.error("[app-header] side menu unavailable, using the header:", error);
+      mountAppHeader(header);
+    }
+  } else mountAppHeader(header);
+  mountProjectPickers(doc);
+}
+
 if (typeof document !== "undefined") {
-  const run = () => {
-    mountAppHeader(document.querySelector("header[data-app-header]"));
-    mountProjectPickers(document);
-  };
+  const run = () => void mountChrome(document);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
 }

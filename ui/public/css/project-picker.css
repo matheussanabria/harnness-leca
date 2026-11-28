@@ -1,6 +1,7 @@
 /* EP-22.04: project picker. Colours come from each page's :root, with fallbacks for pages that miss a token. */
 .hp-trigger { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 340px; height: 36px; padding: 0 12px; background: var(--panel, #161b22); color: var(--text, #e6edf3); border: 1px solid var(--line, #30363d); border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; }
 .hp-trigger:hover { border-color: var(--accent, #d97757); }
+.hp-initial { display: none; }
 .hp-trigger__name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .hp-kbd { font: inherit; font-size: 11px; color: var(--mute, #8b949e); border: 1px solid var(--line, #30363d); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
 .hp-dialog { box-sizing: border-box; width: min(520px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 80px)); margin: 8vh auto auto; padding: 0; background: var(--panel, #161b22); color: var(--text, #e6edf3); border: 1px solid var(--line, #30363d); border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); overflow: hidden; }

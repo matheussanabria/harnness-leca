@@ -8,11 +8,12 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="/css/index.css">
 <link rel="stylesheet" href="/css/app-header.css">
+<link rel="stylesheet" href="/css/app-shell.css">
 <link rel="stylesheet" href="/css/project-picker.css">
 <link rel="stylesheet" href="/css/unsaved-dialog.css">
 </head>
 <body>
-<header data-app-header data-current="home">
+<header data-app-header data-current="home" data-app-shell>
   <div data-slot="left" class="header-brand-wrap">
     <select id="sel" aria-label="Projeto ativo" data-project-picker></select>
     <span class="badge" id="act"></span>
@@ -28,7 +29,7 @@
     <button class="btn-studio-toggle" id="btnToggleStudio" onclick="toggleStudioMode()" title="Abrir Studio de Vibecoding com Live Preview da Aplicação e Agentes DAI">
       <i class="fa-solid fa-palette" aria-hidden="true"></i> <span class="hdr-label">Studio</span>
     </button>
-    <button class="btn-live-chat" onclick="openInteractiveChat()" title="Conversar com o Projeto">
+    <button class="btn-live-chat" data-shell-primary onclick="openInteractiveChat()" title="Conversar com o Projeto">
       <i class="fa-solid fa-message" aria-hidden="true"></i> <span class="hdr-label">Conversar</span>
     </button>
   </div>

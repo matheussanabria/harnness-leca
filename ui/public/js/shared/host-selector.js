@@ -75,11 +75,12 @@ export function mountHostSelector() {
     }
   }
   const close = () => { panel.hidden = true; button.setAttribute("aria-expanded", "false"); };
-  /** Keeps the panel under the button and inside the viewport, wherever the header wraps the button. */
+  /** Keeps the panel under the button and inside the viewport, wherever the header or the side menu puts the button. */
   const place = () => {
     const r = button.getBoundingClientRect();
     const width = panel.offsetWidth || 380;
-    panel.style.top = `${Math.round(r.bottom + 6)}px`;
+    const height = panel.offsetHeight;
+    panel.style.top = `${Math.round(Math.max(16, Math.min(r.bottom + 6, window.innerHeight - height - 16)))}px`;
     panel.style.left = `${Math.round(Math.min(Math.max(16, r.left), window.innerWidth - width - 16))}px`;
   };
   button.addEventListener("click", () => {

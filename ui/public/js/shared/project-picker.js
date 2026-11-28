@@ -101,7 +101,8 @@ export function mountProjectPicker(select, { fetchImpl = (url) => fetch(url), se
   function choose(/** @type {string} */ slug) {
     const current = activeSlug();
     close();
-    chooseProject(select, slug, { current });
+    // data-project-picker="navigate" (screens without a project list): choosing opens Home, even on the same project.
+    chooseProject(select, slug, { current: select.dataset.projectPicker === "navigate" ? "" : current });
     refreshTrigger();
   }
 
@@ -163,6 +164,8 @@ export function mountProjectPicker(select, { fetchImpl = (url) => fetch(url), se
     const focused = doc.activeElement;
     const target = focused === doc.body && lastPointer?.closest?.(NO_SHORTCUT_SELECTOR) ? lastPointer : focused;
     if (event.defaultPrevented || dialog.open || shortcutAction(event, target) !== "open") return;
+    // A page with its own Ctrl+K picker (the launcher) keeps that key; "/" and the button still open this one.
+    if (select.dataset.projectPickerCtrlk === "off" && event.key.toLowerCase() === "k") return;
     event.preventDefault();
     open();
   });
