@@ -36,6 +36,7 @@ test("CP-01: the list and the state follow the files of the pipeline", async () 
   put("a", "bruto/a.mp4", "x");
   const step = async () => (await (await call("GET", "/api/project/demo/video/a/state")).json()).state.step;
   assert.equal(await step(), "transcribe");
+  assert.deepEqual((await (await call("GET", "/api/project/demo/video/a/state")).json()).state.sources, ["bruto/a.mp4"]);
   put("a", "trabalho/transcricao.json", { source: "bruto/a.mp4", language: "pt", words: [{ text: "ola", startMs: 0, endMs: 100 }] });
   assert.equal(await step(), "edit");
   put("a", "saida/final.mp4", "video");
@@ -47,7 +48,7 @@ test("CP-01: the list and the state follow the files of the pipeline", async () 
 test("CP-02: word text can be corrected, times and bad input are protected", async () => {
   const fix = async (/** @type {any} */ changes) => call("POST", "/api/project/demo/video/a/words", { changes });
   assert.equal((await fix([{ index: 0, text: "  Olá<b> " }])).status, 200);
-  assert.equal((await (await call("GET", "/api/project/demo/video/a/words")).json()).words[0].text, "Olá<b>".replace(/[<>]/g, "") );
+  assert.equal((await (await call("GET", "/api/project/demo/video/a/words")).json()).words[0].text, "Oláb", "markup characters are removed");
   for (const bad of [[{ index: 5, text: "x" }], [{ index: 0, text: "  " }], [], [{ index: 0 }]]) assert.equal((await fix(bad)).status, 400);
   const words = (await (await call("GET", "/api/project/demo/video/a/words")).json()).words;
   assert.deepEqual([words[0].startMs, words[0].endMs], [0, 100]);
@@ -60,6 +61,12 @@ test("CP-03: jobs of the panel are validated before they are queued", async () =
   assert.equal(await start({ kind: "cuts" }), 400);
   assert.equal(await start({ kind: "cuts", source: "bruto/nao.mp4" }), 404);
   assert.equal(await start({ kind: "cuts", source: "../../x.mp4" }), 400);
+  assert.equal(await start({ kind: "cuts", source: "bruto" }), 400);
+  assert.equal(await start({ kind: "cuts", source: "saida/final.mp4" }), 400);
+  assert.equal(await start({ kind: "cuts", source: "bruto/a.mp4", minPauseMs: "abc" }), 400);
+  assert.equal(await start({ kind: "cuts", source: "bruto/a.mp4", extra: 1 }), 400);
+  const nul = await fetch(base + "/api/project/demo/video/a/words", { method: "POST", headers: { Origin: base, ...J }, body: "null" });
+  assert.equal(nul.status, 400);
 });
 
 test("CP-04: approval needs the watched confirmation, a checked file and a fresh hash", async () => {
@@ -71,6 +78,21 @@ test("CP-04: approval needs the watched confirmation, a checked file and a fresh
   put("a", "saida/conferencia.json", { output: "saida/final.mp4", sha256: hashFile(file), status: "attention" });
   assert.equal((await ok(body)).status, 200);
   assert.equal((await (await call("GET", "/api/project/demo/video/a/state")).json()).state.approved, true);
+  assert.equal((await (await call("GET", "/api/project/demo/video/a/state")).json()).state.check.status, "attention");
   fs.writeFileSync(file, "outro");
+  assert.equal((await (await call("GET", "/api/project/demo/video/a/state")).json()).state.check, null, "a check of another file is not shown");
   assert.equal((await (await call("GET", "/api/project/demo/video/a/state")).json()).state.approved, false);
+});
+
+test("CP-05: words cannot be corrected while a job of that video is running", async () => {
+  const { queue } = require("../ui/server/controllers/video.controller");
+  const real = queue.busyWith;
+  queue.busyWith = () => true;
+  try {
+    const r = await call("POST", "/api/project/demo/video/a/words", { changes: [{ index: 0, text: "x" }] });
+    assert.deepEqual([r.status, (await r.json()).code], [409, "video_busy"]);
+    assert.equal((await call("POST", "/api/project/demo/video/a/jobs", { kind: "cuts", source: "bruto/a.mp4" })).status, 409);
+  } finally {
+    queue.busyWith = real;
+  }
 });

@@ -91,8 +91,8 @@ function view(job) {
   const clean = (/** @type {string | undefined} */ text) => text?.split(job.spec.dir).join("").replace(/\\/g, "/");
   const r = job.result;
   return {
-    id: job.id, videoId: job.videoId, status: job.status, step: job.step, percent: job.percent, code: job.code, error: clean(job.error),
-    result: r && { output: r.output, durationMs: r.durationMs, frames: r.frames, timingsMs: r.timingsMs, warnings: r.warnings, check: r.check },
+    id: job.id, videoId: job.videoId, kind: job.spec.kind || "render", status: job.status, step: job.step, percent: job.percent, code: job.code, error: clean(job.error),
+    result: r && { output: r.output, durationMs: r.durationMs, frames: r.frames, timingsMs: r.timingsMs, warnings: r.warnings, check: r.check, cuts: r.cuts, removedMs: r.removedMs, outputMs: r.outputMs, wordCount: r.words },
   };
 }
 

@@ -9,7 +9,8 @@ const { listVideos, videoState, readWords, correctWords } = require("../services
 const { approve } = require("../services/video-approval.service");
 const { videoDir, resolveInside } = require("../../../tools/lib/video/paths");
 
-const JOB_FIELDS = { transcribe: ["source", "model", "language"], cuts: ["source", "minPauseMs", "padMs"] };
+const JOB_FIELDS = { transcribe: { source: "string", model: "string", language: "string" }, cuts: { source: "string", minPauseMs: "number", padMs: "number" } };
+const SOURCE_RE = /^bruto\/[^/]+\.(mp4|mov|mkv|webm)$/i;
 
 /** @param {any} req */
 const body = (req) => readJsonBody(req).catch(() => { throw new HttpError(400, "invalid_json", "O corpo nao e um JSON valido."); });
@@ -33,7 +34,10 @@ async function apiVideoWords({ res, params: [slug, id] }) {
 async function apiVideoWordsFix({ req, res, params: [slug, id] }) {
   try {
     checkWrite(req); checkProject(slug);
-    const { changes } = await body(req);
+    const input = await body(req);
+    if (!input || typeof input !== "object") throw new HttpError(400, "invalid_json", "O corpo precisa ser um objeto JSON.");
+    if (queue.busyWith(slug, id)) throw new HttpError(409, "video_busy", "Ha um trabalho em andamento neste video. Espere terminar para corrigir o texto.");
+    const { changes } = input;
     return send(res, 200, { ok: true, ...correctWords(videoDir(getProjects(), slug, id), changes) });
   } catch (err) { return fail(res, err); }
 }
@@ -45,10 +49,18 @@ async function apiVideoJobStart({ req, res, params: [slug, id] }) {
     const input = await body(req);
     const kind = String(input?.kind);
     if (!Object.hasOwn(JOB_FIELDS, kind)) throw new HttpError(400, "invalid_kind", "kind precisa ser transcribe ou cuts.");
-    const request = Object.fromEntries(JOB_FIELDS[/** @type {"cuts"} */ (kind)].filter((k) => input[k] !== undefined).map((k) => [k, input[k]]));
+    const types = JOB_FIELDS[/** @type {"cuts"} */ (kind)];
+    /** @type {Record<string, any>} */ const request = {};
+    for (const [key, value] of Object.entries(input)) {
+      if (key === "kind") continue;
+      if (!Object.hasOwn(types, key) || typeof value !== /** @type {Record<string, string>} */ (types)[key]) throw new HttpError(400, "invalid_field", `Campo invalido: ${key.slice(0, 40)}.`);
+      request[key] = value;
+    }
     if (typeof request.source !== "string") throw new HttpError(400, "source_required", "Informe o video de origem.");
+    if (!SOURCE_RE.test(request.source)) throw new HttpError(400, "invalid_source", "O video de origem precisa estar na pasta bruto.");
     const dir = videoDir(getProjects(), slug, id);
     if (!fs.existsSync(resolveInside(dir, request.source))) throw new HttpError(404, "file_not_found", "Video de origem nao encontrado.");
+    if (queue.busyWith(slug, id)) throw new HttpError(409, "video_busy", "Ja ha um trabalho em andamento neste video.");
     const job = queue.enqueue({ slug, videoId: id, spec: { dir, kind, request }, timeoutMs: 6 * 60 * 60 * 1000 });
     return send(res, 202, { ok: true, job: { id: job.id, status: job.status, kind } });
   } catch (err) { return fail(res, err); }

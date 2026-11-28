@@ -110,6 +110,8 @@ function createVideoQueue(deps) {
     },
     /** @param {string} id */
     get: (id) => jobs.get(id) || null,
+    /** True while a job of this video waits or runs. @param {string} slug @param {string} videoId */
+    busyWith: (slug, videoId) => [...jobs.values()].some((j) => j.slug === slug && j.videoId === videoId && !j.finishedAt),
     /** Cancels a queued or running job; false when it already finished. @param {string} id */
     cancel(id) {
       const job = jobs.get(id);

@@ -86,6 +86,10 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 - Choices outside `video-edit@1` (loudness normalization) are kept in `trabalho/render-options.json`. `render.json` holds the hash of the caption layer; the check measures captions only when it matches.
 - Requests and edits are validated before anything is written. Non-square source pixels are squared before framing.
 
+## Implementation notes (27.11, panel)
+- The user decided on 2026-11-28 that the panel approves with a button, after the box "Assisti ao vídeo inteiro". This replaces, for the panel, the rule that approval needs an interactive terminal: `POST .../video/:id/approve` needs the same-origin rule (and the remote PIN), the `watched` flag, a checked file that did not fail and a matching hash. It does not prove that a person clicked: a script on the machine with the right headers can call it. `tools/video-approve.js` keeps the terminal rule for agents using the command line.
+- Word corrections change text only (times stay) and are refused while a job of that video runs. A check result is shown only for the file it measured.
+
 ## Open points
 - Real Portuguese speech (one 25.5 min meeting, 2026-11-27): `base` 398 s, `small` 708 s, 31% disagreement between them. Accuracy still needs a corrected reference, and the default model may change after it. Domain terms come out wrong in both: a glossary passed to the engine (initial prompt or hotwords) is worth testing.
 - Automatic silence cut must not be the default for screen recordings: it would have removed 32% of that meeting.

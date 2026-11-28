@@ -1,0 +1,118 @@
+// The video editor screen (EP-27.11): send a recording, transcribe, cut and caption, render, check and approve.
+import { useState } from "react";
+import { cleanVideoId, STEP_LABELS, stageIndex } from "../../features/video/model.ts";
+import type { IslandProps } from "../../shared/island";
+import { EditStep } from "./EditStep.tsx";
+import { JobPanel } from "./JobPanel.tsx";
+import { ReviewStep } from "./ReviewStep.tsx";
+import { UploadStep } from "./UploadStep.tsx";
+import { useVideo } from "./useVideo.ts";
+import "./video.css";
+
+export function VideoIsland(_props: IslandProps) {
+  const m = useVideo();
+  const [creating, setCreating] = useState(false);
+  const [draft, setDraft] = useState("");
+  const { state } = m;
+  const busy = m.job?.status === "queued" || m.job?.status === "running";
+  const rendering = busy && m.jobKind === "render";
+  const stage = stageIndex(state?.step ?? "upload", rendering);
+  const source = state?.sources[0] ?? "";
+
+  const create = () => {
+    const id = cleanVideoId(draft);
+    if (!id) return m.setError("Use letras e números no nome do vídeo.");
+    m.createVideo(id);
+    setCreating(false);
+    setDraft("");
+  };
+
+  return (
+    <div className="vp">
+      <header className="vp-top">
+        <div>
+          <h1>Editor de vídeo</h1>
+          <span className="vp-mute">{m.project ? `Projeto ${m.project}` : "Escolha um projeto"}</span>
+        </div>
+        <div className="vp-row">
+          {m.videos.length > 0 && (
+            <label className="vp-mute">
+              Vídeo{" "}
+              <select value={m.videoId} onChange={(e) => m.setVideoId(e.target.value)}>
+                {m.videos.map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {creating ? (
+            <form
+              className="vp-row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                create();
+              }}
+            >
+              <input
+                aria-label="Nome do novo vídeo"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="reel-01"
+              />
+              <button type="submit" className="vp-primary">
+                Criar
+              </button>
+              <button type="button" onClick={() => setCreating(false)}>
+                Cancelar
+              </button>
+            </form>
+          ) : (
+            <button type="button" onClick={() => setCreating(true)}>
+              <i className="fa-solid fa-plus" aria-hidden="true" /> Novo vídeo
+            </button>
+          )}
+        </div>
+      </header>
+      {m.error && (
+        <p className="vp-bad" role="alert">
+          {m.error}
+        </p>
+      )}
+      <ol className="vp-steps">
+        {STEP_LABELS.map((label, i) => (
+          <li
+            key={label}
+            className={i < stage ? "done" : i === stage ? "now" : ""}
+            aria-current={i === stage ? "step" : undefined}
+          >
+            {i + 1}. {label}
+          </li>
+        ))}
+      </ol>
+      {!m.videoId && <p className="vp-mute">Crie um vídeo para começar.</p>}
+      {m.videoId && state?.step === "upload" && <UploadStep m={m} />}
+      {state?.step === "transcribe" && (
+        <>
+          <JobPanel m={m} title="Transcrevendo" />
+          {!busy && (
+            <section className="vp-card">
+              <h2>{source}</h2>
+              <p className="vp-mute">A transcrição roda neste computador, sem enviar o áudio.</p>
+              <button
+                type="button"
+                className="vp-primary"
+                onClick={() =>
+                  void m.run("transcribe", () => m.api.startJob(m.videoId, { kind: "transcribe", source }))
+                }
+              >
+                Transcrever
+              </button>
+            </section>
+          )}
+        </>
+      )}
+      {state && (state.step === "edit" || rendering) && <EditStep m={m} />}
+      {state && ["review", "done"].includes(state.step) && !busy && <ReviewStep m={m} />}
+    </div>
+  );
+}

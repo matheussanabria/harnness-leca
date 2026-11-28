@@ -18,7 +18,7 @@ async function runVideoJob(job, ctx) {
       engine, model: request.model, language: request.language, signal: ctx.signal,
       onProgress: ({ doneMs, totalMs }) => ctx.onProgress({ step: "transcribe", percent: totalMs ? Math.min(99, Math.round((doneMs / totalMs) * 100)) : 0 }),
     });
-    return { words: r.words, durationMs: r.durationMs };
+    return { words: r.words, durationMs: r.durationMs }; // a count: the text is in transcricao.json
   }
   if (kind === "cuts") {
     const r = await createCuts(dir, request.source, { minPauseMs: request.minPauseMs, padMs: request.padMs });

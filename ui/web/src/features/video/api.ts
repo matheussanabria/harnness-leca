@@ -1,0 +1,104 @@
+// Typed client of the video panel (EP-27.11). Fetch is injectable for tests.
+import type { CheckItem, Step } from "./model.ts";
+
+type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
+const defaultFetch: FetchLike = (input, init) => fetch(input, init);
+
+export class VideoApiError extends Error {
+  readonly code: string;
+  constructor(message: string, code: string) {
+    super(message);
+    this.name = "VideoApiError";
+    this.code = code;
+  }
+}
+
+export interface VideoState {
+  step: Step;
+  sources: string[];
+  transcribed: boolean;
+  wordCount: number;
+  cuts: { keep: { from: number; to: number }[]; removedMs: number; outputMs: number; sourceDurationMs: number } | null;
+  output: string | null;
+  approved: boolean;
+  check: { status: string; items: CheckItem[]; sha256: string } | null;
+}
+
+export interface Job {
+  id: string;
+  status: "queued" | "running" | "done" | "error" | "cancelled";
+  step?: string;
+  percent: number;
+  error?: string;
+  code?: string;
+}
+
+const base = (project: string) => `/api/project/${encodeURIComponent(project)}`;
+const JSON_HEADERS = { "Content-Type": "application/json" };
+
+async function answer<T>(response: Response): Promise<T> {
+  const body = (await response.json().catch(() => ({}))) as { error?: string; code?: string } & T;
+  if (!response.ok) throw new VideoApiError(body.error ?? `Falha ${response.status}`, body.code ?? "failed");
+  return body;
+}
+
+export function createVideoApi(project: string, fetchImpl: FetchLike = defaultFetch) {
+  const post = (path: string, payload: unknown) =>
+    fetchImpl(path, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(payload) });
+  return {
+    list: async () => (await answer<{ videos: string[] }>(await fetchImpl(`${base(project)}/videos`))).videos,
+    state: async (id: string) =>
+      (await answer<{ state: VideoState }>(await fetchImpl(`${base(project)}/video/${id}/state`))).state,
+    words: async (id: string) =>
+      answer<{ language: string; words: { text: string; startMs: number; endMs: number }[] }>(
+        await fetchImpl(`${base(project)}/video/${id}/words`),
+      ),
+    fixWords: async (id: string, changes: { index: number; text: string }[]) =>
+      answer<{ changed: number }>(await post(`${base(project)}/video/${id}/words`, { changes })),
+    startJob: async (id: string, payload: Record<string, unknown>) =>
+      (await answer<{ job: Job }>(await post(`${base(project)}/video/${id}/jobs`, payload))).job,
+    render: async (id: string, payload: Record<string, unknown>) =>
+      (await answer<{ job: Job }>(await post(`${base(project)}/video/${id}/render`, payload))).job,
+    job: async (id: string) => (await answer<{ job: Job }>(await fetchImpl(`${base(project)}/video-jobs/${id}`))).job,
+    cancel: async (id: string) =>
+      answer<{ cancelled: boolean }>(
+        await fetchImpl(`${base(project)}/video-jobs/${id}`, { method: "DELETE", headers: JSON_HEADERS }),
+      ),
+    approve: async (id: string, output: string) =>
+      answer<{ approvedBy: string }>(await post(`${base(project)}/video/${id}/approve`, { output, watched: true })),
+    fileUrl: (id: string, name: string) => `${base(project)}/video/${id}/output/${name}`,
+    uploadUrl: (id: string, name: string) => `${base(project)}/video/${id}/upload?name=${encodeURIComponent(name)}`,
+  };
+}
+
+export type VideoApi = ReturnType<typeof createVideoApi>;
+
+/** Upload with progress (fetch cannot report it). Rejects with the server's message. */
+export function uploadFile(
+  url: string,
+  file: File,
+  onProgress: (percent: number) => void,
+): { promise: Promise<void>; abort: () => void } {
+  const xhr = new XMLHttpRequest();
+  const promise = new Promise<void>((resolve, reject) => {
+    xhr.open("POST", url);
+    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.upload.onprogress = (event) =>
+      event.lengthComputable && onProgress(Math.round((event.loaded / event.total) * 100));
+    xhr.onload = () => {
+      if (xhr.status < 300) return resolve();
+      const body = (() => {
+        try {
+          return JSON.parse(xhr.responseText) as { error?: string; code?: string };
+        } catch {
+          return {};
+        }
+      })();
+      reject(new VideoApiError(body.error ?? `Falha ${xhr.status}`, body.code ?? "upload_failed"));
+    };
+    xhr.onerror = () => reject(new VideoApiError("Falha de rede ao enviar o arquivo.", "network"));
+    xhr.onabort = () => reject(new VideoApiError("Envio cancelado.", "cancelled"));
+    xhr.send(file);
+  });
+  return { promise, abort: () => xhr.abort() };
+}

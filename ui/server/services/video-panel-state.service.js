@@ -9,6 +9,7 @@ const path = require("path");
 const { resolveInside, assertName } = require("../../../tools/lib/video/paths");
 const { cleanText } = require("./video-transcribe-words.service");
 const { isApproved } = require("./video-approval.service");
+const { hashFile } = require("./video-check.service");
 
 const OUTPUT_RE = /^final(-\d{1,5})?\.mp4$/;
 const SOURCE_RE = /\.(mp4|mov|mkv|webm)$/i;
@@ -49,7 +50,7 @@ function nextStep(has) {
 
 /** @param {string} dir absolute folder of one video */
 function videoState(dir) {
-  const sources = list(path.join(dir, "bruto"), SOURCE_RE);
+  const sources = list(path.join(dir, "bruto"), SOURCE_RE).map((n) => `bruto/${n}`); // paths as video-edit@1 writes them
   const transcript = readJson(path.join(dir, "trabalho", "transcricao.json"));
   const outputs = list(path.join(dir, "saida"), OUTPUT_RE);
   const last = outputs.sort((a, b) => fs.statSync(path.join(dir, "saida", a)).mtimeMs - fs.statSync(path.join(dir, "saida", b)).mtimeMs).at(-1);
@@ -62,14 +63,15 @@ function videoState(dir) {
     step: nextStep(has), sources, transcribed: has.transcription, wordCount: transcript?.words?.length ?? 0,
     cuts: cuts && { keep: cuts.keep, removedMs: cuts.removedMs, outputMs: cuts.outputMs, sourceDurationMs: cuts.sourceDurationMs },
     output, approved,
-    check: check && { status: check.status, items: check.items, sha256: check.sha256 },
+    // A check only counts for the file it measured.
+    check: check && output && check.sha256 === hashFile(path.join(dir, output)) ? { status: check.status, items: check.items, sha256: check.sha256 } : null,
   };
 }
 
 /** Words of the transcription with their position, for the correction view. @param {string} dir */
 function readWords(dir) {
   const doc = readJson(resolveInside(dir, "trabalho/transcricao.json"));
-  if (!doc) throw new PanelError(404, "no_transcription", "Este video ainda nao foi transcrito.");
+  if (!doc || !Array.isArray(doc.words)) throw new PanelError(404, "no_transcription", "Este video ainda nao foi transcrito.");
   return { language: doc.language, words: doc.words };
 }
 
@@ -81,7 +83,7 @@ function readWords(dir) {
 function correctWords(dir, changes) {
   const file = resolveInside(dir, "trabalho/transcricao.json");
   const doc = readJson(file);
-  if (!doc) throw new PanelError(404, "no_transcription", "Este video ainda nao foi transcrito.");
+  if (!doc || !Array.isArray(doc.words)) throw new PanelError(404, "no_transcription", "Este video ainda nao foi transcrito.");
   if (!Array.isArray(changes) || !changes.length || changes.length > 500) throw new PanelError(400, "invalid_changes", "Envie de 1 a 500 correcoes.");
   for (const c of changes) {
     if (!c || !Number.isInteger(c.index) || c.index < 0 || c.index >= doc.words.length || typeof c.text !== "string") throw new PanelError(400, "invalid_changes", "Correcao com posicao ou texto invalido.");
