@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Editor de vídeo (EP-27.11)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Same tokens as ui/public/css/base.css. Prototype only: demo data, nothing is sent anywhere. */
+:root{--bg:#1f1e1d;--panel:#262624;--soft:#30302e;--line:#3a3937;--text:#f0eee6;--mute:#9a978e;--accent:#d97757;--ok:#6fbf8b;--warn:#e0b050;--bad:#e2685f;--on-accent:#1f1e1d}
+:root[data-theme="light"]{--bg:#faf9f5;--panel:#fff;--soft:#f0eee6;--line:#e3e0d5;--text:#1f1e1d;--mute:#6f6c63;--accent:#a94f31;--ok:#256b41;--warn:#7a5a0b;--bad:#a8302a;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+nav{border-right:1px solid var(--line);padding:16px 10px;background:var(--panel)}
+nav b{display:block;padding:0 8px 12px;font-size:16px}
+nav a{display:flex;gap:10px;padding:7px 8px;border-radius:8px;color:var(--mute);text-decoration:none}
+nav a[aria-current]{background:var(--soft);color:var(--text)}
+main{padding:20px 28px 90px;max-width:1180px;width:100%;min-width:0}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.mute{color:var(--mute)}
+select,input[type=number]{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+ol.steps{list-style:none;display:flex;gap:4px;padding:0;margin:0 0 18px;overflow-x:auto}
+ol.steps li{flex:1 0 auto;padding-right:14px;min-width:110px;border-top:3px solid var(--line);padding-top:6px;color:var(--mute);white-space:nowrap}
+ol.steps li.done{border-color:var(--ok);color:var(--text)}
+ol.steps li.now{border-color:var(--accent);color:var(--text);font-weight:600}
+.work{display:grid;grid-template-columns:270px 1fr;gap:24px}
+.phone{aspect-ratio:9/16;border-radius:14px;background:linear-gradient(#4b5563,#1f2937);border:1px solid var(--line);position:relative;display:grid;place-items:center;color:#cbd5e1;overflow:hidden}
+.cap{position:absolute;left:8%;right:8%;bottom:23%;text-align:center;font-weight:800;font-size:19px;color:#fff;text-shadow:0 2px 8px #000}
+.cap.yellow em{color:#ffd400;font-style:normal}
+.cap.box em{background:#6d28d9;border-radius:5px;padding:0 4px;font-style:normal;text-shadow:none}
+.cap.band{background:rgba(2,6,23,.8);border-radius:8px;color:#94a3b8;padding:3px}.cap.band em{color:#38bdf8;font-style:normal}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:40px 16px;text-align:center;background:var(--panel)}
+.drop i{font-size:30px;color:var(--accent)}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:10px 0}.bar span{display:block;height:100%;background:var(--accent);width:62%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.strip{display:flex;height:46px;gap:1px;border-radius:8px;overflow:hidden;margin:8px 0}
+.strip button{border:0;border-radius:0;padding:0;background:var(--accent);min-width:4px}
+.strip button[aria-pressed=true]{background:repeating-linear-gradient(135deg,var(--soft) 0 4px,var(--line) 4px 8px)}
+.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.styles button[aria-pressed=true]{border:2px solid var(--accent);background:var(--soft)}
+.words{background:var(--soft);border-radius:8px;padding:10px 12px;line-height:2}
+.words mark{background:none;color:inherit;border-bottom:2px dotted var(--warn)}
+table{width:100%;border-collapse:collapse}td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+.s-ok{color:var(--ok)}.s-warn{color:var(--warn)}.s-bad{color:var(--bad)}
+.sheet{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.sheet span{aspect-ratio:9/16;border-radius:4px;background:linear-gradient(#4b5563,#1f2937);display:flex;align-items:flex-end;justify-content:center;padding-bottom:20%;font-size:9px;color:#fff;font-weight:700}
+.proto{position:fixed;left:0;right:0;bottom:0;background:var(--soft);border-top:1px solid var(--line);padding:8px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:12px}
+.proto button{padding:4px 10px}.proto button[aria-pressed=true]{border-color:var(--accent);background:var(--panel)}
+[hidden]{display:none!important}
+@media (max-width:760px){body{grid-template-columns:1fr}nav{display:none}main{padding:16px 16px 140px}.work{grid-template-columns:1fr}.phone{max-width:230px;width:100%;justify-self:center}.sheet{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<nav aria-label="Navegação (ilustrativa)">
+  <b>Harness</b>
+  <a href="#"><i class="fa-solid fa-house"></i> Início</a>
+  <a href="#"><i class="fa-solid fa-chart-simple"></i> Visão geral</a>
+  <a href="#" aria-current="page"><i class="fa-solid fa-film"></i> Vídeo</a>
+  <a href="#"><i class="fa-solid fa-comments"></i> Conversas</a>
+  <a href="#"><i class="fa-solid fa-layer-group"></i> Catálogo</a>
+</nav>
+<main>
+  <header>
+    <div><h1>Editor de vídeo</h1><span class="mute" id="sub">Dados de demonstração</span></div>
+    <div class="row">
+      <label class="mute" for="vid">Vídeo</label>
+      <select id="vid"><option>reel-aceite</option><option>reel-01</option></select>
+      <button><i class="fa-solid fa-plus"></i> Novo vídeo</button>
+    </div>
+  </header>
+  <ol class="steps" id="steps"><li>1. Enviar</li><li>2. Transcrever</li><li>3. Cortes e legenda</li><li>4. Renderizar</li><li>5. Conferir e aprovar</li></ol>
+
+  <section data-step="0">
+    <div class="drop">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <h2>Solte a gravação aqui</h2>
+      <p class="mute">MP4, MOV, MKV ou WebM, até 2 GB e 3 minutos. O arquivo fica neste computador.</p>
+      <button class="primary" data-go="1">Escolher arquivo</button>
+    </div>
+  </section>
+
+  <section data-step="1" hidden>
+    <div class="card">
+      <h2>Transcrevendo aceite.mp4</h2>
+      <div class="bar" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Transcrição"><span></span></div>
+      <p class="mute">62%, 118 palavras até agora. Roda neste computador, sem enviar o áudio.</p>
+      <div class="row"><button data-go="0">Cancelar</button><button class="primary" data-go="2">Ver resultado</button></div>
+    </div>
+  </section>
+
+  <section data-step="2" hidden>
+    <div class="work">
+      <div class="phone"><i class="fa-solid fa-play fa-2x"></i><div class="cap box" id="cap">ele <em>corta</em> as pausas</div></div>
+      <div>
+        <div class="card">
+          <h2>Cortes</h2>
+          <div class="row"><label><input type="checkbox" id="auto" checked> Cortar pausas automaticamente</label></div>
+          <div class="strip" id="strip" aria-label="Linha do tempo da gravação"></div>
+          <p class="mute" id="sum" aria-live="polite"></p>
+        </div>
+        <div class="card">
+          <h2>Estilo da legenda</h2>
+          <div class="styles" id="styles">
+            <button data-s="yellow" aria-pressed="false">Amarelo</button>
+            <button data-s="box" aria-pressed="true">Caixa</button>
+            <button data-s="band" aria-pressed="false">Faixa</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Texto transcrito</h2>
+          <p class="words">Neste vídeo eu vou mostrar como o <mark>Arnês</mark> edita uma gravação sozinho. Primeiro, ele transcreve o áudio no meu próprio computador.</p>
+          <p class="mute">Somente leitura nesta versão. Revise antes de renderizar.</p>
+        </div>
+        <button class="primary" data-go="3"><i class="fa-solid fa-clapperboard"></i> Renderizar vídeo</button>
+      </div>
+    </div>
+  </section>
+
+  <section data-step="3" hidden>
+    <div class="card">
+      <h2>Renderizando</h2>
+      <div class="bar" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Renderização"><span></span></div>
+      <p class="mute">Compondo o vídeo, 62%. Você pode sair desta tela: o trabalho continua.</p>
+      <div class="row"><button data-go="2">Cancelar</button><button class="primary" data-go="4">Ver conferência</button></div>
+    </div>
+  </section>
+
+  <section data-step="4" hidden>
+    <div class="work">
+      <div class="phone"><i class="fa-solid fa-play fa-2x"></i><div class="cap box">se estiver <em>tudo</em> certo</div></div>
+      <div>
+        <div class="card">
+          <h2 id="verdict"></h2>
+          <table id="checks"></table>
+        </div>
+        <div class="card"><h2>Folha de contato</h2><div class="sheet" id="sheet"></div></div>
+        <div class="card">
+          <div class="row">
+            <label><input type="checkbox" id="seen"> Assisti ao vídeo inteiro</label>
+            <button class="primary" id="ok" disabled><i class="fa-solid fa-check"></i> Aprovar vídeo</button>
+            <button data-go="2">Ajustar cortes</button>
+            <button><i class="fa-solid fa-download"></i> Baixar MP4</button>
+          </div>
+          <p class="mute" id="done" aria-live="polite">A aprovação vale só para este arquivo. Um novo render pede nova aprovação.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="proto">
+  <span class="mute">Controles do protótipo:</span>
+  <span id="jump" class="row"></span>
+  <button id="fail" aria-pressed="false">Simular reprovação</button>
+  <button id="theme">Tema claro ou escuro</button>
+</div>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+let step = 0, failed = false;
+const parts = [[3,1],[9,0],[3,1],[14,0],[3,1],[12,0],[4,1],[18,0],[3,1],[21,0],[4,1]];
+const cut = parts.map((p) => !!p[1]);
+function strip() {
+  $("#strip").innerHTML = parts.map(([s], i) => `<button style="flex:${s}" data-i="${i}" aria-pressed="${$("#auto").checked && cut[i]}" aria-label="Trecho de ${s} segundos, ${cut[i] ? "removido" : "mantido"}" title="${s} s"></button>`).join("");
+  const total = parts.reduce((a, p) => a + p[0], 0);
+  const out = parts.reduce((a, p, i) => a + ($("#auto").checked && cut[i] ? 0 : p[0]), 0);
+  $("#sum").textContent = `De ${total} s para ${out} s. Clique em um trecho para tirar ou devolver; os listrados saem do vídeo.`;
+}
+function checks() {
+  const rows = [["Duração","ok","77,0 s, como esperado"],["Proporção","ok","1080x1920 (9:16)"],["Volume","warn","-19,2 LUFS, alvo -16"],["Imagem parada","ok","Nenhum trecho"],["Legenda", failed ? "bad" : "ok", failed ? "Fora da zona segura em 3 imagens" : "Dentro da zona segura"]];
+  const label = { ok: ["fa-circle-check","ok"], warn: ["fa-triangle-exclamation","atenção"], bad: ["fa-circle-xmark","falha"] };
+  $("#checks").innerHTML = rows.map(([n, s, d]) => `<tr><td>${n}</td><td class="s-${s}"><i class="fa-solid ${label[s][0]}"></i> ${label[s][1]}</td><td>${d}</td></tr>`).join("");
+  $("#verdict").textContent = failed ? "Reprovado na conferência: ajuste antes de aprovar" : "Revisar: há um ponto de atenção";
+  $("#seen").checked = false; $("#seen").disabled = failed; $("#ok").disabled = true;
+}
+function go(n) {
+  step = n;
+  $$("section[data-step]").forEach((s) => (s.hidden = +s.dataset.step !== n));
+  $$("#steps li").forEach((li, i) => { li.className = i < n ? "done" : i === n ? "now" : ""; li.toggleAttribute("aria-current", i === n); });
+  $$("#jump button").forEach((b, i) => b.setAttribute("aria-pressed", i === n));
+}
+$("#jump").innerHTML = [1,2,3,4,5].map((n) => `<button data-go="${n - 1}">${n}</button>`).join("");
+$("#sheet").innerHTML = ["este vídeo","o editor","corta","as pausas","e coloca","a legenda","palavra","por palavra","na tela","se estiver","tudo certo","aprovo"].map((w) => `<span>${w}</span>`).join("");
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.go !== undefined) go(+b.dataset.go);
+  if (b.dataset.i !== undefined) { const i = +b.dataset.i; if (!$("#auto").checked) { $("#auto").checked = true; cut.fill(false); } cut[i] = !cut[i]; strip(); $(`#strip [data-i="${i}"]`).focus(); }
+  if (b.dataset.s) { $$("#styles button").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#cap").className = `cap ${b.dataset.s}`; }
+  if (b.id === "fail") { failed = !failed; b.setAttribute("aria-pressed", failed); checks(); go(4); }
+  if (b.id === "theme") document.documentElement.dataset.theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  if (b.id === "ok") { $("#done").innerHTML = '<i class="fa-solid fa-circle-check s-ok"></i> Aprovado. Nada foi publicado: o arquivo está na pasta saida do vídeo.'; b.disabled = true; }
+});
+$("#auto").addEventListener("change", strip);
+$("#seen").addEventListener("change", (e) => ($("#ok").disabled = !e.target.checked || failed));
+strip(); checks(); go(0);
+</script>
+</body>
+</html>
