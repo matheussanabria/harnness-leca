@@ -60,8 +60,12 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 - The look was first compared in the 27.06 prototype. In the prototype, 22 characters per line fit the 900 px safe width at 72 px but not at 88 px, so the render page must fit the text or shorten the lines.
 - Cuts are not built yet (27.05): the layout assumes the words are already on the output timeline.
 
+## Implementation notes (27.05)
+- Auto cuts are a separate step, not part of the render job: `tools/video-cuts.js` writes `trabalho/cortes.json` (`cuts@1`: source, source duration, `minPauseMs` 400, `padMs` 80, `noiseDb` -35, `silence`, `keep`, removed and output milliseconds, warnings). The render receives the segments as a manual cut, so they can be reviewed and edited without transcribing again. `renderVideo` still refuses `auto-silence`.
+- A cut needs a pause between words longer than `minPauseMs` and, when ffmpeg finds silences, only the silent part of that pause is removed. Without ffmpeg, without audio or with no silence found, the words alone decide and a warning says so.
+- Cutting is never implicit (`--auto-cuts`); removing more than 25% raises `large_removal`.
+
 ## Open points
 - Real Portuguese speech (one 25.5 min meeting, 2026-11-27): `base` 398 s, `small` 708 s, 31% disagreement between them. Accuracy still needs a corrected reference, and the default model may change after it. Domain terms come out wrong in both: a glossary passed to the engine (initial prompt or hotwords) is worth testing.
 - Automatic silence cut must not be the default for screen recordings: it would have removed 32% of that meeting.
 - The spike numbers are single runs on synthetic material; repeat them three times before quoting them elsewhere.
-- Whether `auto-silence` runs inside the render job or as a separate step is decided in 27.05.

@@ -67,7 +67,7 @@ function freeOutput(dir) {
 
 /** Features of video-edit@1 that are not built yet are refused instead of silently ignored. @param {any} edit */
 function assertSupported(edit) {
-  if (edit.cuts?.mode === "auto-silence") throw new RenderError("cuts_not_available", "O corte automatico por pausa ainda nao existe (historia 27.05). Use cortes manuais.");
+  if (edit.cuts?.mode === "auto-silence") throw new RenderError("cuts_not_available", "O render nao planeja cortes. Gere cortes.json (tools/video-cuts.js) e envie os trechos em modo manual.");
   if (edit.overlays?.length) throw new RenderError("overlays_not_available", "Telas sobrepostas ainda nao sao compostas.");
   if (edit.style !== undefined) throw new RenderError("style_not_available", "Perfis de estilo ainda nao existem (historia 27.10).");
 }

@@ -3,7 +3,7 @@
 "use strict";
 // Final video CLI (EP-27.07, ADR-021): cuts, captions, framing and sound into saida/final.mp4.
 //   node tools/video-render.js <project> <video-id> --source bruto/a.mp4 --style yellow|box|band
-//        [--no-captions] [--keep 0-5000,8000-12000] [--fit cover|contain] [--fps 30]
+//        [--no-captions] [--auto-cuts | --keep 0-5000,8000-12000] [--fit cover|contain] [--fps 30]
 //        [--position bottom] [--font Montserrat] [--size 72] [--music imagens/m.mp3] [--music-gain -22] [--no-loudnorm]
 // Captions come from trabalho/transcricao.json (run tools/video-transcribe.js first) and follow the cuts.
 // The user picks the caption style every time. Writes trabalho/video-edit.json and trabalho/captions.json.
@@ -16,6 +16,7 @@ const { snapSegments, remapWords } = require("../ui/server/services/video-timeli
 const { buildCaptions } = require("../ui/server/services/video-captions-layout.service");
 const { STYLE_PRESETS } = require("../ui/server/services/video-captions-style");
 const { renderVideo, RenderError } = require("../ui/server/services/video-render.service");
+const { readCuts } = require("../ui/server/services/video-cuts.service");
 
 loadEnv();
 const argv = process.argv.slice(2);
@@ -28,7 +29,7 @@ const preset = option("style");
 const withCaptions = !argv.includes("--no-captions");
 
 if (!slug || !id || !source || (withCaptions && !preset)) {
-  console.error("Uso: node tools/video-render.js <projeto> <id-do-video> --source bruto/arquivo.mp4 --style <estilo> [--keep 0-5000,8000-12000] [--fit cover|contain] [--music imagens/trilha.mp3]");
+  console.error("Uso: node tools/video-render.js <projeto> <id-do-video> --source bruto/arquivo.mp4 --style <estilo> [--auto-cuts | --keep 0-5000,8000-12000] [--fit cover|contain] [--music imagens/trilha.mp3]");
   console.error("Escolha o estilo da legenda (ou use --no-captions):");
   for (const [name, label] of Object.entries(STYLE_PRESETS)) console.error(`  ${name.padEnd(7)} ${label}`);
   process.exit(2);
@@ -46,7 +47,10 @@ function parseKeep(text) {
 (async () => {
   const dir = videoDir(projectsRoot(path.join(__dirname, "..")), slug, id);
   const fps = option("fps") === undefined ? 30 : Number(option("fps"));
-  const keep = option("keep") === undefined ? undefined : parseKeep(String(option("keep")));
+  const autoCuts = argv.includes("--auto-cuts");
+  if (autoCuts && option("keep") !== undefined) throw new RenderError("conflicting_cuts", "Use --auto-cuts ou --keep, nao os dois.");
+  const manual = option("keep") === undefined ? undefined : parseKeep(String(option("keep")));
+  const keep = autoCuts ? readCuts(dir, String(source)) : manual;
   /** @type {any} */ const edit = { schema: "video-edit@1", fps, size: { w: 1080, h: 1920 }, source, fit: option("fit") || "cover" };
   if (keep) edit.cuts = { mode: "manual", keep };
   if (option("music") !== undefined) edit.music = { file: option("music"), gainDb: Number(option("music-gain") ?? -22) };
