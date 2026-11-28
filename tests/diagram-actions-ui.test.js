@@ -77,9 +77,6 @@ const valid = (page) => eventually(() => page.locator(".diagram-errbox").innerTe
 test("CP-10 a sequence diagram built only with the panel: code appears, is highlighted and explained, and is saved", SLOW, async (t) => {
   if (skip()) return t.skip(skip());
   const { page, errors } = await create("sequence");
-  // The side menu (EP-22) takes 248 px, and the editor lays out by its own width: this much window keeps it wide.
-  const wide = { width: 1850, height: 900 };
-  await page.setViewportSize(wide);
   assert.equal(await page.locator(".action-item").count(), 4);
   const before = await text(page);
 
@@ -97,7 +94,7 @@ test("CP-10 a sequence diagram built only with the panel: code appears, is highl
   await page.setViewportSize({ width: 1250, height: 900 });
   const [narrowSide, narrowCode, below] = await Promise.all([".action-panel", ".diagram-editor__source", ".diagram-editor__split > :last-child"].map((s) => page.locator(s).boundingBox()));
   assert.ok(Math.abs(narrowSide.y - narrowCode.y) < 2 && below.y >= narrowCode.y + narrowCode.height - 1, "on a narrow editor the drawing goes below");
-  await page.setViewportSize(wide);
+  await page.setViewportSize({ width: 1600, height: 900 });
 
   await open(page, "sequence.message");
   await field(page, "sequence.message", "from").selectOption("Cliente");

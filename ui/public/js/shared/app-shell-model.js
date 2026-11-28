@@ -18,6 +18,23 @@ export function shellMode({ width, height }) {
 }
 
 /**
+ * Screens that need the width: the menu starts as a rail there, whatever the saved preference says.
+ * @param {{ hash?: string, pathname?: string }} location
+ */
+export function isWideScreen({ hash = "", pathname = "" }) {
+  if (hash.startsWith("#/")) return hash === "#/canvas-diagram" || hash.startsWith("#/canvas-diagram/");
+  return pathname === "/diagramas" || pathname === "/diagramas/";
+}
+
+/**
+ * On a wide screen only the choice made during this visit counts; elsewhere the saved preference does.
+ * @param {{ collapsed: boolean, wide: boolean, wideOpen: boolean }} state
+ */
+export function isCollapsed({ collapsed, wide, wideOpen }) {
+  return wide ? !wideOpen : collapsed;
+}
+
+/**
  * What to draw. `layout` is the room the page reserves; `rail` hides the labels; `open` is the menu over the page
  * (never on desktop, where the collapse button changes the layout itself); `toggle` is the button inside the menu.
  * @param {{ mode: ShellMode, collapsed: boolean, open: boolean }} state

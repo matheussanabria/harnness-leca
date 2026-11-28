@@ -227,3 +227,19 @@ test("CP-16: the host popover stays inside the window and Esc closes only it", {
   await page.keyboard.press("Escape");
   assert.equal((await shell(page)).shown, false);
 });
+
+test("CP-19: the diagram screen starts as a rail and leaves the saved preference alone", { timeout: 120000 }, async (t) => {
+  if (!ctx.browser) return t.skip("no browser available");
+  const { page } = await ctx.open(t, { url: "/?p=alpha-inicial#/canvas-diagram" });
+  await page.waitForSelector("header.app-shell .hp-trigger", { state: "attached" });
+  await settle(page);
+  assert.equal((await shell(page)).layout, "rail");
+  await page.click(".sb-collapse");
+  await settle(page);
+  assert.equal((await shell(page)).layout, "full");
+  assert.equal(await page.evaluate(() => localStorage.getItem("harness_sidebar_collapsed")), null);
+  await page.goto(`${ctx.base}/consumo`);
+  await page.waitForSelector("header.app-shell .hp-trigger");
+  await settle(page);
+  assert.equal((await shell(page)).layout, "full");
+});

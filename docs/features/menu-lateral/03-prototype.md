@@ -12,7 +12,7 @@ Protótipo `menu-lateral` (versão 2), em `projects/harness-leca/design/prototyp
 | 4 | A decisão 2 lista Recursos entre as telas sem lista de projeto, mas a tela já tem seletor de escopo próprio com `Ctrl+K` (EP-25.05). | O `Ctrl+K` continua do seletor da tela. O botão da barra (e a tecla `/`) abre o seletor do projeto ativo, que leva ao Início. |
 | 5 | Conversar no protótipo é o último item da lista. | Igual, mas fixo no pé da lista quando ela rola. |
 | 6 | A lista de painéis do protótipo traz "Recursos". | Usados os itens de `NAV_ITEMS`, como pede o RF1 (inclui Conversas, criado depois do protótipo). |
-| 7 | A barra completa tira 248 px da largura. O editor de diagramas se ajusta pela própria largura: em 1600 px fica com 740 px (antes 988) e leva o desenho para baixo; em 1440 px fica com 580 px (antes 828). | Mantido o desenho aprovado. Recolher o menu devolve o lado a lado em 1600 px e em 1440 px (924 e 764 px). O teste do painel passou a usar 1850 px. |
+| 7 | A barra completa tira 248 px da largura. O editor de diagramas se ajusta pela própria largura: em 1600 px fica com 740 px (antes 988) e leva o desenho para baixo; em 1440 px fica com 580 px (antes 828). | Decidido em 2026-11-28: nessa tela o menu começa recolhido (CP-19). Medição anterior: recolher o menu devolve o lado a lado em 1600 px e em 1440 px (924 e 764 px). O teste do painel passou a usar 1850 px. |
 
 ## Evidências
 

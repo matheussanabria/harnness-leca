@@ -2,7 +2,7 @@
 // EP-22 side menu: turns <header data-app-header data-app-shell> into the side bar. The page keeps its markup; the
 // slots move into the menu ("left" with the project, "right" under "Nesta tela"), so ids and handlers survive.
 // A page without the attribute keeps the header of app-header.js, which is also the fallback if this module fails.
-import { shellMode, shellView, readCollapsed, writeCollapsed } from "./app-shell-model.js";
+import { shellMode, shellView, readCollapsed, writeCollapsed, isWideScreen, isCollapsed } from "./app-shell-model.js";
 import { renderShell, renderToggleIcon, renderEngineDots } from "./app-shell-view.js";
 import { createOverlay } from "./app-shell-overlay.js";
 import { mountNavigatingSelect } from "./app-shell-project.js";
@@ -74,10 +74,12 @@ export function mountAppShell(header) {
 
   let collapsed = readCollapsed(safeStorage());
   let mode = shellMode({ width: window.innerWidth, height: window.innerHeight });
+  let wide = isWideScreen(window.location);
+  let wideOpen = false;
   const overlay = createOverlay({ root: header, panel, bar, veil: find(".sb-veil"), onChange: () => paint() });
 
   function paint() {
-    const view = shellView({ mode, collapsed, open: overlay.isOpen() });
+    const view = shellView({ mode, collapsed: isCollapsed({ collapsed, wide, wideOpen }), open: overlay.isOpen() });
     doc.documentElement.dataset.shell = view.layout;
     header.dataset.mode = mode;
     header.dataset.open = String(view.open);
@@ -96,8 +98,11 @@ export function mountAppShell(header) {
   collapse.addEventListener("click", () => {
     if (overlay.isOpen()) return overlay.hide();
     if (mode !== "desktop") return overlay.show(collapse);
-    collapsed = !collapsed;
-    writeCollapsed(safeStorage(), collapsed);
+    if (wide) wideOpen = !wideOpen;
+    else {
+      collapsed = !collapsed;
+      writeCollapsed(safeStorage(), collapsed);
+    }
     return paint();
   });
   // Choosing a project closes the menu, so the page (and its unsaved-changes dialog) is in sight.
@@ -111,6 +116,15 @@ export function mountAppShell(header) {
     mode = next;
     paint();
   });
+  const onRoute = () => {
+    const next = isWideScreen(window.location);
+    if (next === wide) return;
+    wide = next;
+    wideOpen = false;
+    paint();
+  };
+  window.addEventListener("harness:route", onRoute);
+  window.addEventListener("hashchange", onRoute);
   paint();
   return { overlay, paint };
 }

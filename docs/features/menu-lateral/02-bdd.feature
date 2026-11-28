@@ -110,3 +110,9 @@ Funcionalidade: Menus do Harness em uma barra lateral recolhivel
     Dado o Inicio com conversas e arquivos reais
     Quando abro Studio, Scrum e Projeto 360, Conversar, Celular e o painel de hosts
     Entao nenhuma area fica coberta pela barra nem cortada
+
+  @auto
+  Cenario: CP-19 No editor de diagramas o menu comeca recolhido
+    Dado a barra completa salva como preferencia
+    Quando abro a tela de diagramas em desktop
+    Entao o menu fica em faixa de icones, posso expandi-lo, e a preferencia das outras telas nao muda

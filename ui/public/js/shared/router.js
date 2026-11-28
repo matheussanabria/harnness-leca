@@ -99,6 +99,8 @@ export function createRouter(env) {
       if (options.push) env.history.pushState({}, "", url);
       else env.history.replaceState({}, "", url);
     } catch { return false; }
+    // For whoever depends on the screen (the side menu): the history calls above fire nothing.
+    env.dispatchEvent?.(new Event("harness:route"));
     return true;
   }
 
