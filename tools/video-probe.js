@@ -6,7 +6,7 @@
 //   node tools/video-probe.js meu-projeto reel-01 bruto/gravacao.mp4
 const path = require("path");
 const { loadEnv } = require("./lib/env");
-const { videoDir, VideoPathError } = require("./lib/video/paths");
+const { projectsRoot, videoDir, VideoPathError } = require("./lib/video/paths");
 const { probeVideo, ProbeError } = require("../ui/server/services/video-probe.service");
 
 loadEnv();
@@ -16,7 +16,7 @@ if (!slug || !id || !relative) {
   process.exit(2);
 }
 try {
-  const dir = videoDir(path.join(__dirname, "..", "projects"), slug, id);
+  const dir = videoDir(projectsRoot(path.join(__dirname, "..")), slug, id);
   probeVideo(dir, relative).then(({ probe, warnings, file }) => {
     console.log(`${probe.width}x${probe.height} a ${probe.fps} fps${probe.fpsVariable ? " (variavel)" : ""}, ${(probe.durationMs / 1000).toFixed(1)} s, audio: ${probe.hasAudio ? "sim" : "nao"}`);
     for (const w of warnings) console.log(`aviso [${w.code}] ${w.message}`);

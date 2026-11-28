@@ -9,7 +9,7 @@
 const fs = require("fs");
 const path = require("path");
 const { loadEnv } = require("./lib/env");
-const { videoDir, resolveInside, VideoPathError } = require("./lib/video/paths");
+const { projectsRoot, videoDir, resolveInside, VideoPathError } = require("./lib/video/paths");
 const { buildCaptions } = require("../ui/server/services/video-captions-layout.service");
 const { renderCaptions, CaptionsRenderError } = require("../ui/server/services/video-captions-render.service");
 const { STYLE_PRESETS } = require("../ui/server/services/video-captions-style");
@@ -32,7 +32,7 @@ if (!slug || !id || !preset) {
 }
 
 (async () => {
-  const dir = videoDir(path.join(__dirname, "..", "projects"), slug, id);
+  const dir = videoDir(projectsRoot(path.join(__dirname, "..")), slug, id);
   const transcriptFile = resolveInside(dir, "trabalho/transcricao.json");
   if (!fs.existsSync(transcriptFile)) throw new CaptionsRenderError("no_transcription", "Rode antes: node tools/video-transcribe.js");
   const transcript = JSON.parse(fs.readFileSync(transcriptFile, "utf8"));

@@ -7,7 +7,7 @@
 // Writes trabalho/transcricao.json and trabalho/transcricao.srt inside projects/<project>/video/<video-id>/.
 const path = require("path");
 const { loadEnv } = require("./lib/env");
-const { videoDir, VideoPathError } = require("./lib/video/paths");
+const { projectsRoot, videoDir, VideoPathError } = require("./lib/video/paths");
 const { transcribeVideo, TranscribeError } = require("../ui/server/services/video-transcribe.service");
 const { resolveLocalEngine } = require("../ui/server/services/video-transcribe-engine.service");
 
@@ -25,7 +25,7 @@ if (!slug || !id || !relative) {
 (async () => {
   const engine = resolveLocalEngine();
   if (!engine) throw new TranscribeError("engine_missing", "Motor de transcricao nao encontrado. Rode: node tools/video-doctor.js");
-  const dir = videoDir(path.join(__dirname, "..", "projects"), slug, id);
+  const dir = videoDir(projectsRoot(path.join(__dirname, "..")), slug, id);
   const started = Date.now();
   const result = await transcribeVideo(dir, relative, {
     engine, model: option("model"), language: option("language"), vad: !argv.includes("--no-vad"), allowDownload: argv.includes("--download-model"),
