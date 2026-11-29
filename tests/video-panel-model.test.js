@@ -52,3 +52,9 @@ test("CP-09: the removed stretches and the place of each join in the finished vi
   assert.deepEqual(joinWindow(2000, 3000), { start: 0, end: 3 });
   assert.deepEqual(joinWindow(10000, 12000), { start: 7.5, end: 12 });
 });
+
+test("CP-10: the destination decides the render request, and horizontal ones go without captions", async () => {
+  const { renderPayload } = await load("model.ts");
+  assert.deepEqual(renderPayload("bruto/a.mp4", "box", true, "reels"), { source: "bruto/a.mp4", style: "box", autoCuts: true, target: "reels" });
+  assert.deepEqual(renderPayload("bruto/a.mp4", "box", false, "youtube"), { source: "bruto/a.mp4", autoCuts: false, target: "youtube", captions: false });
+});

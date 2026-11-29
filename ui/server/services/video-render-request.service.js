@@ -16,11 +16,12 @@ const { validateVideoEdit } = require("./video-schema.service");
 const { writeRenderOptions } = require("./video-render-files.service");
 const { resolveInside } = require("../../../tools/lib/video/paths");
 const { maxOutputMs } = require("../../../tools/lib/video/limits");
+const { targetFor, isVertical } = require("./video-targets");
 
 /**
  * @typedef {{ source: string, style?: string, captions?: boolean, autoCuts?: boolean, keep?: { from: number, to: number }[],
  *   fit?: string, fps?: number, position?: string, font?: string, fontSize?: number, music?: string, musicGainDb?: number,
- *   loudnorm?: boolean }} RenderRequest
+ *   loudnorm?: boolean, target?: string }} RenderRequest
  */
 
 /** Refuses a request that cannot start, before anything is queued or written. @param {RenderRequest} request */
@@ -29,6 +30,7 @@ function checkRequest(request) {
   if (request.captions !== false && !Object.hasOwn(STYLE_PRESETS, String(request.style))) {
     throw new RenderError("style_required", `Escolha o estilo da legenda (${Object.keys(STYLE_PRESETS).join(", ")}) ou desligue as legendas.`);
   }
+  if (!targetFor(request.target)) throw new RenderError("invalid_target", "Destino desconhecido. Use reels, tiktok, shorts ou youtube.");
   if (request.autoCuts && request.keep) throw new RenderError("conflicting_cuts", "Use os cortes automaticos ou os trechos manuais, nao os dois.");
 }
 
@@ -39,9 +41,11 @@ function checkRequest(request) {
 async function prepareEdit(dir, request) {
   checkRequest(request);
   const { source } = request;
-  const fps = request.fps ?? 30;
+  const target = /** @type {import("./video-targets").Target} */ (targetFor(request.target));
+  const fps = request.fps ?? target.fps;
+  if (request.captions !== false && !isVertical(target.size)) throw new RenderError("captions_not_available_horizontal", `A legenda para ${target.label} (video horizontal) ainda nao existe. Desligue as legendas.`);
   const keep = request.autoCuts ? readCuts(dir, source) : request.keep;
-  /** @type {any} */ const edit = { schema: "video-edit@1", fps, size: { w: 1080, h: 1920 }, source, fit: request.fit || "cover" };
+  /** @type {any} */ const edit = { schema: "video-edit@1", fps, size: { ...target.size }, source, fit: request.fit || "cover" };
   if (keep) edit.cuts = { mode: "manual", keep };
   if (request.music !== undefined) edit.music = { file: request.music, gainDb: request.musicGainDb ?? -22 };
   const { probe } = await probeVideo(dir, source);
@@ -71,7 +75,7 @@ async function prepareEdit(dir, request) {
   fs.mkdirSync(path.dirname(editFile), { recursive: true });
   if (captionsDoc) fs.writeFileSync(resolveInside(dir, "trabalho/captions.json"), `${JSON.stringify(captionsDoc, null, 2)}\n`);
   fs.writeFileSync(editFile, `${JSON.stringify(edit, null, 2)}\n`);
-  writeRenderOptions(dir, { loudnorm: request.loudnorm !== false });
+  writeRenderOptions(dir, { loudnorm: request.loudnorm !== false, target: target.id });
   return edit;
 }
 

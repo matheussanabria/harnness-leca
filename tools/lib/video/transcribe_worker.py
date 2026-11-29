@@ -1,7 +1,7 @@
 """EP-27.04 transcription worker: faster-whisper with word timestamps, one JSON object per line on stdout.
 
 Usage: python transcribe_worker.py --audio FILE --model NAME --language CODE [--no-vad] [--window-seconds N]
-       [--allow-download]
+       [--allow-download] [--resume-from SECONDS]
 
 Offline by default: only a model already on this machine is loaded. `--allow-download` lets faster-whisper fetch it
 from Hugging Face. The audio is never sent anywhere.
@@ -14,6 +14,7 @@ so a word is not split between two windows.
 Protocol (also what a custom HARNESS_WHISPER_CMD must print):
   {"type": "info", "duration": <seconds>, "language": "<code>"}
   {"type": "segment", "start": <s>, "end": <s>, "words": [{"text": "...", "start": <s>, "end": <s>}]}   (one per segment)
+  {"type": "window", "end": <seconds>}   (after the last segment of each window: everything before it is final)
   {"type": "done"}
   {"type": "error", "message": "..."}   (then exit code 1)
 Library warnings go to stderr. Segments are printed as soon as they are decoded, so progress is visible.
@@ -86,6 +87,7 @@ def main():
     parser.add_argument("--no-vad", action="store_true")
     parser.add_argument("--window-seconds", type=int, default=WINDOW_SECONDS)
     parser.add_argument("--allow-download", action="store_true")
+    parser.add_argument("--resume-from", type=float, default=0.0)  # skip windows that end at or before this second
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -107,9 +109,12 @@ def main():
             emit({"type": "info", "duration": wav.getnframes() / RATE, "language": args.language})
             for start, count in plan_windows(wav, max(30, args.window_seconds)):
                 audio = np.frombuffer(read_samples(wav, start, count), dtype=np.int16).astype(np.float32) / 32768.0
-                if not audio.any():  # digital silence: nothing to recognise
-                    continue
                 offset = start / RATE
+                if (start + count) / RATE <= args.resume_from + 0.001:  # finished in an earlier run
+                    continue
+                if not audio.any():  # digital silence: nothing to recognise
+                    emit({"type": "window", "end": (start + count) / RATE})
+                    continue
                 segments, _ = model.transcribe(
                     audio, language=args.language, word_timestamps=True, vad_filter=not args.no_vad
                 )
@@ -119,6 +124,7 @@ def main():
                         for w in (segment.words or [])
                     ]
                     emit({"type": "segment", "start": offset + float(segment.start), "end": offset + float(segment.end), "words": words})
+                emit({"type": "window", "end": (start + count) / RATE})
         emit({"type": "done"})
     except Exception as err:  # the Node side shows this message to the user
         emit({"type": "error", "message": "%s: %s" % (type(err).__name__, err)})

@@ -34,7 +34,7 @@ function parseWorkerLine(line) {
   if (!text.startsWith("{")) return null;
   try {
     const obj = JSON.parse(text);
-    return obj && ["info", "segment", "done", "error"].includes(obj.type) ? obj : null;
+    return obj && ["info", "segment", "window", "done", "error"].includes(obj.type) ? obj : null;
   } catch {
     return null;
   }
@@ -48,11 +48,11 @@ function createWorkerEngine(command) {
   return {
     name: command.name || "worker",
     remote: false,
-    run({ audioFile, model, language, vad = true, allowDownload = false, signal, onEvent }) {
+    run({ audioFile, model, language, vad = true, allowDownload = false, resumeFrom = 0, signal, onEvent }) {
       return new Promise((resolve, reject) => {
         // Checked before spawning: a child nobody listens to would crash the process if it failed to start.
         if (signal?.aborted) { reject(new EngineError("cancelled", "Transcricao cancelada.")); return; }
-        const args = [...(command.args || []), "--audio", audioFile, "--model", model, "--language", language, ...(vad ? [] : ["--no-vad"]), ...(allowDownload ? ["--allow-download"] : [])];
+        const args = [...(command.args || []), "--audio", audioFile, "--model", model, "--language", language, ...(vad ? [] : ["--no-vad"]), ...(allowDownload ? ["--allow-download"] : []), ...(resumeFrom > 0 ? ["--resume-from", String(resumeFrom)] : [])];
         const child = spawn(command.file, args, { shell: false, windowsHide: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
         let done = false;
         let failure = "";

@@ -1,0 +1,21 @@
+---
+feature: video-destinos
+story: EP-28.01
+route: completa
+updated: 2026-11-28
+---
+# video-destinos: Destinos e formatos de saida
+
+Horizontal output has no captions yet (28.06). The ranges are suggestions with `checkedAt: null`: they were not confirmed against the platforms. The panel has a destination select in the edit step.
+
+| Stage | Status | Reason | File | Note |
+|---|---|---|---|---|
+| Start (start) | done | | `_status.md` | no claim: the epic has no ledger card yet |
+| Story (story) | done | | `../../harness-evolution/02-epics/EP-28-recortes-de-videos-longos/28.01.md` | |
+| BDD (bdd) | done | | `02-bdd.feature` | CP-01 to CP-05 automatic |
+| Prototype (prototype) | skipped | Sem elemento visual novo | | only a select in the existing edit step |
+| Modeling (modeling) | done | | `../../harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` | EP-28.01 notes |
+| Development (dev) | done | | `ui/server/services/video-targets.js`, `video-render-request.service.js`, `video-render.service.js`, `video-check-rules.service.js` | |
+| Tests (tests) | done | | `tests/video-targets.test.js` | |
+| Review (review) | open | | | |
+| Commit and PR (commit-pr) | open | | | |

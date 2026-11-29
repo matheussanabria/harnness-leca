@@ -17,6 +17,7 @@ const { resolveBinary } = require("../../../tools/lib/video/binaries");
 const { resolveInside } = require("../../../tools/lib/video/paths");
 const { maxOutputMs } = require("../../../tools/lib/video/limits");
 const { layerHash, readRenderOptions } = require("./video-render-files.service");
+const { targetFor, durationWarning } = require("./video-targets");
 
 const MIN_TIMEOUT_MS = 10 * 60 * 1000;
 const TIMEOUT_PER_OUTPUT_MS = 10;
@@ -113,6 +114,10 @@ async function renderVideo(dir, edit, options = {}) {
   if (fit === "cover" && Math.abs(sourceRatio / (size.w / size.h) - 1) > CROP_WARNING) {
     warnings.push({ code: "cropped", message: `O video de ${probe.width}x${probe.height} sera cortado para ${size.w}x${size.h}. Use fit "contain" para manter a imagem inteira.` });
   }
+  const chosen = readRenderOptions(dir).target; // only a destination the person chose can warn
+  const target = chosen ? targetFor(chosen) : null;
+  const lengthWarning = target && durationWarning(target, framesToMs(frames, fps));
+  if (lengthWarning) warnings.push(lengthWarning);
   const work = resolveInside(dir, "trabalho/render.json");
   const workDir = path.dirname(work);
   fs.mkdirSync(workDir, { recursive: true });
