@@ -85,6 +85,8 @@ function makeSource(file) {
       const doc = fs.readdirSync(path.join(TMP, "projects/demo/video/reel-teste/saida")).find((n) => n.startsWith("aprovacao"));
       check("CP-12 approval is recorded for the file", Boolean(doc), doc || "");
     }
+    await page.waitForFunction(() => { const v = document.querySelector("video"); return v && (v.duration > 0 || v.error); }, null, { timeout: 15000 }).catch(() => undefined);
+    check("CP-13 the video loads and has a duration", await page.evaluate(() => { const v = document.querySelector("video"); return Boolean(v && v.duration > 0 && !v.error); }));
     const phone = await page.evaluate(() => { const v = document.querySelector("video"); return v ? v.getBoundingClientRect().width : 0; });
     check("CP-13 the video player is shown", phone > 100);
     await page.setViewportSize({ width: 390, height: 860 });

@@ -30,7 +30,7 @@ const HEADERS = {
   "Referrer-Policy": "no-referrer",
   "Cross-Origin-Resource-Policy": "same-origin",
   "X-Frame-Options": "SAMEORIGIN",
-  "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self' https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' http: https:; frame-src 'self' http: https:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+  "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self' https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com; img-src 'self' data:; media-src 'self'; connect-src 'self' http: https:; frame-src 'self' http: https:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
 };
 
 const TYPES = {
