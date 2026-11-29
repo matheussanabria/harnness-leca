@@ -52,6 +52,7 @@ Uma caixa só pode ser marcada com aceite e evidência registrados na história.
 | [EP-27](02-epics/EP-27-edicao-video-gravado/README.md) | Edição de vídeo gravado: transcrição, cortes, legendas e composição (ADR-021 a escrever na 27.01) | P1 | Planejado; histórias 27.00 a 27.11 detalhadas | 0/12 |
 | [EP-28](02-epics/EP-28-recortes-de-videos-longos/README.md) | Recortes de vídeos longos e lives para Reels, TikTok, Shorts e YouTube | P1 | Planejado; histórias 28.01 a 28.06 detalhadas | 0/6 |
 | [EP-29](02-epics/EP-29-atas-de-reuniao/README.md) | Atas de reunião: transcrição de áudio e vídeo e geração de ata (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-27 | 0/0 |
+| [EP-30](02-epics/EP-30-criacao-de-videos-do-zero/README.md) | Criação de vídeos do zero: animação de conteúdo no estilo dos reels de referência (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-24 e do EP-27 | 0/0 |
 
 ## 2. Dependências
 
@@ -340,6 +341,9 @@ Títulos ainda não detalhados de EP-02 a EP-11 permanecem provisórios até a c
 
 ### EP-29 Atas de reunião (0/0)
 Backlog: histórias ainda não detalhadas (ver o [README do épico](02-epics/EP-29-atas-de-reuniao/README.md)).
+
+### EP-30 Criação de vídeos do zero (0/0)
+Backlog: histórias ainda não detalhadas; antes, pesquisar referências (ver o [README do épico](02-epics/EP-30-criacao-de-videos-do-zero/README.md)).
 
 ## Trabalho disponível agora
 
