@@ -67,6 +67,7 @@ export function createVideoApi(project: string, fetchImpl: FetchLike = defaultFe
     approve: async (id: string, output: string) =>
       answer<{ approvedBy: string }>(await post(`${base(project)}/video/${id}/approve`, { output, watched: true })),
     fileUrl: (id: string, name: string) => `${base(project)}/video/${id}/output/${name}`,
+    sourceUrl: (id: string, name: string) => `${base(project)}/video/${id}/source/${encodeURIComponent(name)}`,
     uploadUrl: (id: string, name: string) => `${base(project)}/video/${id}/upload?name=${encodeURIComponent(name)}`,
   };
 }

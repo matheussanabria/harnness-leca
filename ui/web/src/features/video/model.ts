@@ -66,3 +66,32 @@ export function jobLabel(job: { status: string; step?: string; percent: number }
   };
   return `${names[job.step ?? ""] ?? "Trabalhando"}, ${job.percent}%`;
 }
+
+export interface CutPoint {
+  /** 1-based position in the list. */
+  n: number;
+  /** Removed stretch on the recording, in ms. */
+  from: number;
+  to: number;
+  /** Where the join falls in the finished video, in ms. */
+  joinAt: number;
+}
+
+/** The stretches the cuts removed, with the place of each join in the finished video. `keep` is ordered, in ms. */
+export function cutPoints(keep: { from: number; to: number }[], sourceMs: number): CutPoint[] {
+  const points: CutPoint[] = [];
+  let kept = 0;
+  let cursor = 0;
+  for (const segment of keep) {
+    if (segment.from > cursor) points.push({ n: points.length + 1, from: cursor, to: segment.from, joinAt: kept });
+    kept += segment.to - segment.from;
+    cursor = segment.to;
+  }
+  if (sourceMs > cursor) points.push({ n: points.length + 1, from: cursor, to: sourceMs, joinAt: kept });
+  return points;
+}
+
+/** Window played around a join: some seconds before and after, never outside the video. */
+export function joinWindow(joinAt: number, totalMs: number, aroundMs = 2500): { start: number; end: number } {
+  return { start: Math.max(0, joinAt - aroundMs) / 1000, end: Math.min(totalMs, joinAt + aroundMs) / 1000 };
+}

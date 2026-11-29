@@ -69,3 +69,18 @@ Funcionalidade: Editor de video em tela propria
   Cenario: CP-13 Celular
     Quando abro no celular
     Entao nao ha rolagem horizontal
+
+  @auto
+  Cenario: CP-09 Lista de cortes
+    Quando o video tem cortes
+    Entao cada trecho removido tem seu ponto no video final
+
+  @auto
+  Cenario: CP-06 Gravacao com intervalos
+    Quando reproduzo uma gravacao pelo painel
+    Entao so a pasta bruto e servida, com intervalos
+
+  @manual
+  Cenario: CP-14 Ver cada corte
+    Quando clico em Ouvir a emenda ou Ver o que saiu
+    Entao o trecho toca no player

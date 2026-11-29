@@ -20,3 +20,4 @@ updated: 2026-11-28
 | `ui/web/src/islands/video/*.tsx`, `useVideo.ts`, `video.css` | Screen: header, steps, upload, transcribe, edit (cuts, style, words), review and approval. |
 | `tests/video-panel-model.test.js` | Model and client unit tests. |
 | `scripts/e2e-video.js` | Browser run of CP-09 to CP-13 (`npm run e2e:video`). |
+| `ui/web/src/islands/video/CutsList.tsx` | List of removed stretches: play the join in the final video or the stretch in the recording. |

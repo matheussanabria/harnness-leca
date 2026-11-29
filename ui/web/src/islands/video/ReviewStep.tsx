@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { canApprove, ITEM_NAMES, VERDICTS } from "../../features/video/model.ts";
+import { CutsList } from "./CutsList.tsx";
 import type { VideoModel } from "./useVideo.ts";
 
 const ICONS = { ok: "fa-circle-check", warn: "fa-triangle-exclamation", fail: "fa-circle-xmark" } as const;
@@ -9,6 +10,7 @@ export function ReviewStep({ m }: { m: VideoModel }) {
   const { state } = m;
   const [watched, setWatched] = useState(false);
   const [done, setDone] = useState("");
+  const finalVideo = useRef<HTMLVideoElement>(null);
   if (!state?.output) return null;
   const output = state.output;
   const name = output.replace("saida/", "");
@@ -26,7 +28,14 @@ export function ReviewStep({ m }: { m: VideoModel }) {
   return (
     <div className="vp-work">
       {/* biome-ignore lint/a11y/useMediaCaption: the captions are burned into the picture by the render */}
-      <video className="vp-phone" src={url(name)} controls preload="metadata" aria-label="Vídeo renderizado" />
+      <video
+        ref={finalVideo}
+        className="vp-phone"
+        src={url(name)}
+        controls
+        preload="metadata"
+        aria-label="Vídeo renderizado"
+      />
       <div className="vp-stack">
         <section className="vp-card">
           <h2>{check ? (VERDICTS[check.status] ?? "Conferência") : "Este vídeo ainda não foi conferido"}</h2>
@@ -46,6 +55,7 @@ export function ReviewStep({ m }: { m: VideoModel }) {
             </table>
           )}
         </section>
+        <CutsList m={m} finalVideo={finalVideo} />
         {check && (
           <section className="vp-card">
             <h2>Folha de contato</h2>

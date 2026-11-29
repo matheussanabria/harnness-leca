@@ -231,3 +231,27 @@
   padding: 0;
   min-width: 0;
 }
+.vp-source {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 9 / 16;
+  border-radius: 10px;
+  background: #111;
+  margin-bottom: 10px;
+}
+.vp-cuts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow: auto;
+}
+.vp-cuts li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
