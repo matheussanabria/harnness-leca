@@ -100,7 +100,7 @@ async function checkVideo(dir, options = {}) {
   /** @type {import("./video-check-rules.service").Item[]} */ const items = [];
   items.push(isLast ? rules.checkDuration(/** @type {any} */ (probe), render.durationMs)
     : { id: "duracao", status: "warn", message: `Duracao de ${(probe.durationMs / 1000).toFixed(1)} s; sem referencia para comparar.` });
-  items.push(rules.checkRatio(/** @type {any} */ (probe)));
+  items.push(rules.checkRatio(/** @type {any} */ (probe), render?.size));
 
   let lufs = null;
   if (probe.hasAudio) {

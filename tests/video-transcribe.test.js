@@ -91,7 +91,7 @@ test("CP-03: transcricao.json and .srt are written, nothing temporary is left an
     assert.deepEqual([doc.schema, doc.language, doc.model, doc.engine, doc.remote, doc.durationMs, doc.source], ["transcription@1", "pt-BR", "base", "fake", false, 61500, "bruto/gravacao.mp4"]);
     assert.deepEqual(doc.words[0], { text: "Olá,", startMs: 0, endMs: 500 });
     assert.match(fs.readFileSync(result.srt, "utf8"), /Olá, pessoal/);
-    assert.deepEqual(fs.readdirSync(path.join(dir, "trabalho")).sort(), ["audio-16k.wav", "transcricao.json", "transcricao.srt"]);
+    assert.deepEqual(fs.readdirSync(path.join(dir, "trabalho")).sort(), ["audio-16k.wav", "indice.json", "transcricao.json", "transcricao.srt"]);
     const many = fakeEngine(({ onEvent }) => onEvent({ type: "segment", start: 0, end: 60000, words: Array.from({ length: 50001 }, (_, i) => ({ text: "a", start: i, end: i + 0.5 })) }));
     const big = await transcribeVideo(dir, "bruto/gravacao.mp4", { engine: many, ffmpeg: "f", run: fakeFfmpeg(), model: "base" });
     assert.equal(big.words, 50001);
@@ -104,7 +104,7 @@ test("CP-03: transcricao.json and .srt are written, nothing temporary is left an
 test("CP-04: each segment is saved and reported as it arrives, and a failure keeps the partial file", async () => {
   const { base, dir } = videoFolder();
   const partial = path.join(dir, "trabalho", "transcricao.partial.jsonl");
-  const lines = () => fs.readFileSync(partial, "utf8").trim().split("\n").length;
+  const lines = () => fs.readFileSync(partial, "utf8").trim().split("\n").filter((l) => l.includes('"words"')).length; // segment lines
   try {
     /** @type {any[]} */ const progress = [];
     const engine = fakeEngine(({ onEvent }) => {

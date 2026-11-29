@@ -4,7 +4,7 @@
 // Final video CLI (EP-27.07, ADR-021): cuts, captions, framing and sound into saida/final.mp4.
 //   node tools/video-render.js <project> <video-id> --source bruto/a.mp4 --style yellow|box|band
 //        [--no-captions] [--auto-cuts | --keep 0-5000,8000-12000] [--fit cover|contain] [--fps 30]
-//        [--position bottom] [--font Montserrat] [--size 72] [--music imagens/m.mp3] [--music-gain -22] [--no-loudnorm]
+//        [--position bottom] [--font Montserrat] [--size 72] [--music imagens/m.mp3] [--music-gain -22] [--no-loudnorm] [--target reels|tiktok|shorts|youtube]
 // Captions come from trabalho/transcricao.json (run tools/video-transcribe.js first) and follow the cuts.
 // The user picks the caption style every time. Writes trabalho/video-edit.json and trabalho/captions.json.
 const path = require("path");
@@ -18,7 +18,7 @@ const { checkAfterRender } = require("../ui/server/services/video-check.service"
 
 loadEnv();
 const argv = process.argv.slice(2);
-const VALUED = ["--source", "--style", "--keep", "--fit", "--fps", "--position", "--font", "--size", "--music", "--music-gain"];
+const VALUED = ["--source", "--style", "--keep", "--fit", "--fps", "--position", "--font", "--size", "--music", "--music-gain", "--target"];
 /** @param {string} name */
 const option = (name) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : undefined; };
 const [slug, id] = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && VALUED.includes(argv[i - 1])));
@@ -52,7 +52,7 @@ function parseKeep(text) {
     fit: option("fit"), fps: option("fps") === undefined ? undefined : Number(option("fps")),
     position: option("position"), font: option("font"), fontSize: size,
     music: option("music"), musicGainDb: option("music-gain") === undefined ? undefined : Number(option("music-gain")),
-    loudnorm: !argv.includes("--no-loudnorm"),
+    loudnorm: !argv.includes("--no-loudnorm"), target: option("target"),
   });
   const abort = new AbortController();
   process.once("SIGINT", () => abort.abort());

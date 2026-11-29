@@ -20,10 +20,13 @@ function layerHash(folder) {
 
 /** Render choices that video-edit@1 does not carry, kept so a later re-render repeats them. @param {string} dir */
 function readRenderOptions(dir) {
-  try { return { loudnorm: JSON.parse(fs.readFileSync(resolveInside(dir, OPTIONS_FILE), "utf8")).loudnorm !== false }; } catch { return { loudnorm: true }; }
+  try {
+    const doc = JSON.parse(fs.readFileSync(resolveInside(dir, OPTIONS_FILE), "utf8"));
+    return { loudnorm: doc.loudnorm !== false, target: typeof doc.target === "string" ? doc.target : undefined };
+  } catch { return { loudnorm: true, target: undefined }; }
 }
 
-/** @param {string} dir @param {{ loudnorm: boolean }} options */
+/** @param {string} dir @param {{ loudnorm: boolean, target?: string }} options */
 function writeRenderOptions(dir, options) {
   fs.writeFileSync(resolveInside(dir, OPTIONS_FILE), `${JSON.stringify(options)}\n`);
 }

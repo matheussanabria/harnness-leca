@@ -17,7 +17,7 @@ const OUTPUT_RE = /^(final(-\d{1,5})?\.mp4|conferencia(-\d{1,5})?\.md|folha-cont
 const TYPES = { ".mp4": "video/mp4", ".md": "text/markdown; charset=utf-8", ".jpg": "image/jpeg" };
 const REQUEST_TYPES = {
   source: "string", style: "string", captions: "boolean", autoCuts: "boolean", keep: "object", fit: "string", fps: "number",
-  position: "string", font: "string", fontSize: "number", music: "string", musicGainDb: "number", loudnorm: "boolean",
+  position: "string", font: "string", fontSize: "number", music: "string", musicGainDb: "number", loudnorm: "boolean", target: "string",
 };
 
 const queue = createVideoQueue({ run: runVideoJob });

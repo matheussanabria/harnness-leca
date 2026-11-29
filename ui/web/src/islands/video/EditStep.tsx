@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { clock } from "../../features/video/model.ts";
+import { clock, renderPayload, TARGETS } from "../../features/video/model.ts";
 import { JobPanel } from "./JobPanel.tsx";
 import type { VideoModel } from "./useVideo.ts";
 
@@ -63,6 +63,8 @@ function Words({ m }: { m: VideoModel }) {
 export function EditStep({ m }: { m: VideoModel }) {
   const { state } = m;
   const [style, setStyle] = useState<string>("box");
+  const [target, setTarget] = useState<string>("reels");
+  const horizontal = TARGETS.find((t) => t.id === target)?.horizontal ?? false;
   const [auto, setAuto] = useState(true);
   const source = state?.sources[0] ?? "";
   const busy = m.job?.status === "queued" || m.job?.status === "running";
@@ -94,6 +96,22 @@ export function EditStep({ m }: { m: VideoModel }) {
         </div>
       </section>
       <section className="vp-card">
+        <h2>Destino</h2>
+        <label className="vp-row">
+          <span className="vp-mute">Onde vai ser publicado</span>
+          <select value={target} onChange={(e) => setTarget(e.target.value)}>
+            {TARGETS.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {horizontal && (
+          <p className="vp-mute">O vídeo sai em 1920x1080, sem legenda: a legenda horizontal ainda não existe.</p>
+        )}
+      </section>
+      <section className="vp-card">
         <h2>Estilo da legenda</h2>
         <fieldset className="vp-styles">
           <legend className="vp-sr">Estilo da legenda</legend>
@@ -109,7 +127,9 @@ export function EditStep({ m }: { m: VideoModel }) {
         type="button"
         className="vp-primary"
         disabled={busy || !source}
-        onClick={() => void m.run("render", () => m.api.render(m.videoId, { source, style, autoCuts: useCuts }))}
+        onClick={() =>
+          void m.run("render", () => m.api.render(m.videoId, renderPayload(source, style, useCuts, target)))
+        }
       >
         <i className="fa-solid fa-clapperboard" aria-hidden="true" /> Renderizar vídeo
       </button>

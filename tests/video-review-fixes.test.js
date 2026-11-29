@@ -68,7 +68,7 @@ test("review: a refused request leaves the last good files, and the loudness cho
   try {
     await prepareEdit(dir, { source: "bruto/a.mp4", style: "box", loudnorm: false });
     const before = [read(dir, "video-edit.json"), read(dir, "captions.json"), readRenderOptions(dir)];
-    assert.deepEqual(before[2], { loudnorm: false });
+    assert.deepEqual(before[2], { loudnorm: false, target: "reels" });
     for (const bad of [{ fps: 25 }, { fit: "stretch" }, { keep: [{ from: 5000, to: 6000 }, { from: 0, to: 2000 }] }, { music: "imagens/nao.mp3" }]) {
       await assert.rejects(prepareEdit(dir, { source: "bruto/a.mp4", style: "yellow", ...bad }));
     }

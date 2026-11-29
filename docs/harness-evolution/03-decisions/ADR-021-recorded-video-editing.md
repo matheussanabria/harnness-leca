@@ -93,6 +93,12 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 ## Implementation notes (limit change)
 - The default output limit rose from 180 s to 30 min (`HARNESS_VIDEO_MAX_DURATION_S`, at most 6 h) after a 12 min recording was refused by the panel. Only 10 min were measured in the spikes: longer videos are untested and may be slow. The error now names the variable.
 
+## Implementation notes (EP-28.01 and 28.02)
+- Destinations (`ui/server/services/video-targets.js`): `reels`, `tiktok`, `shorts` (1080x1920) and `youtube` (1920x1080), each with fps and a suggested duration range. The ranges are suggestions (`checkedAt: null`), not platform rules; a length outside them is a warning. `video-edit@1` already accepted any size from 16 to 3840, so the contract did not change. The destination chosen is kept in `trabalho/render-options.json`, and the check compares the ratio with the size that was asked for.
+- Captions exist only for vertical video: a horizontal render with captions is refused (`captions_not_available_horizontal`) until story 28.06.
+- Transcription resumes: `transcricao.partial.jsonl` has a `meta` header (source, model, language, filter, audio size), the segments and a `window` line after each finished window. A new run with the same meta keeps what is before the last `window` line and the worker skips the windows that end there (`--resume-from`). `trabalho/indice.json` (`video-index@1`) lists sentences and pauses. A custom `HARNESS_WHISPER_CMD` must accept `--resume-from` or run with resume off.
+- Not measured: time and memory of a 1 h recording.
+
 ## Open points
 - Real Portuguese speech (one 25.5 min meeting, 2026-11-27): `base` 398 s, `small` 708 s, 31% disagreement between them. Accuracy still needs a corrected reference, and the default model may change after it. Domain terms come out wrong in both: a glossary passed to the engine (initial prompt or hotwords) is worth testing.
 - Automatic silence cut must not be the default for screen recordings: it would have removed 32% of that meeting.

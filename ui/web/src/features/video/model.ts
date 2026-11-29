@@ -95,3 +95,22 @@ export function cutPoints(keep: { from: number; to: number }[], sourceMs: number
 export function joinWindow(joinAt: number, totalMs: number, aroundMs = 2500): { start: number; end: number } {
   return { start: Math.max(0, joinAt - aroundMs) / 1000, end: Math.min(totalMs, joinAt + aroundMs) / 1000 };
 }
+
+/** Destinations the render accepts (same ids as the server). Horizontal ones have no captions yet. */
+export const TARGETS = [
+  { id: "reels", label: "Instagram Reels", horizontal: false },
+  { id: "tiktok", label: "TikTok", horizontal: false },
+  { id: "shorts", label: "YouTube Shorts", horizontal: false },
+  { id: "youtube", label: "YouTube (horizontal)", horizontal: true },
+] as const;
+
+/** The render request for the chosen destination: horizontal videos go without captions. */
+export function renderPayload(
+  source: string,
+  style: string,
+  autoCuts: boolean,
+  target: string,
+): Record<string, unknown> {
+  const horizontal = TARGETS.find((t) => t.id === target)?.horizontal ?? false;
+  return horizontal ? { source, autoCuts, target, captions: false } : { source, style, autoCuts, target };
+}

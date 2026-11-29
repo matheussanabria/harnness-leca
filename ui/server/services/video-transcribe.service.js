@@ -13,6 +13,8 @@ const { runProgram } = require("./video-probe.service");
 const { normalizeWords, toSrt } = require("./video-transcribe-words.service");
 const { MODELS, DEFAULT_MODEL, EngineError } = require("./video-transcribe-engine.service");
 const { validateCaptions } = require("./video-schema-captions");
+const { loadResume, startPartial } = require("./video-transcribe-resume.service");
+const { buildIndex } = require("./video-index.service");
 const { resolveBinary } = require("../../../tools/lib/video/binaries");
 const { resolveInside } = require("../../../tools/lib/video/paths");
 
@@ -56,7 +58,7 @@ async function extractAudio({ ffmpeg, input, output, run = runProgram, timeoutMs
 /**
  * @param {string} dir absolute folder of the video @param {string} relative e.g. "bruto/gravacao.mp4"
  * @param {{
- *   engine: { name: string, remote: boolean, run: (opts: any) => Promise<void> },
+ *   engine: { name: string, remote: boolean, run: (opts: any) => Promise<void> }, resume?: boolean,
  *   ffmpeg?: string, run?: typeof runProgram, model?: string, language?: string, vad?: boolean, consent?: boolean, allowDownload?: boolean,
  *   onProgress?: (p: { doneMs: number, totalMs: number, segments: number, words: number }) => void, signal?: AbortSignal
  * }} options
@@ -78,15 +80,20 @@ async function transcribeVideo(dir, relative, options) {
   await extractAudio({ ffmpeg, input, output: audio, run: options.run });
 
   const partial = resolveInside(dir, "trabalho/transcricao.partial.jsonl");
-  fs.writeFileSync(partial, "");
-  /** @type {import("./video-transcribe-words.service").Word[]} */ const words = [];
+  // A new run keeps the windows an earlier run finished (same source, model, language and filter).
+  const meta = { source: relative, model, language, vad: options.vad !== false, audioBytes: fs.statSync(audio).size };
+  const kept = options.resume === false ? { words: [], segments: 0, resumeFrom: 0 } : loadResume(partial, meta);
+  startPartial(partial, meta, kept);
+  /** @type {import("./video-transcribe-words.service").Word[]} */ const words = [...kept.words];
   let durationMs = 0;
-  let segments = 0;
+  let segments = kept.segments;
   try {
     await options.engine.run({
-      audioFile: audio, model, language: language.slice(0, 2), vad: options.vad !== false, allowDownload: options.allowDownload === true, signal: options.signal,
+      audioFile: audio, model, language: language.slice(0, 2), vad: options.vad !== false, allowDownload: options.allowDownload === true, resumeFrom: kept.resumeFrom, signal: options.signal,
       onEvent: (/** @type {any} */ event) => {
         if (event.type === "info") durationMs = Math.round(Number(event.duration) * 1000) || 0;
+        if (event.type === "window") { fs.appendFileSync(partial, `${JSON.stringify({ window: Number(event.end) })}
+`); return; }
         if (event.type !== "segment") return;
         const part = normalizeWords(event.words);
         words.push(...part);
@@ -111,8 +118,10 @@ async function transcribeVideo(dir, relative, options) {
   writeAtomic(work, `${JSON.stringify(doc, null, 2)}\n`);
   const srt = resolveInside(dir, "trabalho/transcricao.srt");
   writeAtomic(srt, toSrt(words));
+  writeAtomic(resolveInside(dir, "trabalho/indice.json"), `${JSON.stringify(buildIndex(words), null, 2)}
+`);
   fs.rmSync(partial, { force: true });
-  return { file: work, srt, words: words.length, durationMs: doc.durationMs, warnings: check.warnings };
+  return { file: work, srt, resumedFrom: kept.resumeFrom, words: words.length, durationMs: doc.durationMs, warnings: check.warnings };
 }
 
 module.exports = { transcribeVideo, extractAudio, TranscribeError, EXTRACT_TIMEOUT_MS };

@@ -29,10 +29,13 @@ function checkDuration(probe, expectedMs) {
   return item("duracao", ok ? "ok" : "fail", `Duracao de ${seconds(probe.durationMs)} s (esperada ${seconds(expectedMs)} s).`);
 }
 
-/** @param {{ width: number, height: number }} probe */
-function checkRatio(probe) {
-  const ok = probe.width * 16 === probe.height * 9;
-  return item("proporcao", ok ? "ok" : "fail", `Imagem de ${probe.width}x${probe.height}${ok ? " (9:16)." : ": nao e 9:16."}`);
+/** @param {{ width: number, height: number }} probe @param {{ w: number, h: number }} [expected] the asked size, 9:16 by default */
+function checkRatio(probe, expected = { w: 9, h: 16 }) {
+  const ok = probe.width * expected.h === probe.height * expected.w;
+  const unit = (/** @type {number} */ a, /** @type {number} */ b) => (b === 0 ? a : unit(b, a % b));
+  const g = unit(expected.w, expected.h);
+  const label = `${expected.w / g}:${expected.h / g}`;
+  return item("proporcao", ok ? "ok" : "fail", `Imagem de ${probe.width}x${probe.height}${ok ? ` (${label}).` : `: nao e ${label}.`}`);
 }
 
 /** @param {number | null} lufs integrated loudness, null for a video without sound */
