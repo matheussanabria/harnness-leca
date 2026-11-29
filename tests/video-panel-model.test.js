@@ -39,3 +39,16 @@ test("CP-08: the client reports the server's message and code, and fixes words b
   assert.deepEqual(calls[0], ["/api/project/meu%20projeto/video/a/words", "POST", JSON.stringify({ changes: [{ index: 2, text: "Harness" }] })]);
   await assert.rejects(api.approve("a", "saida/final.mp4"), (e) => e instanceof VideoApiError && e.code === "not_checked" && e.message === "Nao");
 });
+
+test("CP-09: the removed stretches and the place of each join in the finished video", async () => {
+  const { cutPoints, joinWindow } = await load("model.ts");
+  const keep = [{ from: 1000, to: 3000 }, { from: 5000, to: 6000 }];
+  assert.deepEqual(cutPoints(keep, 8000), [
+    { n: 1, from: 0, to: 1000, joinAt: 0 },
+    { n: 2, from: 3000, to: 5000, joinAt: 2000 },
+    { n: 3, from: 6000, to: 8000, joinAt: 3000 },
+  ]);
+  assert.deepEqual(cutPoints([{ from: 0, to: 8000 }], 8000), []);
+  assert.deepEqual(joinWindow(2000, 3000), { start: 0, end: 3 });
+  assert.deepEqual(joinWindow(10000, 12000), { start: 7.5, end: 12 });
+});

@@ -87,6 +87,12 @@ function makeSource(file) {
     }
     await page.waitForFunction(() => { const v = document.querySelector("video"); return v && (v.duration > 0 || v.error); }, null, { timeout: 15000 }).catch(() => undefined);
     check("CP-13 the video loads and has a duration", await page.evaluate(() => { const v = document.querySelector("video"); return Boolean(v && v.duration > 0 && !v.error); }));
+    await page.getByRole("button", { name: /Ver o que saiu/ }).first().click();
+    await page.waitForFunction(() => { const v = document.querySelector(".vp-source"); return v && (v.duration > 0 || v.error); }, null, { timeout: 15000 }).catch(() => undefined);
+    check("CP-14 a removed stretch of the recording loads", await page.evaluate(() => { const v = document.querySelector(".vp-source"); return Boolean(v && v.duration > 0 && !v.error); }));
+    await page.getByRole("button", { name: /Ouvir a emenda/ }).first().click();
+    await page.waitForTimeout(800);
+    check("CP-14 the join plays in the finished video", await page.evaluate(() => { const v = document.querySelector(".vp-phone"); return Boolean(v && !v.error && v.currentTime > 0); }));
     const phone = await page.evaluate(() => { const v = document.querySelector("video"); return v ? v.getBoundingClientRect().width : 0; });
     check("CP-13 the video player is shown", phone > 100);
     await page.setViewportSize({ width: 390, height: 860 });

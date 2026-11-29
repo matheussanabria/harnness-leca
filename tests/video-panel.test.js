@@ -96,3 +96,12 @@ test("CP-05: words cannot be corrected while a job of that video is running", as
     queue.busyWith = real;
   }
 });
+
+test("CP-06: a recording can be played back with ranges, and only from bruto", async () => {
+  put("s", "bruto/Minha gravação.mp4", "0123456789");
+  const url = (/** @type {string} */ n) => `/api/project/demo/video/s/source/${encodeURIComponent(n)}`;
+  const part = await call("GET", url("Minha gravação.mp4"), undefined, { Range: "bytes=2-4" });
+  assert.deepEqual([part.status, part.headers.get("content-type"), part.headers.get("content-disposition"), await part.text()], [206, "video/mp4", null, "234"]);
+  put("s", "saida/final.mp4", "x");
+  for (const bad of ["..%2Fsaida%2Ffinal.mp4", "x.txt", "%2e%2e"]) assert.equal((await call("GET", `/api/project/demo/video/s/source/${bad}`)).status, 404, bad);
+});

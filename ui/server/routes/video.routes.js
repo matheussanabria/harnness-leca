@@ -1,13 +1,14 @@
 // @ts-check
 // Recorded-video routes (EP-27.07). DELETE and the binary upload are let through by the HTTP gate in ui/server.js
 // and ui/server/config.js.
-const { apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, apiVideoOutput } = require("../controllers/video.controller");
+const { apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, apiVideoOutput, apiVideoSource } = require("../controllers/video.controller");
 const p = require("../controllers/video-panel.controller");
 
 const videoRoutes = [
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/upload$/, handler: apiVideoUpload },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/render$/, handler: apiVideoRender },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/output\/([\w.-]+)$/, handler: apiVideoOutput },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/source\/([^/]+)$/, handler: apiVideoSource },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video-jobs\/([0-9a-f]{12})$/, handler: apiVideoJobStatus },
   { method: "DELETE", path: /^\/api\/project\/([\w-]+)\/video-jobs\/([0-9a-f]{12})$/, handler: apiVideoJobCancel },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/videos$/, handler: p.apiVideoList },

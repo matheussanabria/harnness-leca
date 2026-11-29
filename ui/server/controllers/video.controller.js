@@ -146,19 +146,29 @@ function parseRange(header, size) {
   return { start, end };
 }
 
+const SOURCE_RE = /^[\p{L}\p{N}][\p{L}\p{N} ._()-]{0,119}\.(mp4|mov|mkv|webm)$/iu;
+const SOURCE_TYPES = { ".mp4": "video/mp4", ".mov": "video/quicktime", ".mkv": "video/x-matroska", ".webm": "video/webm" };
+
 /** GET /api/project/:slug/video/:id/output/:name (final video, check report or contact sheet) */
-async function apiVideoOutput({ req, res, params: [slug, id, name] }) {
+const apiVideoOutput = (ctx) => serve(ctx, { folder: "saida", re: OUTPUT_RE, types: TYPES, download: true });
+
+/** GET /api/project/:slug/video/:id/source/:name (a recording, to preview what a cut removed) */
+const apiVideoSource = (ctx) => serve(ctx, { folder: "bruto", re: SOURCE_RE, types: SOURCE_TYPES, download: false });
+
+/** @param {any} ctx @param {{ folder: string, re: RegExp, types: Record<string, string>, download: boolean }} how */
+async function serve({ req, res, params: [slug, id, rawName] }, { folder, re, types, download }) {
   try {
     checkProject(slug);
-    if (!OUTPUT_RE.test(name)) throw new HttpError(404, "file_not_found", "Arquivo nao encontrado.");
-    const file = resolveInside(videoDir(getProjects(), slug, id), `saida/${name}`);
+    const name = decodeURIComponent(rawName);
+    if (!re.test(name)) throw new HttpError(404, "file_not_found", "Arquivo nao encontrado.");
+    const file = resolveInside(videoDir(getProjects(), slug, id), `${folder}/${name}`);
     if (!fs.existsSync(file)) throw new HttpError(404, "file_not_found", "Arquivo nao encontrado.");
     const size = fs.statSync(file).size;
     const range = parseRange(req.headers.range, size);
     res.writeHead(range ? 206 : 200, {
-      "Content-Type": /** @type {Record<string, string>} */ (TYPES)[path.extname(name)], "Accept-Ranges": "bytes", "Content-Length": range ? range.end - range.start + 1 : size,
+      "Content-Type": types[path.extname(name).toLowerCase()], "Accept-Ranges": "bytes", "Content-Length": range ? range.end - range.start + 1 : size,
       ...(range ? { "Content-Range": `bytes ${range.start}-${range.end}/${size}` } : {}),
-      "Content-Disposition": `attachment; filename="${name}"`, "X-Content-Type-Options": "nosniff",
+      ...(download ? { "Content-Disposition": `attachment; filename="${name}"` } : {}), "X-Content-Type-Options": "nosniff",
     });
     if (req.method === "HEAD") return res.end();
     const stream = fs.createReadStream(file, range || undefined);
@@ -170,4 +180,4 @@ async function apiVideoOutput({ req, res, params: [slug, id, name] }) {
   }
 }
 
-module.exports = { HttpError, fail, checkWrite, checkProject, apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, apiVideoOutput, queue };
+module.exports = { HttpError, fail, checkWrite, checkProject, apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, apiVideoOutput, apiVideoSource, queue };
