@@ -92,7 +92,7 @@ test("CP-08: Tab goes round inside the open menu", async () => {
 });
 
 test("CP-04: every page with the standard header opts into the side menu, except the Office", () => {
-  const pages = ["index", "overview", "diario", "conversas", "consumo", "catalogo", "deploy", "launcher"];
+  const pages = ["index", "overview", "diario", "conversas", "consumo", "catalogo", "deploy", "launcher", "video"];
   const withHeader = fs.readdirSync(pub).filter((n) => n.endsWith(".html") && /data-app-header/.test(fs.readFileSync(path.join(pub, n), "utf8")));
   assert.deepEqual(withHeader.sort(), [...pages, "office"].map((n) => `${n}.html`).sort());
   for (const page of pages) {
