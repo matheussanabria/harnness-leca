@@ -1,0 +1,50 @@
+---
+id: EP-28
+titulo: "Recortes de videos longos e lives para Reels, TikTok, Shorts e YouTube"
+prioridade: P1
+status: planejado
+depende: [EP-27]
+tags: [harness-evolution, epico, video, recortes, lives]
+---
+
+# EP-28: Recortes de videos longos e lives
+
+[Voltar ao indice](../../00-index.md)
+
+## Objetivo
+De uma gravacao longa (por exemplo, uma live de 1 hora), tirar varios videos curtos, cada um no formato do destino (Reels, TikTok, Shorts ou YouTube), com legenda, conferencia e aprovacao, escolhendo os trechos de dois jeitos: sugeridos pelo sistema a partir do texto e marcados pela pessoa na tela.
+
+## Problema em uma frase
+A EP-27 edita um video por vez e so no formato vertical; nada separa os melhores trechos de uma live em varios videos.
+
+## Decisoes do usuario (2026-11-28)
+- Escolha dos trechos: **os dois modos**, sugestao do sistema e marcacao manual, na mesma lista.
+- A duracao e o formato dependem do **destino** (Reels, TikTok, Shorts, YouTube).
+- Nada e renderizado nem aprovado sem a pessoa.
+
+## Reaproveita da EP-27
+Transcricao com tempo por palavra e em janelas, sonda, legenda por estado, composicao com ffmpeg, conferencia, aprovacao por hash e o painel `/video` ([ADR-021](../../03-decisions/ADR-021-recorded-video-editing.md)).
+
+## Fora do epico
+Publicar sozinho nas plataformas, clonar voz, video por IA generativa, deteccao de rosto ou de quem fala, e cortes baseados em audiencia ou metricas das plataformas.
+
+## Historias
+| ID | Historia | Prioridade | Depende de |
+|---|---|---|---|
+| [28.01](28.01-destinos-formatos.md) | Destinos e formatos de saida | P0 | EP-27.07 |
+| [28.02](28.02-fonte-longa.md) | Fonte longa: sonda, transcricao e indice por tempo | P0 | EP-27.04 |
+| [28.03](28.03-sugestao-de-trechos.md) | Sugestao de trechos pelo texto | P1 | EP-28.02, EP-28.01 |
+| [28.04](28.04-marcacao-manual.md) | Marcacao manual de trechos na tela | P1 | EP-28.02 |
+| [28.05](28.05-recortes-em-lote.md) | Recortes em lote a partir de uma fonte | P0 | EP-28.01, EP-28.02 |
+| [28.06](28.06-painel-de-recortes.md) | Painel de recortes e legenda horizontal | P2 | EP-28.03, EP-28.04, EP-28.05 |
+
+Caminho critico: 28.01, 28.02, 28.05, depois 28.03 e 28.04 em paralelo e 28.06.
+
+## Criterio de pronto do epico
+Uma live de cerca de 1 hora vira de 5 a 10 videos curtos aprovados, cada um no formato do destino, com o tempo de cada etapa medido na maquina da pessoa.
+
+## Riscos do epico
+- **Qualidade da sugestao:** so a pessoa julga; exige sonda com fala real, como a licao do EP-21.
+- **Tempo e memoria em fonte longa:** medir com 1 h real antes de prometer numeros.
+- **Limites das plataformas mudam:** ficam em um arquivo de dados com data de conferencia.
+- **Legenda horizontal nao existe:** protótipo aprovado antes do codigo.
