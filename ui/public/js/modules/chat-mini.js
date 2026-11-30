@@ -161,6 +161,16 @@ export function minimizeCurrentChat(origin = "") {
   showMiniChatWidget();
 }
 
+export function toggleChatFullscreen() {
+  const dlg = $("chatDlg");
+  if (!dlg) return;
+  const on = dlg.classList.toggle("chat-fullscreen");
+  const icon = document.querySelector("#btnChatFullscreen i");
+  if (icon) icon.className = on ? "fa-solid fa-compress" : "fa-solid fa-expand";
+  const btn = $("btnChatFullscreen");
+  if (btn) btn.title = on ? "Sair da tela cheia" : "Expandir para tela cheia";
+}
+
 export function minimizeChatModal() {
   minimizeCurrentChat();
 }

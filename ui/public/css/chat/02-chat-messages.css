@@ -248,3 +248,49 @@ details.chat-thinking .think-content {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
 }
+
+/* Internal processing block (tool steps) in rendered chat history */
+details.internal {
+  margin: 6px 0;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+
+details.internal > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  list-style-position: inside;
+}
+
+details.internal > summary .names {
+  font-size: 11.5px;
+  opacity: 0.75;
+}
+
+details.internal > summary .names::before {
+  content: "·";
+  margin-right: 8px;
+}
+
+details.internal details.step {
+  margin: 4px 0 4px 18px;
+}
+
+details.internal details.step > summary {
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+details.internal details.step.err > summary {
+  color: #e06c75;
+}
+
+details.internal pre {
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 11.5px;
+}

@@ -1,6 +1,6 @@
 // One clip of the list: destination, title, warnings, nudges, preview and remove. Pending suggestions ask first.
 import { type Clip, clipWarnings, MAX_TITLE, secondsText, stamp } from "../../features/video/clips-model.ts";
-import { TARGETS } from "../../features/video/model.ts";
+import { TARGETS, targetRangeText } from "../../features/video/model.ts";
 import { ClipNudges } from "./ClipNudges.tsx";
 import type { ClipOps } from "./useClipOps.ts";
 
@@ -71,7 +71,8 @@ export function ClipItem({ clip, n, all, ops, previewing }: Props) {
           >
             {TARGETS.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.short}, {t.minSeconds} a {t.maxSeconds} s{t.horizontal ? " (16:9)" : " (9:16)"}
+                {t.short}, {targetRangeText(t)}
+                {t.horizontal ? " (16:9)" : " (9:16)"}
               </option>
             ))}
           </select>

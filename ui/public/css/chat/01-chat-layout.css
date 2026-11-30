@@ -22,6 +22,15 @@ dialog:not([open]) {
   z-index: 99999;
 }
 
+#chatDlg.chat-dialog.chat-fullscreen {
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: none;
+}
+
 #chatDlg::backdrop {
   background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(4px);

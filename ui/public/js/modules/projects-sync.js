@@ -91,17 +91,19 @@ export async function openFile(dir, name) {
     await logChatAction(CHAT_ACTIONS.OPEN_CHAT, name);
     const c = P.chats.find((x) => x.name === name);
     const actionsHtml = `
-      <div style="display:flex;gap:8px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center">
+      <div style="display:flex;gap:8px;position:sticky;bottom:0;margin-top:14px;padding:12px 0 4px;background:var(--panel);border-top:1px solid var(--line);flex-wrap:wrap;align-items:center">
         <button type="button" class="btn-send" style="padding:6px 14px;font-size:12.5px" onclick="resumeExistingChat('${esc(name)}', true)">
-          🚀 Continuar no Vibecoding Studio
+          <i class="fa-solid fa-rocket"></i> Continuar no Vibecoding Studio
         </button>
         <button type="button" class="btn-chat-action" style="padding:6px 14px;font-size:12.5px" onclick="resumeExistingChat('${esc(name)}', false)">
-          💬 Continuar no Chat
+          <i class="fa-regular fa-comment"></i> Continuar no Chat
         </button>
         <span style="font-size:11.5px;color:var(--mute);margin-left:auto">Carrega histórico e sessão para continuar de onde parou</span>
       </div>
     `;
-    openDlg((c && c.title) || name, "", actionsHtml + renderChat(text));
+    openDlg((c && c.title) || name, "", renderChat(text) + actionsHtml);
+    const body = $("dbody");
+    if (body) body.scrollTop = body.scrollHeight;
   } else {
     openDlg(name, text);
   }
