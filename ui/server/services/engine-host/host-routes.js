@@ -11,6 +11,7 @@ const { getRun, listActiveRuns } = require("../chat-run-registry.service");
 const { startChatRun, activeRunCount } = require("./run-starter");
 const { openSse, attachRun } = require("./sse");
 const { PROTOCOL_VERSION, tokenOk } = require("./protocol");
+const { handleBrowserRoute } = require("./browser-routes");
 
 const RUN_PATH = /^\/runs\/([\w-]{1,80})\/(attach|stop)$/;
 
@@ -30,7 +31,8 @@ async function body(req) {
 }
 
 /**
- * @param {{ token: string, version: string, startedAt: string, onShutdown: () => void, drain?: ReturnType<typeof import("./drain").createDrain> }} ctx
+ * @param {{ token: string, version: string, startedAt: string, onShutdown: () => void, drain?: ReturnType<typeof import("./drain").createDrain>,
+ *   browser?: { repo: any, worker: any } | null }} ctx browser: the EP-31.02 worker, null when it is off
  * @returns {(req: import("http").IncomingMessage, res: import("http").ServerResponse) => Promise<void>}
  */
 function createHostHandler(ctx) {
@@ -55,6 +57,10 @@ function createHostHandler(ctx) {
     }
 
     if (!tokenOk(req, ctx.token)) return json(res, 401, { error: "missing or invalid engine host token" });
+
+    // EP-31.02: browser jobs (browser-routes.js).
+    const refusing = () => Boolean(ctx.drain?.refusing());
+    if (await handleBrowserRoute({ method, url, req, res, json, body, browser: ctx.browser, refusing })) return;
 
     if (method === "GET" && url.pathname === "/health") {
       return json(res, 200, { ok: true, protocol: PROTOCOL_VERSION, version: ctx.version, pid: process.pid, startedAt: ctx.startedAt, active: activeRunCount(), drain: ctx.drain?.status().state || "idle" });

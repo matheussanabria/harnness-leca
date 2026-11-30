@@ -17,6 +17,8 @@ const { createDrain } = require("./server/services/engine-host/drain");
 const { foreignHostMessage } = require("./server/services/engine-host-client");
 const { restartRunningHost } = require("./server/services/engine-host/restart-cli");
 const { ROOT } = require("../tools/lib/root");
+const { getRun, listActiveRuns } = require("./server/services/chat-run-registry.service");
+const { createBrowserHost } = require("./server/services/engine-host/browser-host");
 
 const BIND = "127.0.0.1";
 
@@ -29,16 +31,23 @@ function respawnDetached() {
 }
 
 /**
- * @param {{ port?: number, onRestart?: () => void, drainLimitMs?: number }} [options] onRestart replaces the real
- *   restart (tests): it is called once the drain ends.
+ * @param {{ port?: number, onRestart?: () => void, drainLimitMs?: number, browser?: ReturnType<typeof createBrowserHost> }} [options]
+ *   onRestart replaces the real restart (tests): it is called once the drain ends. browser replaces the EP-31.02
+ *   worker (tests); null turns it off.
  * @returns {Promise<http.Server>}
  */
 function startEngineHost(options = {}) {
   const token = loadOrCreateToken();
   /** @type {http.Server} */
   let server;
+  /** @type {ReturnType<typeof createBrowserHost>} */
+  let browser = null;
+  // EP-31.02: the drain waits for browser jobs too, and a forced restart ends them interrupted.
+  const browserIds = () => (browser ? browser.worker.activeIds() : []);
   const drain = createDrain({
     limitMs: options.drainLimitMs,
+    activeRuns: () => [...listActiveRuns(), ...browserIds()],
+    interruptRun: (id) => (browserIds().includes(id) ? browser?.worker.interrupt(id) : getRun(id)?.interrupt()),
     onIdle: () => {
       if (options.onRestart) return options.onRestart();
       console.log(`[engine-host] drained, restarting (pid ${process.pid})`);
@@ -49,10 +58,13 @@ function startEngineHost(options = {}) {
       server.closeAllConnections?.();
     },
   });
+  browser = options.browser !== undefined ? options.browser : createBrowserHost({ refusing: () => drain.refusing() });
+  browser?.worker.start();
   const handler = createHostHandler({
     token,
     version,
     drain,
+    browser,
     startedAt: new Date().toISOString(),
     onShutdown: () => {
       console.log(`[engine-host] shutdown requested (pid ${process.pid})`);
