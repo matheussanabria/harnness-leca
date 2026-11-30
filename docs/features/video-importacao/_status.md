@@ -22,9 +22,9 @@ Started on 2026-11-30. Delivered in two parts: part 1 (service and CLI, no scree
 | Start (start) | done | | `_status.md` | worktree `.claude/worktrees/ep28-08-import`, branch `feat/ep28-08-importacao` |
 | Story (story) | done | | `../../harness-evolution/02-epics/EP-28-recortes-de-videos-longos/28.08-importacao-por-caminho-local.md` | |
 | BDD (bdd) | done | | `02-bdd.feature` | CP-01 to CP-09 automatic (part 1), CP-10 manual (prototype gate) |
-| Prototype (prototype) | open | | `03-prototype.html` | panel entry; waiting for approval; part 1 does not need it |
+| Prototype (prototype) | open | | `03-prototype.html` | panel entry with 8 demo states; waiting for approval; part 1 does not need it |
 | Modeling (modeling) | done | | `_status.md` | section Modeling above |
-| Development (dev) | open | | | |
-| Tests (tests) | open | | | |
+| Development (dev) | open | | `ui/server/services/video-import-*.service.js`, `tools/video-import.js` | part 1 done (service and CLI); part 2 (queue job, route, panel) waits for the prototype. Deviations: a missing file outside the roots answers `outside_roots`; link falls back to copy also on EMLINK, EACCES and EOPNOTSUPP; `originalPath` is the real path |
+| Tests (tests) | open | | `tests/video-import.test.js`, `tests/video-import-security.test.js` | part 1: CP-01 to CP-09 pass (16 tests); CP-05 ran with a directory junction on Windows |
 | Review (review) | open | | | |
 | Commit and PR (commit-pr) | open | | | |

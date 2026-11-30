@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Importar do disco (EP-28.08)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Same tokens as the approved video panel prototype (EP-27.11). Prototype only: demo data, nothing is sent anywhere. */
+:root{--bg:#1f1e1d;--panel:#262624;--soft:#30302e;--line:#3a3937;--text:#f0eee6;--mute:#9a978e;--accent:#d97757;--ok:#6fbf8b;--warn:#e0b050;--bad:#e2685f;--on-accent:#1f1e1d}
+:root[data-theme="light"]{--bg:#faf9f5;--panel:#fff;--soft:#f0eee6;--line:#e3e0d5;--text:#1f1e1d;--mute:#6f6c63;--accent:#a94f31;--ok:#256b41;--warn:#7a5a0b;--bad:#a8302a;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;min-height:36px}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+nav{border-right:1px solid var(--line);padding:16px 10px;background:var(--panel)}
+nav b{display:block;padding:0 8px 12px;font-size:16px}
+nav a{display:flex;gap:10px;padding:7px 8px;border-radius:8px;color:var(--mute);text-decoration:none}
+nav a[aria-current]{background:var(--soft);color:var(--text)}
+main{padding:0 0 40px;min-width:0}
+.page{padding:20px 28px;max-width:1180px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.mute{color:var(--mute)}
+.demo{background:var(--soft);border-bottom:2px dashed var(--warn);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.demo strong{color:var(--warn);text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.demo button{padding:4px 10px;min-height:32px}
+.demo button[aria-pressed=true]{border-color:var(--accent);background:var(--panel);font-weight:600}
+ol.steps{list-style:none;display:flex;gap:4px;padding:0;margin:0 0 18px;overflow-x:auto}
+ol.steps li{flex:1 0 auto;padding-right:14px;min-width:110px;border-top:3px solid var(--line);padding-top:6px;color:var(--mute);white-space:nowrap}
+ol.steps li.now{border-color:var(--accent);color:var(--text);font-weight:600}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:32px 16px;text-align:center;background:var(--panel)}
+.drop i.big{font-size:30px;color:var(--accent)}
+.card h2 i{color:var(--accent);margin-right:6px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.hint{display:block;font-weight:400;color:var(--mute);font-size:12px}
+input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:38px}
+input[aria-invalid=true]{border-color:var(--bad)}
+input:disabled{opacity:.55}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.explain{margin:10px 0 0;padding-left:0;list-style:none;color:var(--mute);font-size:13px}
+.explain li{display:flex;gap:8px;margin:3px 0}.explain i{margin-top:4px;width:14px;text-align:center}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:10px 0}.bar span{display:block;height:100%;background:var(--accent)}
+.msg{border-radius:8px;padding:10px 12px;margin-top:14px;border:1px solid var(--line);background:var(--soft)}
+.msg.ok{border-color:var(--ok)}.msg.warn{border-color:var(--warn)}.msg.bad{border-color:var(--bad)}
+.msg b{display:block}
+.s-ok{color:var(--ok)}.s-warn{color:var(--warn)}.s-bad{color:var(--bad)}
+code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px;overflow-wrap:anywhere}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0 0;overflow-x:auto;font-size:12.5px}
+[hidden]{display:none!important}
+@media (max-width:900px){.opts{grid-template-columns:1fr}}
+@media (max-width:760px){body{grid-template-columns:1fr}nav{display:none}.page{padding:16px 14px}}
+@media (max-width:480px){.row>button{flex:1 1 100%}.demo button{flex:1 1 46%}}
+</style>
+</head>
+<body>
+<nav aria-label="Navegação (ilustrativa)">
+  <b>Harness</b>
+  <a href="#"><i class="fa-solid fa-house"></i> Início</a>
+  <a href="#"><i class="fa-solid fa-chart-simple"></i> Visão geral</a>
+  <a href="#" aria-current="page"><i class="fa-solid fa-film"></i> Vídeo</a>
+  <a href="#"><i class="fa-solid fa-comments"></i> Conversas</a>
+  <a href="#"><i class="fa-solid fa-layer-group"></i> Catálogo</a>
+</nav>
+<main>
+<div class="demo" role="group" aria-label="Demonstração">
+  <strong>Demonstração</strong>
+  <button data-st="idle" aria-pressed="true">1. Em espera</button>
+  <button data-st="link" aria-pressed="false">2. Mesmo disco</button>
+  <button data-st="copy" aria-pressed="false">3. Outro disco (copiando)</button>
+  <button data-st="cancel" aria-pressed="false">4. Cancelado</button>
+  <button data-st="outside" aria-pressed="false">5. Fora das pastas</button>
+  <button data-st="off" aria-pressed="false">6. Importação desligada</button>
+  <button data-st="exists" aria-pressed="false">7. Nome já existe</button>
+  <button data-st="hash" aria-pressed="false">8. Verificado</button>
+  <button id="theme">Tema claro ou escuro</button>
+</div>
+<div class="page">
+  <header>
+    <div><h1>Editor de vídeo</h1><span class="mute">Projeto demonstração · vídeo <b>reel-aceite</b></span></div>
+  </header>
+  <ol class="steps"><li class="now" aria-current="step">1. Enviar</li><li>2. Transcrever</li><li>3. Cortes e legenda</li><li>4. Renderizar</li><li>5. Conferir e aprovar</li></ol>
+
+  <div class="opts">
+    <section class="drop" aria-labelledby="h-up">
+      <i class="fa-solid fa-cloud-arrow-up big" aria-hidden="true"></i>
+      <h2 id="h-up">Enviar arquivo</h2>
+      <p class="mute">MP4, MOV, MKV ou WebM, até 2 GB. O arquivo fica neste computador.</p>
+      <button type="button" class="primary">Escolher arquivo</button>
+    </section>
+
+    <section class="card" aria-labelledby="h-imp">
+      <h2 id="h-imp"><i class="fa-solid fa-hard-drive" aria-hidden="true"></i>Importar do disco</h2>
+      <p class="mute" style="margin:0">Para gravações grandes que já estão neste computador: nada é enviado.</p>
+      <form id="f" novalidate>
+        <label for="path">Caminho completo do arquivo<span class="hint">Exemplo: D:\Lives\live-2026-11-29.mp4</span></label>
+        <input type="text" id="path" autocomplete="off" spellcheck="false" aria-describedby="status" value="">
+        <label for="nm">Nome em bruto/ (opcional)<span class="hint">Em branco, usa o nome do arquivo original.</span></label>
+        <input type="text" id="nm" autocomplete="off" spellcheck="false" placeholder="live-2026-11-29.mp4">
+        <div class="row">
+          <button type="submit" class="primary" id="go"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Importar</button>
+          <button type="button" id="cancel" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cancelar</button>
+        </div>
+      </form>
+      <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+      <ul class="explain">
+        <li><i class="fa-solid fa-lock" aria-hidden="true"></i><span>O arquivo original fica onde está e não é alterado.</span></li>
+        <li><i class="fa-solid fa-link" aria-hidden="true"></i><span>No mesmo disco vira um link: instantâneo e sem ocupar espaço extra.</span></li>
+        <li><i class="fa-solid fa-copy" aria-hidden="true"></i><span>Em outro disco, o arquivo é copiado e pode levar alguns minutos.</span></li>
+        <li><i class="fa-solid fa-folder-tree" aria-hidden="true"></i><span>Só vale para as pastas liberadas em <code>HARNESS_VIDEO_IMPORT_ROOTS</code>.</span></li>
+      </ul>
+    </section>
+  </div>
+</div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const SAMPLE = "D:\\Lives\\live-2026-11-29.mp4";
+const fileName = () => ($("#nm").value.trim() || ($("#path").value.trim().split(/[\\/]/).pop() || "live-2026-11-29.mp4"));
+const msg = (cls, icon, title, body = "") => `<div class="msg ${cls}"><b><i class="fa-solid ${icon} s-${cls}" aria-hidden="true"></i> ${title}</b>${body}</div>`;
+let state = "idle", timer = null, pct = 47;
+function busy(on) { $("#path").disabled = $("#nm").disabled = $("#go").disabled = on; $("#cancel").hidden = !on; }
+function view() {
+  const typed = $("#path").value.trim(), n = fileName();
+  clearInterval(timer); busy(false);
+  const v = {
+    idle: "",
+    link: msg("ok", "fa-circle-check", "Importado como link, sem cópia", `<span class="mute">${n} já está em bruto/. Origem: ${typed}.</span><p class="mute" style="margin:6px 0 0"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Calculando a verificação (sha256)... a transcrição já pode começar.</p><div class="row"><button type="button" class="primary">Ir para Transcrever</button></div>`),
+    cancel: msg("warn", "fa-ban", "Cópia cancelada", `<span class="mute">Nenhum arquivo parcial ficou em bruto/. O original continua intacto.</span>`),
+    outside: msg("bad", "fa-circle-xmark", "Esta pasta não está liberada para importação", `<span class="mute">Pastas permitidas:</span><pre>D:\\Lives\nE:\\Gravacoes</pre><span class="mute">Mova o arquivo para uma delas ou inclua a pasta em <code>HARNESS_VIDEO_IMPORT_ROOTS</code>.</span>`),
+    off: msg("bad", "fa-power-off", "A importação está desligada", `<span class="mute">Defina as pastas permitidas no arquivo <code>.env</code> e reinicie o painel:</span><pre>HARNESS_VIDEO_IMPORT_ROOTS=D:\\Lives;E:\\Gravacoes</pre><span class="mute">Separe várias pastas com ponto e vírgula.</span>`),
+    exists: msg("bad", "fa-circle-xmark", "Já existe um arquivo com este nome em bruto/. Escolha outro nome.", `<span class="mute">O arquivo existente não foi alterado. Preencha o campo “Nome em bruto/”.</span>`),
+    hash: msg("ok", "fa-shield-halved", "Verificado", `<span class="mute">${n} importado como link. sha256: <code>9f2c41ab…e07d63</code></span><div class="row"><button type="button" class="primary">Ir para Transcrever</button></div>`),
+  };
+  if (state === "copy") {
+    const tick = () => {
+      $("#status").innerHTML = msg("", "fa-copy", `Copiando ${n}`, `<div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Cópia"><span style="width:${pct}%"></span></div><span class="mute">${(6.8 * pct / 100).toFFixed1()} de 6,8 GB (${pct}%). Você pode sair desta tela: a cópia continua.</span>`);
+    };
+    busy(true); tick();
+    timer = setInterval(() => { pct = pct >= 99 ? 47 : pct + 1; tick(); }, 900);
+    return;
+  }
+  $("#status").innerHTML = v[state];
+  $("#path").setAttribute("aria-invalid", ["outside", "off"].includes(state));
+  $("#nm").setAttribute("aria-invalid", state === "exists");
+}
+Number.prototype.toFFixed1 = function () { return this.toFixed(1).replace(".", ","); };
+function set(s) {
+  state = s; pct = 47;
+  if (s !== "idle" && !$("#path").value.trim()) $("#path").value = s === "outside" ? "C:\\Users\\Público\\Downloads\\live.mp4" : SAMPLE;
+  if (s === "exists" && !$("#nm").value) $("#nm").value = "live-2026-11-29.mp4";
+  if (s === "idle") { $("#path").value = ""; $("#nm").value = ""; }
+  $$(".demo [data-st]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.st === s));
+  view();
+}
+$("#f").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!$("#path").value.trim()) {
+    $("#path").setAttribute("aria-invalid", "true");
+    $("#status").innerHTML = msg("bad", "fa-circle-xmark", "Informe o caminho completo do arquivo.");
+    return $("#path").focus();
+  }
+  set(state === "idle" ? "link" : state);
+});
+$("#cancel").addEventListener("click", () => { set("cancel"); $("#path").focus(); });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.st) set(b.dataset.st);
+  if (b.id === "theme") document.documentElement.dataset.theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  if (b.textContent.includes("Ir para Transcrever")) $("#status").insertAdjacentHTML("beforeend", '<p class="mute">Abriria a etapa 2 (demonstração).</p>');
+});
+</script>
+</body>
+</html>
