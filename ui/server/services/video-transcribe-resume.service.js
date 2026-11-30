@@ -5,6 +5,8 @@
  * arrive and a `window` line after each finished window. Only what comes before the last `window` line is final, so
  * that is what a new run keeps; the engine then skips the windows that end there. A different source, model, language
  * or voice filter starts from zero.
+ * Units: `window` in the partial file is SECONDS of audio (the worker's `end`); `resumeFrom` stays in seconds for the
+ * engine, while `peekProgress` converts to milliseconds for the panel.
  */
 const fs = require("fs");
 
@@ -52,7 +54,7 @@ function peekProgress(file) {
     let line;
     try { line = JSON.parse(raw); } catch { break; }
     if (line?.meta) bytes = Number(line.meta.audioBytes) || 0;
-    if (typeof line?.window === "number") doneMs = line.window;
+    if (typeof line?.window === "number") doneMs = Math.round(line.window * 1000);
   }
   return doneMs < 0 ? null : { doneMs, totalMs: Math.max(0, Math.round((bytes - 44) / 32)) };
 }
