@@ -27,6 +27,10 @@ const OWNERS = {
   artifact_ownership_log: ["web", "cli"],
   // 027-video-jobs (EP-28.09): the web server owns the persistent video job queue.
   video_jobs: "web",
+  // 030-browser-jobs (EP-31.01, ADR-022 decision 1): the engine host runs the browser worker and is the only writer;
+  // the web server and the MCP server ask the host's API.
+  browser_jobs: "host",
+  browser_job_events: "host",
 };
 
 /**

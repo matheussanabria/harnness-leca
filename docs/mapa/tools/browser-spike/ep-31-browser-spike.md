@@ -1,4 +1,4 @@
-﻿---
+---
 domain: tools
 module: browser-spike
 feature: ep-31-browser-spike
