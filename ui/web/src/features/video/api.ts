@@ -1,4 +1,5 @@
 // Typed client of the video panel (EP-27.11). Fetch is injectable for tests.
+import type { Batch } from "./batch-model.ts";
 import type { ClipsDoc } from "./clips-model.ts";
 import type { Overview } from "./clips-view.ts";
 import type { CheckItem, Step } from "./model.ts";
@@ -44,7 +45,7 @@ export interface VideoState {
 export interface Job {
   id: string;
   videoId?: string;
-  kind?: "render" | "transcribe" | "cuts" | "import";
+  kind?: "render" | "transcribe" | "cuts" | "import" | "clips";
   status: "queued" | "running" | "done" | "error" | "cancelled" | "interrupted";
   step?: string;
   percent: number;
@@ -120,6 +121,16 @@ export function createVideoApi(project: string, fetchImpl: FetchLike = defaultFe
       ),
     retry: async (id: string) =>
       (await answer<{ job: Job }>(await post(`${base(project)}/video-jobs/${id}/retry`, {}))).job,
+    /** Approving the list starts the batch (EP-28.05); `rev` is the revision of the list the person approved. */
+    startBatch: async (id: string, rev: number) =>
+      answer<{ job: Job; batch: Batch }>(await post(`${base(project)}/video/${id}/clips/render`, { rev })),
+    batch: async (id: string) =>
+      (await answer<{ batch: Batch | null }>(await fetchImpl(`${base(project)}/video/${id}/clips/batch`))).batch,
+    /** Runs the clips in error or cancelled again (all of them, or only `clipIds`). */
+    retryBatch: async (id: string, clipIds?: string[]) =>
+      answer<{ job: Job; batch: Batch }>(
+        await post(`${base(project)}/video/${id}/clips/batch/retry`, clipIds ? { clipIds } : {}),
+      ),
     approve: async (id: string, output: string) =>
       answer<{ approvedBy: string }>(await post(`${base(project)}/video/${id}/approve`, { output, watched: true })),
     fileUrl: (id: string, name: string) => `${base(project)}/video/${id}/output/${name}`,

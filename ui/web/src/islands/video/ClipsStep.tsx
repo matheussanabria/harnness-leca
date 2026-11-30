@@ -1,11 +1,13 @@
 // The "Recortes" step (EP-28.04): mark stretches of a long recording by hand, with destination and title.
 import { useMemo, useState } from "react";
 import { clipWarnings } from "../../features/video/clips-model.ts";
+import { BatchCard } from "./BatchCard.tsx";
 import { ClipsFooter } from "./ClipsFooter.tsx";
 import { ClipsList } from "./ClipsList.tsx";
 import { ClipsPlayer } from "./ClipsPlayer.tsx";
 import { ClipsTimeline } from "./ClipsTimeline.tsx";
 import { ClipsTranscript } from "./ClipsTranscript.tsx";
+import { useBatch } from "./useBatch.ts";
 import { useClipKeys } from "./useClipKeys.ts";
 import { type Tone, useClipOps } from "./useClipOps.ts";
 import { useClips } from "./useClips.ts";
@@ -18,6 +20,11 @@ import "./clips-narrow.css";
 
 export function ClipsStep({ m }: { m: VideoModel }) {
   const data = useClips(m);
+  const batch = useBatch(m);
+  const [showBatch, setShowBatch] = useState<boolean | null>(null);
+  const [focusBatch, setFocusBatch] = useState(false);
+  // The list is locked (not shown) while a batch runs; afterwards the person reads the result or goes back to edit.
+  const batchOpen = batch.active || (showBatch ?? (batch.loaded && !!batch.batch));
   const [live, setLive] = useState<{ text: string; tone: Tone }>({ text: "", tone: "" });
   const [tab, setTab] = useState<"text" | "list">("text");
   const say = (text: string, tone: Tone = "") => setLive({ text, tone });
@@ -39,13 +46,29 @@ export function ClipsStep({ m }: { m: VideoModel }) {
     player.stopPreview();
     say("Pré-visualização encerrada.");
   };
+  const none = () => undefined;
   useClipKeys({
-    markIn: ops.markIn,
-    markOut: ops.markOut,
-    toggle: player.toggle,
-    seekBy: (d) => player.seek(Math.min(totalMs || Number.POSITIVE_INFINITY, player.timeMs + d)),
-    zoom: (d) => say(d > 0 ? zoom.zoomIn() : zoom.zoomOut()),
+    markIn: batchOpen ? none : ops.markIn,
+    markOut: batchOpen ? none : ops.markOut,
+    toggle: batchOpen ? none : player.toggle,
+    seekBy: batchOpen ? none : (d) => player.seek(Math.min(totalMs || Number.POSITIVE_INFINITY, player.timeMs + d)),
+    zoom: batchOpen ? none : (d) => say(d > 0 ? zoom.zoomIn() : zoom.zoomOut()),
   });
+  const approveList = async () => {
+    const rev = await data.settle();
+    if (rev === null) {
+      batch.showRefusal("Não foi possível salvar a lista antes de gerar. Veja o aviso no rodapé e tente de novo.");
+      return false;
+    }
+    const started = await batch.start(rev);
+    if (started) {
+      setShowBatch(true);
+      setFocusBatch(true);
+    }
+    return started;
+  };
+  const batchIds = new Set(batch.batch?.items.map((i) => i.clipId));
+  const batchMs = data.items.filter((c) => batchIds.has(c.id)).reduce((sum, c) => sum + c.endMs - c.startMs, 0);
 
   if (data.load === "loading")
     return (
@@ -61,6 +84,12 @@ export function ClipsStep({ m }: { m: VideoModel }) {
           <i className="fa-solid fa-rotate-right" aria-hidden="true" /> Tentar de novo
         </button>
       </section>
+    );
+  if (batchOpen)
+    return (
+      <div className="vc">
+        <BatchCard m={m} data={batch} totalMs={batchMs} focusHeading={focusBatch} onBack={() => setShowBatch(false)} />
+      </div>
     );
   return (
     <div className="vc" data-tab={tab}>
@@ -125,7 +154,10 @@ export function ClipsStep({ m }: { m: VideoModel }) {
         saveMessage={data.saveMessage}
         source={source}
         onRetry={() => void data.saveNow()}
-        onConfirm={() => say("Lista aprovada. A geração em lote chega na etapa EP-28.05.", "ok")}
+        onConfirm={approveList}
+        refusal={batch.refusal}
+        busy={batch.busy}
+        onOpen={batch.clearRefusal}
       />
     </div>
   );

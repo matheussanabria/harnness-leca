@@ -17,7 +17,8 @@ const { getDb } = require("../db/connection");
 const { SUBDIRS, videoDir, ensureVideoDirs, resolveInside } = require("../../../tools/lib/video/paths");
 
 // The video, and the report and contact sheet of its check.
-const OUTPUT_RE = /^(final(-\d{1,5})?\.mp4|conferencia(-\d{1,5})?\.md|folha-contato(-\d{1,5})?\.jpg)$/;
+// A batch clip (EP-28.05) lives one folder deeper: recortes/<folder>/final.mp4; the folder allows no dot, so no "..".
+const OUTPUT_RE = /^(recortes\/[\w-]{1,90}\/)?(final(-\d{1,5})?\.mp4|conferencia(-\d{1,5})?\.md|folha-contato(-\d{1,5})?\.jpg)$/;
 const TYPES = { ".mp4": "video/mp4", ".md": "text/markdown; charset=utf-8", ".jpg": "image/jpeg" };
 const REQUEST_TYPES = {
   source: "string", style: "string", captions: "boolean", autoCuts: "boolean", keep: "object", fit: "string", fps: "number",
@@ -177,7 +178,7 @@ async function serve({ req, res, params: [slug, id, rawName] }, { folder, re, ty
     res.writeHead(range ? 206 : 200, {
       "Content-Type": types[path.extname(name).toLowerCase()], "Accept-Ranges": "bytes", "Content-Length": range ? range.end - range.start + 1 : size,
       ...(range ? { "Content-Range": `bytes ${range.start}-${range.end}/${size}` } : {}),
-      ...(download ? { "Content-Disposition": `attachment; filename="${name}"` } : {}), "X-Content-Type-Options": "nosniff",
+      ...(download ? { "Content-Disposition": `attachment; filename="${path.basename(name)}"` } : {}), "X-Content-Type-Options": "nosniff",
     });
     if (req.method === "HEAD") return res.end();
     const stream = fs.createReadStream(file, range || undefined);

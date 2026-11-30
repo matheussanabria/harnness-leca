@@ -135,6 +135,29 @@ export function useClips(m: VideoModel) {
     return flush();
   }, [flush]);
 
-  return { items: doc?.items ?? [], load, words, overview, overviewIssue, save, saveMessage, setItems, saveNow };
+  /** Saves what is pending and gives the revision of the saved list, or null when it could not be saved. */
+  const settle = useCallback(async () => {
+    const idle = async () => {
+      for (let i = 0; i < 50 && inflight.current; i++) await new Promise((r) => window.setTimeout(r, 100));
+    };
+    window.clearTimeout(timer.current);
+    await idle();
+    await flush();
+    await idle();
+    return dirty.current || !docRef.current ? null : docRef.current.rev;
+  }, [flush]);
+
+  return {
+    items: doc?.items ?? [],
+    load,
+    settle,
+    words,
+    overview,
+    overviewIssue,
+    save,
+    saveMessage,
+    setItems,
+    saveNow,
+  };
 }
 export type ClipsData = ReturnType<typeof useClips>;

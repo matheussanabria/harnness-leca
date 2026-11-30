@@ -22,6 +22,7 @@ const { targetFor, durationWarning } = require("./video-targets");
 const MIN_TIMEOUT_MS = 10 * 60 * 1000;
 const TIMEOUT_PER_OUTPUT_MS = 10;
 const CROP_WARNING = 0.1;
+const OUTPUT_DIR_RE = /^saida(\/recortes\/[\w-]{1,90})?$/; // saida, or one batch clip folder (EP-28.05); no dot, so no ".."
 
 class RenderError extends Error {
   /** @param {string} code @param {string} message */
@@ -59,7 +60,7 @@ function runFfmpeg(file, args, { cwd, timeoutMs, signal, onTime }) {
   });
 }
 
-/** First free name in saida/: earlier results are kept. @param {string} dir */
+/** First free name in the output folder: earlier results are kept. @param {string} dir */
 function freeOutput(dir) {
   for (let n = 1; n < 10000; n += 1) {
     const name = n === 1 ? "final.mp4" : `final-${n}.mp4`;
@@ -79,7 +80,7 @@ function assertSupported(edit) {
  * @param {string} dir absolute folder of the video
  * @param {any} edit video-edit@1 document
  * @param {{
- *   ffmpeg?: string, ffprobe?: string, signal?: AbortSignal, timeoutMs?: number, maxDurationMs?: number, loudnorm?: boolean,
+ *   outputDir?: string, ffmpeg?: string, ffprobe?: string, signal?: AbortSignal, timeoutMs?: number, maxDurationMs?: number, loudnorm?: boolean,
  *   onProgress?: (p: { step: string, percent: number }) => void,
  *   renderLayer?: typeof renderCaptions
  * }} [options]
@@ -99,6 +100,8 @@ async function renderVideo(dir, edit, options = {}) {
   const shape = validateVideoEdit(edit, { maxDurationMs });
   if (!shape.ok) throw new RenderError("invalid_edit", `video-edit@1 invalido: ${shape.errors[0].code} em ${shape.errors[0].path}`);
   assertSupported(edit);
+  const outputDir = options.outputDir ?? "saida"; // relative to the video folder
+  if (!OUTPUT_DIR_RE.test(outputDir)) throw new RenderError("invalid_output_dir", "Pasta de saida invalida.");
   const ffmpeg = options.ffmpeg || resolveBinary({ name: "ffmpeg", envVar: "HARNESS_FFMPEG_PATH" }).path;
   if (!ffmpeg) throw new RenderError("ffmpeg_missing", "ffmpeg nao encontrado. Rode: node tools/video-doctor.js");
 
@@ -149,7 +152,7 @@ async function renderVideo(dir, edit, options = {}) {
   };
   const filterFile = path.join(workDir, "compose.filter");
   fs.writeFileSync(filterFile, buildFilter(spec).script);
-  const outDir = path.dirname(resolveInside(dir, "saida/final.mp4"));
+  const outDir = path.dirname(resolveInside(dir, `${outputDir}/final.mp4`));
   fs.mkdirSync(outDir, { recursive: true });
   const tmp = path.join(outDir, `render-${process.pid}-${Date.now()}.tmp`);
   const durationMs = framesToMs(frames, fps);
@@ -161,7 +164,7 @@ async function renderVideo(dir, edit, options = {}) {
     }));
     const output = freeOutput(outDir);
     fs.renameSync(tmp, output);
-    const report = { source: edit.source, output: `saida/${path.basename(output)}`, durationMs, frames, fps, size, fit, captions, captionsHash, timingsMs: timings, warnings };
+    const report = { source: edit.source, output: `${outputDir}/${path.basename(output)}`, durationMs, frames, fps, size, fit, captions, captionsHash, timingsMs: timings, warnings };
     fs.writeFileSync(work, `${JSON.stringify(report, null, 2)}\n`);
     return { file: output, ...report };
   } finally {

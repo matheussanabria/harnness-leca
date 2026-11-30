@@ -14,15 +14,26 @@ const LEFTOVER_RE = /\.tmp$/;
 
 /** @typedef {import("./video-queue.service").VideoJob} VideoJob */
 
-/** Deletes the half-written files of an interrupted render. @param {VideoJob} job */
-function dropRenderLeftovers(job) {
-  if ((job.spec?.kind || "render") !== "render" || !job.spec?.dir) return;
-  const out = path.join(job.spec.dir, "saida");
+/** @param {string} folder */
+function dropTmp(folder) {
   let names = [];
-  try { names = fs.readdirSync(out); } catch { return; }
+  try { names = fs.readdirSync(folder); } catch { return; }
   for (const name of names.filter((n) => LEFTOVER_RE.test(n))) {
-    try { fs.unlinkSync(path.join(out, name)); } catch { /* already gone */ }
+    try { fs.unlinkSync(path.join(folder, name)); } catch { /* already gone */ }
   }
+}
+
+/** Deletes the half-written files of an interrupted render, or of a batch (one folder per clip). @param {VideoJob} job */
+function dropRenderLeftovers(job) {
+  const kind = job.spec?.kind || "render";
+  if ((kind !== "render" && kind !== "clips") || !job.spec?.dir) return;
+  const out = path.join(job.spec.dir, "saida");
+  dropTmp(out);
+  if (kind !== "clips") return;
+  const batch = path.join(out, "recortes");
+  let folders = [];
+  try { folders = fs.readdirSync(batch); } catch { return; }
+  for (const folder of folders) dropTmp(path.join(batch, folder));
 }
 
 /** @param {any} store repo of video jobs, or null @param {() => number} now */
