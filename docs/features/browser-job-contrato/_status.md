@@ -26,4 +26,4 @@ Started on 2026-11-30 after the user accepted ADR-022 and spike 31.00 (own playw
 | Development (dev) | done | | `ui/server/services/browser/*.js`, `ui/server/db/migrations/030-browser-jobs.js`, `ui/server/db/repos/browser-jobs.repo.js`, `ui/server/db/owners.js` | |
 | Tests (tests) | done | | `tests/browser-job-schema.test.js`, `tests/browser-jobs-repo.test.js` | CP-01 to CP-09 automatic |
 | Review (review) | done | | | db layer imports only pure services (db-boundary test passes); refused transitions change nothing (inside the transaction); wildcard never matches the bare domain; files under 150 lines. Accepted: a script job's stored spec keeps plain fill values, since secrets travel only as vault names (`secret`), and events redact every fill value |
-| Commit and PR (commit-pr) | pending | | | needs the user's approval to merge |
+| Commit and PR (commit-pr) | done | | | commit e7fd478; merge to main approved by the user on 2026-11-30 |
