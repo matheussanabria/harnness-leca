@@ -117,7 +117,9 @@ test("CP-06 arquivo que nao e video e recusado com o motivo", async () => {
   await assert.rejects(checkImport({ filePath: path.join(root, "falso.mp4"), dir, env, probe }), (err) => err instanceof ProbeError && err.code === "not_media");
   const tooLong = async () => { throw new ProbeError("too_long", "longo"); }; // limits come from the probe (EP-28.07)
   await assert.rejects(checkImport({ filePath: path.join(root, "ok.mp4"), dir, env, probe: tooLong }), (err) => err.code === "too_long");
-  await refused(path.join(root, "ok.mp4"), "not_a_video", { name: "ok.txt" }); // --name with a non-video extension
+  // A typed name always takes the extension of the real file: "ok.txt" is saved as "ok.txt.mp4".
+  const named = await checkImport({ filePath: path.join(root, "ok.mp4"), dir, env, probe: async () => ({ probe: {}, warnings: [] }), name: "ok.txt" });
+  assert.equal(named.name, "ok.txt.mp4");
 });
 
 test("CP-09 raizes nao configuradas: tudo e recusado com instrucao", async () => {
