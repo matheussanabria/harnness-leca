@@ -127,9 +127,9 @@ export function joinWindow(joinAt: number, totalMs: number, aroundMs = 2500): { 
  * Horizontal ones have no captions yet. The range only warns, never blocks.
  */
 export const TARGETS = [
-  { id: "reels", label: "Instagram Reels", short: "Reels", horizontal: false, minSeconds: 15, maxSeconds: 60 },
+  { id: "reels", label: "Instagram Reels", short: "Reels", horizontal: false, minSeconds: 15, maxSeconds: 180 },
   { id: "tiktok", label: "TikTok", short: "TikTok", horizontal: false, minSeconds: 15, maxSeconds: 60 },
-  { id: "shorts", label: "YouTube Shorts", short: "Shorts", horizontal: false, minSeconds: 15, maxSeconds: 60 },
+  { id: "shorts", label: "YouTube Shorts", short: "Shorts", horizontal: false, minSeconds: 15, maxSeconds: 180 },
   {
     id: "youtube",
     label: "YouTube (horizontal)",
@@ -139,6 +139,14 @@ export const TARGETS = [
     maxSeconds: 900,
   },
 ] as const;
+
+/** A length for people to read: seconds, or minutes from 3 min up when it is a whole number of minutes. */
+const lengthText = (s: number): string => (s >= 180 && s % 60 === 0 ? `${s / 60} min` : `${s} s`);
+
+/** Suggested range of a destination for the UI, e.g. "15 s a 3 min" (Reels, Shorts) or "15 s a 60 s" (TikTok). */
+export function targetRangeText(target: { minSeconds: number; maxSeconds: number }): string {
+  return `${lengthText(target.minSeconds)} a ${lengthText(target.maxSeconds)}`;
+}
 
 /** The render request for the chosen destination: horizontal videos go without captions. */
 export function renderPayload(
