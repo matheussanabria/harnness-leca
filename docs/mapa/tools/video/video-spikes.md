@@ -36,3 +36,4 @@ Measurement only: nothing here is product code and nothing is wired into `packag
 | `tools/video-spike/README-sugestao.md` | EP-28.10 how to rerun the suggestion measurement. |
 | `docs/features/edicao-video-spikes/relatorio.md` | Numbers, limits of the measurement and the recommendation that closes EP-27.01. |
 | `docs/features/video-sugestao-spike/` | EP-28.10 dossier: plan and report comparing rules, local Ollama and a cheap external model to suggest clips. |
+| `docs/features/video-sugestao-spike/relatorio.md` | EP-28.10 report: two rounds, numbers, limits and the recommendation (manual marking first; text-only suggestion not the main path). |

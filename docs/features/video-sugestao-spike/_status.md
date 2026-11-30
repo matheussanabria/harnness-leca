@@ -26,7 +26,7 @@ Started on 2026-11-30. Spike: scripts only in `tools/video-spike/`, no product c
 | BDD (bdd) | skipped | Spike sem codigo de produto | | acceptance is the report |
 | Prototype (prototype) | skipped | Pagina de revisao e ferramenta de medicao, nao tela do produto | | |
 | Modeling (modeling) | done | | `_status.md` | section Plan above |
-| Development (dev) | open | | `tools/video-spike/` | |
+| Development (dev) | done | | `tools/video-spike/` | two rounds; scripts only, no product code |
 | Tests (tests) | skipped | Spike: a medicao e o resultado | | |
-| Review (review) | open | | | blind review by the user |
-| Commit and PR (commit-pr) | open | | | |
+| Review (review) | done | | `relatorio.md` | blind review by the user, both rounds: no clip viral |
+| Commit and PR (commit-pr) | done | | | merged to main on 2026-11-30 with the report |

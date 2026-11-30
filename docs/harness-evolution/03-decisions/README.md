@@ -26,3 +26,4 @@ Uma decisão vira ADR quando afeta mais de uma história ou é difícil de rever
 | [ADR-019](ADR-019-escopos-e-posse-de-artefatos.md) | Feature scopes, explicit context and artifact ownership | proposta | EP-25 |
 | [ADR-020](ADR-020-distribuicao-aberta-e-empacotamento.md) | Open self-hosted distribution, bring-your-own-keys and packaging order | proposta | 25.08, 25.09 |
 | [ADR-021](ADR-021-recorded-video-editing.md) | Recorded-video editing: video-edit@1 and captions@1 contracts, ffmpeg as engine, captions by state | proposta | EP-27 |
+| [ADR-022](ADR-022-browser-runtime.md) | Browser Runtime on the engine host: SQLite queue, playwright-core, stdio MCP server, no Redis/Postgres/S3 in the MVP | aceita | EP-31, EP-32 |

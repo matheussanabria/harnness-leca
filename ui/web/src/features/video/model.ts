@@ -1,12 +1,23 @@
 // Pure rules of the video panel (EP-27.11): steps, job labels and formatting.
 export type Step = "upload" | "transcribe" | "edit" | "review" | "done";
 
-export const STEP_LABELS = ["Enviar", "Transcrever", "Cortes e legenda", "Renderizar", "Conferir e aprovar"] as const;
+export const STEP_LABELS = [
+  "Enviar",
+  "Transcrever",
+  "Recortes",
+  "Cortes e legenda",
+  "Renderizar",
+  "Conferir e aprovar",
+] as const;
 
-/** Index of the highlighted stage; a running render shows stage 4 whatever the files say. */
-export function stageIndex(step: Step, rendering: boolean): number {
-  if (rendering) return 3;
-  return { upload: 0, transcribe: 1, edit: 2, review: 4, done: 4 }[step];
+/**
+ * Index of the highlighted stage; a running render shows "Renderizar" whatever the files say.
+ * A transcribed video is on "Recortes" while the person is on that screen (EP-28.04), else on "Cortes e legenda".
+ */
+export function stageIndex(step: Step, rendering: boolean, clipsView = false): number {
+  if (rendering) return 4;
+  if (step === "edit" && clipsView) return 2;
+  return { upload: 0, transcribe: 1, edit: 3, review: 5, done: 5 }[step];
 }
 
 export interface CheckItem {
@@ -97,12 +108,22 @@ export function joinWindow(joinAt: number, totalMs: number, aroundMs = 2500): { 
   return { start: Math.max(0, joinAt - aroundMs) / 1000, end: Math.min(totalMs, joinAt + aroundMs) / 1000 };
 }
 
-/** Destinations the render accepts (same ids as the server). Horizontal ones have no captions yet. */
+/**
+ * Destinations the render accepts (same ids and suggested ranges as ui/server/services/video-targets.js).
+ * Horizontal ones have no captions yet. The range only warns, never blocks.
+ */
 export const TARGETS = [
-  { id: "reels", label: "Instagram Reels", horizontal: false },
-  { id: "tiktok", label: "TikTok", horizontal: false },
-  { id: "shorts", label: "YouTube Shorts", horizontal: false },
-  { id: "youtube", label: "YouTube (horizontal)", horizontal: true },
+  { id: "reels", label: "Instagram Reels", short: "Reels", horizontal: false, minSeconds: 15, maxSeconds: 60 },
+  { id: "tiktok", label: "TikTok", short: "TikTok", horizontal: false, minSeconds: 15, maxSeconds: 60 },
+  { id: "shorts", label: "YouTube Shorts", short: "Shorts", horizontal: false, minSeconds: 15, maxSeconds: 60 },
+  {
+    id: "youtube",
+    label: "YouTube (horizontal)",
+    short: "YouTube",
+    horizontal: true,
+    minSeconds: 300,
+    maxSeconds: 900,
+  },
 ] as const;
 
 /** The render request for the chosen destination: horizontal videos go without captions. */

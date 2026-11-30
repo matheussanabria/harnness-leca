@@ -34,16 +34,17 @@ Direcionamento: primeiro compreender, depois identificar oportunidades, em segui
 3. **ADR-021 aceito** com o limite padrão de saída em 30 min. Índice, dossiês e mapa foram consolidados.
 4. **Concat fora:** é um editor de timeline e não é necessário no MVP. Se um dia entrar, entra como programa externo que abre um projeto exportado, sem embutir código (AGPL-3.0).
 5. **Organização documental:** segue o padrão do repositório (`docs/harness-evolution/`).
+6. **Ordem do MVP revista (2026-11-30, depois do spike 28.10):** nenhum modo de sugestão pelo texto achou trechos virais numa live de gameplay real. A marcação manual (28.04) e o lote (28.05) vêm antes da sugestão (28.03); sinais de audiência ficam no EP-34.
 
 ## 4. Capacidades do módulo
 
 | Capacidade | Responsabilidade | Onde fica |
 |---|---|---|
 | Ingestão | Arquivos, metadados, origem e autorização, sessões | EP-27.02/27.03, EP-28.02 e história nova de origem |
-| Inteligência de conteúdo | Segmentação por assunto, evidências, resumos, busca | EP-28.03 ampliada (MVP) e EP-31 |
+| Inteligência de conteúdo | Segmentação por assunto, evidências, resumos, busca | EP-28.03 ampliada (MVP) e épico de inteligência de conteúdo (a numerar) |
 | Clipping | Sugestões com scores separados, marcação manual, lote | EP-28.03 a 28.05 |
-| Produção | Destinos, legendas, enquadramento, identidade, variações | EP-27, EP-28.01, EP-28.06 e EP-32 |
-| Distribuição e desempenho | Campanhas, status, links e métricas | EP-33 |
+| Produção | Destinos, legendas, enquadramento, identidade, variações | EP-27, EP-28.01, EP-28.06 e épico de produção multiplataforma (a numerar) |
+| Distribuição e desempenho | Campanhas, status, links e métricas | Épico de campanhas e desempenho (a numerar); sinais de audiência para recortes no EP-34 |
 | Tempo real | Captura e análise incremental | Épico futuro, depois do pós-live |
 
 ### Regras da inteligência
@@ -59,12 +60,12 @@ Direcionamento: primeiro compreender, depois identificar oportunidades, em segui
 | 0 | Consolidação | ADR-021 aceito, índice e dossiês corrigidos | Feita em 2026-11-30 |
 | 1 | Pré-requisitos do MVP | Medir uma live real de 1 h; persistir a fila de vídeo no SQLite (EP-17); spike de sugestão (regras, Ollama, motor externo) | A detalhar em histórias |
 | 2 | EP-28 ampliado (MVP) | 28.03 com segmentação, evidências e scores; 28.04 marcação; 28.05 lote; história de origem e autorização; 28.06 enxuta (9:16); métrica de aproveitamento | A detalhar |
-| 3 | EP-31 Inteligência de conteúdo | Busca na gravação, resumos, classificação por objetivo, avaliação da qualidade da análise; atende também o EP-29 (atas) | A criar |
-| 4 | EP-32 Produção multiplataforma | Enquadramento automático e manual, identidade visual, vinhetas, variações de título e chamada, legenda horizontal | A criar |
-| 5 | EP-33 Campanhas e desempenho | Campanhas, calendário, status, links publicados, importação de métricas, comparação de versões | A criar |
+| 3 | Inteligência de conteúdo (a numerar) | Busca na gravação, resumos, classificação por objetivo, avaliação da qualidade da análise; atende também o EP-29 (atas) | A criar |
+| 4 | Produção multiplataforma (a numerar) | Enquadramento automático e manual, identidade visual, vinhetas, variações de título e chamada, legenda horizontal | A criar |
+| 5 | Campanhas e desempenho (a numerar) | Campanhas, calendário, status, links publicados, importação de métricas, comparação de versões | A criar |
 | 6 | Tempo real | Captura contínua, transcrição e análise incremental, alertas, recuperação de sessão | Depois de validar o pós-live |
 
-A numeração continua a partir do último épico existente (EP-30). Os números EP-31 a EP-33 só são registrados quando cada épico for criado.
+Os números EP-31 a EP-33 foram usados por outras frentes (browser runtime, accounting e agentes persistentes, em branches ainda sem merge em 2026-11-30). Os épicos acima recebem número só quando forem criados, a partir do próximo livre. O EP-34 (sinais de audiência para recortes) foi criado em 2026-11-30.
 
 ## 6. MVP
 

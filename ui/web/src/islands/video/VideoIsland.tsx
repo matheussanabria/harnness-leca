@@ -2,10 +2,12 @@
 import { useEffect, useState } from "react";
 import { cleanVideoId, STEP_LABELS, stageIndex } from "../../features/video/model.ts";
 import type { IslandProps } from "../../shared/island";
+import { ClipsStep } from "./ClipsStep.tsx";
 import { EditStep } from "./EditStep.tsx";
 import { ImportResult } from "./ImportResult.tsx";
 import { JobPanel } from "./JobPanel.tsx";
 import { ReviewStep } from "./ReviewStep.tsx";
+import { type EditView, StepSwitch } from "./StepSwitch.tsx";
 import { UploadStep } from "./UploadStep.tsx";
 import { useVideo } from "./useVideo.ts";
 import "./video.css";
@@ -15,14 +17,19 @@ export function VideoIsland(_props: IslandProps) {
   const [creating, setCreating] = useState(false);
   const [draft, setDraft] = useState("");
   const [resultSeen, setResultSeen] = useState(false);
+  const [view, setView] = useState<EditView>("edit");
   const { state } = m;
   const busy = m.job?.status === "queued" || m.job?.status === "running";
   const rendering = busy && m.jobKind === "render";
-  const stage = stageIndex(state?.step ?? "upload", rendering);
+  const clipsView = view === "clips" && !rendering;
+  const stage = stageIndex(state?.step ?? "upload", rendering, clipsView);
   const source = state?.sources[0] ?? "";
 
   // The import result card is per video: a new video shows its own again.
-  useEffect(() => setResultSeen(false), [m.videoId]);
+  useEffect(() => {
+    setResultSeen(false);
+    setView("edit");
+  }, [m.videoId]);
   const goTranscribe = () => {
     setResultSeen(true);
     window.setTimeout(() => document.getElementById("vp-transcribe-go")?.focus(), 0);
@@ -127,7 +134,9 @@ export function VideoIsland(_props: IslandProps) {
           )}
         </>
       )}
-      {state && (state.step === "edit" || rendering) && <EditStep m={m} />}
+      {state?.step === "edit" && !rendering && <StepSwitch view={view} onChange={setView} />}
+      {state?.step === "edit" && clipsView && <ClipsStep m={m} />}
+      {state && (state.step === "edit" || rendering) && !clipsView && <EditStep m={m} />}
       {state && ["review", "done"].includes(state.step) && !busy && <ReviewStep m={m} />}
     </div>
   );
