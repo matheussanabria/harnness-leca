@@ -1,0 +1,31 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Register</title></head><body>
+<h1>Registration</h1>
+<form id="f" novalidate>
+  <label for="name">Full name</label> <input id="name" name="name" type="text">
+  <label for="email">Email</label> <input id="email" name="email" type="text">
+  <label for="country">Country</label>
+  <select id="country" name="country"><option value="">Choose...</option><option value="BR">Brazil</option><option value="PT">Portugal</option><option value="US">United States</option></select>
+  <label for="birth">Birth date</label> <input id="birth" name="birth" type="date">
+  <label><input id="terms" name="terms" type="checkbox"> I accept the terms</label>
+  <button type="submit">Register</button>
+</form>
+<div id="errors" role="alert"></div>
+<div id="result" role="status"></div>
+<script>
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const v = (id) => document.getElementById(id);
+  const errs = [];
+  if (!v('name').value.trim()) errs.push('Full name is required');
+  if (!/^\S+@\S+\.\S+$/.test(v('email').value)) errs.push('Email is invalid');
+  if (!v('country').value) errs.push('Country is required');
+  if (!v('birth').value) errs.push('Birth date is required');
+  if (!v('terms').checked) errs.push('You must accept the terms');
+  v('errors').innerHTML = errs.map((m) => '<p>' + m + '</p>').join('');
+  if (errs.length) return;
+  const r = await fetch('/api/register', { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: v('name').value, email: v('email').value, country: v('country').value, birth: v('birth').value }) });
+  const j = await r.json();
+  v('result').textContent = 'Registration confirmed. Confirmation number: ' + j.confirmation;
+});
+</script></body></html>

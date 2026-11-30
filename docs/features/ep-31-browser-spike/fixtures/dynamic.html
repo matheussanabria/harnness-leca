@@ -1,0 +1,11 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Report</title>
+<style>#overlay{position:fixed;inset:0;background:rgba(0,0,0,.5)} #modal{position:fixed;top:20%;left:30%;background:#fff;padding:20px;z-index:10}</style></head><body>
+<h1>Quarterly report</h1>
+<button id="refresh">Refresh</button>
+<main id="main"><p>Loading...</p></main>
+<div id="overlay"></div>
+<div id="modal" role="dialog" aria-modal="true" aria-label="Cookie notice"><p>We use cookies.</p><button id="close">Close</button></div>
+<script>
+document.getElementById('close').onclick = () => { document.getElementById('modal').remove(); document.getElementById('overlay').remove(); };
+setTimeout(() => { document.getElementById('main').innerHTML = '<h2>Report ready</h2><p>Total: 1,234.56</p>'; }, 1500);
+</script></body></html>
