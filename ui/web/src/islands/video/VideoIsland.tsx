@@ -1,6 +1,6 @@
 // The video editor screen (EP-27.11): send a recording, transcribe, cut and caption, render, check and approve.
 import { useEffect, useState } from "react";
-import { cleanVideoId, STEP_LABELS, stageIndex } from "../../features/video/model.ts";
+import { cleanVideoId, defaultEditView, STEP_LABELS, stageIndex } from "../../features/video/model.ts";
 import type { IslandProps } from "../../shared/island";
 import { ClipsStep } from "./ClipsStep.tsx";
 import { EditStep } from "./EditStep.tsx";
@@ -18,6 +18,7 @@ export function VideoIsland(_props: IslandProps) {
   const [draft, setDraft] = useState("");
   const [resultSeen, setResultSeen] = useState(false);
   const [view, setView] = useState<EditView>("edit");
+  const [decided, setDecided] = useState(false);
   const { state } = m;
   const busy = m.job?.status === "queued" || m.job?.status === "running";
   const rendering = busy && m.jobKind === "render";
@@ -29,7 +30,14 @@ export function VideoIsland(_props: IslandProps) {
   useEffect(() => {
     setResultSeen(false);
     setView("edit");
+    setDecided(false);
   }, [m.videoId]);
+  // The default view is decided once per video, when its state first loads; later it is the person's choice.
+  useEffect(() => {
+    if (decided || !state) return;
+    setDecided(true);
+    setView(defaultEditView(state));
+  }, [decided, state]);
   const goTranscribe = () => {
     setResultSeen(true);
     window.setTimeout(() => document.getElementById("vp-transcribe-go")?.focus(), 0);
@@ -136,7 +144,9 @@ export function VideoIsland(_props: IslandProps) {
       )}
       {state?.step === "edit" && !rendering && <StepSwitch view={view} onChange={setView} />}
       {state?.step === "edit" && clipsView && <ClipsStep m={m} />}
-      {state && (state.step === "edit" || rendering) && !clipsView && <EditStep m={m} />}
+      {state && (state.step === "edit" || rendering) && !clipsView && (
+        <EditStep m={m} onClips={() => setView("clips")} />
+      )}
       {state && ["review", "done"].includes(state.step) && !busy && <ReviewStep m={m} />}
     </div>
   );

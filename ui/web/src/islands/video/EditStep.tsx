@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { clock, renderPayload, TARGETS } from "../../features/video/model.ts";
+import { clock, isLongSource, renderPayload, TARGETS } from "../../features/video/model.ts";
 import { JobPanel } from "./JobPanel.tsx";
 import type { VideoModel } from "./useVideo.ts";
 
@@ -60,7 +60,7 @@ function Words({ m }: { m: VideoModel }) {
   );
 }
 
-export function EditStep({ m }: { m: VideoModel }) {
+export function EditStep({ m, onClips }: { m: VideoModel; onClips?: () => void }) {
   const { state } = m;
   const [style, setStyle] = useState<string>("box");
   const [target, setTarget] = useState<string>("reels");
@@ -72,6 +72,14 @@ export function EditStep({ m }: { m: VideoModel }) {
   const useCuts = auto && Boolean(cuts);
   return (
     <div className="vp-stack">
+      {onClips && isLongSource(state) && (
+        <section className="vp-card vp-paused" role="note">
+          <p className="vp-warn">Gravação longa: para gerar vídeos curtos, use Recortes.</p>
+          <button type="button" onClick={onClips}>
+            <i className="fa-solid fa-scissors" aria-hidden="true" /> Ir para Recortes
+          </button>
+        </section>
+      )}
       <JobPanel m={m} title={m.jobKind === "cuts" ? "Calculando cortes" : "Renderizando"} />
       <section className="vp-card">
         <h2>Cortes</h2>

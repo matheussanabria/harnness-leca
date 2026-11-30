@@ -13,6 +13,16 @@ test("CP-05: the stage follows the files, and a running render shows the render 
   assert.equal(stageIndex("edit", false, true), 2);
 });
 
+test("EP-28.04: a long transcribed recording opens on Recortes, a short or unprobed one on the edit screen", async () => {
+  const { defaultEditView } = await load("model.ts");
+  const long = 10 * 60 * 1000 + 1;
+  assert.equal(defaultEditView({ transcribed: true, sourceDurationMs: long }), "clips");
+  assert.equal(defaultEditView({ transcribed: true, sourceDurationMs: 10 * 60 * 1000 }), "edit");
+  assert.equal(defaultEditView({ transcribed: true, sourceDurationMs: null }), "edit");
+  assert.equal(defaultEditView({ transcribed: false, sourceDurationMs: long }), "edit");
+  assert.equal(defaultEditView(null), "edit");
+});
+
 test("CP-06: approval needs the watched box, a check that did not fail and no earlier approval", async () => {
   const { canApprove } = await load("model.ts");
   assert.equal(canApprove("passed", true, false), true);
