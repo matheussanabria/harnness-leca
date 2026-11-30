@@ -25,6 +25,15 @@ Blind review (13 merged clips, mode hidden): the user found **no clip viral**.
 
 Blind review (9 merged clips): the user again found **no viral clip**, and noted that this live itself may have few viral moments.
 
+## Round 3: visual analysis (2026-11-30)
+- Scene changes with ffmpeg (320 px, 5 fps): 129 s for the 2 h live, only 52 changes above 0.35; this live is mostly continuous movement, so candidates leaned on the audio reactions.
+- 15 candidate windows of 40 s from reactions, scene changes and speech; 4 frames each at 480 px.
+- Claude Haiku with images (CLI with read access only to a scratch folder of frames; text and low-resolution frames only, with the user's consent): 209 s (about 14 s per candidate), US$ 0.039 reported by the CLI; scores 2 to 4. It described the screen correctly (map, house, overlays) and noticed when the speech did not match the images.
+- Local `qwen3.5:4b` with images: 19.7 min (about 79 s per candidate), scores 3 to 6 without separating candidates.
+- Blind review (7 merged clips): the user again found **no viral clip**.
+
+Reading: images are cheap and make the description and title of a clip accurate, but they do not rank virality. The recommendation stands; for EP-28.03 the default engine is Claude Haiku with text only, and frames are an off-by-default option used to describe what happens in a suggested clip.
+
 ## Limits of the measurement
 - One live of one kind (gameplay with sparse speech). A talk-heavy live (podcast, interview, reaction to news) may behave very differently.
 - The judge is one person, with no reference list of good moments; "viral" was judged by eye.

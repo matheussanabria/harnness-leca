@@ -33,6 +33,12 @@ Measurement only: nothing here is product code and nothing is wired into `packag
 | `tools/video-spike/run-rules-v2.js` | EP-28.10 round 2 mode R2-A: reaction-driven rules, no model. |
 | `tools/video-spike/run-haiku-viral.js` | EP-28.10 round 2 mode R2-C: Claude CLI haiku with the virality prompt and reaction markers, text only. |
 | `tools/video-spike/build-review-r2.js` | EP-28.10 round 2 merges clips, shuffles with a fixed seed, writes rodada-2/revisao.html (download plus copy fallback). |
+| `tools/video-spike/sugestao-r3-common.js` | EP-28.10 round 3 shared pieces: rodada-3 folder, ffmpeg resolution, visual prompt (pt-BR) and JSON parsing. |
+| `tools/video-spike/sugestao-cenas.js` | EP-28.10 round 3 scene changes (score above 0.35) and per-second visual activity from a downscaled 5 fps ffmpeg pass. |
+| `tools/video-spike/sugestao-cand-visual.js` | EP-28.10 round 3 top 15 candidate windows from reaction, scene and speech signals, plus 4 frames each. |
+| `tools/video-spike/run-haiku-vision.js` | EP-28.10 round 3 mode V-H: Claude CLI haiku reads 4 low-resolution frames per candidate (Read tool, scratch folder). |
+| `tools/video-spike/run-qwen-vision.js` | EP-28.10 round 3 mode V-L: local Ollama qwen3.5:4b with base64 frames, same prompt, time per candidate. |
+| `tools/video-spike/build-review-r3.js` | EP-28.10 round 3 merges the top 5 of each mode, shuffles, writes rodada-3/revisao.html (download plus copy fallback). |
 | `tools/video-spike/README-sugestao.md` | EP-28.10 how to rerun the suggestion measurement. |
 | `docs/features/edicao-video-spikes/relatorio.md` | Numbers, limits of the measurement and the recommendation that closes EP-27.01. |
 | `docs/features/video-sugestao-spike/` | EP-28.10 dossier: plan and report comparing rules, local Ollama and a cheap external model to suggest clips. |

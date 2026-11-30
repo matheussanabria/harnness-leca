@@ -35,3 +35,19 @@ mode, non-overlapping. Outputs go to `trabalho/spike-sugestao/rodada-2/` (round-
 Review: open `rodada-2/revisao.html` (video at `../../../bruto/live-gta.mp4`), mark the clips, press "Salvar avaliação".
 It downloads `avaliacao-spike-r2.json` and also shows the JSON in a text box with a "Copiar" button, in case the download is blocked.
 Do not open `chave.json` before finishing.
+
+## Round 3 (visual: scene changes and frames)
+
+Rounds 1 and 2 used text and audio only and found no viral clip. Round 3 looks at the picture. Outputs go to `trabalho/spike-sugestao/rodada-3/`.
+Steps 1 and 2 and V-L are CPU heavy: run them when no other long job (for example a long transcription) is using the machine.
+
+| Step | Command | Notes |
+|---|---|---|
+| 1 Scene changes and visual activity | `node tools/video-spike/sugestao-cenas.js` | Local. One ffmpeg pass over a 320 px, 5 fps stream; a scene change is a score above 0.35. Writes `cenas.json`. |
+| 2 and 3 Candidates and frames | `node tools/video-spike/sugestao-cand-visual.js` | Local, no model. Top 15 windows of 40 s from reaction, scene and speech signals (weights 0.4 / 0.4 / 0.2), then 4 JPEG frames (480 px) each. Writes `candidatos.json` and the frames. |
+| 4 V-H haiku-vision | `node tools/video-spike/run-haiku-vision.js` | Sends transcript TEXT, reaction markers and low-resolution frames to an external service; only with the person's consent. The frames are copied to a scratch folder in the OS temp dir (deleted after each call) and the CLI runs there with `--tools Read` only. `SPIKE_LIMIT=n` limits candidates. |
+| 5 V-L qwen-vision | `node tools/video-spike/run-qwen-vision.js` | Local Ollama `qwen3.5:4b` with base64 images, think off. Stops after 5 candidates if the mean is over 90 s each. |
+| 6 Review page | `node tools/video-spike/build-review-r3.js` | Top 5 of each mode merged, shuffled with a fixed seed; writes `revisao.html`, `chave.json`, `resultados.json`. |
+
+Review: open `rodada-3/revisao.html` (video at `../../../bruto/live-gta.mp4`), mark the clips, press "Salvar avaliação"; it downloads
+`avaliacao-spike-r3.json` and shows a copyable text box. Do not open `chave.json` before finishing.
