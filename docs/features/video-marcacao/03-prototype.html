@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Marcação manual de recortes (EP-28.04)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Same tokens as the approved video panel prototype (EP-27.11). Prototype only: demo data, nothing is sent anywhere. */
+:root{--bg:#1f1e1d;--panel:#262624;--soft:#30302e;--line:#3a3937;--text:#f0eee6;--mute:#9a978e;--accent:#d97757;--ok:#6fbf8b;--warn:#e0b050;--bad:#e2685f;--on-accent:#1f1e1d}
+:root[data-theme="light"]{--bg:#faf9f5;--panel:#fff;--soft:#f0eee6;--line:#e3e0d5;--text:#1f1e1d;--mute:#6f6c63;--accent:#a94f31;--ok:#256b41;--warn:#7a5a0b;--bad:#a8302a;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;min-height:36px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled,select:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+nav{border-right:1px solid var(--line);padding:16px 10px;background:var(--panel)}
+nav b{display:block;padding:0 8px 12px;font-size:16px}
+nav a{display:flex;gap:10px;padding:7px 8px;border-radius:8px;color:var(--mute);text-decoration:none}
+nav a[aria-current]{background:var(--soft);color:var(--text)}
+main{padding:0 0 40px;min-width:0}
+.page{padding:20px 28px;max-width:1240px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.mute{color:var(--mute)}
+.demo{background:var(--soft);border-bottom:2px dashed var(--warn);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.demo strong{color:var(--warn);text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.demo button{padding:4px 10px;min-height:32px}
+.demo button[aria-pressed=true]{border-color:var(--accent);background:var(--panel);font-weight:600}
+ol.steps{list-style:none;display:flex;gap:4px;padding:0;margin:0 0 18px;overflow-x:auto}
+ol.steps li{flex:1 0 auto;padding-right:14px;min-width:110px;border-top:3px solid var(--line);padding-top:6px;color:var(--mute);white-space:nowrap}
+ol.steps li.now{border-color:var(--accent);color:var(--text);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+#frame{container:f/inline-size;background:var(--bg)}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+.player{background:#0e0e0d;border-radius:10px;aspect-ratio:16/8;display:grid;place-items:center;position:relative;color:#9a978e;text-align:center;padding:10px;overflow:hidden}
+.player .big{font-size:34px;color:#5a574f}
+.player .tm{position:absolute;right:10px;bottom:8px;background:#000a;color:#f0eee6;padding:2px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
+.player .pv{position:absolute;left:10px;top:8px;right:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#000b;color:#f0eee6;padding:4px 8px;border-radius:6px;font-size:13px;text-align:left}
+.player .pv button{min-height:28px;padding:2px 10px}
+.tl{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;height:64px;overflow:hidden}
+.tl .row{display:flex;height:50%;align-items:flex-end}
+.tl .row span{flex:1;background:var(--accent);opacity:.9}.tl .ld span{background:var(--mute);opacity:.7}.tl .row span.z{height:100%!important;background:var(--soft);opacity:1}
+.tl .rg{position:absolute;top:0;bottom:0;min-width:3px;background:#6fbf8b55;border:1px solid var(--ok)}.tl .rg.wn{background:#e0b05066;border-color:var(--warn)}
+.tl .mk{position:absolute;top:0;bottom:0;border-left:2px dashed var(--text)}
+.tl .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--text);box-shadow:0 0 0 1px var(--bg)}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ctl .sp{flex:1}
+kbd{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px}
+.fold{display:flex;align-items:center;gap:8px;font-weight:600}.fold input{width:110px;accent-color:var(--accent)}
+#live{min-height:40px;margin-top:10px;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:8px 12px}
+#live.warn{border-color:var(--warn)}#live.bad{border-color:var(--bad)}#live.ok{border-color:var(--ok)}
+.legend{font-size:12px;color:var(--mute);margin-top:4px}
+.tr{max-height:360px;overflow:auto;padding-right:4px}
+.tr p{margin:0 0 10px;line-height:2}
+.tr .ts{min-height:26px;padding:0 6px;font-size:12px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w{user-select:none;cursor:text;padding:2px 1px;border-radius:4px}
+.w:hover{background:var(--soft)}.w.inc{background:#6fbf8b33;box-shadow:inset 0 -2px var(--ok)}.w.sel{background:var(--accent);color:var(--on-accent)}.w.cur{outline:1px solid var(--text)}
+.silence{border:1px dashed var(--line);border-radius:8px;padding:6px 10px;margin:0 0 10px;color:var(--mute);font-size:13px}
+.guide{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.guide li{display:flex;gap:10px}.guide i{color:var(--accent);margin-top:4px;width:16px;text-align:center}
+ul.clips{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.clip{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.clip.cur{border-color:var(--accent)}.clip.pend{border-style:dashed}
+.ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.bd{font-size:12px;border:1px solid var(--ok);color:var(--ok);border-radius:999px;padding:0 8px}.bd.sug{border-color:var(--accent);color:var(--accent)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-weight:600;font-size:13px;margin:6px 0 2px}
+input[type=text],select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+.nud{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;align-items:center}
+.nud fieldset{border:0;padding:0;margin:0;display:flex;gap:4px;align-items:center}.nud legend{float:left;margin-right:6px;font-size:13px;font-weight:600}
+.nud button,.acts button{min-height:32px;padding:2px 8px;font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.warn-t{color:var(--warn);font-size:13px;margin-top:6px;display:flex;gap:6px}.warn-t i{margin-top:4px}
+.foot{position:sticky;bottom:0;margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.tabs{display:none;gap:4px;margin:12px 0}.tabs button{flex:1}.tabs button[aria-selected=true]{border-color:var(--accent);font-weight:600;background:var(--soft)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;max-width:520px;width:calc(100% - 28px)}
+dialog::backdrop{background:#000a}
+dialog ul{padding-left:18px}
+[hidden]{display:none!important}
+.s-ok{color:var(--ok)}.s-warn{color:var(--warn)}.s-bad{color:var(--bad)}
+@container f (max-width:760px){.grid{display:block}.grid>section{margin-bottom:12px}.tabs{display:flex}#frame[data-tab=tr] #pcl,#frame[data-tab=cl] #ptr{display:none}.f2{grid-template-columns:1fr}.player{aspect-ratio:16/9}.ctl button{flex:1 1 40%}.ctl .sp{display:none}}
+@media (max-width:760px){body{grid-template-columns:1fr}nav{display:none}.page{padding:16px 14px}}
+body.nar{grid-template-columns:1fr}body.nar nav{display:none}body.nar .page{padding:12px 0}body.nar #frame{max-width:390px;margin:0 auto;border:1px solid var(--line);padding:10px}
+body.nar ol.steps,body.nar header{max-width:390px;margin-left:auto;margin-right:auto}
+@media (max-width:480px){.demo button{flex:1 1 46%}}
+</style>
+</head>
+<body>
+<nav aria-label="Navegação (ilustrativa)">
+  <b>Harness</b>
+  <a href="#"><i class="fa-solid fa-house" aria-hidden="true"></i> Início</a>
+  <a href="#"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Visão geral</a>
+  <a href="#" aria-current="page"><i class="fa-solid fa-film" aria-hidden="true"></i> Vídeo</a>
+  <a href="#"><i class="fa-solid fa-comments" aria-hidden="true"></i> Conversas</a>
+  <a href="#"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Catálogo</a>
+</nav>
+<main>
+<div class="demo" role="group" aria-label="Demonstração">
+  <strong>Demonstração</strong>
+  <button data-st="empty" aria-pressed="true">1. Lista vazia</button>
+  <button data-st="mark" aria-pressed="false">2. Marcando (início definido)</button>
+  <button data-st="list" aria-pressed="false">3. Lista com 3 recortes</button>
+  <button data-st="prev" aria-pressed="false">4. Pré-visualizando</button>
+  <button data-st="nar" aria-pressed="false">5. Estreito (390 px)</button>
+  <button data-a="theme">Tema claro ou escuro</button>
+</div>
+<div class="page">
+  <header><div><h1>Editor de vídeo</h1><span class="mute">Projeto demonstração · fonte <b>live-gta.mp4</b> · 1 h 59 min · gameplay GTA 6</span></div></header>
+  <ol class="steps"><li>1. Enviar</li><li>2. Transcrever</li><li class="now" aria-current="step">3. Recortes</li><li>4. Cortes e legenda</li><li>5. Renderizar</li><li>6. Conferir e aprovar</li></ol>
+  <div id="frame" data-tab="tr">
+    <div class="grid">
+      <section aria-labelledby="h-pl">
+        <h2 id="h-pl" class="mute">Player e linha do tempo</h2>
+        <div class="player" id="player"><div><i class="fa-solid fa-gamepad big" aria-hidden="true"></i><div>Fonte longa: o player lê só o trecho pedido, não o arquivo inteiro (demonstração)</div></div>
+          <div class="pv" id="pvbar" hidden><span id="pvtxt"></span><button type="button" data-a="stop"><i class="fa-solid fa-stop" aria-hidden="true"></i> Parar</button></div>
+          <span class="tm" id="tm" aria-hidden="true"></span></div>
+        <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Linha do tempo da fonte" aria-valuemin="0" aria-valuemax="7140"><div class="row sp" id="rsp" aria-hidden="true"></div><div class="row ld" id="rld" aria-hidden="true"></div><div id="ov" aria-hidden="true"></div></div>
+        <div class="ticks" aria-hidden="true"><span>0:00</span><span>0:30:00</span><span>1:00:00</span><span>1:30:00</span><span>1:59:00</span></div>
+        <div class="legend"><i class="fa-solid fa-square s-warn" aria-hidden="true" style="color:var(--accent)"></i> densidade de fala (acima) · <i class="fa-solid fa-square" style="color:var(--mute)" aria-hidden="true"></i> volume (abaixo) · bloco cinza = sem fala. <span id="silinfo"></span></div>
+        <div class="ctl">
+          <button type="button" data-a="play" id="bplay"><i class="fa-solid fa-play" aria-hidden="true"></i> <span>Reproduzir</span> <kbd>Espaço</kbd></button>
+          <button type="button" data-a="seek" data-d="-5" aria-label="Voltar 5 segundos"><i class="fa-solid fa-backward" aria-hidden="true"></i> 5 s</button>
+          <button type="button" data-a="seek" data-d="5" aria-label="Avançar 5 segundos">5 s <i class="fa-solid fa-forward" aria-hidden="true"></i></button>
+          <span class="sp"></span>
+          <button type="button" class="primary" data-a="in"><i class="fa-solid fa-flag" aria-hidden="true"></i> Marcar início <kbd>I</kbd></button>
+          <button type="button" class="primary" data-a="out"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Marcar fim <kbd>O</kbd></button>
+        </div>
+        <div class="ctl"><label class="fold" for="fold" id="foldl">Folga: 0,3 s</label><input type="range" id="fold" min="0" max="1" step="0.1" value="0.3" aria-describedby="foldh"><span class="mute" id="foldh" style="font-size:12px">Vale para novas marcações. Setas: ±1 s (Shift: ±10 s).</span></div>
+        <div id="live" role="status" aria-live="polite" aria-atomic="true"></div>
+      </section>
+      <section class="card" id="ptr" aria-labelledby="h-tr">
+        <h2 id="h-tr"><i class="fa-solid fa-closed-captioning" aria-hidden="true"></i> Transcrição</h2>
+        <p class="mute" style="margin:0 0 8px;font-size:13px">Arraste sobre as palavras ou clique numa e use <kbd>Shift</kbd>+clique em outra para criar um recorte. Demonstração: 1:02:10 a 1:05:00.</p>
+        <div class="tr" id="tr"></div>
+      </section>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Painéis"><button role="tab" data-a="tab" data-tab="tr" aria-selected="true">Transcrição</button><button role="tab" data-a="tab" data-tab="cl" aria-selected="false" id="tabcl">Recortes</button></div>
+    <section class="card" id="pcl" aria-labelledby="h-cl" style="margin-top:16px">
+      <h2 id="h-cl" tabindex="-1"><i class="fa-solid fa-scissors" aria-hidden="true"></i> Recortes <span class="mute" id="cnt"></span></h2>
+      <div id="lst"></div>
+    </section>
+    <div class="foot"><span class="mute" id="fhint"></span><button type="button" class="primary" id="go" data-a="go"></button></div>
+  </div>
+</div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Confirmar a lista</h2><div id="dbody"></div>
+  <p class="mute">Gerar os arquivos é a etapa de recortes em lote (EP-28.05). Nesta demonstração nada é gerado.</p>
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" data-a="dback">Voltar e ajustar</button><button type="button" class="primary" data-a="dok">Confirmar (demonstração)</button></div></dialog>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+// Same ranges as ui/server/services/video-targets.js (EP-28.01): [label, max s, min s].
+const DUR = 7140, DEST = { reels: ["Reels 9:16, 15 a 60 s", 60, 15], tiktok: ["TikTok 9:16, 15 a 60 s", 60, 15], shorts: ["Shorts 9:16, 15 a 60 s", 60, 15], yt: ["YouTube 16:9, 5 a 15 min", 900, 300] };
+const NAME = { reels: "Reels", tiktok: "TikTok", shorts: "Shorts", yt: "YouTube" };
+const SENT = [[3730.9, "Pronto, entrei na cidade e já tem polícia atrás de mim."], [3739, "Vou tentar despistar pela ponte antes que fechem a rua."], [3748, "Segura, segura, quase lá."],
+  [3801.5, "Olha isso, ele pulou da lancha direto no carro!"], [3809, "Chat, o que vocês acharam do trailer novo?"], [3817, "Eu esperava mais, mas a cidade está muito mais viva do que antes."],
+  [3829, "Os pedestres reagem a tudo, até a um espirro no meio da rua."], [3841, "Isso muda como a gente joga, tenho certeza."], [3850, "Agora vou testar o helicóptero, mas não prometo nada."],
+  [3860, "Meu Deus, caiu na água, eu sabia."], [3871, "Bora de novo, agora com mais calma."], [3880, "Chat, me ajuda a escolher o próximo destino do mapa."], [3890, "Vou de praia, quem concorda?"]];
+const WORDS = []; SENT.forEach(([t, x], si) => { let c = t; x.split(" ").forEach((w) => { const d = .14 + .05 * w.length; WORDS.push({ w, s: c, e: c + d, si }); c += d + .06; }); });
+const pad = (n) => String(n).padStart(2, "0"), cm = (n) => n.toFixed(1).replace(".", ",");
+const fmt = (t) => `${Math.floor(t / 3600)}:${pad(Math.floor(t % 3600 / 60))}:${pad(Math.floor(t % 60))},${Math.floor(t % 1 * 10)}`;
+const dd = (n) => `${cm(n)} s`, esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let clips = [], mark = null, t = 3744, pv = null, playing = false, sug = false, fold = .3, nid = 1, anchor = null, drag = null, sel = null, timer = null, tab = "tr";
+// ---- timeline bins (30 s each): speech density and loudness; deterministic fake data
+const NB = 238, SIL = [[0, 12], [28, 62], [96, 110], [140, 164], [192, 206]];
+const rnd = (i, k) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453 % 1);
+const dens = (i) => SIL.some(([a, b]) => i >= a && i < b) ? 0 : (i >= 122 && i <= 134 ? .55 + .45 * rnd(i, 1) : .12 + .45 * rnd(i, 1));
+$("#rsp").innerHTML = Array.from({ length: NB }, (_, i) => { const d = dens(i); return d ? `<span style="height:${Math.round(d * 100)}%"></span>` : '<span class="z"></span>'; }).join("");
+$("#rld").innerHTML = Array.from({ length: NB }, (_, i) => `<span style="height:${Math.round((.2 + .3 * rnd(i, 2) + dens(i) * .5) * 100)}%"></span>`).join("");
+const long = SIL.filter(([a, b]) => b - a >= 10).length;
+$("#silinfo").textContent = `${long} trechos sem fala de 5 min ou mais.`;
+// ---- helpers: snapping to word edges
+const near = (x, k) => { let b = null, bd = 1.01; WORDS.forEach((w) => { const d = Math.abs(w[k] - x); if (d < bd) { bd = d; b = w; } }); return b; };
+const snapStart = (x) => { const w = WORDS.find((w) => x >= w.s && x <= w.e) || near(x, "s"); return w ? { v: Math.max(0, w.s - fold), w } : null; };
+const snapEnd = (x) => { const w = WORDS.find((w) => x >= w.s && x <= w.e) || near(x, "e"); return w ? { v: Math.min(DUR, w.e + fold), w } : null; };
+function say(msg, cls = "") { const l = $("#live"); l.className = cls; l.innerHTML = msg; }
+function check(c, i) {
+  const out = [], d = c.e - c.s, lim = DEST[c.dest][1], min = DEST[c.dest][2];
+  if (lim && d > lim) out.push(`Passa do limite de ${NAME[c.dest]}: ${dd(d)} de ${lim} s. Ajuste o fim ou troque o destino.`);
+  if (d < min) out.push(`Curto para ${NAME[c.dest]}: ${dd(d)}; o mínimo sugerido é ${min} s.`);
+  clips.forEach((o, j) => { if (j !== i && c.s < o.e && o.s < c.e) out.push(`Sobrepõe o Recorte ${j + 1} (permitido, mas confira).`); });
+  return out;
+}
+function addClip(s, e, how) {
+  if (e - s < 1) return say('<i class="fa-solid fa-circle-xmark s-bad" aria-hidden="true"></i> O fim precisa vir depois do início.', "bad");
+  const c = { id: nid++, s, e, dest: "reels", title: `Recorte ${clips.length + 1}`, src: "Manual" };
+  clips.push(c); clips.sort((a, b) => a.s - b.s); mark = null;
+  say(`<i class="fa-solid fa-circle-check s-ok" aria-hidden="true"></i> Recorte ${clips.indexOf(c) + 1} criado (${how}): ${fmt(s)} a ${fmt(e)}, ${dd(e - s)}.`, "ok");
+  render();
+}
+function markIn() {
+  const r = snapStart(t); const v = r ? r.v : t;
+  mark = { s: v }; render();
+  say(r ? `<i class="fa-solid fa-flag s-ok" aria-hidden="true"></i> Início em ${fmt(v)} (encaixado na palavra “${esc(r.w.w)}” com folga de ${cm(fold)} s). Falta marcar o fim.`
+    : `<i class="fa-solid fa-circle-info s-warn" aria-hidden="true"></i> Sem fala perto de ${fmt(t)}: mantive o tempo do player (${fmt(v)}). Falta marcar o fim.`, r ? "ok" : "warn");
+}
+function markOut() {
+  if (!mark) return say('<i class="fa-solid fa-circle-info s-warn" aria-hidden="true"></i> Marque o início primeiro (tecla I).', "warn");
+  const r = snapEnd(t), v = r ? r.v : t;
+  if (!r) say(`<i class="fa-solid fa-circle-info s-warn" aria-hidden="true"></i> Sem fala perto de ${fmt(t)}: mantive o tempo do player no fim do recorte.`, "warn");
+  addClip(mark.s, v, r ? "fim encaixado na palavra" : "fim no tempo do player");
+}
+// ---- player (fake)
+function stop() { playing = false; clearInterval(timer); timer = null; }
+function play() {
+  if (pv && t >= pv.e - .05) t = pv.s;
+  playing = true; clearInterval(timer);
+  timer = setInterval(() => { t = Math.min(DUR, t + .1); if (pv && t >= pv.e) { t = pv.e; stop(); say("Fim do trecho da pré-visualização."); } paint(); }, 100);
+  paint();
+}
+const seek = (v) => { t = clamp(v, 0, DUR); pv = null; paint(); };
+function paint() {
+  $("#tm").textContent = fmt(t) + " / 1:59:00,0";
+  const sl = $("#tl"); sl.setAttribute("aria-valuenow", Math.round(t)); sl.setAttribute("aria-valuetext", fmt(t));
+  $("#ph")?.style && ($("#ph").style.left = t / DUR * 100 + "%");
+  $("#bplay span").textContent = playing ? "Pausar" : "Reproduzir";
+  $("#bplay i").className = "fa-solid " + (playing ? "fa-pause" : "fa-play");
+  $("#pvbar").hidden = !pv;
+  if (pv) $("#pvtxt").innerHTML = `<i class="fa-solid fa-eye" aria-hidden="true"></i> Pré-visualizando só o Recorte ${clips.indexOf(pv) + 1}: ${fmt(pv.s)} a ${fmt(pv.e)} (${Math.round((t - pv.s) / (pv.e - pv.s) * 100)}%)`;
+}
+// ---- render
+function clipHtml(c, i) {
+  const v = check(c, i), bad = v.some((x) => x.startsWith("Passa") || x.startsWith("Menos"));
+  const nb = (w, d, lab, txt) => `<button type="button" data-a="n" data-id="${c.id}" data-w="${w}" data-d="${d}" data-k="n${c.id}${w}${d}" aria-label="${lab}">${txt}</button>`;
+  return `<li class="clip${pv && pv.id === c.id ? " cur" : ""}" aria-label="Recorte ${i + 1}">
+<div class="ch"><span class="bd">${c.src}</span><b>Recorte ${i + 1}</b><span class="mute">${fmt(c.s)} – ${fmt(c.e)} · </span><b class="${bad ? "s-warn" : ""}">${dd(c.e - c.s)}</b></div>
+<div class="f2"><div><label for="t${c.id}">Título</label><input type="text" id="t${c.id}" data-t="${c.id}" value="${esc(c.title)}"></div>
+<div><label for="d${c.id}">Destino</label><select id="d${c.id}" data-dest="${c.id}">${Object.entries(DEST).map(([k, x]) => `<option value="${k}"${k === c.dest ? " selected" : ""}>${x[0]}</option>`).join("")}</select></div></div>
+${v.map((x) => `<div class="warn-t" role="note"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${x}</span></div>`).join("")}
+<div class="nud"><fieldset><legend>Início</legend>${nb("s", -1, "Início 1 segundo antes", "−1 s")}${nb("s", 1, "Início 1 segundo depois", "+1 s")}${nb("s", 0, "Encaixar início na palavra", '<i class="fa-solid fa-magnet" aria-hidden="true"></i> Palavra')}</fieldset>
+<fieldset><legend>Fim</legend>${nb("e", -1, "Fim 1 segundo antes", "−1 s")}${nb("e", 1, "Fim 1 segundo depois", "+1 s")}${nb("e", 0, "Encaixar fim na palavra", '<i class="fa-solid fa-magnet" aria-hidden="true"></i> Palavra')}</fieldset></div>
+<div class="acts"><button type="button" data-a="pv" data-id="${c.id}" data-k="pv${c.id}"><i class="fa-solid fa-play" aria-hidden="true"></i> Pré-visualizar</button><button type="button" data-a="rm" data-id="${c.id}"><i class="fa-solid fa-trash" aria-hidden="true"></i> Remover</button></div></li>`;
+}
+const sugHtml = `<li class="clip" aria-label="Exemplo de recorte sugerido, indisponível"><div class="ch"><span class="bd sug">Sugerido</span><b>Candidato do sistema</b><span class="mute">1:08:02,0 – 1:08:41,0 · 39,0 s</span></div>
+<div class="f2"><div><label>Título</label><input type="text" disabled value="Helicóptero cai na água"></div><div><label>Destino</label><select disabled><option>Reels 9:16, 15 a 60 s</option></select></div></div>
+<div class="acts"><button type="button" disabled>Pré-visualizar</button><button type="button" disabled>Remover</button></div>
+<div class="mute" style="font-size:12px;margin-top:6px"><i class="fa-solid fa-lock" aria-hidden="true"></i> Exemplo reservado: sugestões automáticas chegam depois (EP-28.03) e entram nesta mesma lista.</div></li>`;
+function render() {
+  const fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, n = clips.length;
+  $("#cnt").textContent = `(${n})`; $("#tabcl").textContent = `Recortes (${n})`;
+  let h = "";
+  if (mark) h += `<ul class="clips"><li class="clip pend" aria-label="Marcação em andamento"><b><i class="fa-solid fa-hourglass-half s-warn" aria-hidden="true"></i> Início em ${fmt(mark.s)}</b><div class="mute">Aguardando o fim: leve o player até o ponto e use <kbd>O</kbd> ou selecione palavras.</div><div class="acts"><button type="button" data-a="cancelmark" data-k="cm"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cancelar marcação</button></div></li></ul>`;
+  if (!n && !mark) h = `<p class="mute" style="margin:0">Nenhum recorte ainda. Como marcar:</p><ol class="guide"><li><i class="fa-solid fa-play" aria-hidden="true"></i><span>Toque a fonte e pare onde o trecho começa. Use <kbd>I</kbd> ou <b>Marcar início</b>.</span></li><li><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i><span>Leve o player até o fim e use <kbd>O</kbd> ou <b>Marcar fim</b>.</span></li><li><i class="fa-solid fa-i-cursor" aria-hidden="true"></i><span>Ou arraste sobre as palavras na transcrição: os limites encaixam nas palavras.</span></li><li><i class="fa-solid fa-wave-square" aria-hidden="true"></i><span>Blocos cinza na linha do tempo não têm fala: procure onde o gráfico sobe.</span></li></ol>`;
+  else if (n || sug) h += `<ul class="clips" aria-label="Lista de recortes">${clips.map(clipHtml).join("")}${sug ? sugHtml : ""}</ul>`;
+  $("#lst").innerHTML = h;
+  $("#go").disabled = !n; $("#go").innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i> Aprovar lista e gerar ${n} recorte${n === 1 ? "" : "s"}`;
+  $("#fhint").textContent = n ? "Você confere a lista antes de gerar." : "Marque ao menos um recorte para aprovar.";
+  $("#ov").innerHTML = clips.map((c, i) => `<div class="rg${check(c, i).some((x) => !x.startsWith("Sobrep")) ? " wn" : ""}" style="left:${c.s / DUR * 100}%;width:${(c.e - c.s) / DUR * 100}%"></div>`).join("") + (mark ? `<div class="mk" style="left:${mark.s / DUR * 100}%"></div>` : "") + '<div class="ph" id="ph"></div>';
+  $("#tr").innerHTML = SENT.map(([ts], si) => (si === 3 ? `<p class="silence"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i> Sem fala de 1:02:32 a 1:03:21 (49 s). Aqui a marcação mantém o tempo do player.</p>` : "") +
+    `<p><button type="button" class="ts" data-a="ts" data-t="${ts}" aria-label="Ir para ${fmt(ts)}">${fmt(ts).slice(0, -2)}</button>${WORDS.map((w, i) => w.si === si ? `<span class="w${clips.some((c) => w.s >= c.s && w.e <= c.e) ? " inc" : ""}${sel && i >= sel[0] && i <= sel[1] ? " sel" : ""}${mark && w.s >= mark.s && w.e <= t ? " inc" : ""}" data-i="${i}">${esc(w.w)}</span>` : "").join(" ")}</p>`).join("");
+  if (fk) { const el = document.querySelector(`[data-k="${fk}"]`); if (el) el.focus(); }
+  paint();
+}
+function setTab(x) { tab = x; $("#frame").dataset.tab = x; $$("[data-a=tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === x)); }
+function demo(s) {
+  stop(); mark = null; pv = null; sug = false; sel = null; clips = []; say("");
+  document.body.classList.toggle("nar", s === "nar");
+  const three = () => { clips = [{ id: 1, s: 3730.6, e: 3772.4, dest: "reels", title: "Fuga pela ponte", src: "Manual" }, { id: 2, s: 3801.2, e: 3865.7, dest: "shorts", title: "O chat reage ao trailer", src: "Manual" }, { id: 3, s: 3849.7, e: 3896.2, dest: "reels", title: "Helicóptero e praia", src: "Manual" }]; nid = 4; sug = true; };
+  t = 3744;
+  if (s === "mark") { mark = { s: 3730.6 }; t = 3748.2; say('<i class="fa-solid fa-flag s-ok" aria-hidden="true"></i> Início em 1:02:10,6 (encaixado na palavra “Pronto,” com folga de 0,3 s). Falta marcar o fim.', "ok"); }
+  if (["list", "prev", "nar"].includes(s)) { three(); t = 3801.2; }
+  if (s === "prev") { pv = clips[1]; t = pv.s + 12; }
+  setTab(s === "nar" ? "cl" : "tr");
+  $$(".demo [data-st]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.st === s));
+  render(); if (s === "prev") play();
+}
+// ---- events
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-a],[data-st]"), w = e.target.closest(".w");
+  if (w && !b) { const i = +w.dataset.i; if (drag && drag.moved) return; if (e.shiftKey && anchor !== null) { const a = Math.min(anchor, i), z = Math.max(anchor, i); return addClip(Math.max(0, WORDS[a].s - fold), Math.min(DUR, WORDS[z].e + fold), "palavras selecionadas"); } anchor = i; seek(WORDS[i].s); return; }
+  if (!b) return;
+  if (b.dataset.st) return demo(b.dataset.st);
+  const id = +b.dataset.id, c = clips.find((x) => x.id === id), a = b.dataset.a;
+  if (a === "theme") document.documentElement.dataset.theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  if (a === "play") playing ? (stop(), paint()) : play();
+  if (a === "seek") seek(t + +b.dataset.d);
+  if (a === "ts") seek(+b.dataset.t);
+  if (a === "in") markIn();
+  if (a === "out") markOut();
+  if (a === "tab") setTab(b.dataset.tab);
+  if (a === "cancelmark") { mark = null; render(); say("Marcação cancelada."); $("#tl").focus(); }
+  if (a === "stop") { stop(); pv = null; render(); say("Pré-visualização encerrada."); }
+  if (a === "pv") { pv = c; t = c.s; render(); play(); say(`Pré-visualizando só o Recorte ${clips.indexOf(c) + 1}.`); }
+  if (a === "rm") { const n = clips.indexOf(c) + 1; if (pv === c) { stop(); pv = null; } clips = clips.filter((x) => x !== c); render(); $("#h-cl").focus(); say(`Recorte ${n} removido. Restam ${clips.length}.`, "warn"); }
+  if (a === "n") {
+    const k = b.dataset.w, d = +b.dataset.d;
+    if (d === 0) { const r = k === "s" ? snapStart(c.s + fold) : snapEnd(c.e - fold); if (!r) return say('<i class="fa-solid fa-circle-info s-warn" aria-hidden="true"></i> Sem palavra a menos de 1 s: o limite ficou onde estava.', "warn"); c[k] = r.v; }
+    else c[k] = clamp(c[k] + d, 0, DUR);
+    if (c.e - c.s < 1) c[k] = k === "s" ? c.e - 1 : c.s + 1;
+    render(); say(`Recorte ${clips.indexOf(c) + 1}: ${fmt(c.s)} a ${fmt(c.e)}, ${dd(c.e - c.s)}.`);
+  }
+  if (a === "go") { const bad = clips.filter((x, i) => check(x, i).some((m) => !m.startsWith("Sobrep"))).length, ov = clips.filter((x, i) => check(x, i).some((m) => m.startsWith("Sobrep"))).length;
+    $("#dbody").innerHTML = `<p>${clips.length} recorte${clips.length === 1 ? "" : "s"} da fonte <b>live-gta.mp4</b>:</p><ul>${clips.map((x) => `<li>${esc(x.title)} · ${NAME[x.dest]} · ${dd(x.e - x.s)}</li>`).join("")}</ul>${bad ? `<p class="s-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ${bad} com aviso de duração.</p>` : ""}${ov ? `<p class="s-warn"><i class="fa-solid fa-clone" aria-hidden="true"></i> ${ov} com trechos sobrepostos.</p>` : ""}`; $("#dlg").showModal(); }
+  if (a === "dback") $("#dlg").close();
+  if (a === "dok") { $("#dlg").close(); say('<i class="fa-solid fa-circle-check s-ok" aria-hidden="true"></i> Lista aprovada (demonstração). A geração em lote é a EP-28.05.', "ok"); }
+});
+document.addEventListener("change", (e) => { if (e.target.dataset.dest) { const c = clips.find((x) => x.id === +e.target.dataset.dest); c.dest = e.target.value; render(); say(`Destino do Recorte ${clips.indexOf(c) + 1}: ${DEST[c.dest][0]}.`); } });
+document.addEventListener("input", (e) => { if (e.target.dataset.t) clips.find((x) => x.id === +e.target.dataset.t).title = e.target.value; if (e.target.id === "fold") { fold = +e.target.value; $("#foldl").textContent = `Folga: ${cm(fold)} s`; } });
+$("#tr").addEventListener("mousedown", (e) => { const w = e.target.closest(".w"); if (w && !e.shiftKey) drag = { a: +w.dataset.i, b: +w.dataset.i, moved: false }; });
+$("#tr").addEventListener("mouseover", (e) => { const w = e.target.closest(".w"); if (drag && w && +w.dataset.i !== drag.b) { drag.b = +w.dataset.i; drag.moved = true; sel = [Math.min(drag.a, drag.b), Math.max(drag.a, drag.b)]; $$("#tr .w").forEach((x) => x.classList.toggle("sel", +x.dataset.i >= sel[0] && +x.dataset.i <= sel[1])); } });
+document.addEventListener("mouseup", () => { if (!drag) return; const d = drag; drag = null; sel = null; if (d.moved) { const a = Math.min(d.a, d.b), z = Math.max(d.a, d.b); addClip(Math.max(0, WORDS[a].s - fold), Math.min(DUR, WORDS[z].e + fold), "arrastando sobre as palavras"); } });
+$("#tl").addEventListener("click", (e) => { const r = $("#tl").getBoundingClientRect(); seek((e.clientX - r.left) / r.width * DUR); });
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || $("#dlg").open) return;
+  const tag = e.target.tagName; if (["INPUT", "SELECT", "TEXTAREA"].includes(tag) || e.target.getAttribute("role") === "tab") return;
+  const k = e.key.toLowerCase();
+  if (k === "i") { e.preventDefault(); markIn(); }
+  else if (k === "o") { e.preventDefault(); markOut(); }
+  else if (e.key === " " && tag !== "BUTTON") { e.preventDefault(); playing ? (stop(), paint()) : play(); }
+  else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); seek(t + (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 10 : 1)); }
+});
+demo("empty");
+</script>
+</body>
+</html>
