@@ -9,7 +9,8 @@
  */
 const fs = require("fs");
 const path = require("path");
-const { runProgram } = require("./video-probe.service");
+const { runProgram, probeVideo } = require("./video-probe.service");
+const { audioBytesFor, assertFreeSpace } = require("./video-disk-space.service");
 const { normalizeWords, toSrt } = require("./video-transcribe-words.service");
 const { MODELS, DEFAULT_MODEL, EngineError } = require("./video-transcribe-engine.service");
 const { validateCaptions } = require("./video-schema-captions");
@@ -59,7 +60,9 @@ async function extractAudio({ ffmpeg, input, output, run = runProgram, timeoutMs
  * @param {string} dir absolute folder of the video @param {string} relative e.g. "bruto/gravacao.mp4"
  * @param {{
  *   engine: { name: string, remote: boolean, run: (opts: any) => Promise<void> }, resume?: boolean,
- *   ffmpeg?: string, run?: typeof runProgram, model?: string, language?: string, vad?: boolean, consent?: boolean, allowDownload?: boolean,
+ *   ffmpeg?: string, run?: typeof runProgram, ffprobe?: string,
+ *   probe?: (dir: string, relative: string, opts?: object) => Promise<{ probe: { durationMs: number } }>,
+ *   statfs?: (dir: string) => { bavail: number | bigint, bsize: number | bigint }, model?: string, language?: string, vad?: boolean, consent?: boolean, allowDownload?: boolean,
  *   onProgress?: (p: { doneMs: number, totalMs: number, segments: number, words: number }) => void, signal?: AbortSignal
  * }} options
  */
@@ -77,6 +80,9 @@ async function transcribeVideo(dir, relative, options) {
   const work = resolveInside(dir, "trabalho/transcricao.json");
   fs.mkdirSync(path.dirname(work), { recursive: true });
   const audio = resolveInside(dir, "trabalho/audio-16k.wav");
+  // The source is probed first (limits of EP-28.07); its duration sizes the free-space check.
+  const probed = await (options.probe || probeVideo)(dir, relative, { ffprobe: options.ffprobe });
+  assertFreeSpace(path.dirname(work), audioBytesFor(probed.probe.durationMs), { statfs: options.statfs });
   await extractAudio({ ffmpeg, input, output: audio, run: options.run });
 
   const partial = resolveInside(dir, "trabalho/transcricao.partial.jsonl");
