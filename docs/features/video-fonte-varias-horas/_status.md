@@ -18,6 +18,22 @@ Started on 2026-11-30. ADR-021 decision 5 amendment approved by the user on 2026
 - **Out of scope, recorded**: the browser upload limit (`HARNESS_VIDEO_MAX_UPLOAD_MB`, 2 GB) stays as it is; a 7 h file enters through the local import of EP-28.08. The transcription job timeout (6 h) and the audio extraction timeout (30 min) stay; the measurement (CP-07) says whether they need to change.
 - **Measurement (CP-07)**: manual, with a real long live on the reference machine. The user has a 2 h live at 480p (about 1 GB); a 7 h file is not available yet. The 2 h numbers are recorded first and the 7 h run stays pending.
 
+## Measurement (CP-07), first run on 2026-11-30
+Reference machine, real live of 1 h 59 min 26 s (854x480 H.264 30 fps, AAC stereo, 532 MB), imported from Downloads through the panel (EP-28.08), model `base` with faster-whisper 1.2.1 and voice filter. Times come from the `video_jobs` rows and the file dates.
+
+| Step | Result |
+|---|---|
+| Import (same disk) | hard link in 0.2 s; sha256 of 532 MB in 4.7 s, in the background |
+| Probe | under 1 s; `trabalho/sonda.json` 518 bytes |
+| Audio extraction | under 31 s; `audio-16k.wav` 229 MB (the 32 bytes per ms estimate was right) |
+| Transcription (whole job, extraction included) | 597 s for 7166 s of audio, about 12x faster than real time |
+| Output | 6811 words, 859 sentences, 789 pauses; `transcricao.json` 571 KB, `indice.json` 194 KB, `transcricao.srt` 81 KB |
+| Memory peak | not measured (needs the Task Manager during the run) |
+
+Projection for a 7 h live, if the speed holds: about 35 min of transcription, a WAV of about 0.8 GB and a `transcricao.json` of about 2 MB. Both job timeouts (6 h transcription, 30 min extraction) are far from these numbers, so they stay. The 64 GB size ceiling stays provisional until a 7 h file is measured.
+
+Pending: the 7 h run and the memory peak.
+
 | Stage | Status | Reason | File | Note |
 |---|---|---|---|---|
 | Start (start) | done | | `_status.md` | worktree `.claude/worktrees/ep28-07-fonte`, branch `feat/ep28-07-fonte-longa` |
