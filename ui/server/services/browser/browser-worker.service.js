@@ -18,7 +18,7 @@ const MAX_EVENT_TEXT = 20_000;
  *   repo: ReturnType<typeof import("../../db/repos/browser-jobs.repo").createBrowserJobsRepo>,
  *   pool: ReturnType<typeof import("./browser-launch").createBrowserPool>,
  *   jobsDir: string, concurrency?: number, pollMs?: number,
- *   open?: typeof openSession, log?: (msg: string) => void, refusing?: () => boolean,
+ *   open?: typeof openSession, log?: (msg: string) => void, refusing?: () => boolean, othersActive?: () => number,
  * }} options refusing: true while the host drains for a restart (no new job is taken)
  */
 function createBrowserWorker(options) {
@@ -102,7 +102,8 @@ function createBrowserWorker(options) {
 
   function pump() {
     if (paused || options.refusing?.()) return;
-    while (active.size < concurrency) {
+    // EP-31.05: open interactive sessions take slots too.
+    while (active.size + (options.othersActive?.() || 0) < concurrency) {
       const row = repo.nextQueued({ mode: "script" });
       if (!row) return;
       runJob(row).catch((error) => log(`job ${row.id} crashed: ${(error && error.message) || error}`));
