@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Fila persistente de trabalhos de vídeo (EP-28.09)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Same tokens as the approved video panel prototype (EP-27.11). Prototype only: demo data, nothing is sent anywhere. */
+:root{--bg:#1f1e1d;--panel:#262624;--soft:#30302e;--line:#3a3937;--text:#f0eee6;--mute:#9a978e;--accent:#d97757;--ok:#6fbf8b;--warn:#e0b050;--bad:#e2685f;--on-accent:#1f1e1d}
+:root[data-theme="light"]{--bg:#faf9f5;--panel:#fff;--soft:#f0eee6;--line:#e3e0d5;--text:#1f1e1d;--mute:#6f6c63;--accent:#a94f31;--ok:#256b41;--warn:#7a5a0b;--bad:#a8302a;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif;min-height:100vh}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;min-height:36px}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.demo{background:var(--soft);border-bottom:2px dashed var(--warn);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.demo strong{color:var(--warn);text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.demo button{padding:4px 10px;min-height:32px}
+.demo button[aria-pressed=true]{border-color:var(--accent);background:var(--panel);font-weight:600}
+main{padding:20px 28px 40px;max-width:820px;margin:0 auto;width:100%}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.mute{color:var(--mute)}
+select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+ol.steps{list-style:none;display:flex;gap:4px;padding:0;margin:0 0 18px;overflow-x:auto}
+ol.steps li{flex:1 0 auto;padding-right:14px;min-width:110px;border-top:3px solid var(--line);padding-top:6px;color:var(--mute);white-space:nowrap}
+ol.steps li.done{border-color:var(--ok);color:var(--text)}
+ol.steps li.now{border-color:var(--accent);color:var(--text);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card.paused{border-left:4px solid var(--warn)}
+.card h2:focus{outline:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:10px 0}.bar span{display:block;height:100%;background:var(--accent)}
+.bar.kept span{background:var(--warn)}
+.badge{display:inline-flex;gap:6px;align-items:center;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--soft)}
+.badge.warn{color:var(--warn);border-color:var(--warn)}
+.badge.run{color:var(--accent);border-color:var(--accent)}
+.badge.wait{color:var(--text)}
+.title{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.title h2{margin:0}
+.note{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:8px;padding:8px 12px;margin:10px 0}
+.note i{margin-top:3px}
+.s-warn{color:var(--warn)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:32px 16px;text-align:center;background:var(--panel)}
+.drop i{font-size:28px;color:var(--accent)}
+.legend{font-size:12px;color:var(--mute);margin:0 0 6px}
+[hidden]{display:none!important}
+@media (max-width:480px){main{padding:16px 14px 40px}.row>button{flex:1 1 100%}.demo button{flex:1 1 46%}}
+</style>
+</head>
+<body>
+<div class="demo" role="group" aria-label="Demonstração">
+  <strong><i class="fa-solid fa-flask"></i> Demonstração</strong>
+  <span class="mute">Estado do trabalho (fora do painel):</span>
+  <button data-st="queued" aria-pressed="true">1. Retomado após reinício</button>
+  <button data-st="stopT" aria-pressed="false">2. Transcrição interrompida</button>
+  <button data-st="stopR" aria-pressed="false">3. Render interrompido</button>
+  <button data-st="retry" aria-pressed="false">4. Nova tentativa em andamento</button>
+  <button id="theme">Tema claro ou escuro</button>
+</div>
+
+<main>
+  <header>
+    <div><h1>Editor de vídeo</h1><span class="mute">Projeto demonstração · vídeo <b>reel-aceite</b></span></div>
+    <div class="row">
+      <label class="mute" for="vid">Vídeo</label>
+      <select id="vid"><option>reel-aceite</option><option>reel-01</option></select>
+    </div>
+  </header>
+  <ol class="steps" id="steps" aria-label="Etapas"></ol>
+
+  <!-- Job area: same markup shape as JobPanel.tsx (vp-card, aria-live polite, progressbar, Cancelar) -->
+  <section class="card" id="job" aria-live="polite" hidden></section>
+
+  <!-- Normal step card, shown when there is no job (e.g. after Descartar) -->
+  <section class="card" id="stepcard" hidden>
+    <div class="drop">
+      <i class="fa-solid fa-microphone-lines"></i>
+      <h2 id="sc-title">Transcrever aceite.mp4</h2>
+      <p class="mute" id="sc-text">Roda neste computador, sem enviar o áudio.</p>
+      <button class="primary" id="sc-go"><i class="fa-solid fa-play"></i> Iniciar transcrição</button>
+    </div>
+  </section>
+  <p class="mute" id="foot"></p>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const STEPS = ["1. Enviar", "2. Transcrever", "3. Cortes e legenda", "4. Renderizar", "5. Conferir e aprovar"];
+let state = "queued", kind = "T"; // kind: T = transcrição, R = render
+const WIN = 42, DONE = 4;
+
+function steps(n) {
+  $("#steps").innerHTML = STEPS.map((t, i) => `<li class="${i < n ? "done" : i === n ? "now" : ""}"${i === n ? ' aria-current="step"' : ""}>${t}</li>`).join("");
+}
+function bar(pct, label, cls = "") {
+  return `<div class="bar ${cls}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${label}"><span style="width:${pct}%"></span></div>`;
+}
+const VIEWS = {
+  queued: () => ({ step: 1, html: `
+    <div class="title"><h2 tabindex="-1">Transcrição de aceite.mp4</h2><span class="badge wait"><i class="fa-solid fa-hourglass-half"></i> Na fila</span></div>
+    ${bar(0, "Transcrição")}
+    <p class="mute">Na fila, aguardando a vez. Você pode sair desta tela: o trabalho continua.</p>
+    <p class="note"><i class="fa-solid fa-clock-rotate-left s-warn"></i><span>Retomado depois que o servidor reiniciou. Você reabriu a página e o trabalho continua na fila.</span></p>
+    <div class="row"><button data-act="cancel">Cancelar</button></div>` }),
+  stopT: () => ({ step: 1, paused: true, html: `
+    <div class="title"><h2 tabindex="-1">Transcrição de aceite.mp4</h2><span class="badge warn"><i class="fa-solid fa-circle-pause"></i> Interrompido</span></div>
+    <p class="legend">Janelas de 10 min: ${DONE} de ${WIN} prontas</p>
+    ${bar(Math.round(DONE / WIN * 100), "Janelas prontas da transcrição", "kept")}
+    <p>O servidor reiniciou durante a transcrição. ${DONE} de ${WIN} janelas de 10 min já estavam prontas e serão mantidas.</p>
+    <div class="row"><button class="primary" data-act="retry"><i class="fa-solid fa-rotate-right"></i> Tentar de novo</button><button data-act="drop"><i class="fa-solid fa-xmark"></i> Descartar</button></div>` }),
+  stopR: () => ({ step: 3, paused: true, html: `
+    <div class="title"><h2 tabindex="-1">Render de aceite.mp4</h2><span class="badge warn"><i class="fa-solid fa-circle-pause"></i> Interrompido</span></div>
+    <p>O servidor reiniciou durante o render. O render recomeça do início: nenhum arquivo parcial foi mantido. Seus cortes e a legenda continuam salvos.</p>
+    <div class="row"><button class="primary" data-act="retry"><i class="fa-solid fa-rotate-right"></i> Tentar de novo</button><button data-act="drop"><i class="fa-solid fa-xmark"></i> Descartar</button></div>` }),
+  retryT: () => ({ step: 1, html: `
+    <div class="title"><h2 tabindex="-1">Transcrição de aceite.mp4</h2><span class="badge run"><i class="fa-solid fa-spinner fa-spin"></i> Em andamento</span></div>
+    ${bar(Math.round(DONE / WIN * 100), "Transcrição")}
+    <p class="mute">Transcrevendo (janela ${DONE + 1} de ${WIN}), 10%. As ${DONE} janelas anteriores foram reaproveitadas. Você pode sair desta tela: o trabalho continua.</p>
+    <div class="row"><button data-act="cancel">Cancelar</button></div>` }),
+  retryR: () => ({ step: 3, html: `
+    <div class="title"><h2 tabindex="-1">Render de aceite.mp4</h2><span class="badge run"><i class="fa-solid fa-spinner fa-spin"></i> Em andamento</span></div>
+    ${bar(0, "Renderização")}
+    <p class="mute">Compondo o vídeo desde o início, 0%. Você pode sair desta tela: o trabalho continua.</p>
+    <div class="row"><button data-act="cancel">Cancelar</button></div>` }),
+};
+
+function render(key, focus) {
+  const v = VIEWS[key]();
+  steps(v.step);
+  const job = $("#job"), sc = $("#stepcard");
+  job.hidden = false; sc.hidden = true;
+  job.className = "card" + (v.paused ? " paused" : "");
+  job.innerHTML = v.html;
+  $("#foot").textContent = "";
+  if (focus) job.querySelector("h2").focus();
+}
+function noJob(msg) {
+  const R = kind === "R";
+  steps(R ? 3 : 1);
+  $("#job").hidden = true; $("#stepcard").hidden = false;
+  $("#sc-title").textContent = R ? "Renderizar aceite.mp4" : "Transcrever aceite.mp4";
+  $("#sc-text").textContent = R ? "Seus cortes e a legenda continuam salvos." : "Roda neste computador, sem enviar o áudio.";
+  $("#sc-go").innerHTML = R ? '<i class="fa-solid fa-clapperboard"></i> Renderizar vídeo' : '<i class="fa-solid fa-play"></i> Iniciar transcrição';
+  $("#foot").innerHTML = msg ? `<span role="status"><i class="fa-solid fa-circle-info"></i> ${msg}</span>` : "";
+  $("#sc-title").setAttribute("tabindex", "-1"); $("#sc-title").focus();
+}
+function show(s) {
+  state = s;
+  kind = s === "stopR" ? "R" : "T";
+  document.querySelectorAll(".demo [data-st]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.st === s));
+  render(s === "retry" ? "retryT" : s, false);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.st) show(b.dataset.st);
+  if (b.id === "theme") document.documentElement.dataset.theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  if (b.dataset.act === "retry") {
+    if (kind === "R") render("retryR", true);
+    else { state = "retry"; document.querySelectorAll(".demo [data-st]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.st === "retry")); render("retryT", true); }
+  }
+  if (b.dataset.act === "drop") noJob("Trabalho descartado. " + (kind === "R" ? "Nenhum arquivo parcial foi mantido." : `As ${DONE} janelas prontas foram mantidas e serão reaproveitadas.`));
+  if (b.dataset.act === "cancel") noJob("Trabalho cancelado.");
+  if (b.id === "sc-go") { render(kind === "R" ? "retryR" : "queued", true); }
+});
+show("queued");
+</script>
+</body>
+</html>

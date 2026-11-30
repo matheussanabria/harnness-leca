@@ -3,9 +3,9 @@ domain: backend
 module: video
 feature: video-render
 summary: Final video composition with ffmpeg: frame-exact cuts, caption overlay, framing and sound (EP-27.07).
-paths: [ui/server/services/video-targets.js, tests/video-targets.test.js, docs/features/video-destinos/**, ui/server/services/video-panel-state.service.js, ui/server/services/video-jobs-run.service.js, ui/server/controllers/video-panel.controller.js, tests/video-panel.test.js, ui/server/services/video-render.service.js, ui/server/services/video-compose-plan.service.js, ui/server/services/video-timeline.service.js, tools/video-render.js, ui/server/services/video-queue.service.js, ui/server/services/video-render-files.service.js, tools/lib/video/limits.js, tests/video-review-fixes.test.js, ui/server/services/video-upload.service.js, ui/server/services/video-render-request.service.js, ui/server/controllers/video.controller.js, ui/server/routes/video.routes.js, tests/video-render*.test.js, docs/features/video-composicao/**]
+paths: [docs/features/video-fila-persistente/**, ui/server/services/video-targets.js, tests/video-targets.test.js, docs/features/video-destinos/**, ui/server/services/video-panel-state.service.js, ui/server/services/video-jobs-run.service.js, ui/server/controllers/video-panel.controller.js, tests/video-panel.test.js, ui/server/services/video-render.service.js, ui/server/services/video-compose-plan.service.js, ui/server/services/video-timeline.service.js, tools/video-render.js, ui/server/services/video-queue.service.js, ui/server/services/video-render-files.service.js, tools/lib/video/limits.js, tests/video-review-fixes.test.js, ui/server/services/video-upload.service.js, ui/server/services/video-render-request.service.js, ui/server/controllers/video.controller.js, ui/server/routes/video.routes.js, tests/video-render*.test.js, docs/features/video-composicao/**]
 keywords: [video, render, composition, ffmpeg, overlay, music, loudnorm, EP-27]
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 # Video render
 
@@ -35,3 +35,4 @@ Rules: `docs/harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` (
 | `ui/server/services/video-targets.js` | Destinations (Reels, TikTok, Shorts, YouTube): size, fps, suggested length. |
 | `tests/video-targets.test.js` | EP-28.01 destinations. |
 | `docs/features/video-destinos/` | Dossier of EP-28.01. |
+| `docs/features/video-fila-persistente/` | Dossier of EP-28.09 (persistent video job queue): BDD, prototype and `_status.md`. |
