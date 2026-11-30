@@ -5,7 +5,7 @@ feature: video-panel
 summary: Video editor screen at /video: island, endpoints, prototype and end-to-end run (EP-27.11).
 paths: [ui/web/src/islands/video/*, ui/web/src/features/video/*.ts, ui/public/video.html, scripts/e2e-video.js, tests/video-panel-model.test.js, docs/features/video-painel/**]
 keywords: [video, panel, painel, prototype, editor, recording script, EP-27]
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 # Video panel
 
@@ -21,3 +21,4 @@ updated: 2026-11-28
 | `tests/video-panel-model.test.js` | Model and client unit tests. |
 | `scripts/e2e-video.js` | Browser run of CP-09 to CP-13 (`npm run e2e:video`). |
 | `ui/web/src/islands/video/CutsList.tsx` | List of removed stretches: play the join in the final video or the stretch in the recording. |
+| `ui/web/src/islands/video/InterruptedNotice.tsx` | Amber "Interrompido" notice of a job stopped by a restart (EP-28.09): kept windows, Tentar de novo and Descartar. |

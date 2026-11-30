@@ -255,3 +255,32 @@
   padding: 6px 0;
   border-top: 1px solid var(--line);
 }
+.vp-card.vp-paused {
+  border-left: 4px solid var(--vp-warn);
+}
+.vp-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.vp-title h2 {
+  margin: 0;
+}
+.vp-badge-warn {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vp-warn);
+  border: 1px solid var(--vp-warn);
+  background: var(--vp-soft);
+}
+.vp-bar.vp-kept span {
+  background: var(--vp-warn);
+}

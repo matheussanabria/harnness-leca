@@ -4,7 +4,7 @@
 const os = require("os");
 const fs = require("fs");
 const { getProjects, send, readJsonBody } = require("../config");
-const { HttpError, fail, checkWrite, checkProject, queue } = require("./video.controller");
+const { HttpError, fail, checkWrite, checkProject, queue, view } = require("./video.controller");
 const { listVideos, videoState, readWords, correctWords } = require("../services/video-panel-state.service");
 const { approve } = require("../services/video-approval.service");
 const { videoDir, resolveInside } = require("../../../tools/lib/video/paths");
@@ -22,7 +22,11 @@ async function apiVideoList({ res, params: [slug] }) {
 
 /** GET /api/project/:slug/video/:id/state */
 async function apiVideoState({ res, params: [slug, id] }) {
-  try { checkProject(slug); return send(res, 200, { ok: true, state: videoState(videoDir(getProjects(), slug, id)) }); } catch (err) { return fail(res, err); }
+  try {
+    checkProject(slug);
+    const last = queue.lastFor(slug, id);
+    return send(res, 200, { ok: true, state: videoState(videoDir(getProjects(), slug, id), { lastJob: last ? view(last) : null }) });
+  } catch (err) { return fail(res, err); }
 }
 
 /** GET /api/project/:slug/video/:id/words */

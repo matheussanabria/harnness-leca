@@ -22,15 +22,24 @@ export interface VideoState {
   output: string | null;
   approved: boolean;
   check: { status: string; items: CheckItem[]; sha256: string } | null;
+  /** Most recent job of this video (EP-28.09): lets a reloaded page resume or show an interrupted one. */
+  lastJob: Job | null;
+  /** Transcription progress kept on disk after an interruption, in ms. */
+  transcriptResume: { doneMs: number; totalMs: number } | null;
 }
 
 export interface Job {
   id: string;
-  status: "queued" | "running" | "done" | "error" | "cancelled";
+  videoId?: string;
+  kind?: "render" | "transcribe" | "cuts";
+  status: "queued" | "running" | "done" | "error" | "cancelled" | "interrupted";
   step?: string;
   percent: number;
   error?: string;
   code?: string;
+  result?: unknown;
+  /** True when the job came back to the queue after a server restart (EP-28.09). */
+  resumed?: boolean;
 }
 
 const base = (project: string) => `/api/project/${encodeURIComponent(project)}`;
@@ -64,6 +73,8 @@ export function createVideoApi(project: string, fetchImpl: FetchLike = defaultFe
       answer<{ cancelled: boolean }>(
         await fetchImpl(`${base(project)}/video-jobs/${id}`, { method: "DELETE", headers: JSON_HEADERS }),
       ),
+    retry: async (id: string) =>
+      (await answer<{ job: Job }>(await post(`${base(project)}/video-jobs/${id}/retry`, {}))).job,
     approve: async (id: string, output: string) =>
       answer<{ approvedBy: string }>(await post(`${base(project)}/video/${id}/approve`, { output, watched: true })),
     fileUrl: (id: string, name: string) => `${base(project)}/video/${id}/output/${name}`,

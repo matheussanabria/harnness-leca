@@ -33,6 +33,7 @@ test.after(async () => {
   server.closeAllConnections();
   server.close();
   await new Promise((resolve) => setTimeout(resolve, 250));
+  require("../ui/server/db/connection").closeDb(); // the queue keeps the database open
   removeDir(ROOT);
 });
 

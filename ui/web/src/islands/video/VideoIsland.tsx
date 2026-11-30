@@ -78,6 +78,11 @@ export function VideoIsland(_props: IslandProps) {
           {m.error}
         </p>
       )}
+      {m.notice && (
+        <p className="vp-mute" role="status">
+          {m.notice}
+        </p>
+      )}
       <ol className="vp-steps">
         {STEP_LABELS.map((label, i) => (
           <li

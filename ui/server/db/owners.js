@@ -25,6 +25,8 @@ const OWNERS = {
   artifacts: ["web", "cli"],
   artifact_files: ["web", "cli"],
   artifact_ownership_log: ["web", "cli"],
+  // 027-video-jobs (EP-28.09): the web server owns the persistent video job queue.
+  video_jobs: "web",
 };
 
 /**

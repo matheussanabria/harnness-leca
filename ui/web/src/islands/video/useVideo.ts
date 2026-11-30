@@ -1,6 +1,7 @@
 // State of the video panel: project, videos, the state of the chosen one and the running job.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createVideoApi, type Job, type VideoState } from "../../features/video/api.ts";
+import { interruptedSummary } from "../../features/video/model.ts";
 
 const POLL_MS = 1000;
 
@@ -17,6 +18,7 @@ export function useVideo() {
   const [job, setJob] = useState<Job | null>(null);
   const [jobKind, setJobKind] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const api = useMemo(() => createVideoApi(project || "-"), [project]);
   const alive = useRef(true);
 
@@ -54,7 +56,14 @@ export function useVideo() {
       return;
     }
     try {
-      setState(await api.state(videoId));
+      const next = await api.state(videoId);
+      setState(next);
+      // After a reload the last job may still be running (resume polling) or interrupted (show the notice).
+      const last = next.lastJob;
+      if (last && ["queued", "running", "interrupted"].includes(last.status) && alive.current) {
+        setJobKind(last.kind ?? "");
+        setJob((current) => current ?? last);
+      }
     } catch (e) {
       fail(e);
     }
@@ -65,6 +74,7 @@ export function useVideo() {
   }, [refreshList]);
   useEffect(() => {
     setJob(null);
+    setNotice("");
     void refreshState();
   }, [refreshState]);
 
@@ -87,6 +97,7 @@ export function useVideo() {
   const run = useCallback(
     async (kind: string, start: () => Promise<Job>) => {
       setError("");
+      setNotice("");
       try {
         setJobKind(kind);
         setJob(await start());
@@ -95,6 +106,40 @@ export function useVideo() {
       }
     },
     [fail],
+  );
+
+  const retry = useCallback(
+    async (id: string, kind: string) => {
+      setError("");
+      try {
+        const kept = interruptedSummary({ kind }, state?.transcriptResume ?? null).windows?.kept ?? 0;
+        setJobKind(kind);
+        setJob(await api.retry(id));
+        setNotice(kept > 0 ? `As ${kept} janelas anteriores foram reaproveitadas.` : "");
+      } catch (e) {
+        fail(e);
+      }
+    },
+    [api, state, fail],
+  );
+
+  const discard = useCallback(
+    async (id: string) => {
+      setError("");
+      try {
+        await api.cancel(id);
+        setNotice(
+          jobKind === "transcribe"
+            ? "Trabalho descartado. As janelas já transcritas continuam guardadas para a próxima transcrição."
+            : "Trabalho descartado.",
+        );
+        setJob(null);
+        await refreshState();
+      } catch (e) {
+        fail(e);
+      }
+    },
+    [api, jobKind, refreshState, fail],
   );
 
   const createVideo = useCallback((id: string) => {
@@ -112,8 +157,11 @@ export function useVideo() {
     jobKind,
     error,
     setError,
+    notice,
     api,
     run,
+    retry,
+    discard,
     refreshState,
     createVideo,
     fail,

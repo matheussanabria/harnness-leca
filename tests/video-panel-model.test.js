@@ -58,3 +58,17 @@ test("CP-10: the destination decides the render request, and horizontal ones go 
   assert.deepEqual(renderPayload("bruto/a.mp4", "box", true, "reels"), { source: "bruto/a.mp4", style: "box", autoCuts: true, target: "reels" });
   assert.deepEqual(renderPayload("bruto/a.mp4", "box", false, "youtube"), { source: "bruto/a.mp4", autoCuts: false, target: "youtube", captions: false });
 });
+
+test("EP-28.09: the interrupted notice counts kept 10-min windows and varies by job kind", async () => {
+  const { interruptedSummary, jobLabel } = await load("model.ts");
+  const t = interruptedSummary({ kind: "transcribe" }, { doneMs: 2_460_000, totalMs: 25_200_000 });
+  assert.deepEqual(t.windows, { kept: 4, total: 42 });
+  assert.equal(t.percent, 10);
+  assert.match(t.message, /4 de 42 janelas de 10 min/);
+  assert.equal(interruptedSummary({ kind: "transcribe" }, null).windows, null);
+  assert.equal(interruptedSummary({ kind: "transcribe" }, { doneMs: 0, totalMs: 0 }).windows, null);
+  assert.equal(interruptedSummary({ kind: "transcribe" }, { doneMs: 99_000_000, totalMs: 1_200_000 }).windows.kept, 2);
+  assert.match(interruptedSummary({ kind: "render" }, null).message, /recomeça do início.*nenhum arquivo parcial/);
+  assert.match(interruptedSummary({ kind: "cuts" }, null).message, /reiniciou/);
+  assert.equal(jobLabel({ status: "interrupted", percent: 30 }), "Interrompido");
+});

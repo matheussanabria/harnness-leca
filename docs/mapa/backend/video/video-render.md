@@ -3,9 +3,9 @@ domain: backend
 module: video
 feature: video-render
 summary: Final video composition with ffmpeg: frame-exact cuts, caption overlay, framing and sound (EP-27.07).
-paths: [ui/server/services/video-targets.js, tests/video-targets.test.js, docs/features/video-destinos/**, ui/server/services/video-panel-state.service.js, ui/server/services/video-jobs-run.service.js, ui/server/controllers/video-panel.controller.js, tests/video-panel.test.js, ui/server/services/video-render.service.js, ui/server/services/video-compose-plan.service.js, ui/server/services/video-timeline.service.js, tools/video-render.js, ui/server/services/video-queue.service.js, ui/server/services/video-render-files.service.js, tools/lib/video/limits.js, tests/video-review-fixes.test.js, ui/server/services/video-upload.service.js, ui/server/services/video-render-request.service.js, ui/server/controllers/video.controller.js, ui/server/routes/video.routes.js, tests/video-render*.test.js, docs/features/video-composicao/**]
+paths: [docs/features/video-fila-persistente/**, ui/server/db/migrations/027-video-jobs.js, ui/server/db/repos/video-jobs.repo.js, ui/server/services/video-queue-store.service.js, ui/server/services/video-job-view.service.js, tests/video-queue-persist*.test.js, ui/server/services/video-targets.js, tests/video-targets.test.js, docs/features/video-destinos/**, ui/server/services/video-panel-state.service.js, ui/server/services/video-jobs-run.service.js, ui/server/controllers/video-panel.controller.js, tests/video-panel.test.js, ui/server/services/video-render.service.js, ui/server/services/video-compose-plan.service.js, ui/server/services/video-timeline.service.js, tools/video-render.js, ui/server/services/video-queue.service.js, ui/server/services/video-render-files.service.js, tools/lib/video/limits.js, tests/video-review-fixes.test.js, ui/server/services/video-upload.service.js, ui/server/services/video-render-request.service.js, ui/server/controllers/video.controller.js, ui/server/routes/video.routes.js, tests/video-render*.test.js, docs/features/video-composicao/**]
 keywords: [video, render, composition, ffmpeg, overlay, music, loudnorm, EP-27]
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 # Video render
 
@@ -20,7 +20,7 @@ Rules: `docs/harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` (
 | `ui/server/services/video-render-files.service.js` | Caption layer hash and the remembered render options (`render-options.json`). |
 | `tools/lib/video/limits.js` | Configurable output duration limit (`HARNESS_VIDEO_MAX_DURATION_S`, 30 min by default, at most 6 h). |
 | `tests/video-review-fixes.test.js` | Regressions of the 2026-11-28 code review. |
-| `ui/server/services/video-queue.service.js` | In-memory job queue: one per project, cancel, per-job timeout, old `.tmp` cleanup. |
+| `ui/server/services/video-queue.service.js` | Job queue: one per project, cancel, per-job timeout, old `.tmp` cleanup; with a store it reconciles on start (running to interrupted), retry and `lastFor` (EP-28.09). |
 | `ui/server/services/video-upload.service.js` | Streams an upload to disk with type, size and no-overwrite rules. |
 | `ui/server/controllers/video.controller.js` | Upload, render, job status and cancel, download with `Range`. |
 | `ui/server/routes/video.routes.js` | Route table of the recorded video. |
@@ -35,3 +35,10 @@ Rules: `docs/harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` (
 | `ui/server/services/video-targets.js` | Destinations (Reels, TikTok, Shorts, YouTube): size, fps, suggested length. |
 | `tests/video-targets.test.js` | EP-28.01 destinations. |
 | `docs/features/video-destinos/` | Dossier of EP-28.01. |
+| `docs/features/video-fila-persistente/` | Dossier of EP-28.09 (persistent video job queue): BDD, prototype and `_status.md`. |
+| `ui/server/db/migrations/027-video-jobs.js` | Table `video_jobs` (owner `web`): queued, running, interrupted and finished video jobs. |
+| `ui/server/db/repos/video-jobs.repo.js` | Repo: insert, update, get, listOpen, lastForVideo, pruneFinished (keeps 200); camelCase jobs to snake_case rows. |
+| `ui/server/services/video-queue-store.service.js` | Queue persistence: throttled writes, reconcile of the previous process, `*.tmp` cleanup of interrupted renders, unavailable mode when the store fails, lazy facade opened at boot (`queue.start()`). |
+| `ui/server/services/video-job-view.service.js` | Public view of a job (no absolute paths), shared by the job routes and the video state. |
+| `tests/video-queue-persist.test.js` | EP-28.09 CP-01 to CP-07: reconcile, retry, resume, one job per project, timeout, throttle. |
+| `tests/video-queue-persist-contract.test.js` | EP-28.09 CP-08 to CP-10: job view keys, unavailable queue, video state, repo. |
