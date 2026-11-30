@@ -12,6 +12,8 @@ const { probeFile } = require("./video-probe.service");
 const { resolveInside } = require("../../../tools/lib/video/paths");
 
 const VIDEO_EXT = [".mp4", ".mov", ".mkv", ".webm"];
+/** Test seam: a replacement probe for callers that cannot inject one (the queue job, the route). */
+const seam = { /** @type {typeof probeFile | null} */ probe: null };
 const OUTSIDE = () => new ImportError("outside_roots", "O arquivo esta fora das pastas permitidas (HARNESS_VIDEO_IMPORT_ROOTS).");
 
 /** Real path of the nearest existing ancestor plus the missing tail (so short 8.3 names and links still compare). @param {string} file */
@@ -27,7 +29,7 @@ function realIfMissing(file) {
  *   probe?: (file: string) => Promise<{ probe: Record<string, any>, warnings: { code: string, message: string }[] }> }} request
  * @returns {Promise<{ realPath: string, name: string, sizeBytes: number, modifiedAt: string, probe: Record<string, any>, warnings: { code: string, message: string }[] }>}
  */
-async function checkImport({ filePath, dir, name, env = process.env, probe = probeFile }) {
+async function checkImport({ filePath, dir, name, env = process.env, probe = (f) => (seam.probe || probeFile)(f) }) {
   const { roots } = importRoots(env);
   if (!roots.length) throw new ImportError("import_disabled", "A importacao esta desligada. Defina HARNESS_VIDEO_IMPORT_ROOTS com as pastas permitidas (separadas por ;).");
   if (typeof filePath !== "string" || !filePath || filePath.includes("\u0000") || !path.isAbsolute(filePath)) {
@@ -57,4 +59,4 @@ async function checkImport({ filePath, dir, name, env = process.env, probe = pro
   return { realPath: real, name: finalName, sizeBytes: stat.size, modifiedAt: stat.mtime.toISOString(), probe: result.probe, warnings: result.warnings };
 }
 
-module.exports = { checkImport, VIDEO_EXT };
+module.exports = { checkImport, VIDEO_EXT, seam };

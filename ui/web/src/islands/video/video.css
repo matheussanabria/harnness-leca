@@ -284,3 +284,82 @@
 .vp-bar.vp-kept span {
   background: var(--vp-warn);
 }
+.vp-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .vp-opts {
+    grid-template-columns: 1fr;
+  }
+}
+.vp-card label {
+  display: block;
+  font-weight: 600;
+  margin: 12px 0 4px;
+}
+.vp-hint {
+  display: block;
+  font-weight: 400;
+  color: var(--mute);
+  font-size: 12px;
+}
+.vp-card input[type="text"] {
+  width: 100%;
+}
+.vp-card input[aria-invalid="true"] {
+  border-color: var(--vp-bad);
+}
+.vp-flush {
+  margin: 0;
+}
+.vp-gap-top {
+  margin-top: 14px;
+}
+.vp-accent {
+  color: var(--accent);
+}
+.vp-msg {
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  background: var(--vp-soft);
+}
+.vp-msg.bad {
+  border-color: var(--vp-bad);
+}
+.vp-msg.warn {
+  border-color: var(--vp-warn);
+}
+.vp-msg b {
+  display: block;
+}
+.vp-msg pre {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  overflow-x: auto;
+  font-size: 12.5px;
+}
+.vp-explain {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mute);
+  font-size: 13px;
+}
+.vp-explain li {
+  display: flex;
+  gap: 8px;
+  margin: 3px 0;
+}
+.vp-explain i {
+  margin-top: 4px;
+  width: 14px;
+  text-align: center;
+}
