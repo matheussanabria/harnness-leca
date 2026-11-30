@@ -55,7 +55,7 @@ Uma caixa só pode ser marcada com aceite e evidência registrados na história.
 | [EP-30](02-epics/EP-30-criacao-de-videos-do-zero/README.md) | Criação de vídeos do zero: animação de conteúdo no estilo dos reels de referência (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-24 e do EP-27 | 0/0 |
 | [EP-31](02-epics/EP-31-browser-runtime/README.md) | Browser Runtime: automação de navegador em segundo plano para agentes, via MCP, com fila, evidências e aprovação (ADR-022 aceito) | P1 | Planejado em 2026-11-30; piloto local, 31.10 (VPS) adiada | 0/11 |
 | [EP-32](02-epics/EP-32-accounting-intelligence/README.md) | Accounting Intelligence: primeiro produto sobre o Browser Runtime (clientes, adaptadores, workflow contábil de consulta) | P2 | Backlog; 32.00 (levantamento com a contadora) pode começar antes | 0/5 |
-| [EP-33](02-epics/EP-33-agentes-persistentes/README.md) | Agentes persistentes: avaliar um domínio de agentes com memória, estado, fila e rotinas próprias, no estilo do OpenBot | P3 | Em avaliação; sem histórias | 0/0 |
+| [EP-33](02-epics/EP-33-agentes-persistentes/README.md) | Agentes persistentes: avaliar um domínio de agentes com memória, estado, fila e rotinas próprias, no estilo do OpenBot | P2 | Avaliado em 2026-11-30 com 18 agentes do OpenBot: 7 exigem agente persistente; escopo reduzido, piloto Radar de Atualidades | 0/7 |
 
 ## 2. Dependências
 
@@ -358,8 +358,8 @@ Planejado: histórias 31.00 a 31.10 listadas no [README do épico](02-epics/EP-3
 ### EP-32 Accounting Intelligence (0/5)
 Backlog: histórias 32.00 a 32.04 listadas no [README do épico](02-epics/EP-32-accounting-intelligence/README.md).
 
-### EP-33 Agentes persistentes (0/0)
-Em avaliação: comparação com o que o Harness já tem, sem histórias (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md)).
+### EP-33 Agentes persistentes (0/7)
+Planejado: histórias 33.01 a 33.07 listadas, piloto Radar de Atualidades (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md)).
 
 ## Trabalho disponível agora
 
