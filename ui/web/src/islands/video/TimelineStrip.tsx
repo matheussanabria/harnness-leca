@@ -1,0 +1,118 @@
+// One strip of the timeline: speech density (top), loudness (bottom), clips, the pending mark and the playhead.
+import { useMemo, useRef } from "react";
+import type { Clip } from "../../features/video/clips-model.ts";
+import { type Bar, barsFor, type Overview } from "../../features/video/clips-view.ts";
+
+interface Props {
+  overview: Overview | null;
+  startMs: number;
+  endMs: number;
+  bars: number;
+  items: Clip[];
+  /** Ids of clips with a length warning (drawn amber). */
+  warned: ReadonlySet<string>;
+  mark: number | null;
+  timeMs: number;
+  onSeek: (ms: number) => void;
+  /** The ampliada strip: drag to seek. Otherwise one click seeks. */
+  drag?: boolean;
+  /** Region of the whole recording shown by the zoom strip. */
+  box?: { startMs: number; endMs: number };
+  label: string;
+  slider?: { max: number };
+  className?: string;
+}
+
+const pct = (ms: number, startMs: number, span: number) => `${((ms - startMs) / span) * 100}%`;
+const height = (value: number) => `${Math.round(Math.max(0.04, value) * 100)}%`;
+
+function Row({ bars, kind }: { bars: Bar[]; kind: "speech" | "loud" }) {
+  return (
+    <div className={`vc-row ${kind === "loud" ? "vc-loud" : ""}`} aria-hidden="true">
+      {bars.map((b, i) => (
+        <span
+          key={i}
+          className={kind === "speech" && b.silent ? "vc-quiet" : ""}
+          style={{ height: kind === "speech" ? (b.silent ? undefined : height(b.speech)) : height(b.loud) }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function TimelineStrip(p: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+  const span = Math.max(1, p.endMs - p.startMs);
+  const bars = useMemo(
+    () => (p.overview ? barsFor(p.overview, p.startMs, p.endMs, p.bars) : []),
+    [p.overview, p.startMs, p.endMs, p.bars],
+  );
+  const at = (clientX: number) => {
+    const r = ref.current?.getBoundingClientRect();
+    if (!r || r.width === 0) return;
+    p.onSeek(p.startMs + Math.min(1, Math.max(0, (clientX - r.left) / r.width)) * span);
+  };
+  const visible = (c: Clip) => c.endMs > p.startMs && c.startMs < p.endMs;
+  const a11y = p.slider
+    ? {
+        role: "slider",
+        "aria-label": p.label,
+        tabIndex: 0,
+        "aria-valuemin": 0,
+        "aria-valuemax": Math.round(p.slider.max / 1000),
+        "aria-valuenow": Math.round(p.timeMs / 1000),
+        "aria-valuetext": `${Math.floor(p.timeMs / 60000)} min ${Math.floor((p.timeMs % 60000) / 1000)} s`,
+      }
+    : { role: "img", "aria-label": p.label };
+  return (
+    <div
+      ref={ref}
+      {...a11y}
+      className={`vc-tl ${p.drag ? "vc-zoomed" : ""} ${p.className ?? ""}`}
+      onPointerDown={(e) => {
+        if (p.drag) {
+          dragging.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
+        at(e.clientX);
+      }}
+      onPointerMove={(e) => dragging.current && at(e.clientX)}
+      onPointerUp={() => {
+        dragging.current = false;
+      }}
+      onPointerCancel={() => {
+        dragging.current = false;
+      }}
+    >
+      <Row bars={bars} kind="speech" />
+      <Row bars={bars} kind="loud" />
+      {p.items.filter(visible).map((c) => {
+        const from = Math.max(c.startMs, p.startMs);
+        const to = Math.min(c.endMs, p.endMs);
+        return (
+          <div
+            key={c.id}
+            className={`vc-region ${p.warned.has(c.id) ? "vc-warned" : ""}`}
+            style={{ left: pct(from, p.startMs, span), width: `${((to - from) / span) * 100}%` }}
+            aria-hidden="true"
+          />
+        );
+      })}
+      {p.mark !== null && p.mark >= p.startMs && p.mark <= p.endMs && (
+        <div className="vc-mark" style={{ left: pct(p.mark, p.startMs, span) }} aria-hidden="true" />
+      )}
+      {p.box && (
+        <div
+          className="vc-box"
+          style={{
+            left: pct(p.box.startMs, p.startMs, span),
+            width: `${((p.box.endMs - p.box.startMs) / span) * 100}%`,
+          }}
+          aria-hidden="true"
+        />
+      )}
+      <div className="vc-head" style={{ left: pct(p.timeMs, p.startMs, span) }} aria-hidden="true" />
+    </div>
+  );
+}

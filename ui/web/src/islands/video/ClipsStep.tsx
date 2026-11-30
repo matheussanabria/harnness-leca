@@ -1,0 +1,132 @@
+// The "Recortes" step (EP-28.04): mark stretches of a long recording by hand, with destination and title.
+import { useMemo, useState } from "react";
+import { clipWarnings } from "../../features/video/clips-model.ts";
+import { ClipsFooter } from "./ClipsFooter.tsx";
+import { ClipsList } from "./ClipsList.tsx";
+import { ClipsPlayer } from "./ClipsPlayer.tsx";
+import { ClipsTimeline } from "./ClipsTimeline.tsx";
+import { ClipsTranscript } from "./ClipsTranscript.tsx";
+import { useClipKeys } from "./useClipKeys.ts";
+import { type Tone, useClipOps } from "./useClipOps.ts";
+import { useClips } from "./useClips.ts";
+import { usePlayer } from "./usePlayer.ts";
+import type { VideoModel } from "./useVideo.ts";
+import { useZoom } from "./useZoom.ts";
+import "./clips.css";
+import "./clips-list.css";
+import "./clips-narrow.css";
+
+export function ClipsStep({ m }: { m: VideoModel }) {
+  const data = useClips(m);
+  const [live, setLive] = useState<{ text: string; tone: Tone }>({ text: "", tone: "" });
+  const [tab, setTab] = useState<"text" | "list">("text");
+  const say = (text: string, tone: Tone = "") => setLive({ text, tone });
+  const player = usePlayer(() => say("Fim do trecho da pré-visualização."));
+  const source = m.state?.sources[0] ?? "";
+  const totalMs = data.overview?.durationMs || m.state?.cuts?.sourceDurationMs || player.durationMs;
+  const zoom = useZoom(player.timeMs, totalMs);
+  const ops = useClipOps({ data, player, totalMs, say, centerOn: zoom.centerOn });
+  const warned = useMemo(
+    () =>
+      new Set(
+        data.items
+          .filter((c) => clipWarnings(c, c.target, data.items).some((w) => w.code !== "overlap"))
+          .map((c) => c.id),
+      ),
+    [data.items],
+  );
+  const stopPreview = () => {
+    player.stopPreview();
+    say("Pré-visualização encerrada.");
+  };
+  useClipKeys({
+    markIn: ops.markIn,
+    markOut: ops.markOut,
+    toggle: player.toggle,
+    seekBy: (d) => player.seek(Math.min(totalMs || Number.POSITIVE_INFINITY, player.timeMs + d)),
+    zoom: (d) => say(d > 0 ? zoom.zoomIn() : zoom.zoomOut()),
+  });
+
+  if (data.load === "loading")
+    return (
+      <p className="vp-mute" role="status">
+        Carregando os recortes…
+      </p>
+    );
+  if (data.load === "error")
+    return (
+      <section className="vp-card">
+        <p className="vp-bad">Não foi possível carregar a lista de recortes.</p>
+        <button type="button" onClick={() => window.location.reload()}>
+          <i className="fa-solid fa-rotate-right" aria-hidden="true" /> Tentar de novo
+        </button>
+      </section>
+    );
+  return (
+    <div className="vc" data-tab={tab}>
+      <div className="vc-grid">
+        <section aria-labelledby="vc-player-title">
+          <h2 id="vc-player-title" className="vp-mute">
+            Player e linha do tempo
+          </h2>
+          <ClipsPlayer
+            player={player}
+            src={m.api.sourceUrl(m.videoId, source.replace("bruto/", ""))}
+            items={data.items}
+            totalMs={totalMs}
+            marginMs={ops.marginMs}
+            onMargin={ops.setMarginMs}
+            onMarkIn={ops.markIn}
+            onMarkOut={ops.markOut}
+            onStopPreview={stopPreview}
+            live={live}
+          />
+          <ClipsTimeline
+            data={data}
+            zoom={zoom}
+            totalMs={totalMs}
+            timeMs={player.timeMs}
+            mark={ops.mark}
+            warned={warned}
+            onSeek={player.seek}
+            say={say}
+          />
+        </section>
+        <section className="vp-card vc-trcard" id="vc-tr" aria-labelledby="vc-tr-title">
+          <h2 id="vc-tr-title">
+            <i className="fa-solid fa-closed-captioning" aria-hidden="true" /> Transcrição
+          </h2>
+          <p className="vp-mute vc-small">
+            Arraste sobre as palavras, ou clique numa e use <kbd>Shift</kbd>+clique em outra, para criar um recorte.
+          </p>
+          <ClipsTranscript
+            data={data}
+            timeMs={player.timeMs}
+            mark={ops.mark}
+            onSeek={player.seek}
+            onCreate={ops.fromWords}
+          />
+        </section>
+      </div>
+      <fieldset className="vc-tabs" aria-label="Painel visível">
+        <button type="button" aria-pressed={tab === "text"} onClick={() => setTab("text")}>
+          Transcrição
+        </button>
+        <button type="button" aria-pressed={tab === "list"} onClick={() => setTab("list")}>
+          Recortes ({data.items.filter((c) => c.state === "accepted").length})
+        </button>
+      </fieldset>
+      <div className="vc-listwrap">
+        <ClipsList data={data} ops={ops} previewId={player.preview?.id ?? null} />
+      </div>
+      <ClipsFooter
+        items={data.items}
+        save={data.save}
+        saveMessage={data.saveMessage}
+        source={source}
+        onRetry={() => void data.saveNow()}
+        onConfirm={() => say("Lista aprovada. A geração em lote chega na etapa EP-28.05.", "ok")}
+      />
+    </div>
+  );
+}

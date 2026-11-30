@@ -8,8 +8,9 @@ const load = (name) => import(pathToFileURL(path.join(__dirname, "..", "ui", "we
 
 test("CP-05: the stage follows the files, and a running render shows the render stage", async () => {
   const { stageIndex } = await load("model.ts");
-  assert.deepEqual(["upload", "transcribe", "edit", "review", "done"].map((s) => stageIndex(s, false)), [0, 1, 2, 4, 4]);
-  assert.equal(stageIndex("edit", true), 3);
+  assert.deepEqual(["upload", "transcribe", "edit", "review", "done"].map((s) => stageIndex(s, false)), [0, 1, 3, 5, 5]);
+  assert.equal(stageIndex("edit", true), 4);
+  assert.equal(stageIndex("edit", false, true), 2);
 });
 
 test("CP-06: approval needs the watched box, a check that did not fail and no earlier approval", async () => {

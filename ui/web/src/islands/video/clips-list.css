@@ -1,0 +1,152 @@
+/* EP-28.04: clip list, footer and approval dialog of the "Recortes" step (split from clips.css). */
+/* Clip list */
+.vc-guide {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 8px;
+}
+.vc-guide li {
+  display: flex;
+  gap: 10px;
+}
+.vc-guide i {
+  color: var(--accent);
+  margin-top: 4px;
+  width: 16px;
+  text-align: center;
+}
+.vc-clips {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.vc-clip {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--bg);
+}
+.vc-clip.vc-current {
+  border-color: var(--accent);
+}
+.vc-clip.vc-pending {
+  border-style: dashed;
+}
+.vc-clip-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.vc-badge {
+  font-size: 12px;
+  border: 1px solid var(--vp-ok);
+  color: var(--vp-ok);
+  border-radius: 999px;
+  padding: 0 8px;
+}
+.vc-badge.vc-sug {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.vc-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.vc .vc-fields label {
+  margin: 6px 0 2px;
+  font-size: 13px;
+}
+.vc .vc-fields input,
+.vc .vc-fields select {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+}
+.vc-warnline {
+  color: var(--vp-warn);
+  font-size: 13px;
+  margin-top: 6px;
+  display: flex;
+  gap: 6px;
+}
+.vc-warnline i {
+  margin-top: 4px;
+}
+.vc-nudges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  align-items: center;
+}
+.vc-nudges fieldset {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.vc-nudges legend {
+  float: left;
+  margin-right: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.vp .vc-nudges button,
+.vp .vc-acts button {
+  min-height: 32px;
+  padding: 2px 8px;
+  font-size: 13px;
+}
+.vc-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* Footer and dialog */
+.vc-foot {
+  position: sticky;
+  bottom: 0;
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.vc-dialog {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  max-width: 520px;
+  width: calc(100% - 28px);
+}
+.vc-dialog::backdrop {
+  background: #000a;
+}
+.vc-dialog ul {
+  padding-left: 18px;
+}
+.vc-dialog-acts {
+  justify-content: flex-end;
+}
+.vc-switch {
+  margin-bottom: 14px;
+}
+.vp .vc-switch button[aria-pressed="true"] {
+  border-color: var(--accent);
+  font-weight: 600;
+  background: var(--vp-soft);
+}

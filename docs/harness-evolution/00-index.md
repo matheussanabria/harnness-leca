@@ -7,7 +7,7 @@ atualizado: 2026-10-21
 
 Documento mestre do programa de evolução. Cada entrega aceita tem um documento próprio em `02-epics/`, para que um agente receba só a história que vai implementar e as dependências dela.
 
-> Snapshot verificado em 2026-11-23: 156/221 entregas concluídas (EP-25 planejado em 2026-11-23, 13 entregas novas; EP-28 planejado em 2026-11-28 com 6 entregas e ampliado em 2026-11-30 para 10, 25.01 implementada aguardando aceite) (EP-24 aceito em 2026-11-21; 17.01 e 23.01 a 23.04 aceitas em 2026-11-22; 17.02 e 23.05 a 23.07 aceitas em 2026-11-23, com as conferências manuais como pendências nas histórias; EP-23 encerrado). Estão planejadas as 11 restantes do EP-17, a 20.01 do EP-20, as 11 restantes do EP-21 (a 21.03 já implementada) e as 6 do EP-22. Para evitar divergência entre agentes, este arquivo define o backlog, [progress.md](05-progress/progress.md) define o status aceito e [multi-agent-sync.md](05-progress/multi-agent-sync.md) registra a coordenação das frentes.
+> Snapshot verificado em 2026-11-23: 156/244 entregas concluídas (EP-25 planejado em 2026-11-23, 13 entregas novas; EP-28 planejado em 2026-11-28 com 6 entregas e ampliado em 2026-11-30 para 10, 25.01 implementada aguardando aceite) (EP-24 aceito em 2026-11-21; 17.01 e 23.01 a 23.04 aceitas em 2026-11-22; 17.02 e 23.05 a 23.07 aceitas em 2026-11-23, com as conferências manuais como pendências nas histórias; EP-23 encerrado). Estão planejadas as 11 restantes do EP-17, a 20.01 do EP-20, as 11 restantes do EP-21 (a 21.03 já implementada) e as 6 do EP-22. Para evitar divergência entre agentes, este arquivo define o backlog, [progress.md](05-progress/progress.md) define o status aceito e [multi-agent-sync.md](05-progress/multi-agent-sync.md) registra a coordenação das frentes.
 
 > Revisão de 2026-10-24: "concluído" significa contrato aceito (API, módulo e testes). Vários épicos têm entregas sem tela ou sem fiação no cliente; o detalhe verificado está em [epic-gaps](05-progress/epic-gaps.md). Os épicos abaixo marcados com "UI pendente" não devem ser tratados como utilizáveis pelo usuário.
 
@@ -72,7 +72,7 @@ flowchart TD
     MOD --> OPS["EP-09 a EP-12 Operação, qualidade e protótipos"]
 ```
 
-## 3. Backlog (156/221)
+## 3. Backlog (156/244)
 
 Títulos ainda não detalhados de EP-02 a EP-11 permanecem provisórios até a criação e o aceite do documento da história. EP-12 detalha as 32 histórias do motor multiframework. `HAR-xxx` indica o item equivalente do [backlog da Fase 0](08-prioritized-backlog.md).
 
@@ -355,12 +355,35 @@ Backlog: histórias ainda não detalhadas; antes, pesquisar referências (ver o 
 
 ### EP-31 Browser Runtime (0/11)
 Planejado: histórias 31.00 a 31.10 listadas no [README do épico](02-epics/EP-31-browser-runtime/README.md), ainda sem arquivo próprio.
+- [ ] 31.00 Spike: Playwright proprio x Agent Browser como interface do agente, medindo tokens por tarefa, robustez e Windows (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
+- [ ] 31.01 Contrato `browser-job@1` e tabelas `browser_jobs`/`browser_job_events` (modelo do `video_jobs`) (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
+- [ ] 31.02 Worker no engine host: fila, prioridade, timeout, cancelamento, `INTERRUPTED` sem repeticao automatica (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
+- [ ] 31.03 Cofre de segredos local (cifrado, fora do contexto do LLM) e sessoes por site com expiracao (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
+- [ ] 31.04 Evidencias: screenshot, download, HAR, log e resultado estruturado ligados ao registro de artefatos (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
+- [ ] 31.05 Servidor MCP `harness-browser` para os quatro motores (iniciar, consultar, acompanhar, resultado, evidencias, cancelar) (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
+- [ ] 31.06 Politica de dominios, defesa contra prompt injection da pagina, parada em login/CAPTCHA (`REQUIRES_INPUT`) (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
+- [ ] 31.07 Aprovacao de acoes sensiveis reaproveitando `workflow-approval` (sem quarto mecanismo) (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
+- [ ] 31.08 Painel Browser Automation Center (ilha React): fila, execucoes, evidencias, aprovacoes, sessoes (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
+- [ ] 31.09 Agendamento: acao `browser` nas rotinas, com idempotencia por janela (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
+- [ ] 31.10 (Adiado) Worker headless em VPS (Docker) (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
 
 ### EP-32 Accounting Intelligence (0/5)
 Backlog: histórias 32.00 a 32.04 listadas no [README do épico](02-epics/EP-32-accounting-intelligence/README.md).
+- [ ] 32.00 Levantamento operacional com a contadora: lista de clientes por UF/municipio, portais e softwares usados, frequencia e tempo de cada tarefa, tipo de certificado, onde ha CAPTCHA, o que ja tem API (ver o [README do épico](02-epics/EP-32-accounting-intelligence/README.md))
+- [ ] 32.01 Nucleo de clientes e empresas (CNPJ, IE, IM, regime, CNAE, socios, enderecos) com isolamento por cliente (ver o [README do épico](02-epics/EP-32-accounting-intelligence/README.md))
+- [ ] 32.02 Contrato `adapter@1` (sistemas, operacoes, autenticacao, dados exigidos, consulta x submissao, precisa de aprovacao) e catalogo de portais (ver o [README do épico](02-epics/EP-32-accounting-intelligence/README.md))
+- [ ] 32.03 Primeiro workflow, **so leitura**, escolhido no 32.00 pela matriz frequencia x tempo x risco x API disponivel (ver o [README do épico](02-epics/EP-32-accounting-intelligence/README.md))
+- [ ] 32.04 Documentos e comprovantes por empresa, ligados as evidencias do EP-31 (ver o [README do épico](02-epics/EP-32-accounting-intelligence/README.md))
 
 ### EP-33 Agentes persistentes (0/7)
 Planejado: histórias 33.01 a 33.07 listadas, piloto Radar de Atualidades (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md)).
+- [ ] 33.01 ADR-023: agente como entidade do projeto (identidade, escopo de memoria, ferramentas permitidas, aprovacao) (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.02 Agentes do projeto: `projects/<slug>/agents/<id>/AGENT.md` levado aos quatro motores pelos adaptadores (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.03 Memoria por agente: escopo `agent` no `tools/memory.js`, com o mesmo contrato e indice (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.04 Rotina ligada a agente e agendador dentro do engine host (sem depender do Agendador do Windows) (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.05 Caixa de entregas do agente: cada execucao gera uma entrega para aprovar, editar ou descartar (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.06 Conectores com credencial (Gmail, Todoist) via MCP e cofre (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.07 Importar personas do OpenBot (so instrucoes do proprio usuario; formato a verificar) (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
 
 ### EP-34 Sinais de audiência para recortes (0/0)
 Backlog: histórias ainda não detalhadas; nasce do spike da 28.10 (ver o [README do épico](02-epics/EP-34-sinais-de-audiencia/README.md)).
@@ -372,7 +395,7 @@ Os três chats usam o motor OpenCode; o que os distingue é a **frente**, e é e
 1. **opencode/qualidade:** 09.02 (event log, projeções e recuperação SSE) em andamento; 09.04 e 09.05 detalhadas em documentação; 11.05 (regressão automatizada) e a dívida de tipos. Destrava o restante do EP-09.
 2. **opencode/deploy:** EP-10 encerrado (5/5): pipelines, saude por ambiente, linha do tempo com logs, acoes autorizadas e paridade com o escritorio; proxima frente: EP-11 (11.04 e 11.05) ou apoio ao EP-09.
 3. **opencode/jira:** integração com o Jira (snapshot, consulta e sincronização com o quadro).
-4. EP-03, EP-06, EP-08, EP-09, EP-13 e EP-14 encerrados (9/9, 5/5, 8/8, 6/6, 9/9 e 12/12); EP-11 encerrado (5/5); EP-24 encerrado (6/6); 156/221 global (EP-23 encerrado (7/7); EP-17 em andamento; EP-20 e EP-22 planejados; EP-21 em andamento, 21.01 e 21.02 aceitas). Cada chat commita apenas os arquivos da própria frente, por caminho.
+4. EP-03, EP-06, EP-08, EP-09, EP-13 e EP-14 encerrados (9/9, 5/5, 8/8, 6/6, 9/9 e 12/12); EP-11 encerrado (5/5); EP-24 encerrado (6/6); 156/244 global (EP-23 encerrado (7/7); EP-17 em andamento; EP-20 e EP-22 planejados; EP-21 em andamento, 21.01 e 21.02 aceitas). Cada chat commita apenas os arquivos da própria frente, por caminho.
 5. A próxima história de EP-09/EP-10/EP-11 deve ser criada e aceita a partir do template antes da implementação.
 6. Código parcial já existente em EP-02, EP-04, EP-05 e EP-06 deve ser reconciliado com os critérios da respectiva história antes de alterar qualquer contador.
 7. A divisão completa e os handoffs obrigatórios estão no [painel de coordenação](05-progress/multi-agent-sync.md).

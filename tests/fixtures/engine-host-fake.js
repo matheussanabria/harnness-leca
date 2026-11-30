@@ -27,7 +27,18 @@ if (logFile) {
   const { DatabaseSync } = require("node:sqlite");
   const WRITE = /^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/i;
   const target = String(process.env.HARNESS_DB_PATH || "").toLowerCase();
+  // Any process may migrate (ui/server/db/README.md rule 4). A migration that rebuilds a table copies its rows
+  // (028 does INSERT ... SELECT), which is schema bookkeeping, not a write by the host; skip statements run inside it.
+  // This preload runs before connection.js destructures `migrate`, so the wrapper is what it gets.
+  const migrateModule = require("../../ui/server/db/migrate");
+  const runMigrate = migrateModule.migrate;
+  let migrating = false;
+  migrateModule.migrate = function migrateLogged(...args) {
+    migrating = true;
+    try { return runMigrate.apply(this, args); } finally { migrating = false; }
+  };
   const record = (db, sql) => {
+    if (migrating) return;
     let location = "";
     try { location = String(db.location() || "").toLowerCase(); } catch { /* closed */ }
     if (WRITE.test(sql) && location === target) fs.appendFileSync(logFile, `${sql.replace(/\s+/g, " ").trim()}\n`);
