@@ -84,6 +84,8 @@ if (require.main === module) {
       console.log(`Harness UI: http://localhost:${PORT}`);
       console.log(`(Para habilitar acesso pelo celular no Wi-Fi/4G, inicie com: npm run remote)`);
     }
+    // EP-28.09: open the video queue now, so jobs left by the previous process are reconciled and the queued ones run.
+    try { require("./server/controllers/video.controller").queue.start(); } catch (err) { console.log("[video]", err.message); }
     // EP-23.03: the engine host runs the engine CLIs outside this (restartable) process; start it if it is down.
     try {
       if (require("./server/services/engine-host/protocol").isHostMode()) {

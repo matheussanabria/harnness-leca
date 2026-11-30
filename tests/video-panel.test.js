@@ -20,7 +20,7 @@ test.before(async () => {
   await new Promise((r) => server.listen(0, "127.0.0.1", () => r(undefined)));
   base = `http://127.0.0.1:${server.address().port}`;
 });
-test.after(async () => { server.closeAllConnections(); server.close(); await new Promise((r) => setTimeout(r, 250)); removeDir(ROOT); });
+test.after(async () => { server.closeAllConnections(); server.close(); await new Promise((r) => setTimeout(r, 250)); require("../ui/server/db/connection").closeDb(); removeDir(ROOT); });
 
 const J = { "Content-Type": "application/json" };
 const call = (/** @type {string} */ m, /** @type {string} */ p, /** @type {any} */ b, /** @type {Record<string,string>} */ h = {}) =>

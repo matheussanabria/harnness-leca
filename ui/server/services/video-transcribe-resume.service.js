@@ -37,6 +37,26 @@ function loadResume(file, meta) {
   return { words, segments, resumeFrom: lines[lastWindow].window };
 }
 
+/**
+ * What a partial file already holds, for the panel: the end of the last finished window and the audio length estimated
+ * from the header (16 kHz mono 16-bit PCM: 32 bytes per ms after the 44-byte WAV header). Null when nothing is final.
+ * @param {string} file @returns {{ doneMs: number, totalMs: number } | null}
+ */
+function peekProgress(file) {
+  let text;
+  try { text = fs.readFileSync(file, "utf8"); } catch { return null; }
+  let doneMs = -1;
+  let bytes = 0;
+  for (const raw of text.split("\n")) {
+    if (!raw.trim()) continue;
+    let line;
+    try { line = JSON.parse(raw); } catch { break; }
+    if (line?.meta) bytes = Number(line.meta.audioBytes) || 0;
+    if (typeof line?.window === "number") doneMs = line.window;
+  }
+  return doneMs < 0 ? null : { doneMs, totalMs: Math.max(0, Math.round((bytes - 44) / 32)) };
+}
+
 /** Starts the file again with the header and what is kept. @param {string} file @param {Meta} meta @param {{ words: Word[], resumeFrom: number }} kept */
 function startPartial(file, meta, kept) {
   const lines = [JSON.stringify({ meta })];
@@ -46,4 +66,4 @@ function startPartial(file, meta, kept) {
   fs.writeFileSync(file, `${lines.join("\n")}\n`);
 }
 
-module.exports = { loadResume, startPartial };
+module.exports = { loadResume, startPartial, peekProgress };

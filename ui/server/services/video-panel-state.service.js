@@ -10,6 +10,7 @@ const { resolveInside, assertName } = require("../../../tools/lib/video/paths");
 const { cleanText } = require("./video-transcribe-words.service");
 const { isApproved } = require("./video-approval.service");
 const { hashFile } = require("./video-check.service");
+const { peekProgress } = require("./video-transcribe-resume.service");
 
 const OUTPUT_RE = /^final(-\d{1,5})?\.mp4$/;
 const SOURCE_RE = /\.(mp4|mov|mkv|webm)$/i;
@@ -48,8 +49,11 @@ function nextStep(has) {
   return has.approved ? "done" : "review";
 }
 
-/** @param {string} dir absolute folder of one video */
-function videoState(dir) {
+/**
+ * @param {string} dir absolute folder of one video
+ * @param {{ lastJob?: any }} [extra] `lastJob`: the public view of the latest job of this video, read by the caller
+ */
+function videoState(dir, extra = {}) {
   const sources = list(path.join(dir, "bruto"), SOURCE_RE).map((n) => `bruto/${n}`); // paths as video-edit@1 writes them
   const transcript = readJson(path.join(dir, "trabalho", "transcricao.json"));
   const outputs = list(path.join(dir, "saida"), OUTPUT_RE);
@@ -62,7 +66,8 @@ function videoState(dir) {
   return {
     step: nextStep(has), sources, transcribed: has.transcription, wordCount: transcript?.words?.length ?? 0,
     cuts: cuts && { keep: cuts.keep, removedMs: cuts.removedMs, outputMs: cuts.outputMs, sourceDurationMs: cuts.sourceDurationMs },
-    output, approved,
+    output, approved, lastJob: extra.lastJob ?? null,
+    transcriptResume: peekProgress(path.join(dir, "trabalho", "transcricao.partial.jsonl")),
     // A check only counts for the file it measured.
     check: check && output && check.sha256 === hashFile(path.join(dir, output)) ? { status: check.status, items: check.items, sha256: check.sha256 } : null,
   };

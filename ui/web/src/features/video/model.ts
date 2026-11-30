@@ -56,6 +56,7 @@ export function cleanVideoId(text: string): string {
 }
 
 export function jobLabel(job: { status: string; step?: string; percent: number }): string {
+  if (job.status === "interrupted") return "Interrompido";
   if (job.status === "queued") return "Na fila";
   const names: Record<string, string> = {
     transcribe: "Transcrevendo",
@@ -113,4 +114,43 @@ export function renderPayload(
 ): Record<string, unknown> {
   const horizontal = TARGETS.find((t) => t.id === target)?.horizontal ?? false;
   return horizontal ? { source, autoCuts, target, captions: false } : { source, style, autoCuts, target };
+}
+
+const WINDOW_MS = 10 * 60 * 1000;
+const KIND_NAMES: Record<string, string> = { transcribe: "transcrição", render: "render", cuts: "trabalho" };
+
+export interface InterruptedSummary {
+  /** Windows of 10 min already transcribed and total; null when the kind has none or the data is missing. */
+  windows: { kept: number; total: number } | null;
+  /** Percent of windows kept, for the bar. */
+  percent: number;
+  /** Text of the notice. */
+  message: string;
+}
+
+/** What the "Interrompido" notice says for a job, with the kept transcription windows (blocks of 10 min). */
+export function interruptedSummary(
+  job: { kind?: string },
+  resume: { doneMs: number; totalMs: number } | null,
+): InterruptedSummary {
+  const name = KIND_NAMES[job.kind ?? ""] ?? "trabalho";
+  const head = `O servidor reiniciou durante ${job.kind === "render" ? "o" : "a"} ${name}.`;
+  if (job.kind === "render") {
+    return {
+      windows: null,
+      percent: 0,
+      message: `${head} O render recomeça do início: nenhum arquivo parcial foi mantido. Seus cortes e a legenda continuam salvos.`,
+    };
+  }
+  if (job.kind === "transcribe" && resume && resume.totalMs > 0) {
+    const total = Math.ceil(resume.totalMs / WINDOW_MS);
+    const kept = Math.min(total, Math.floor(resume.doneMs / WINDOW_MS));
+    return {
+      windows: { kept, total },
+      percent: Math.round((kept / total) * 100),
+      message: `${head} ${kept} de ${total} janelas de 10 min já estavam prontas e serão mantidas.`,
+    };
+  }
+  if (job.kind === "transcribe") return { windows: null, percent: 0, message: `${head} Tente de novo para continuar.` };
+  return { windows: null, percent: 0, message: `${head} Tente de novo ou descarte.` };
 }

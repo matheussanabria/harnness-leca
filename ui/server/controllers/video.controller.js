@@ -10,6 +10,10 @@ const { createVideoQueue, cleanupLeftovers } = require("../services/video-queue.
 const { receiveUpload, targetOf, maxUploadBytes } = require("../services/video-upload.service");
 const { checkRequest } = require("../services/video-render-request.service");
 const { runVideoJob } = require("../services/video-jobs-run.service");
+const { createLazyVideoQueue } = require("../services/video-queue-store.service");
+const { view } = require("../services/video-job-view.service");
+const { createVideoJobsRepo } = require("../db/repos/video-jobs.repo");
+const { getDb } = require("../db/connection");
 const { SUBDIRS, videoDir, ensureVideoDirs, resolveInside } = require("../../../tools/lib/video/paths");
 
 // The video, and the report and contact sheet of its check.
@@ -20,7 +24,9 @@ const REQUEST_TYPES = {
   position: "string", font: "string", fontSize: "number", music: "string", musicGainDb: "number", loudnorm: "boolean", target: "string",
 };
 
-const queue = createVideoQueue({ run: runVideoJob });
+// The store opens with the database (at boot via queue.start(), or on first use); when it cannot, the queue refuses new
+// jobs (503) instead of silently losing them.
+const queue = createLazyVideoQueue(createVideoQueue, { run: runVideoJob }, () => createVideoJobsRepo(getDb()));
 
 class HttpError extends Error {
   /** @param {number} status @param {string} code @param {string} message */
@@ -86,16 +92,6 @@ function renderRequest(body) {
   return { request, timeoutMs: timeoutMinutes === undefined ? undefined : timeoutMinutes * 60 * 1000 };
 }
 
-/** @param {any} job public view of a job */
-function view(job) {
-  const clean = (/** @type {string | undefined} */ text) => text?.split(job.spec.dir).join("").replace(/\\/g, "/");
-  const r = job.result;
-  return {
-    id: job.id, videoId: job.videoId, kind: job.spec.kind || "render", status: job.status, step: job.step, percent: job.percent, code: job.code, error: clean(job.error),
-    result: r && { output: r.output, durationMs: r.durationMs, frames: r.frames, timingsMs: r.timingsMs, warnings: r.warnings, check: r.check, cuts: r.cuts, removedMs: r.removedMs, outputMs: r.outputMs, wordCount: r.words },
-  };
-}
-
 /** POST /api/project/:slug/video/:id/render */
 async function apiVideoRender({ req, res, params: [slug, id] }) {
   try {
@@ -123,6 +119,19 @@ function jobOf(slug, jobId) {
 /** GET /api/project/:slug/video-jobs/:jobId */
 async function apiVideoJobStatus({ res, params: [slug, jobId] }) {
   try { return send(res, 200, { ok: true, job: view(jobOf(slug, jobId)) }); } catch (err) { return fail(res, err); }
+}
+
+/** POST /api/project/:slug/video-jobs/:jobId/retry (an interrupted job goes back to the queue with the same request) */
+async function apiVideoJobRetry({ req, res, params: [slug, jobId] }) {
+  try {
+    checkWrite(req);
+    const job = jobOf(slug, jobId);
+    if (job.status !== "interrupted") throw new HttpError(409, "job_not_interrupted", "So um job interrompido pode ser repetido.");
+    queue.retry(jobId);
+    return send(res, 200, { ok: true, job: view(job) });
+  } catch (err) {
+    return fail(res, err);
+  }
 }
 
 /** DELETE /api/project/:slug/video-jobs/:jobId */
@@ -180,4 +189,4 @@ async function serve({ req, res, params: [slug, id, rawName] }, { folder, re, ty
   }
 }
 
-module.exports = { HttpError, fail, checkWrite, checkProject, apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, apiVideoOutput, apiVideoSource, queue };
+module.exports = { HttpError, fail, checkWrite, checkProject, apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, apiVideoJobRetry, apiVideoOutput, apiVideoSource, queue, view };
