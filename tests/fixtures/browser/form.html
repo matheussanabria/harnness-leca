@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Consulta</title></head>
+<body>
+  <h1>Consulta de cadastro</h1>
+  <form id="f">
+    <label for="nome">Nome</label>
+    <input id="nome" name="nome">
+    <label for="uf">UF</label>
+    <select id="uf"><option value="">-</option><option value="RS">Rio Grande do Sul</option><option value="SP">Sao Paulo</option></select>
+    <button type="submit">Consultar</button>
+  </form>
+  <p id="resultado" hidden></p>
+  <table id="t"><tr><th>Campo</th><th>Valor</th></tr><tr><td>Situacao</td><td>ATIVA</td></tr></table>
+  <a id="fora" href="/redirect-out">Sair do site</a>
+  <a id="csv" href="/dados.csv" download>Baixar CSV</a>
+  <script>
+    document.getElementById("f").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const out = document.getElementById("resultado");
+      setTimeout(() => {
+        out.hidden = false;
+        out.textContent = `Protocolo 12345 para ${document.getElementById("nome").value} (${document.getElementById("uf").value})`;
+      }, 300);
+    });
+  </script>
+</body>
+</html>

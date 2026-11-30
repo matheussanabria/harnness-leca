@@ -85,9 +85,14 @@ function createBrowserJobsRepo(db) {
       if (p.stepIndex !== undefined) prepare("UPDATE browser_jobs SET step_index = ? WHERE id = ?").run(p.stepIndex, id);
       if (p.submitted) prepare("UPDATE browser_jobs SET submitted = 1 WHERE id = ?").run(id);
     },
-    /** Next queued job: high priority first, then oldest. @returns {BrowserJobRow | null} */
-    nextQueued() {
-      const row = prepare(`SELECT * FROM browser_jobs WHERE status = 'queued' ORDER BY ${PRIORITY_ORDER}, created_at, rowid LIMIT 1`).get();
+    /**
+     * Next queued job: high priority first, then oldest. `mode` restricts it (the worker runs script jobs only).
+     * @param {{ mode?: string }} [f] @returns {BrowserJobRow | null}
+     */
+    nextQueued(f = {}) {
+      const row = f.mode
+        ? prepare(`SELECT * FROM browser_jobs WHERE status = 'queued' AND mode = ? ORDER BY ${PRIORITY_ORDER}, created_at, rowid LIMIT 1`).get(f.mode)
+        : prepare(`SELECT * FROM browser_jobs WHERE status = 'queued' ORDER BY ${PRIORITY_ORDER}, created_at, rowid LIMIT 1`).get();
       return row ? toJob(row) : null;
     },
     /** @param {{ status?: string, project?: string, limit?: number }} [f] @returns {BrowserJobRow[]} */
