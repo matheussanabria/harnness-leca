@@ -15,6 +15,7 @@ const DEFAULT_TIMEOUT_MS = 60 * 60 * 1000;
 const LEFTOVER_AGE_MS = 24 * 60 * 60 * 1000;
 const KEEP_FINISHED = 50;
 const LEFTOVER_RE = /\.tmp$/;
+const KINDS = ["render", "transcribe", "cuts", "import", "clips"]; // checked here: the table no longer restricts the kind (029)
 
 /**
  * @typedef {{ id: string, slug: string, videoId: string, spec: any, timeoutMs: number,
@@ -122,6 +123,7 @@ function createVideoQueue(deps) {
     /** @param {{ slug: string, videoId: string, spec: any, timeoutMs?: number }} input @returns {VideoJob} */
     enqueue({ slug, videoId, spec, timeoutMs = DEFAULT_TIMEOUT_MS }) {
       if (deps.unavailable) throw Object.assign(new Error("A fila de video esta indisponivel. Veja o log do servidor."), { code: "video_queue_unavailable", status: 503 });
+      if (!KINDS.includes(spec?.kind || "render")) throw Object.assign(new Error("Tipo de job de video desconhecido."), { code: "invalid_kind", status: 400 });
       discardInterrupted(slug, videoId);
       /** @type {VideoJob} */
       const job = { id: crypto.randomBytes(6).toString("hex"), slug, videoId, spec, timeoutMs, status: "queued", percent: 0, createdAt: now() };

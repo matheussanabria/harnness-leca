@@ -112,7 +112,11 @@ test("CP-13: migration 028 keeps the rows written after 027 and accepts the kind
       "INSERT INTO video_jobs (id, slug, video_id, kind, spec, timeout_ms, status, percent, created_at) VALUES (?, 'demo', 'v', ?, '{}', 1000, 'done', 100, 1)").run(id, kind);
     insert("a", "render"); insert("b", "cuts");
     assert.throws(() => insert("c", "import"), /CHECK/);
-    assert.deepEqual(migrate(db).applied.filter((n) => n.startsWith("028")), ["028-video-jobs-import-kind"]);
+    // Only up to 028 here: 029 (EP-28.05) removes the CHECK this test still expects, and has its own test.
+    const m28 = listMigrations(MIGRATIONS_DIR).find((x) => x.number === 28);
+    fs.writeFileSync(path.join(dir, `${m28.name}.js`), `module.exports = require(${JSON.stringify(m28.file)});
+`);
+    assert.deepEqual(migrate(db, { dir }).applied.filter((n) => n.startsWith("028")), ["028-video-jobs-import-kind"]);
     insert("c", "import");
     assert.deepEqual(db.prepare("SELECT id, kind FROM video_jobs ORDER BY id").all().map((r) => `${r.id}:${r.kind}`), ["a:render", "b:cuts", "c:import"]);
     assert.throws(() => insert("d", "other"), /CHECK/);

@@ -4,12 +4,13 @@
 const { apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, apiVideoJobRetry, apiVideoOutput, apiVideoSource } = require("../controllers/video.controller");
 const p = require("../controllers/video-panel.controller");
 const c = require("../controllers/video-clips.controller");
+const b = require("../controllers/video-batch.controller");
 const { apiVideoImport } = require("../controllers/video-import.controller");
 
 const videoRoutes = [
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/upload$/, handler: apiVideoUpload },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/render$/, handler: apiVideoRender },
-  { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/output\/([\w.-]+)$/, handler: apiVideoOutput },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/output\/([\w./-]+)$/, handler: apiVideoOutput },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/source\/([^/]+)$/, handler: apiVideoSource },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video-jobs\/([0-9a-f]{12})$/, handler: apiVideoJobStatus },
   { method: "DELETE", path: /^\/api\/project\/([\w-]+)\/video-jobs\/([0-9a-f]{12})$/, handler: apiVideoJobCancel },
@@ -23,6 +24,8 @@ const videoRoutes = [
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/approve$/, handler: p.apiVideoApprove },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/clips$/, handler: c.apiVideoClips },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/clips$/, handler: c.apiVideoClipsSave },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/clips\/render$/, handler: b.apiVideoClipsRender },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/clips\/batch$/, handler: b.apiVideoClipsBatch },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/overview$/, handler: c.apiVideoOverview },
 ];
 

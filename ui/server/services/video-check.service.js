@@ -14,7 +14,8 @@ const { layerHash } = require("./video-render-files.service");
 const { resolveBinary } = require("../../../tools/lib/video/binaries");
 const { resolveInside } = require("../../../tools/lib/video/paths");
 
-const OUTPUT_RE = /^saida\/final(-\d{1,5})?\.mp4$/;
+// saida/final.mp4, or one folder deeper for a batch clip: saida/recortes/<folder>/final.mp4 (EP-28.05).
+const OUTPUT_RE = /^(saida(?:\/recortes\/[\w-]{1,90})?)\/final(-\d{1,5})?\.mp4$/;
 const TIMEOUT_MS = 15 * 60 * 1000;
 const SHEET = { columns: 4, rows: 3, width: 270, height: 480 };
 const FREEZE_SECONDS = 2;
@@ -44,8 +45,8 @@ function hashFile(file) {
 function reportNames(output) {
   const m = OUTPUT_RE.exec(output);
   if (!m) throw new CheckError("invalid_output", "Informe um video de saida, por exemplo saida/final.mp4.");
-  const n = m[1] || "";
-  return { markdown: `saida/conferencia${n}.md`, json: `saida/conferencia${n}.json`, sheet: `saida/folha-contato${n}.jpg` };
+  const [, base, n = ""] = m;
+  return { markdown: `${base}/conferencia${n}.md`, json: `${base}/conferencia${n}.json`, sheet: `${base}/folha-contato${n}.jpg` };
 }
 
 /** @param {string} ffmpeg @param {string[]} args @param {typeof runProgram} run */

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Recortes em lote (EP-28.05)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Same tokens as the approved prototypes (EP-27.11, EP-28.04). Prototype only: demo data, nothing is rendered or sent anywhere. */
+:root{--bg:#1f1e1d;--panel:#262624;--soft:#30302e;--line:#3a3937;--text:#f0eee6;--mute:#9a978e;--accent:#d97757;--ok:#6fbf8b;--warn:#e0b050;--bad:#e2685f;--on-accent:#1f1e1d}
+:root[data-theme="light"]{--bg:#faf9f5;--panel:#fff;--soft:#f0eee6;--line:#e3e0d5;--text:#1f1e1d;--mute:#6f6c63;--accent:#a94f31;--ok:#256b41;--warn:#7a5a0b;--bad:#a8302a;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;min-height:36px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.danger{border-color:var(--bad);color:var(--bad)}
+nav{border-right:1px solid var(--line);padding:16px 10px;background:var(--panel)}
+nav b{display:block;padding:0 8px 12px;font-size:16px}
+nav a{display:flex;gap:10px;padding:7px 8px;border-radius:8px;color:var(--mute);text-decoration:none}
+nav a[aria-current]{background:var(--soft);color:var(--text)}
+main{padding:0 0 40px;min-width:0}
+.page{padding:20px 28px;max-width:980px}
+header{margin-bottom:16px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.mute{color:var(--mute)}
+.demo{background:var(--soft);border-bottom:2px dashed var(--warn);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.demo strong{color:var(--warn);text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.demo button{padding:4px 10px;min-height:32px}
+.demo button[aria-pressed=true]{border-color:var(--accent);background:var(--panel);font-weight:600}
+ol.steps{list-style:none;display:flex;gap:4px;padding:0;margin:0 0 18px;overflow-x:auto}
+ol.steps li{flex:1 0 auto;padding-right:14px;min-width:110px;border-top:3px solid var(--line);padding-top:6px;color:var(--mute);white-space:nowrap}
+ol.steps li.now{border-color:var(--accent);color:var(--text);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+#frame{container:f/inline-size;background:var(--bg)}
+#bl{display:flex;gap:8px;align-items:center;min-height:44px;margin:0 0 12px;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:8px 12px;font-weight:600}
+#bl.ok{border-color:var(--ok)}#bl.warn{border-color:var(--warn)}#bl.bad{border-color:var(--bad)}
+.bar{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.bar.big{height:14px}
+ul.clips{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.clip{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.clip.pend{border-style:dashed}
+.clip.err{border-color:var(--bad)}.clip.apr{border-color:var(--ok)}
+.ch{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.ch .st{margin-left:auto}
+.st{font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:0 10px;min-height:24px}
+.st.done{border-color:var(--ok);color:var(--ok)}.st.error{border-color:var(--bad);color:var(--bad)}.st.running{border-color:var(--accent);color:var(--accent)}.st.cancelled,.st.queued{color:var(--mute)}
+.path{font-size:12px;color:var(--mute);font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+.row2{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px}
+.row2 button{min-height:36px}
+.row2 label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13px;margin:0;min-height:36px}
+.row2 input{width:18px;height:18px;accent-color:var(--accent)}
+.chk{display:flex;gap:6px;margin-top:6px;font-size:13px}.chk i{margin-top:4px}
+.vid{background:#0e0e0d;border-radius:8px;aspect-ratio:16/6;display:grid;place-items:center;color:#9a978e;margin-top:8px;text-align:center;padding:8px;font-size:13px}
+.bd{font-size:12px;border:1px solid var(--ok);color:var(--ok);border-radius:999px;padding:0 8px;display:inline-flex;gap:6px;align-items:center;min-height:24px}
+.s-ok{color:var(--ok)}.s-warn{color:var(--warn)}.s-bad{color:var(--bad)}
+.note{display:flex;gap:8px;margin:10px 0;color:var(--mute);font-size:13px}.note i{margin-top:4px}
+.foot{position:sticky;bottom:0;margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;max-width:560px;width:calc(100% - 28px)}
+dialog::backdrop{background:#000a}dialog ul{padding-left:18px;margin:6px 0}
+.wt{font-size:13px;display:flex;gap:6px;color:var(--warn)}.wt i{margin-top:4px}
+.btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.fa-spin{animation:none}.bar span{transition:none}}
+@media (max-width:760px){body{grid-template-columns:1fr}nav{display:none}.page{padding:16px 14px}}
+body.nar{grid-template-columns:1fr}body.nar nav{display:none}body.nar .page{padding:12px 0}body.nar #frame{max-width:320px;margin:0 auto;border:1px solid var(--line);padding:8px}
+body.nar ol.steps,body.nar header{max-width:320px;margin-left:auto;margin-right:auto}
+/* Narrow (320 px frame): smaller type scale, actions stack full width, targets stay at 40 px high. */
+@container f (max-width:340px){#bl,.clip,.foot,.note{font-size:12px}h2{font-size:14px}.st,.path,.chk,.vid{font-size:11px}
+button{min-height:40px;padding:4px 8px}.row2 button,.foot button{flex:1 1 100%;min-height:40px}.row2 label{min-height:40px;flex:1 1 100%}.ch .st{margin-left:0}}
+@media (max-width:480px){.demo button{flex:1 1 46%}}
+</style>
+</head>
+<body>
+<nav aria-label="Navegação (ilustrativa)">
+  <b>Harness</b>
+  <a href="#"><i class="fa-solid fa-house" aria-hidden="true"></i> Início</a>
+  <a href="#"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Visão geral</a>
+  <a href="#" aria-current="page"><i class="fa-solid fa-film" aria-hidden="true"></i> Vídeo</a>
+  <a href="#"><i class="fa-solid fa-comments" aria-hidden="true"></i> Conversas</a>
+  <a href="#"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Catálogo</a>
+</nav>
+<main>
+<div class="demo" role="group" aria-label="Demonstração">
+  <strong>Demonstração</strong>
+  <button data-st="list" aria-pressed="true">1. Resumo da lista</button>
+  <button data-st="run" aria-pressed="false">2. Lote rodando</button>
+  <button data-st="fin" aria-pressed="false">3. Concluído com 1 erro</button>
+  <button data-st="canc" aria-pressed="false">4. Lote cancelado</button>
+  <button data-st="nar" aria-pressed="false">5. Estreito (320 px)</button>
+  <button data-a="theme">Tema claro ou escuro</button>
+</div>
+<div class="page">
+  <header><h1>Editor de vídeo</h1><span class="mute">Projeto demonstração · fonte <b>live-gta.mp4</b> · 1 h 59 min · gameplay GTA 6</span></header>
+  <ol class="steps" id="steps"></ol>
+  <div id="frame">
+    <h2 id="h-b" tabindex="-1"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> <span id="ht">Recortes</span></h2>
+    <div id="bl" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="bt"></div>
+    <div class="foot" id="foot"><span class="mute">Nada é gerado até você aprovar a lista.</span><button type="button" class="primary" data-a="go"><i class="fa-solid fa-check" aria-hidden="true"></i> Aprovar lista e gerar 3 recortes</button></div>
+  </div>
+</div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><div id="dbody"></div><div class="btns" id="dbtn"></div></dialog>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const pad = (n) => String(n).padStart(2, "0"), mmss = (s) => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const STEPS = ["1. Enviar", "2. Transcrever", "3. Recortes", "4. Cortes e legenda", "5. Renderizar", "6. Conferir e aprovar"];
+// Same demo clips as the approved list of EP-28.04; the pending suggestion is skipped (CP-07).
+const BASE = [{ id: 1, title: "Recorde de 100 milhões", dest: "Reels", d: 42, folder: "c1-recorde-de-100-milhoes", hash: "4f2a…c91e" },
+  { id: 2, title: "Aposta com o chat", dest: "Shorts", d: 55, folder: "c2-aposta-com-o-chat", hash: "b07d…12a8" },
+  { id: 3, title: "Casa do Jason pega fogo", dest: "TikTok", d: 38, folder: "c3-casa-do-jason-pega-fogo", hash: "9ce1…77f0" }];
+const SUG = { title: "Helicóptero cai na água", dest: "Reels", d: 39 };
+const ST = { queued: ["fa-clock", "Na fila"], running: ["fa-spinner fa-spin", "Renderizando"], done: ["fa-circle-check", "Pronto"], error: ["fa-circle-xmark", "Erro"], cancelled: ["fa-ban", "Cancelado"] };
+const TOTAL = BASE.reduce((a, c) => a + c.d, 0);
+let items = [], mode = "list", timer = null, seen = {}, apr = {}, view = {};
+const mk = (st, extra = {}) => ({ st, pct: st === "done" ? 100 : 0, chk: "ok", ...extra });
+function say(msg, cls = "") { const l = $("#bl"); l.className = cls; if (l.innerHTML !== msg) l.innerHTML = msg; }
+const ic = (c, k) => `<i class="fa-solid ${c} ${k || ""}" aria-hidden="true"></i>`;
+function head() {
+  const n = items.filter((i) => i.st === "done").length, e = items.filter((i) => i.st === "error").length, r = items.findIndex((i) => i.st === "running");
+  if (mode === "list") return say(`${ic("fa-scissors")} 3 recortes aceitos, 1 sugestão pendente. Revise e aprove a lista.`);
+  if (mode === "run") return say(`${ic("fa-spinner fa-spin")} Recorte ${r + 1} de ${items.length} · renderizando`, "");
+  if (mode === "canc") return say(`${ic("fa-ban", "s-warn")} Lote cancelado. ${n} pronto${n === 1 ? "" : "s"}, ${items.length - n} cancelado${items.length - n === 1 ? "" : "s"}.`, "warn");
+  say(e ? `${ic("fa-triangle-exclamation", "s-warn")} Lote concluído: ${n} pronto${n === 1 ? "" : "s"}, ${e} com erro.` : `${ic("fa-circle-check", "s-ok")} Lote concluído: ${n} prontos.`, e ? "warn" : "ok");
+}
+function row(c, i) {
+  const o = items[i], [icn, lab] = ST[o.st], k = (x) => `data-k="${x}${c.id}"`;
+  let h = `<li class="clip ${o.st === "error" ? "err" : apr[c.id] ? "apr" : ""}" aria-label="Recorte ${i + 1}: ${esc(c.title)}"><div class="ch"><b>${i + 1}. ${esc(c.title)}</b><span class="mute">${c.dest} · ${mmss(c.d)}</span><span class="st ${o.st}">${ic(icn)} ${lab}</span></div>`;
+  if (o.st === "running") h += `<div class="bar" role="progressbar" aria-label="Progresso do recorte ${i + 1}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.pct}" data-pb="${i}"><span style="width:${o.pct}%"></span></div>`;
+  if (o.st === "queued") h += `<div class="mute" style="font-size:13px">Aguardando os recortes anteriores.</div>`;
+  if (o.st === "cancelled") h += `<div class="mute" style="font-size:13px">${o.was ? "Parou ao cancelar o lote." : "Não chegou a começar."} Sem arquivo.</div>`;
+  if (o.st === "error") h += `<div class="chk s-bad" role="note">${ic("fa-circle-xmark")}<span>${esc(o.err)} Os outros recortes não foram afetados.</span></div><div class="row2"><button type="button" class="primary" data-a="retry" data-id="${c.id}" ${k("rt")}>${ic("fa-rotate-right")} Tentar este de novo</button></div>`;
+  if (o.st === "done") {
+    const w = o.chk === "warn";
+    h += `<div class="path">saida/recortes/${c.folder}/final.mp4</div><div class="chk ${w ? "s-warn" : "s-ok"}">${ic(w ? "fa-triangle-exclamation" : "fa-circle-check")}<span>Conferência: ${w ? "atenção · a legenda passa de 2 linhas perto de 0:31." : "ok · sem pontos de atenção."}</span></div>`;
+    h += `<div class="row2"><button type="button" data-a="watch" data-id="${c.id}" aria-expanded="${!!view[c.id]}" ${k("w")}>${ic("fa-play")} Assistir</button>`;
+    h += apr[c.id] ? `<span class="bd">${ic("fa-circle-check")} Aprovado</span><span class="mute" style="font-size:12px">Presa a este arquivo (SHA-256 ${c.hash}).</span>`
+      : `<label><input type="checkbox" data-a="seen" data-id="${c.id}" ${k("s")} ${seen[c.id] ? "checked" : ""}> Assisti ao vídeo</label><button type="button" class="primary" data-a="ok" data-id="${c.id}" ${k("a")} ${seen[c.id] ? "" : "disabled"} ${seen[c.id] ? "" : `title="Marque que assistiu ao vídeo para aprovar"`}>${ic("fa-check")} Aprovar</button>`;
+    h += `</div>${view[c.id] ? `<div class="vid">Demonstração: tocaria o arquivo deste recorte (${mmss(c.d)}), só ele.</div>` : ""}`;
+  }
+  return h + "</li>";
+}
+function overall() {
+  const done = items.reduce((a, o, i) => a + (o.st === "done" ? BASE[i].d : o.st === "running" ? BASE[i].d * o.pct / 100 : 0), 0);
+  return Math.round(done / TOTAL * 100);
+}
+function render() {
+  const fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, run = mode === "run";
+  $("#steps").innerHTML = STEPS.map((s, i) => `<li${i === (mode === "list" ? 2 : run ? 4 : 5) ? ' class="now" aria-current="step"' : ""}>${s}</li>`).join("");
+  $("#ht").textContent = mode === "list" ? "Recortes" : "Lote de recortes";
+  $("#foot").hidden = mode !== "list"; head();
+  let h = "";
+  if (mode === "list") h = `<ul class="clips" aria-label="Lista de recortes">${BASE.map((c, i) => `<li class="clip"><div class="ch"><span class="bd">Aceito</span><b>${i + 1}. ${esc(c.title)}</b><span class="mute">${c.dest} · ${mmss(c.d)}</span></div></li>`).join("")}<li class="clip pend"><div class="ch"><span class="bd" style="border-color:var(--accent);color:var(--accent)">Sugerido</span><b>${SUG.title}</b><span class="mute">${SUG.dest} · ${mmss(SUG.d)}</span></div><div class="mute" style="font-size:13px">Pendente: não entra no lote.</div></li></ul>`;
+  else {
+    if (run) h += `<div class="card" style="margin-bottom:12px"><div class="mute" style="margin-bottom:6px">Progresso total <b id="ovp">${overall()}%</b> do vídeo a gerar (${mmss(TOTAL)})</div><div class="bar big" role="progressbar" aria-label="Progresso do lote" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${overall()}" id="ovb"><span style="width:${overall()}%"></span></div>
+      <div class="note">${ic("fa-door-open")}<span>Você pode sair desta tela: o lote continua e o resultado fica aqui quando voltar.</span></div><button type="button" class="danger" data-a="cancel" data-k="cn">${ic("fa-ban")} Cancelar lote</button></div>`;
+    if (mode === "canc") h += `<div class="note" style="margin-top:0">${ic("fa-folder-closed")}<span>Nenhum arquivo parcial ficou em <b>saída/</b>. Os recortes que já estavam prontos continuam disponíveis.</span></div>`;
+    h += `<ul class="clips" aria-label="Recortes do lote">${BASE.map(row).join("")}</ul>`;
+    if (mode === "canc") h += `<div class="row2"><button type="button" data-a="back" data-k="bk">${ic("fa-arrow-left")} Voltar à lista de recortes</button></div>`;
+  }
+  $("#bt").innerHTML = h;
+  if (fk) { const el = document.querySelector(`[data-k="${fk}"]`); if (el) el.focus(); }
+}
+function tick() {
+  const i = items.findIndex((o) => o.st === "running"); if (i < 0) return stop();
+  const o = items[i]; o.pct = Math.min(100, o.pct + 7);
+  if (o.pct < 100) { const pb = $(`[data-pb="${i}"]`); if (pb) { pb.setAttribute("aria-valuenow", o.pct); pb.firstChild.style.width = o.pct + "%"; }
+    const ob = $("#ovb"); if (ob) { ob.setAttribute("aria-valuenow", overall()); ob.firstChild.style.width = overall() + "%"; $("#ovp").textContent = overall() + "%"; } return; }
+  o.st = "done"; o.chk = i === 2 ? "warn" : "ok"; const nx = items.find((x) => x.st === "queued");
+  if (nx) nx.st = "running"; else { mode = "fin"; stop(); }
+  render();
+}
+function stop() { clearInterval(timer); timer = null; }
+const start = () => { stop(); timer = setInterval(tick, 700); };
+function demo(s) {
+  stop(); seen = {}; apr = {}; view = {}; $("#dlg").close(); document.body.classList.toggle("nar", s === "nar");
+  mode = s === "nar" ? "fin" : s;
+  if (s === "list") items = [];
+  if (s === "run") { items = [mk("done"), mk("running", { pct: 35 }), mk("queued")]; start(); }
+  if (s === "fin" || s === "nar") { items = [mk("done"), mk("error", { err: "Falha ao codificar o áudio deste trecho (erro do ffmpeg)." }), mk("done", { chk: "warn" })]; seen[1] = apr[1] = true; }
+  if (s === "canc") { items = [mk("done"), mk("cancelled", { was: true }), mk("cancelled")]; }
+  $$(".demo [data-st]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.st === s));
+  render(); if (s === "list") summary();
+}
+function dialog(title, body, btns) { $("#dt").textContent = title; $("#dbody").innerHTML = body; $("#dbtn").innerHTML = btns; $("#dlg").showModal(); }
+function summary() {
+  const w = `<div class="wt" role="note">${ic("fa-triangle-exclamation")}<span>Perto do limite do Shorts (55 s de 60 s): confira o fim. Não bloqueia.</span></div>`;
+  dialog("Aprovar lista e gerar 3 recortes", `<p>Da fonte <b>live-gta.mp4</b>, cada recorte vira um arquivo próprio, com legenda das palavras já transcritas:</p><ul>${BASE.map((c, i) => `<li>${esc(c.title)} · ${c.dest} · ${mmss(c.d)}${i === 1 ? w : ""}</li>`).join("")}</ul>
+    <p class="mute" style="margin-bottom:2px"><b>Fica de fora</b> (sugestão ainda pendente):</p><ul class="mute"><li>${SUG.title} · ${SUG.dest} · ${mmss(SUG.d)}</li></ul>
+    <p>${ic("fa-hourglass-half")} Estimativa: cerca de 1 min de render para 2 min 15 s de vídeo.</p>`,
+    `<button type="button" data-a="dback">Voltar</button><button type="button" class="primary" data-a="dgo">Gerar 3 recortes</button>`);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-a],[data-st]"); if (!b) return;
+  if (b.dataset.st) return demo(b.dataset.st);
+  const a = b.dataset.a, id = +b.dataset.id;
+  if (a === "theme") document.documentElement.dataset.theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  if (a === "go") summary();
+  if (a === "dback") $("#dlg").close();
+  if (a === "dgo") { $("#dlg").close(); mode = "run"; items = [mk("running"), mk("queued"), mk("queued")]; render(); start(); $("#h-b").focus(); }
+  if (a === "cancel") dialog("Cancelar o lote?", `<p>O recorte em andamento para e os seguintes ficam cancelados. Nenhum arquivo parcial fica em <b>saída/</b>. Os já prontos são mantidos.</p>`, `<button type="button" data-a="dback">Continuar o lote</button><button type="button" class="danger" data-a="dcancel">Cancelar lote</button>`);
+  if (a === "dcancel") { $("#dlg").close(); stop(); items.forEach((o) => { if (o.st === "running") { o.st = "cancelled"; o.was = true; } else if (o.st === "queued") o.st = "cancelled"; }); mode = "canc"; render(); $("#h-b").focus(); }
+  if (a === "back") demo("list");
+  if (a === "retry") { items[id - 1] = mk("running"); mode = "run"; render(); start(); $("#h-b").focus(); }
+  if (a === "watch") { view[id] = !view[id]; render(); }
+  if (a === "ok" && seen[id]) { apr[id] = true; render(); const c = BASE[id - 1]; say(`${ic("fa-circle-check", "s-ok")} Recorte ${id} aprovado, preso ao arquivo (SHA-256 ${c.hash}). Os outros seguem sem aprovação.`, "ok"); }
+});
+document.addEventListener("change", (e) => { if (e.target.dataset.a === "seen") { seen[+e.target.dataset.id] = e.target.checked; render(); } });
+demo("list");
+</script>
+</body>
+</html>
