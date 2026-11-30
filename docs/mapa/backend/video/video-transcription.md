@@ -3,9 +3,9 @@ domain: backend
 module: video
 feature: video-transcription
 summary: Local transcription with word timing: audio extraction, windowed faster-whisper worker, json and srt (EP-27.04).
-paths: [ui/server/services/video-transcribe-resume.service.js, ui/server/services/video-index.service.js, tests/video-long.test.js, docs/features/video-fonte-longa/**, ui/server/services/video-transcribe*.service.js, tools/video-transcribe.js, tools/lib/video/transcribe_worker.py, tests/video-transcribe.test.js, docs/features/video-transcricao/**]
+paths: [ui/server/services/video-transcribe-resume.service.js, ui/server/services/video-index.service.js, tests/video-long.test.js, docs/features/video-fonte-longa/**, docs/features/video-fonte-varias-horas/**, ui/server/services/video-transcribe*.service.js, tools/video-transcribe.js, tools/lib/video/transcribe_worker.py, tests/video-transcribe.test.js, docs/features/video-transcricao/**]
 keywords: [video, transcription, whisper, faster-whisper, audio, srt, words, meeting, EP-27]
-updated: 2026-11-26
+updated: 2026-11-30
 ---
 # Video transcription
 
@@ -24,3 +24,4 @@ Rules: `docs/harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` (
 | `ui/server/services/video-index.service.js` | Pure: sentences and pauses by time (`indice.json`). |
 | `tests/video-long.test.js` | EP-28.02 resume and index. |
 | `docs/features/video-fonte-longa/` | Dossier of EP-28.02. |
+| `docs/features/video-fonte-varias-horas/` | Dossier of EP-28.07 (sources of several hours). |
