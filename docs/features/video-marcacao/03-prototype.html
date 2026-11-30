@@ -85,8 +85,16 @@ dialog ul{padding-left:18px}
 .s-ok{color:var(--ok)}.s-warn{color:var(--warn)}.s-bad{color:var(--bad)}
 @container f (max-width:760px){.grid{display:block}.grid>section{margin-bottom:12px}.tabs{display:flex}#frame[data-tab=tr] #pcl,#frame[data-tab=cl] #ptr{display:none}.f2{grid-template-columns:1fr}.player{aspect-ratio:16/9}.ctl button{flex:1 1 40%}.ctl .sp{display:none}}
 @media (max-width:760px){body{grid-template-columns:1fr}nav{display:none}.page{padding:16px 14px}}
-body.nar{grid-template-columns:1fr}body.nar nav{display:none}body.nar .page{padding:12px 0}body.nar #frame{max-width:390px;margin:0 auto;border:1px solid var(--line);padding:10px}
-body.nar ol.steps,body.nar header{max-width:390px;margin-left:auto;margin-right:auto}
+body.nar{grid-template-columns:1fr}body.nar nav{display:none}body.nar .page{padding:12px 0}body.nar #frame{max-width:320px;margin:0 auto;border:1px solid var(--line);padding:8px}
+body.nar ol.steps,body.nar header{max-width:320px;margin-left:auto;margin-right:auto}
+.zctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.zctl .zl{font-size:13px;font-variant-numeric:tabular-nums}
+.tl .zb{position:absolute;top:0;bottom:0;border:2px solid var(--accent);background:#d9775722;border-radius:4px;pointer-events:none;min-width:4px}
+.tl.zm{height:84px;margin-top:6px;border-color:var(--accent);cursor:ew-resize;touch-action:none}.zm .row{gap:1px}
+/* Narrow (320 px frame): smaller type scale, compact controls, targets stay at 40 px high. */
+@container f (max-width:340px){.grid,.tabs,#pcl,.foot,.zctl{font-size:12px}h1{font-size:18px}h2{font-size:14px}
+button,input[type=text],select{min-height:40px;padding:4px 8px}.nud button,.acts button{min-height:40px;padding:2px 8px;font-size:12px}
+.ctl kbd{display:none}.ctl button{flex:1 1 30%;padding:4px 6px}.zctl button{flex:1 1 40%}.zctl .zl{flex:1 1 100%}.ctl .fold{flex:1 1 100%}.ctl input[type=range]{flex:1 1 100%;width:100%}
+.nud fieldset{flex:1 1 100%;flex-wrap:wrap}.nud button{flex:1 1 28%}.foot button{flex:1 1 100%}.ticks,.legend{font-size:10px}.player .pv{flex-wrap:wrap;font-size:11px}.player .pv button{min-height:40px}.tr .ts{min-height:40px}.tabs button{min-height:40px}}
 @media (max-width:480px){.demo button{flex:1 1 46%}}
 </style>
 </head>
@@ -106,7 +114,7 @@ body.nar ol.steps,body.nar header{max-width:390px;margin-left:auto;margin-right:
   <button data-st="mark" aria-pressed="false">2. Marcando (início definido)</button>
   <button data-st="list" aria-pressed="false">3. Lista com 3 recortes</button>
   <button data-st="prev" aria-pressed="false">4. Pré-visualizando</button>
-  <button data-st="nar" aria-pressed="false">5. Estreito (390 px)</button>
+  <button data-st="nar" aria-pressed="false">5. Estreito (320 px)</button>
   <button data-a="theme">Tema claro ou escuro</button>
 </div>
 <div class="page">
@@ -119,8 +127,11 @@ body.nar ol.steps,body.nar header{max-width:390px;margin-left:auto;margin-right:
         <div class="player" id="player"><div><i class="fa-solid fa-gamepad big" aria-hidden="true"></i><div>Fonte longa: o player lê só o trecho pedido, não o arquivo inteiro (demonstração)</div></div>
           <div class="pv" id="pvbar" hidden><span id="pvtxt"></span><button type="button" data-a="stop"><i class="fa-solid fa-stop" aria-hidden="true"></i> Parar</button></div>
           <span class="tm" id="tm" aria-hidden="true"></span></div>
-        <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Linha do tempo da fonte" aria-valuemin="0" aria-valuemax="7140"><div class="row sp" id="rsp" aria-hidden="true"></div><div class="row ld" id="rld" aria-hidden="true"></div><div id="ov" aria-hidden="true"></div></div>
+        <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Linha do tempo da fonte" aria-valuemin="0" aria-valuemax="7140"><div class="row sp" id="rsp" aria-hidden="true"></div><div class="row ld" id="rld" aria-hidden="true"></div><div id="ov" aria-hidden="true"></div><div class="zb" id="zb" aria-hidden="true"></div></div>
         <div class="ticks" aria-hidden="true"><span>0:00</span><span>0:30:00</span><span>1:00:00</span><span>1:30:00</span><span>1:59:00</span></div>
+        <div class="zctl" role="group" aria-label="Zoom da linha do tempo"><button type="button" data-a="zout" aria-label="Afastar (tecla menos)"><i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i> Afastar</button><button type="button" data-a="zin" aria-label="Aproximar (tecla mais)"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i> Aproximar</button><span class="zl" id="zl"></span><span class="mute" style="font-size:12px">Teclas <kbd>+</kbd> e <kbd>-</kbd>. Clique ou arraste na faixa ampliada para mover o ponto de reprodução. A caixa na linha acima mostra a janela.</span></div>
+        <div class="tl zm" id="zm" role="group" aria-label="Linha do tempo ampliada ao redor do ponto de reprodução"><div class="row sp" id="zrs" aria-hidden="true"></div><div class="row ld" id="zrl" aria-hidden="true"></div><div id="zov" aria-hidden="true"></div></div>
+        <div class="ticks" id="ztk" aria-hidden="true"></div>
         <div class="legend"><i class="fa-solid fa-square s-warn" aria-hidden="true" style="color:var(--accent)"></i> densidade de fala (acima) · <i class="fa-solid fa-square" style="color:var(--mute)" aria-hidden="true"></i> volume (abaixo) · bloco cinza = sem fala. <span id="silinfo"></span></div>
         <div class="ctl">
           <button type="button" data-a="play" id="bplay"><i class="fa-solid fa-play" aria-hidden="true"></i> <span>Reproduzir</span> <kbd>Espaço</kbd></button>
@@ -165,7 +176,7 @@ const pad = (n) => String(n).padStart(2, "0"), cm = (n) => n.toFixed(1).replace(
 const fmt = (t) => `${Math.floor(t / 3600)}:${pad(Math.floor(t % 3600 / 60))}:${pad(Math.floor(t % 60))},${Math.floor(t % 1 * 10)}`;
 const dd = (n) => `${cm(n)} s`, esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-let clips = [], mark = null, t = 3744, pv = null, playing = false, sug = false, fold = .3, nid = 1, anchor = null, drag = null, sel = null, timer = null, tab = "tr";
+let clips = [], mark = null, t = 3744, pv = null, playing = false, sug = false, fold = .3, nid = 1, anchor = null, drag = null, sel = null, timer = null, tab = "tr", zi = 2, zs = 0, zdrag = false;
 // ---- timeline bins (30 s each): speech density and loudness; deterministic fake data
 const NB = 238, SIL = [[0, 12], [28, 62], [96, 110], [140, 164], [192, 206]];
 const rnd = (i, k) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453 % 1);
@@ -174,6 +185,28 @@ $("#rsp").innerHTML = Array.from({ length: NB }, (_, i) => { const d = dens(i); 
 $("#rld").innerHTML = Array.from({ length: NB }, (_, i) => `<span style="height:${Math.round((.2 + .3 * rnd(i, 2) + dens(i) * .5) * 100)}%"></span>`).join("");
 const long = SIL.filter(([a, b]) => b - a >= 10).length;
 $("#silinfo").textContent = `${long} trechos sem fala de 5 min ou mais.`;
+// ---- zoom strip: window of 2 h (all), 30 min, 10 min or 2 min; finer fake bars than the 30 s overview
+const ZL = [[DUR, "2 h (tudo)"], [1800, "30 min"], [600, "10 min"], [120, "2 min"]], zspan = () => Math.min(ZL[zi][0], DUR), hm = (v) => fmt(v).slice(0, -2);
+function zfit(c) {
+  const sp = zspan(), N = 80; zs = clamp(c - sp / 2, 0, DUR - sp);
+  const bar = (k, f) => Array.from({ length: N }, (_, i) => { const x = zs + (i + .5) / N * sp; return f(dens(Math.min(NB - 1, Math.floor(x / 30))), rnd(Math.floor(x / Math.max(sp / N, 1)), k)); }).join("");
+  $("#zrs").innerHTML = bar(1, (d, r) => d ? `<span style="height:${Math.round(clamp(d * (.6 + .8 * r), .06, 1) * 100)}%"></span>` : '<span class="z"></span>');
+  $("#zrl").innerHTML = bar(2, (d, r) => `<span style="height:${Math.round((.2 + .3 * r + d * .5) * 100)}%"></span>`);
+  $("#zl").textContent = `Janela: ${ZL[zi][1]} · ${hm(zs)} a ${hm(zs + sp)}`;
+  $("#ztk").innerHTML = [0, .25, .5, .75, 1].map((p) => `<span>${hm(zs + p * sp)}</span>`).join("");
+}
+function paintZ() {
+  const sp = zspan(), p = (v) => (v - zs) / sp * 100; if (t < zs || t > zs + sp) zfit(t);
+  $("#zov").innerHTML = clips.map((c, i) => c.e > zs && c.s < zs + sp ? `<div class="rg${check(c, i).some((x) => !x.startsWith("Sobrep")) ? " wn" : ""}" style="left:${p(Math.max(c.s, zs))}%;width:${p(Math.min(c.e, zs + sp)) - p(Math.max(c.s, zs))}%"></div>` : "").join("")
+    + (mark && mark.s >= zs && mark.s <= zs + sp ? `<div class="mk" style="left:${p(mark.s)}%"></div>` : "") + `<div class="ph" style="left:${p(t)}%"></div>`;
+  $("#zb").style.left = zs / DUR * 100 + "%"; $("#zb").style.width = sp / DUR * 100 + "%";
+}
+function zoom(d) {
+  const n = clamp(zi + d, 0, ZL.length - 1);
+  if (n === zi) return say(d > 0 ? "Já está no zoom máximo (janela de 2 min)." : "Já está no zoom mínimo: a fonte toda (2 h).", "warn");
+  zi = n; zfit(t); paint(); say(`Zoom: janela de ${ZL[zi][1]} ao redor do ponto de reprodução.`);
+}
+const zseek = (e) => { const r = $("#zm").getBoundingClientRect(); seek(zs + clamp((e.clientX - r.left) / r.width, 0, 1) * zspan()); };
 // ---- helpers: snapping to word edges
 const near = (x, k) => { let b = null, bd = 1.01; WORDS.forEach((w) => { const d = Math.abs(w[k] - x); if (d < bd) { bd = d; b = w; } }); return b; };
 const snapStart = (x) => { const w = WORDS.find((w) => x >= w.s && x <= w.e) || near(x, "s"); return w ? { v: Math.max(0, w.s - fold), w } : null; };
@@ -220,15 +253,15 @@ function paint() {
   $("#ph")?.style && ($("#ph").style.left = t / DUR * 100 + "%");
   $("#bplay span").textContent = playing ? "Pausar" : "Reproduzir";
   $("#bplay i").className = "fa-solid " + (playing ? "fa-pause" : "fa-play");
-  $("#pvbar").hidden = !pv;
+  paintZ(); $("#pvbar").hidden = !pv;
   if (pv) $("#pvtxt").innerHTML = `<i class="fa-solid fa-eye" aria-hidden="true"></i> Pré-visualizando só o Recorte ${clips.indexOf(pv) + 1}: ${fmt(pv.s)} a ${fmt(pv.e)} (${Math.round((t - pv.s) / (pv.e - pv.s) * 100)}%)`;
 }
 // ---- render
 function clipHtml(c, i) {
-  const v = check(c, i), bad = v.some((x) => x.startsWith("Passa") || x.startsWith("Menos"));
+  const v = check(c, i), bad = v.some((x) => x.startsWith("Passa") || x.startsWith("Curto"));
   const nb = (w, d, lab, txt) => `<button type="button" data-a="n" data-id="${c.id}" data-w="${w}" data-d="${d}" data-k="n${c.id}${w}${d}" aria-label="${lab}">${txt}</button>`;
   return `<li class="clip${pv && pv.id === c.id ? " cur" : ""}" aria-label="Recorte ${i + 1}">
-<div class="ch"><span class="bd">${c.src}</span><b>Recorte ${i + 1}</b><span class="mute">${fmt(c.s)} – ${fmt(c.e)} · </span><b class="${bad ? "s-warn" : ""}">${dd(c.e - c.s)}</b></div>
+<div class="ch"><span class="bd${c.src[0] === "S" ? " sug" : ""}">${c.src}</span><b>Recorte ${i + 1}</b><span class="mute">${fmt(c.s)} – ${fmt(c.e)} · </span><b class="${bad ? "s-warn" : ""}">${dd(c.e - c.s)}</b></div>
 <div class="f2"><div><label for="t${c.id}">Título</label><input type="text" id="t${c.id}" data-t="${c.id}" value="${esc(c.title)}"></div>
 <div><label for="d${c.id}">Destino</label><select id="d${c.id}" data-dest="${c.id}">${Object.entries(DEST).map(([k, x]) => `<option value="${k}"${k === c.dest ? " selected" : ""}>${x[0]}</option>`).join("")}</select></div></div>
 ${v.map((x) => `<div class="warn-t" role="note"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${x}</span></div>`).join("")}
@@ -236,10 +269,10 @@ ${v.map((x) => `<div class="warn-t" role="note"><i class="fa-solid fa-triangle-e
 <fieldset><legend>Fim</legend>${nb("e", -1, "Fim 1 segundo antes", "−1 s")}${nb("e", 1, "Fim 1 segundo depois", "+1 s")}${nb("e", 0, "Encaixar fim na palavra", '<i class="fa-solid fa-magnet" aria-hidden="true"></i> Palavra')}</fieldset></div>
 <div class="acts"><button type="button" data-a="pv" data-id="${c.id}" data-k="pv${c.id}"><i class="fa-solid fa-play" aria-hidden="true"></i> Pré-visualizar</button><button type="button" data-a="rm" data-id="${c.id}"><i class="fa-solid fa-trash" aria-hidden="true"></i> Remover</button></div></li>`;
 }
-const sugHtml = `<li class="clip" aria-label="Exemplo de recorte sugerido, indisponível"><div class="ch"><span class="bd sug">Sugerido</span><b>Candidato do sistema</b><span class="mute">1:08:02,0 – 1:08:41,0 · 39,0 s</span></div>
-<div class="f2"><div><label>Título</label><input type="text" disabled value="Helicóptero cai na água"></div><div><label>Destino</label><select disabled><option>Reels 9:16, 15 a 60 s</option></select></div></div>
-<div class="acts"><button type="button" disabled>Pré-visualizar</button><button type="button" disabled>Remover</button></div>
-<div class="mute" style="font-size:12px;margin-top:6px"><i class="fa-solid fa-lock" aria-hidden="true"></i> Exemplo reservado: sugestões automáticas chegam depois (EP-28.03) e entram nesta mesma lista.</div></li>`;
+const sugHtml = `<li class="clip" aria-label="Exemplo de recorte sugerido"><div class="ch"><span class="bd sug">Sugerido</span><b>Candidato do sistema</b><span class="mute">1:08:02,0 – 1:08:41,0 · 39,0 s</span></div>
+<div><b>Helicóptero cai na água</b> <span class="mute">· Reels 9:16, 15 a 60 s</span></div>
+<div class="acts"><button type="button" class="primary" data-a="acc" data-k="acc"><i class="fa-solid fa-check" aria-hidden="true"></i> Aceitar</button><button type="button" data-a="dis" data-k="dis"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Descartar</button></div>
+<div class="mute" style="font-size:12px;margin-top:6px"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Exemplo ilustrativo: as sugestões automáticas chegam depois (EP-28.03) e entram nesta mesma lista.</div></li>`;
 function render() {
   const fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, n = clips.length;
   $("#cnt").textContent = `(${n})`; $("#tabcl").textContent = `Recortes (${n})`;
@@ -249,7 +282,8 @@ function render() {
   else if (n || sug) h += `<ul class="clips" aria-label="Lista de recortes">${clips.map(clipHtml).join("")}${sug ? sugHtml : ""}</ul>`;
   $("#lst").innerHTML = h;
   $("#go").disabled = !n; $("#go").innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i> Aprovar lista e gerar ${n} recorte${n === 1 ? "" : "s"}`;
-  $("#fhint").textContent = n ? "Você confere a lista antes de gerar." : "Marque ao menos um recorte para aprovar.";
+  const nw = clips.reduce((a, x, i) => a + check(x, i).length, 0);
+  $("#fhint").textContent = n ? (nw ? `${nw} aviso${nw === 1 ? "" : "s"}: não bloqueiam a aprovação. ` : "") + "Você confere a lista antes de gerar." : "Marque ao menos um recorte para aprovar.";
   $("#ov").innerHTML = clips.map((c, i) => `<div class="rg${check(c, i).some((x) => !x.startsWith("Sobrep")) ? " wn" : ""}" style="left:${c.s / DUR * 100}%;width:${(c.e - c.s) / DUR * 100}%"></div>`).join("") + (mark ? `<div class="mk" style="left:${mark.s / DUR * 100}%"></div>` : "") + '<div class="ph" id="ph"></div>';
   $("#tr").innerHTML = SENT.map(([ts], si) => (si === 3 ? `<p class="silence"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i> Sem fala de 1:02:32 a 1:03:21 (49 s). Aqui a marcação mantém o tempo do player.</p>` : "") +
     `<p><button type="button" class="ts" data-a="ts" data-t="${ts}" aria-label="Ir para ${fmt(ts)}">${fmt(ts).slice(0, -2)}</button>${WORDS.map((w, i) => w.si === si ? `<span class="w${clips.some((c) => w.s >= c.s && w.e <= c.e) ? " inc" : ""}${sel && i >= sel[0] && i <= sel[1] ? " sel" : ""}${mark && w.s >= mark.s && w.e <= t ? " inc" : ""}" data-i="${i}">${esc(w.w)}</span>` : "").join(" ")}</p>`).join("");
@@ -265,6 +299,7 @@ function demo(s) {
   if (s === "mark") { mark = { s: 3730.6 }; t = 3748.2; say('<i class="fa-solid fa-flag s-ok" aria-hidden="true"></i> Início em 1:02:10,6 (encaixado na palavra “Pronto,” com folga de 0,3 s). Falta marcar o fim.', "ok"); }
   if (["list", "prev", "nar"].includes(s)) { three(); t = 3801.2; }
   if (s === "prev") { pv = clips[1]; t = pv.s + 12; }
+  zi = s === "prev" ? 3 : 2; zfit(t);
   setTab(s === "nar" ? "cl" : "tr");
   $$(".demo [data-st]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.st === s));
   render(); if (s === "prev") play();
@@ -285,17 +320,21 @@ document.addEventListener("click", (e) => {
   if (a === "tab") setTab(b.dataset.tab);
   if (a === "cancelmark") { mark = null; render(); say("Marcação cancelada."); $("#tl").focus(); }
   if (a === "stop") { stop(); pv = null; render(); say("Pré-visualização encerrada."); }
-  if (a === "pv") { pv = c; t = c.s; render(); play(); say(`Pré-visualizando só o Recorte ${clips.indexOf(c) + 1}.`); }
+  if (a === "zin") zoom(1);
+  if (a === "zout") zoom(-1);
+  if (a === "acc") { sug = false; clips.push({ id: nid++, s: 4082, e: 4121, dest: "reels", title: "Helicóptero cai na água", src: "Sugerido, aceito" }); clips.sort((x, y) => x.s - y.s); render(); $("#h-cl").focus(); say(`<i class="fa-solid fa-circle-check s-ok" aria-hidden="true"></i> Sugestão aceita: virou o Recorte ${clips.findIndex((x) => x.s === 4082) + 1}, com o selo “Sugerido, aceito”.`, "ok"); }
+  if (a === "dis") { sug = false; render(); $("#h-cl").focus(); say(`Sugestão descartada. A lista segue com ${clips.length} recorte${clips.length === 1 ? "" : "s"}.`, "warn"); }
+  if (a === "pv") { pv = c; t = c.s; zfit((c.s + c.e) / 2); render(); play(); say(`Pré-visualizando só o Recorte ${clips.indexOf(c) + 1}.`); }
   if (a === "rm") { const n = clips.indexOf(c) + 1; if (pv === c) { stop(); pv = null; } clips = clips.filter((x) => x !== c); render(); $("#h-cl").focus(); say(`Recorte ${n} removido. Restam ${clips.length}.`, "warn"); }
   if (a === "n") {
     const k = b.dataset.w, d = +b.dataset.d;
     if (d === 0) { const r = k === "s" ? snapStart(c.s + fold) : snapEnd(c.e - fold); if (!r) return say('<i class="fa-solid fa-circle-info s-warn" aria-hidden="true"></i> Sem palavra a menos de 1 s: o limite ficou onde estava.', "warn"); c[k] = r.v; }
     else c[k] = clamp(c[k] + d, 0, DUR);
     if (c.e - c.s < 1) c[k] = k === "s" ? c.e - 1 : c.s + 1;
-    render(); say(`Recorte ${clips.indexOf(c) + 1}: ${fmt(c.s)} a ${fmt(c.e)}, ${dd(c.e - c.s)}.`);
+    zfit((c.s + c.e) / 2); render(); say(`Recorte ${clips.indexOf(c) + 1}: ${fmt(c.s)} a ${fmt(c.e)}, ${dd(c.e - c.s)}.`);
   }
-  if (a === "go") { const bad = clips.filter((x, i) => check(x, i).some((m) => !m.startsWith("Sobrep"))).length, ov = clips.filter((x, i) => check(x, i).some((m) => m.startsWith("Sobrep"))).length;
-    $("#dbody").innerHTML = `<p>${clips.length} recorte${clips.length === 1 ? "" : "s"} da fonte <b>live-gta.mp4</b>:</p><ul>${clips.map((x) => `<li>${esc(x.title)} · ${NAME[x.dest]} · ${dd(x.e - x.s)}</li>`).join("")}</ul>${bad ? `<p class="s-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ${bad} com aviso de duração.</p>` : ""}${ov ? `<p class="s-warn"><i class="fa-solid fa-clone" aria-hidden="true"></i> ${ov} com trechos sobrepostos.</p>` : ""}`; $("#dlg").showModal(); }
+  if (a === "go") { const nw = clips.reduce((s, x, i) => s + check(x, i).length, 0), wl = (m) => `<div class="s-warn" style="font-size:13px"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ${m}</div>`;
+    $("#dbody").innerHTML = `<p>${clips.length} recorte${clips.length === 1 ? "" : "s"} da fonte <b>live-gta.mp4</b>:</p><ul>${clips.map((x, i) => `<li>${esc(x.title)} · ${NAME[x.dest]} · ${dd(x.e - x.s)}${check(x, i).map(wl).join("")}</li>`).join("")}</ul>${nw ? `<p class="s-warn"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> ${nw} aviso${nw === 1 ? "" : "s"} na lista. Avisos não bloqueiam a aprovação: você decide.</p>` : ""}`; $("#dlg").showModal(); }
   if (a === "dback") $("#dlg").close();
   if (a === "dok") { $("#dlg").close(); say('<i class="fa-solid fa-circle-check s-ok" aria-hidden="true"></i> Lista aprovada (demonstração). A geração em lote é a EP-28.05.', "ok"); }
 });
@@ -305,12 +344,17 @@ $("#tr").addEventListener("mousedown", (e) => { const w = e.target.closest(".w")
 $("#tr").addEventListener("mouseover", (e) => { const w = e.target.closest(".w"); if (drag && w && +w.dataset.i !== drag.b) { drag.b = +w.dataset.i; drag.moved = true; sel = [Math.min(drag.a, drag.b), Math.max(drag.a, drag.b)]; $$("#tr .w").forEach((x) => x.classList.toggle("sel", +x.dataset.i >= sel[0] && +x.dataset.i <= sel[1])); } });
 document.addEventListener("mouseup", () => { if (!drag) return; const d = drag; drag = null; sel = null; if (d.moved) { const a = Math.min(d.a, d.b), z = Math.max(d.a, d.b); addClip(Math.max(0, WORDS[a].s - fold), Math.min(DUR, WORDS[z].e + fold), "arrastando sobre as palavras"); } });
 $("#tl").addEventListener("click", (e) => { const r = $("#tl").getBoundingClientRect(); seek((e.clientX - r.left) / r.width * DUR); });
+$("#zm").addEventListener("pointerdown", (e) => { zdrag = true; $("#zm").setPointerCapture(e.pointerId); zseek(e); });
+$("#zm").addEventListener("pointermove", (e) => { if (zdrag) zseek(e); });
+["pointerup", "pointercancel"].forEach((n) => $("#zm").addEventListener(n, () => { zdrag = false; }));
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || $("#dlg").open) return;
   const tag = e.target.tagName; if (["INPUT", "SELECT", "TEXTAREA"].includes(tag) || e.target.getAttribute("role") === "tab") return;
   const k = e.key.toLowerCase();
   if (k === "i") { e.preventDefault(); markIn(); }
   else if (k === "o") { e.preventDefault(); markOut(); }
+  else if (e.key === "+" || e.key === "=") { e.preventDefault(); zoom(1); }
+  else if (e.key === "-" || e.key === "_") { e.preventDefault(); zoom(-1); }
   else if (e.key === " " && tag !== "BUTTON") { e.preventDefault(); playing ? (stop(), paint()) : play(); }
   else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); seek(t + (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 10 : 1)); }
 });
