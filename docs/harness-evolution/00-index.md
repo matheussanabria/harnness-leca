@@ -50,7 +50,7 @@ Uma caixa só pode ser marcada com aceite e evidência registrados na história.
 | [EP-24](02-epics/EP-24-motion-design/README.md) | Motion design no Atelier: timeline declarativa, player, tools do agente e exportação de vídeo (ADR-018) | P1 | Concluído; 24.01 a 24.06 aceitas em 2026-11-21 (inclui a correção do portão HTTP para PUT/DELETE de motion e do cabeçalho do Atelier) | 6/6 |
 | [EP-25](02-epics/EP-25-escopos-artefatos-distribuicao/README.md) | Escopos de funcionalidade, posse de artefatos e distribuição aberta: uso sem projeto, mover e copiar artefatos, Docker e abertura do repositório (ADR-019, ADR-020) | P0 | Planejado; histórias 25.01 a 25.09 detalhadas, 25.01 implementada aguardando aceite | 0/13 |
 | [EP-27](02-epics/EP-27-edicao-video-gravado/README.md) | Edição de vídeo gravado: transcrição, cortes, legendas e composição (ADR-021 aceito em 2026-11-30) | P1 | Implementado e aguardando aceite: 27.00 a 27.09 e 27.11 no main; 27.10 não iniciada; 27.09 sem fiação no chat do app (auditoria de 2026-11-30) | 0/12 |
-| [EP-28](02-epics/EP-28-recortes-de-videos-longos/README.md) | Recortes de vídeos longos e lives para Reels, TikTok, Shorts e YouTube | P1 | Em andamento: 28.01 e 28.02 implementadas aguardando aceite; 28.03 a 28.06 planejadas. É o MVP do Live Intelligence ([estratégia](01-architecture/live-intelligence/README.md)) | 0/6 |
+| [EP-28](02-epics/EP-28-recortes-de-videos-longos/README.md) | Recortes de vídeos longos e lives para Reels, TikTok, Shorts e YouTube | P1 | Em andamento: 28.01 e 28.02 implementadas aguardando aceite; 28.03 a 28.06 planejadas. É o MVP do Live Intelligence ([estratégia](01-architecture/live-intelligence/README.md)) | 0/10 |
 | [EP-29](02-epics/EP-29-atas-de-reuniao/README.md) | Atas de reunião: transcrição de áudio e vídeo e geração de ata (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-27 | 0/0 |
 | [EP-30](02-epics/EP-30-criacao-de-videos-do-zero/README.md) | Criação de vídeos do zero: animação de conteúdo no estilo dos reels de referência (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-24 e do EP-27 | 0/0 |
 
@@ -331,13 +331,17 @@ Títulos ainda não detalhados de EP-02 a EP-11 permanecem provisórios até a c
 - [ ] [27.10](02-epics/EP-27-edicao-video-gravado/27.10-perfil-estilo-referencias.md) Perfil de estilo por referencias
 - [ ] [27.11](02-epics/EP-27-edicao-video-gravado/27.11-painel-react.md) Painel de video em ilha React (implementada, aguardando aceite)
 
-### EP-28 Recortes de vídeos longos e lives (0/6; 2 implementadas aguardando aceite)
+### EP-28 Recortes de vídeos longos e lives (0/10; 2 implementadas aguardando aceite)
 - [ ] [28.01](02-epics/EP-28-recortes-de-videos-longos/28.01-destinos-formatos.md) Destinos e formatos de saida (implementada, aguardando aceite)
 - [ ] [28.02](02-epics/EP-28-recortes-de-videos-longos/28.02-fonte-longa.md) Fonte longa: sonda, transcricao e indice por tempo (implementada, aguardando aceite)
 - [ ] [28.03](02-epics/EP-28-recortes-de-videos-longos/28.03-sugestao-de-trechos.md) Sugestao de trechos pelo texto
 - [ ] [28.04](02-epics/EP-28-recortes-de-videos-longos/28.04-marcacao-manual.md) Marcacao manual de trechos na tela
 - [ ] [28.05](02-epics/EP-28-recortes-de-videos-longos/28.05-recortes-em-lote.md) Recortes em lote a partir de uma fonte
 - [ ] [28.06](02-epics/EP-28-recortes-de-videos-longos/28.06-painel-de-recortes.md) Painel de recortes e legenda horizontal
+- [ ] [28.07](02-epics/EP-28-recortes-de-videos-longos/28.07-fonte-de-varias-horas.md) Fonte de varias horas (lives de ate 8 h)
+- [ ] [28.08](02-epics/EP-28-recortes-de-videos-longos/28.08-importacao-por-caminho-local.md) Importar gravacao do disco sem upload
+- [ ] [28.09](02-epics/EP-28-recortes-de-videos-longos/28.09-fila-de-video-persistente.md) Fila de video persistente no SQLite
+- [ ] [28.10](02-epics/EP-28-recortes-de-videos-longos/28.10-spike-modo-de-sugestao.md) Spike: regras locais, Ollama ou motor externo na sugestao de trechos
 
 ### EP-29 Atas de reunião (0/0)
 Backlog: histórias ainda não detalhadas (ver o [README do épico](02-epics/EP-29-atas-de-reuniao/README.md)).
