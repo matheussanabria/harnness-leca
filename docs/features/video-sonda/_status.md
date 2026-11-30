@@ -16,4 +16,4 @@ updated: 2026-11-26
 | Development (dev) | done | | `ui/server/services/video-probe*.service.js`, `tools/video-probe.js` | |
 | Tests (tests) | done | | `tests/video-probe.test.js` | |
 | Review (review) | open | | | |
-| Commit and PR (commit-pr) | open | | | |
+| Commit and PR (commit-pr) | done | | | on main; latest commit on these paths: ea64b8d |

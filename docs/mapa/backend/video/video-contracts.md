@@ -13,7 +13,7 @@ Rules and rationale: `docs/harness-evolution/03-decisions/ADR-021-recorded-video
 
 | File | Responsibility |
 |---|---|
-| `ui/server/services/video-schema.service.js` | `validateVideoEdit`: allow-listed keys, fps, size, relative paths, cuts (auto-silence or manual keep), captions, overlays, music, style, and the configurable duration limit (default 180 s, capped at 6 h). |
+| `ui/server/services/video-schema.service.js` | `validateVideoEdit`: allow-listed keys, fps, size, relative paths, cuts (auto-silence or manual keep), captions, overlays, music, style, and the configurable duration limit (default 30 min, capped at 6 h). |
 | `ui/server/services/video-schema-captions.js` | `validateCaptions`: `captions@1` language, layout, highlight and ordered words with ms timing; markup rejected, small overlaps are warnings. |
 | `ui/server/services/video-schema-common.js` | Shared helpers: unknown-key check, relative path check (no `..`, absolute, drive or backslash), size check, unsafe-text pattern. |
 | `tests/video-schema.test.js` | CP-01 to CP-09 for both validators. |

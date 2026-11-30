@@ -2,7 +2,7 @@
 id: EP-28
 titulo: "Recortes de videos longos e lives para Reels, TikTok, Shorts e YouTube"
 prioridade: P1
-status: planejado
+status: em-andamento
 depende: [EP-27]
 tags: [harness-evolution, epico, video, recortes, lives]
 ---

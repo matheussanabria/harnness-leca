@@ -4,8 +4,8 @@ module: product
 feature: evolution
 summary: Harness evolution program core docs, phase plans, master index and architecture folder.
 paths: [docs/harness-evolution/README.md, docs/harness-evolution/*.en.md, docs/harness-evolution/00-index.md, docs/harness-evolution/01-architecture/**, docs/PLAN-*.md]
-keywords: [evolution, roadmap, backlog, plan, epics, HAR]
-updated: 2026-10-30
+keywords: [evolution, roadmap, backlog, plan, epics, HAR, live intelligence, clipping]
+updated: 2026-11-30
 ---
 # Product Evolution Program
 
@@ -26,6 +26,8 @@ updated: 2026-10-30
 | `docs/harness-evolution/implementation-progress.md` | Live per-phase control: evidence, pending items and next step. |
 | `docs/harness-evolution/00-index.md` | Program master index: 15 epics (EP-00 to EP-14), dependencies and delivery backlog. |
 | `docs/harness-evolution/01-architecture/` | Current state (office focus), target architecture of the shared presentation and dependency map. |
+| `docs/harness-evolution/01-architecture/live-intelligence/README.md` | Live Intelligence and Clipping strategy (Portuguese): vision, decisions, revised roadmap (EP-28 as MVP, EP-31 to EP-33) and MVP scope. |
+| `docs/harness-evolution/01-architecture/live-intelligence/auditoria-2026-11-30.md` | Phase 0 audit of the video stack (EP-27, EP-28, EP-30): inventory, fixed inconsistencies, open items and risks. |
 | `docs/harness-evolution/_templates/` | Templates for stories, ADRs and test plans. |
 | `docs/handoff-pendencias-geral.md` | Consolidated pending-work handoff for other engines: epic backlog, UI gaps, telemetry program. |
 | `docs/harness-evolution/README.en.md` | English translation of the historical Phase 0 README document; preserves planning status. |

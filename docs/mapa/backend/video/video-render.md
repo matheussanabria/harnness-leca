@@ -18,7 +18,7 @@ Rules: `docs/harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` (
 | `ui/server/services/video-render.service.js` | Probe, validation, caption layer, ffmpeg with progress, timeout and cancel, atomic `saida/final.mp4`. |
 | `ui/server/services/video-render-request.service.js` | Choices of a render to `captions.json` and `video-edit.json`; shared by the CLI and the route. |
 | `ui/server/services/video-render-files.service.js` | Caption layer hash and the remembered render options (`render-options.json`). |
-| `tools/lib/video/limits.js` | Configurable output duration limit (`HARNESS_VIDEO_MAX_DURATION_S`, 180 s, at most 6 h). |
+| `tools/lib/video/limits.js` | Configurable output duration limit (`HARNESS_VIDEO_MAX_DURATION_S`, 30 min by default, at most 6 h). |
 | `tests/video-review-fixes.test.js` | Regressions of the 2026-11-28 code review. |
 | `ui/server/services/video-queue.service.js` | In-memory job queue: one per project, cancel, per-job timeout, old `.tmp` cleanup. |
 | `ui/server/services/video-upload.service.js` | Streams an upload to disk with type, size and no-overwrite rules. |

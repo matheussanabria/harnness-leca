@@ -18,4 +18,4 @@ Not done: the measurement of time and memory with a real 1 h recording (RF4). Th
 | Development (dev) | done | | `ui/server/services/video-transcribe-resume.service.js`, `video-index.service.js`, `video-transcribe.service.js`, `tools/lib/video/transcribe_worker.py` | |
 | Tests (tests) | done | | `tests/video-long.test.js` | |
 | Review (review) | open | | | |
-| Commit and PR (commit-pr) | open | | | |
+| Commit and PR (commit-pr) | done | | | on main; latest commit on these paths: 07b5aa3 |

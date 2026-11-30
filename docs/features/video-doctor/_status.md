@@ -16,4 +16,4 @@ updated: 2026-11-26
 | Development (dev) | done | | `tools/video-doctor.js`, `tools/lib/video/*.js` | |
 | Tests (tests) | done | | `tests/video-doctor.test.js` | |
 | Review (review) | open | | | |
-| Commit and PR (commit-pr) | open | | | |
+| Commit and PR (commit-pr) | done | | | on main; latest commit on these paths: a132845 |
