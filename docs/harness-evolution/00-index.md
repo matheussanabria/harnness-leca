@@ -53,6 +53,7 @@ Uma caixa só pode ser marcada com aceite e evidência registrados na história.
 | [EP-28](02-epics/EP-28-recortes-de-videos-longos/README.md) | Recortes de vídeos longos e lives para Reels, TikTok, Shorts e YouTube | P1 | Em andamento: 28.01 e 28.02 implementadas aguardando aceite; 28.03 a 28.06 planejadas. É o MVP do Live Intelligence ([estratégia](01-architecture/live-intelligence/README.md)) | 0/10 |
 | [EP-29](02-epics/EP-29-atas-de-reuniao/README.md) | Atas de reunião: transcrição de áudio e vídeo e geração de ata (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-27 | 0/0 |
 | [EP-30](02-epics/EP-30-criacao-de-videos-do-zero/README.md) | Criação de vídeos do zero: animação de conteúdo no estilo dos reels de referência (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-24 e do EP-27 | 0/0 |
+| [EP-34](02-epics/EP-34-sinais-de-audiencia/README.md) | Sinais de audiência para escolher recortes de lives (backlog, sem histórias detalhadas) | P2 | Backlog; depois do MVP do EP-28 | 0/0 |
 
 ## 2. Dependências
 
@@ -348,6 +349,9 @@ Backlog: histórias ainda não detalhadas (ver o [README do épico](02-epics/EP-
 
 ### EP-30 Criação de vídeos do zero (0/0)
 Backlog: histórias ainda não detalhadas; antes, pesquisar referências (ver o [README do épico](02-epics/EP-30-criacao-de-videos-do-zero/README.md)).
+
+### EP-34 Sinais de audiência para recortes (0/0)
+Backlog: histórias ainda não detalhadas; nasce do spike da 28.10 (ver o [README do épico](02-epics/EP-34-sinais-de-audiencia/README.md)).
 
 ## Trabalho disponível agora
 
