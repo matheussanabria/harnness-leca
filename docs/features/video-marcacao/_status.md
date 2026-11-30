@@ -32,6 +32,6 @@ Approved by the user with: the narrow layout at 320 px with a smaller type scale
 | Prototype (prototype) | done | | `03-prototype.html` | approved by the user on 2026-11-30 with 4 adjustments (see above) |
 | Modeling (modeling) | done | | `_status.md` | section Modeling above |
 | Development (dev) | done | | `ui/server/services/video-clips*.service.js`, `ui/server/controllers/video-clips.controller.js`, `ui/web/src/features/video/clips-*.ts`, `ui/web/src/islands/video/Clip*.tsx` | deviations: the server had no optimistic-write pattern, so `rev` + `stale_clips` was defined here; a transcribed video still opens on Cortes e legenda with a Recortes switch above it (the browser run of EP-27.11 expects that screen); the transcript draws about 9 minutes of words around the playhead; touch screens mark with I/O, no drag |
-| Tests (tests) | done | | `tests/video-clips-model.test.js`, `tests/video-clips.test.js`, `tests/video-clips-overview.test.js` | CP-01 to CP-10 automatic; 205 video, db and BDD tests pass; CP-11 (browser at 1280 and 320 px) pending with the user |
+| Tests (tests) | done | | `tests/video-clips-model.test.js`, `tests/video-clips.test.js`, `tests/video-clips-overview.test.js` | CP-01 to CP-10 automatic; 205 video, db and BDD tests pass; CP-11 checked by the user on 2026-11-30 |
 | Review (review) | done | | | saving uses POST like the other video writes, so `ui/server.js` is unchanged; clips.css split to stay under 300 lines |
-| Commit and PR (commit-pr) | done | | | commit 9606364, merged to main on 2026-11-30; CP-11 (browser at 1280 and 320 px) stays pending with the user |
+| Commit and PR (commit-pr) | done | | | commit 9606364, merged to main on 2026-11-30; CP-11 checked by the user on 2026-11-30 ("gostei") |

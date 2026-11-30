@@ -6,7 +6,7 @@ updated: 2026-11-30
 ---
 # video-fila-persistente: Fila de video persistente no SQLite
 
-Started on 2026-11-30. Prototype approved by the user on 2026-11-30. Delivered on main on 2026-11-30; CP-11 manual check pending with the user.
+Started on 2026-11-30. Prototype approved by the user on 2026-11-30. Delivered on main on 2026-11-30; CP-11 checked by the user on 2026-11-30.
 
 ## Modeling (approved prototype on 2026-11-30)
 - **Migration `027-video-jobs.js`**, table `video_jobs`, owner `web` in `ui/server/db/owners.js`. Columns: `id` TEXT PK (12 hex), `slug`, `video_id`, `kind` (`render`, `transcribe`, `cuts`), `spec` TEXT JSON (includes the absolute work folder), `timeout_ms` INTEGER, `status` CHECK in (`queued`, `running`, `done`, `error`, `cancelled`, `interrupted`), `step`, `percent` INTEGER, `error`, `code`, `result` TEXT JSON, `created_at` INTEGER ms, `finished_at` INTEGER ms. Indexes on (`status`) and (`slug`, `video_id`, `created_at`).
@@ -28,6 +28,6 @@ Started on 2026-11-30. Prototype approved by the user on 2026-11-30. Delivered o
 | Prototype (prototype) | done | | `03-prototype.html` | approved by the user on 2026-11-30, together with the additive `lastJob` field |
 | Modeling (modeling) | done | | `_status.md` | section Modeling above |
 | Development (dev) | done | | `ui/server/services/video-queue*.service.js`, `ui/server/db/repos/video-jobs.repo.js`, `ui/web/src/islands/video/InterruptedNotice.tsx` | queue opens lazily (`queue.start()` at server boot) so loading the controller never opens the database; retry answers 200 with the job view |
-| Tests (tests) | done | | `tests/video-queue-persist.test.js`, `tests/video-queue-persist-contract.test.js`, `tests/video-panel-model.test.js` | CP-01 to CP-10 automatic; full suite 3638 pass, 2 load-dependent browser/timing failures that pass alone (23/23); CP-11 manual pending with the user |
+| Tests (tests) | done | | `tests/video-queue-persist.test.js`, `tests/video-queue-persist-contract.test.js`, `tests/video-panel-model.test.js` | CP-01 to CP-10 automatic; full suite 3638 pass, 2 load-dependent browser/timing failures that pass alone (23/23); CP-11 checked by the user on 2026-11-30 |
 | Review (review) | done | | | reviewed against the modeling; the three prototype texts left out at first were added |
-| Commit and PR (commit-pr) | done | | | commit 260a40c, merged to main in f2ec516; CP-11 (manual check of the interrupted notice) stays pending with the user |
+| Commit and PR (commit-pr) | done | | | commit 260a40c, merged to main in f2ec516; CP-11 checked by the user on 2026-11-30 |
