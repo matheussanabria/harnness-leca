@@ -16,5 +16,16 @@ Measurement only: nothing here is product code and nothing is wired into `packag
 | `tools/video-spike/transcribe.py` | faster-whisper word timestamps by model: time, peak memory and word error rate against a reference text. |
 | `tools/video-spike/alpha.js` | Transparent caption layer at 1080x1920 (`omitBackground`), ms per frame and per state, alpha check, ffmpeg overlay timing. |
 | `tools/video-spike/mediabunny-cut.js` | Decode, keep segments, re-encode to MP4 and extract 16 kHz WAV with mediabunny in headless Chrome; optional HTTP Range server for long files. |
+| `tools/video-spike/sugestao-common.js` | EP-28.10 shared paths, input loading, clip fitting (30-90 s, non-overlap top N) and result writing. |
+| `tools/video-spike/sugestao-rules.js` | EP-28.10 modes A and A+: sliding-window text scoring (exclamations, laughter, strong words, chat questions, bursts) plus optional loudness. |
+| `tools/video-spike/sugestao-audio.js` | EP-28.10 loudness (dBFS) per second read directly from the 16 kHz mono WAV PCM. |
+| `tools/video-spike/sugestao-llm.js` | EP-28.10 modes B and C: shared 10-minute chunking, prompt, JSON parsing and merge. |
+| `tools/video-spike/sugestao-procmem.js` | EP-28.10 samples the memory of ollama processes every second with tasklist. |
+| `tools/video-spike/run-rules.js` | EP-28.10 runs and times modes A and A+, writes modo-rules*.json. |
+| `tools/video-spike/run-ollama.js` | EP-28.10 mode B: local Ollama (qwen3.5:4b, think off), time, memory and tokens. |
+| `tools/video-spike/run-claude.js` | EP-28.10 mode C: Claude CLI haiku from a scratch folder, text only, time and reported usage. |
+| `tools/video-spike/build-review.js` | EP-28.10 merges the 20 clips, shuffles with a fixed seed, writes revisao.html, chave.json and resultados.json. |
+| `tools/video-spike/sugestao-review-html.js` | EP-28.10 renders the blind review page (no mode names, FontAwesome CDN icons). |
+| `tools/video-spike/README-sugestao.md` | EP-28.10 how to rerun the suggestion measurement. |
 | `docs/features/edicao-video-spikes/relatorio.md` | Numbers, limits of the measurement and the recommendation that closes EP-27.01. |
 | `docs/features/video-sugestao-spike/` | EP-28.10 dossier: plan and report comparing rules, local Ollama and a cheap external model to suggest clips. |
