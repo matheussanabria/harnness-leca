@@ -20,6 +20,20 @@ export function stageIndex(step: Step, rendering: boolean, clipsView = false): n
   return { upload: 0, transcribe: 1, edit: 3, review: 5, done: 5 }[step];
 }
 
+/** Above this length a recording is a long one (a live): the person cuts clips from it instead of rendering it whole. */
+export const LONG_SOURCE_MS = 10 * 60 * 1000;
+
+export function isLongSource(state: { sourceDurationMs?: number | null } | null | undefined): boolean {
+  return (state?.sourceDurationMs ?? 0) > LONG_SOURCE_MS;
+}
+
+/** First screen of a transcribed video: "clips" (Recortes) for a long recording, else "edit". */
+export function defaultEditView(
+  state: { transcribed?: boolean; sourceDurationMs?: number | null } | null | undefined,
+): "clips" | "edit" {
+  return state?.transcribed && isLongSource(state) ? "clips" : "edit";
+}
+
 export interface CheckItem {
   id: string;
   status: "ok" | "warn" | "fail";

@@ -24,6 +24,8 @@ export interface VideoState {
   sources: string[];
   transcribed: boolean;
   wordCount: number;
+  /** Length of the recording from the probe (sonda.json); null when not probed. */
+  sourceDurationMs?: number | null;
   cuts: { keep: { from: number; to: number }[]; removedMs: number; outputMs: number; sourceDurationMs: number } | null;
   output: string | null;
   approved: boolean;
