@@ -37,8 +37,12 @@ Publicar sozinho nas plataformas, clonar voz, video por IA generativa, deteccao 
 | [28.04](28.04-marcacao-manual.md) | Marcacao manual de trechos na tela | P1 | EP-28.02 |
 | [28.05](28.05-recortes-em-lote.md) | Recortes em lote a partir de uma fonte | P0 | EP-28.01, EP-28.02 |
 | [28.06](28.06-painel-de-recortes.md) | Painel de recortes e legenda horizontal | P2 | EP-28.03, EP-28.04, EP-28.05 |
+| [28.07](28.07-fonte-de-varias-horas.md) | Fonte de varias horas (lives de ate 8 h) | P0 | EP-28.02 |
+| [28.08](28.08-importacao-por-caminho-local.md) | Importar gravacao do disco sem upload | P0 | EP-28.07 |
+| [28.09](28.09-fila-de-video-persistente.md) | Fila de video persistente no SQLite | P0 | nenhuma |
+| [28.10](28.10-spike-modo-de-sugestao.md) | Spike: regras locais, Ollama ou motor externo na sugestao de trechos | P0 | EP-28.07 |
 
-Caminho critico: 28.01, 28.02, 28.05, depois 28.03 e 28.04 em paralelo e 28.06.
+Caminho critico: 28.01, 28.02, 28.07, 28.08, 28.09, 28.10, depois 28.03, 28.04, 28.05, 28.06.
 
 ## Criterio de pronto do epico
 Uma live de cerca de 1 hora vira de 5 a 10 videos curtos aprovados, cada um no formato do destino, com o tempo de cada etapa medido na maquina da pessoa.
