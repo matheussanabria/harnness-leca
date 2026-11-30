@@ -16,12 +16,13 @@ const HOUR = 3600 * 1000;
 const MB = 1024 * 1024;
 const refused = (/** @type {string} */ code) => (/** @type {any} */ e) => e instanceof ProbeError && e.code === code;
 
-test("CP-01 a 7 h source passes with the 8 h default", () => {
+test("CP-01 a 9 h source passes with the 12 h default", () => {
   const limits = sourceLimits({});
-  assert.equal(limits.maxDurationMs, 8 * HOUR);
+  assert.equal(limits.maxDurationMs, 12 * HOUR);
   assert.equal(limits.maxBytes, 8192 * MB);
   assert.deepEqual(limits.warnings, []);
-  assert.doesNotThrow(() => checkLimits({ sizeBytes: 1000 * MB, durationMs: 7 * HOUR }, { maxDurationMs: limits.maxDurationMs }));
+  assert.doesNotThrow(() => checkLimits({ sizeBytes: 1000 * MB, durationMs: 9 * HOUR }, { maxDurationMs: limits.maxDurationMs }));
+  assert.doesNotThrow(() => checkLimits({ sizeBytes: 1000 * MB, durationMs: 12 * HOUR }, { maxDurationMs: limits.maxDurationMs }));
 });
 
 test("CP-02 a configured 10 h limit accepts a 9 h source", () => {
@@ -30,14 +31,14 @@ test("CP-02 a configured 10 h limit accepts a 9 h source", () => {
   assert.doesNotThrow(() => checkLimits({ sizeBytes: 1, durationMs: 9 * HOUR }, limits));
 });
 
-test("CP-03 a 9 h source over the 8 h limit is refused with a message that names the limit and the variable", () => {
+test("CP-03 a 13 h source over the 12 h limit is refused with a message that names the limit and the variable", () => {
   const previous = process.env.HARNESS_VIDEO_MAX_SOURCE_S;
   delete process.env.HARNESS_VIDEO_MAX_SOURCE_S;
   try {
-    assert.throws(() => checkLimits({ sizeBytes: 1, durationMs: 9 * HOUR }), (e) => {
+    assert.throws(() => checkLimits({ sizeBytes: 1, durationMs: 13 * HOUR }), (e) => {
       assert.ok(refused("too_long")(e));
-      assert.match(e.message, /9,0 h/);
-      assert.match(e.message, /8,0 h/);
+      assert.match(e.message, /13,0 h/);
+      assert.match(e.message, /12,0 h/);
       assert.match(e.message, /HARNESS_VIDEO_MAX_SOURCE_S/);
       assert.match(e.message, /12 h/);
       return true;
@@ -52,7 +53,7 @@ test("CP-03 a 9 h source over the 8 h limit is refused with a message that names
 test("CP-04 a value above the ceiling or invalid is refused, the default is used and a warning names the ceiling", () => {
   for (const value of [String(13 * 3600), "abc", "-5", "0", "Infinity"]) {
     const limits = sourceLimits({ HARNESS_VIDEO_MAX_SOURCE_S: value });
-    assert.equal(limits.maxDurationMs, 8 * HOUR, value);
+    assert.equal(limits.maxDurationMs, 12 * HOUR, value);
     assert.equal(limits.warnings.length, 1, value);
     assert.match(limits.warnings[0], /HARNESS_VIDEO_MAX_SOURCE_S/);
   }

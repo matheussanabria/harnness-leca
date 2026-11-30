@@ -3,10 +3,10 @@
 /**
  * Limits of the recorded SOURCE video (EP-28.07). The output limit stays in `limits.js`; a source may be hours long
  * because only the audio is transcribed and the render cuts it down. Invalid or too-high values fall back to the
- * default and produce a warning that names the variable and its ceiling.
+ * default (12 h, equal to the ceiling since 2026-11-30: a real 9 h live was refused by the old 8 h default) and produce a warning that names the variable and its ceiling.
  */
 
-const DEFAULT_SOURCE_SECONDS = 8 * 60 * 60;
+const DEFAULT_SOURCE_SECONDS = 12 * 60 * 60;
 const CEILING_SOURCE_SECONDS = 12 * 60 * 60;
 const DEFAULT_SOURCE_MB = 8192;
 const CEILING_SOURCE_MB = 65536;
@@ -33,7 +33,7 @@ function readLimit(env, name, fallback, ceiling, unit, warnings) {
 }
 
 /**
- * HARNESS_VIDEO_MAX_SOURCE_S (default 8 h, ceiling 12 h) and HARNESS_VIDEO_MAX_SOURCE_MB (default 8192, ceiling 65536).
+ * HARNESS_VIDEO_MAX_SOURCE_S (default 12 h, equal to the ceiling) and HARNESS_VIDEO_MAX_SOURCE_MB (default 8192, ceiling 65536).
  * @param {Record<string, string | undefined>} [env]
  * @returns {{ maxDurationMs: number, maxBytes: number, warnings: string[] }}
  */

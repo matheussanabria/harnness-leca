@@ -34,6 +34,8 @@ Projection for a 7 h live, if the speed holds: about 35 min of transcription, a 
 
 Pending: the 7 h run and the memory peak.
 
+Note (2026-11-30, amended at the user's request): the default of `HARNESS_VIDEO_MAX_SOURCE_S` is now 43200 (12 h), equal to the ceiling, because a real 9 h live was refused by the 8 h default. The 8 h figures above are the original decision, kept as history. Code: `tools/lib/video/source-limits.js`; tests CP-01 to CP-04 of `tests/video-long-source.test.js` adapted.
+
 | Stage | Status | Reason | File | Note |
 |---|---|---|---|---|
 | Start (start) | done | | `_status.md` | worktree `.claude/worktrees/ep28-07-fonte`, branch `feat/ep28-07-fonte-longa` |
