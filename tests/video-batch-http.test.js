@@ -83,8 +83,10 @@ test("CP-06: an old rev, an empty list or a busy video is refused and nothing is
   for (let i = 0; i < 100 && (await getBatch()).batch.items[0].status !== "done"; i++) await new Promise((r) => setTimeout(r, 50));
   const { batch } = await getBatch();
   assert.deepEqual(Object.keys(batch).sort(), ["approvedAt", "approvedBy", "approvedRev", "items", "jobId", "schema"]);
-  assert.deepEqual(Object.keys(batch.items[0]).sort(), ["check", "clipId", "code", "durationMs", "error", "folder", "output", "status", "target", "title"]);
+  assert.deepEqual(Object.keys(batch.items[0]).sort(), ["approved", "check", "clipId", "code", "durationMs", "error", "folder", "output", "status", "target", "title"]);
   assert.equal(batch.items[0].status, "done");
+  assert.equal(batch.items[0].approved, false, "computed per item, never stored");
+  assert.ok(!("snapshot" in batch), "the approved snapshot stays on the server");
   assert.ok(!JSON.stringify(batch).includes(ROOT.split(path.sep).join("/")) && !JSON.stringify(batch).includes("\\"), "no absolute path");
 });
 

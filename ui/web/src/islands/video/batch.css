@@ -1,0 +1,262 @@
+/* EP-28.05: batch of clips. Same tokens as video.css; narrow layout (down to 320 px) uses the `vc` container. */
+.vb {
+  display: grid;
+  gap: 12px;
+}
+.vb h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.vb-line {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: var(--vp-soft);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 600;
+}
+.vb-line.ok {
+  border-color: var(--vp-ok);
+}
+.vb-line.warn {
+  border-color: var(--vp-warn);
+}
+.vb-overall {
+  display: grid;
+  gap: 8px;
+}
+.vb-note {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  color: var(--mute);
+  font-size: 13px;
+}
+.vb-note i {
+  margin-top: 4px;
+}
+.vb-bar {
+  height: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.vb-bar.vb-big {
+  height: 14px;
+}
+.vb-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.4s;
+}
+.vb-bar.vb-wait span {
+  width: 40%;
+  animation: vb-slide 1.4s ease-in-out infinite alternate;
+}
+@keyframes vb-slide {
+  from {
+    margin-left: 0;
+  }
+  to {
+    margin-left: 60%;
+  }
+}
+.vb-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.vb-item {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--bg);
+  display: grid;
+  gap: 6px;
+}
+.vb-item.vb-err {
+  border-color: var(--vp-bad);
+}
+.vb-item.vb-apr {
+  border-color: var(--vp-ok);
+}
+.vb-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+}
+.vb-st {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.vb-st-done {
+  border-color: var(--vp-ok);
+  color: var(--vp-ok);
+}
+.vb-st-error {
+  border-color: var(--vp-bad);
+  color: var(--vp-bad);
+}
+.vb-st-running {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.vb-small {
+  font-size: 13px;
+}
+.vb-flush {
+  margin-bottom: 2px;
+}
+.vb-path {
+  font-size: 12px;
+  color: var(--mute);
+  font-family: ui-monospace, Consolas, monospace;
+  word-break: break-all;
+}
+.vb-check {
+  display: flex;
+  gap: 6px;
+  font-size: 13px;
+}
+.vb-check i {
+  margin-top: 4px;
+}
+.vb-problems {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 13px;
+}
+.vb-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+}
+.vb-links a {
+  color: var(--accent);
+}
+.vb-tech {
+  margin: 0;
+  padding: 8px;
+  background: var(--vp-soft);
+  border-radius: 8px;
+  font:
+    12px / 1.4 ui-monospace,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.vb-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin-top: 2px;
+}
+.vb-foot {
+  margin-top: 4px;
+}
+.vb-watched {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+  font-size: 13px;
+  min-height: 36px;
+}
+.vb-watched input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.vb-badge {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+  border: 1px solid var(--vp-ok);
+  color: var(--vp-ok);
+  border-radius: 999px;
+}
+.vb-video {
+  width: 100%;
+  max-height: 60vh;
+  background: #0e0e0d;
+  border-radius: 8px;
+}
+.vp .vb-danger {
+  border-color: var(--vp-bad);
+  color: var(--vp-bad);
+  justify-self: start;
+}
+.vb button:focus-visible,
+.vb input:focus-visible,
+.vb a:focus-visible,
+.vb h2:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vb-bar span {
+    transition: none;
+  }
+  .vb-bar.vb-wait span {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+  .vb .fa-spin {
+    animation: none;
+  }
+}
+/* Narrow (320 px frame): smaller type scale, actions stack full width, targets stay 40 px high. */
+@container vc (max-width: 340px) {
+  .vb-line,
+  .vb-item,
+  .vb-note {
+    font-size: 12px;
+  }
+  .vb h2 {
+    font-size: 14px;
+  }
+  .vb-st,
+  .vb-path,
+  .vb-check,
+  .vb-small,
+  .vb-links,
+  .vb-watched {
+    font-size: 11px;
+  }
+  .vp .vb button {
+    min-height: 40px;
+    padding: 4px 8px;
+  }
+  .vp .vb .vb-acts button,
+  .vp .vb .vb-acts .vb-watched {
+    flex: 1 1 100%;
+    min-height: 40px;
+  }
+  .vb-st {
+    margin-left: 0;
+  }
+}

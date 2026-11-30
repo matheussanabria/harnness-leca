@@ -3,7 +3,7 @@ domain: frontend
 module: web
 feature: video-panel
 summary: Video editor screen at /video: island, endpoints, prototype and end-to-end run (EP-27.11).
-paths: [docs/features/video-importacao/**, docs/features/video-marcacao/**, ui/web/src/islands/video/*, ui/web/src/features/video/*.ts, ui/public/video.html, scripts/e2e-video.js, tests/video-panel-model.test.js, tests/video-clips-model.test.js, docs/features/video-painel/**]
+paths: [docs/features/video-importacao/**, docs/features/video-marcacao/**, ui/web/src/islands/video/*, ui/web/src/features/video/*.ts, ui/public/video.html, scripts/e2e-video.js, tests/video-panel-model.test.js, tests/video-clips-model.test.js, tests/video-batch-model.test.js, docs/features/video-painel/**]
 keywords: [clips, recortes, marcacao, timeline, video, panel, painel, prototype, editor, recording script, EP-27]
 updated: 2026-11-30
 ---
@@ -39,7 +39,16 @@ updated: 2026-11-30
 | `ui/web/src/islands/video/ClipsList.tsx` | Clip list with the empty guide and the card of a mark in progress. |
 | `ui/web/src/islands/video/ClipItem.tsx` | One clip: title, destination, warnings, preview, remove; pending suggestions get Aceitar and Descartar. |
 | `ui/web/src/islands/video/ClipNudges.tsx` | Start and end adjustment: ±1 s and snap to the nearest word. |
-| `ui/web/src/islands/video/ClipsFooter.tsx` | Sticky footer: save state, "Aprovar lista e gerar N recortes" and the summary dialog (generation is EP-28.05). |
+| `ui/web/src/islands/video/ClipsFooter.tsx` | Sticky footer: save state, "Aprovar lista e gerar N recortes" and the summary dialog (its dialog is `BatchDialog`). |
+| `ui/web/src/features/video/batch-model.ts` | Pure rules of the batch panel (EP-28.05): estimate (0.35x), friendly error and refusal texts, check summary, headline, per-item actions. |
+| `tests/video-batch-model.test.js` | Unit tests of the batch rules. |
+| `ui/web/src/islands/video/BatchDialog.tsx` | Summary dialog before generating: list, "fica de fora", estimate, inline server refusal. |
+| `ui/web/src/islands/video/BatchCard.tsx` | The batch on screen: live headline, overall progress, cancel, items, "Gerar os cancelados", back to the list. |
+| `ui/web/src/islands/video/BatchItem.tsx` | One clip: state, progress, friendly error with "ver detalhes", retry. |
+| `ui/web/src/islands/video/BatchItemDone.tsx` | Finished clip: file, check result, play, "Assisti ao vídeo inteiro" and "Aprovar" for that file. |
+| `ui/web/src/islands/video/BatchCancel.tsx` | "Cancelar lote" with a confirmation dialog. |
+| `ui/web/src/islands/video/useBatch.ts` | Reads and polls `lote.json`; start, retry, cancel and approve one file. |
+| `ui/web/src/islands/video/batch.css` | Styles of the batch, narrow layout down to 320 px. |
 | `ui/web/src/islands/video/useClips.ts` | Loads clips, words and overview; debounced save with `rev`; `stale_clips` reload. |
 | `ui/web/src/islands/video/useClipOps.ts` | Marking and list operations (mark in/out, from words, patch, nudge, snap, preview, accept, discard, remove). |
 | `ui/web/src/islands/video/usePlayer.ts` | Player state: time, play, seek, preview limited to one clip. |

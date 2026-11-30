@@ -20,8 +20,9 @@ const BATCH_DIR = "saida/recortes";
  * @typedef {{ clipId: string, title: string, target: string, folder: string, status: "queued" | "running" | "done" | "error" | "cancelled",
  *   output: string | null, check: { status: string, report: string | null, sheet: string | null, problems: unknown[] } | null,
  *   error: string | null, code: string | null, durationMs: number | null }} BatchItem
- * @typedef {{ schema: "video-batch@1", approvedRev: number, approvedAt: string, approvedBy: string, jobId: string | null, items: BatchItem[] }} BatchDoc
  * @typedef {{ id: string, title: string, target: string, startMs: number, endMs: number }} BatchClip what the runner needs of an accepted clip
+ * @typedef {{ schema: "video-batch@1", approvedRev: number, approvedAt: string, approvedBy: string, jobId: string | null, items: BatchItem[],
+ *   snapshot?: { source: string, clips: BatchClip[] } }} BatchDoc `snapshot` is the approved list a retry runs over; it is not sent to the panel
  */
 
 /** Lowercase ascii, digits and hyphens of a title, at most 40 characters. @param {string} title */
@@ -87,9 +88,11 @@ function planBatch(dir, rev) {
   return { source: doc.source, clips };
 }
 
-/** A fresh state for an approved plan: every clip queued. @param {BatchClip[]} clips @param {{ rev: number, by: string, at: string }} approval @returns {BatchDoc} */
-function newBatch(clips, { rev, by, at }) {
-  return { schema: SCHEMA, approvedRev: rev, approvedAt: at, approvedBy: by, jobId: null, items: clips.map(queuedItem) };
+/** A fresh state for an approved plan: every clip queued. @param {BatchClip[]} clips @param {{ rev: number, by: string, at: string, source?: string }} approval @returns {BatchDoc} */
+function newBatch(clips, { rev, by, at, source }) {
+  /** @type {BatchDoc} */ const doc = { schema: SCHEMA, approvedRev: rev, approvedAt: at, approvedBy: by, jobId: null, items: clips.map(queuedItem) };
+  if (source) doc.snapshot = { source, clips };
+  return doc;
 }
 
 /** @param {BatchClip} clip @returns {BatchItem} */

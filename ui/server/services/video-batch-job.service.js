@@ -32,8 +32,9 @@ async function runBatchJob(job, ctx) {
   const { dir, request } = job.spec;
   const { source, clips } = request;
   const totalMs = clips.reduce((sum, c) => sum + (c.endMs - c.startMs), 0) || 1;
-  // A retried job starts clean: every clip is queued again.
-  patchBatch(dir, (doc) => { doc.items = clips.map(queuedItem); if (job.id) doc.jobId = job.id; });
+  // The clips of this job start clean (queued again); the items of other clips, finished in an earlier run, stay as they are.
+  const byId = new Map(clips.map((c) => [c.id, c]));
+  patchBatch(dir, (doc) => { doc.items = doc.items.map((i) => { const c = byId.get(i.clipId); return c ? queuedItem(c) : i; }); if (job.id) doc.jobId = job.id; });
   let doneMs = 0;
   /** @type {Record<string, number>} */ const summary = { done: 0, error: 0, cancelled: 0 };
 

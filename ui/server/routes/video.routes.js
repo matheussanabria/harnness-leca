@@ -26,6 +26,7 @@ const videoRoutes = [
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/clips$/, handler: c.apiVideoClipsSave },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/clips\/render$/, handler: b.apiVideoClipsRender },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/clips\/batch$/, handler: b.apiVideoClipsBatch },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/clips\/batch\/retry$/, handler: b.apiVideoClipsBatchRetry },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/overview$/, handler: c.apiVideoOverview },
 ];
 
