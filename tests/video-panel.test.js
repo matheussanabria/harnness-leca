@@ -39,6 +39,10 @@ test("CP-01: the list and the state follow the files of the pipeline", async () 
   assert.deepEqual((await (await call("GET", "/api/project/demo/video/a/state")).json()).state.sources, ["bruto/a.mp4"]);
   put("a", "trabalho/transcricao.json", { source: "bruto/a.mp4", language: "pt", words: [{ text: "ola", startMs: 0, endMs: 100 }] });
   assert.equal(await step(), "edit");
+  const dur = async () => (await (await call("GET", "/api/project/demo/video/a/state")).json()).state.sourceDurationMs;
+  assert.equal(await dur(), null);
+  put("a", "trabalho/sonda.json", { durationMs: 7200000 });
+  assert.equal(await dur(), 7200000);
   put("a", "saida/final.mp4", "video");
   assert.equal(await step(), "review");
   assert.deepEqual((await (await call("GET", "/api/project/demo/videos")).json()).videos, ["a"]);

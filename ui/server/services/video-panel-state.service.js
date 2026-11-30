@@ -65,9 +65,11 @@ function videoState(dir, extra = {}) {
   const o = readJson(path.join(dir, "trabalho", "origem.json"));
   // The original path stays on the server: the panel only gets what it shows.
   const origin = o && { name: o.name, method: o.method, sizeBytes: o.sizeBytes, sha256: o.sha256 ?? null, hashedAt: o.hashedAt ?? null };
+  const probe = readJson(path.join(dir, "trabalho", "sonda.json")); // written by the probe step; never probed here
+  const sourceDurationMs = Number.isFinite(probe?.durationMs) ? probe.durationMs : null;
   const has = { source: sources.length > 0, transcription: Boolean(transcript), output: Boolean(output), approved };
   return {
-    step: nextStep(has), sources, transcribed: has.transcription, wordCount: transcript?.words?.length ?? 0,
+    step: nextStep(has), sources, transcribed: has.transcription, wordCount: transcript?.words?.length ?? 0, sourceDurationMs,
     cuts: cuts && { keep: cuts.keep, removedMs: cuts.removedMs, outputMs: cuts.outputMs, sourceDurationMs: cuts.sourceDurationMs },
     output, approved, lastJob: extra.lastJob ?? null, origin: origin || null,
     transcriptResume: peekProgress(path.join(dir, "trabalho", "transcricao.partial.jsonl")),
