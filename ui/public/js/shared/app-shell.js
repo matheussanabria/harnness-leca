@@ -59,9 +59,19 @@ export function mountAppShell(header) {
     mountNavigatingSelect(project, { ctrlK: !header.hasAttribute("data-own-ctrlk") });
   }
   if (right) find(".sb-screen").append(right);
+  // "Conversar" is the main action: first item of the menu, above the panels, not under "Nesta tela".
+  const primary = /** @type {HTMLElement | null} */ (right?.querySelector("[data-shell-primary]"));
+  if (primary) {
+    const top = doc.createElement("div");
+    top.className = "sb-screen sb-primary";
+    const slot = doc.createElement("div");
+    slot.dataset.slot = "right";
+    slot.append(primary);
+    top.append(slot);
+    find(".sb-scroll").prepend(top);
+  }
   mountEngines(header, find(".sb-foot"), find(".sb-dots"));
 
-  const primary = /** @type {HTMLElement | null} */ (right?.querySelector("[data-shell-primary]"));
   if (primary) {
     const talk = find(".sb-talk");
     talk.hidden = false;

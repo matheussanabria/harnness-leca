@@ -17,7 +17,7 @@ for (const target of PAGES) {
     assert.deepEqual(await page.locator(".sb-panel [aria-current=page]").evaluateAll((els) => els.map((el) => el.getAttribute("href"))), target.current ? [target.current] : []);
     assert.equal(await page.isVisible(".sb-panel .app-brand"), true);
     assert.equal(await page.isVisible(".sb-panel .hp-trigger"), true);
-    assert.equal(await page.locator(".sb-foot .pres-item").count(), 3);
+    assert.equal(await page.locator(".sb-foot .pres-item").count(), 4);
     for (const selector of OWN_ITEMS[target.name] || []) assert.equal(await page.locator(`.sb-panel ${selector}`).count(), 1, selector);
     if (target.name === "inicio") {
       for (const selector of ["#btnHostSelector", "#btnConnectMobile", "#btnToggleDesign", "#btnToggleStudio", "[data-shell-primary]"]) {

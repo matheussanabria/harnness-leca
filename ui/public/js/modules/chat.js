@@ -9,6 +9,7 @@ export {
   dismissMiniChat,
   minimizeChatModal,
   minimizeCurrentChat,
+  toggleChatFullscreen,
   closeChatModal,
   restoreChatFromMini,
   restoreChatToStudio,

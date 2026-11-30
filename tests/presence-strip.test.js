@@ -24,7 +24,7 @@ test("renders active, idle and unknown states without emoji from the API", async
 test("a failed read shows n/d for every engine, never idle", async () => {
   const { renderPresenceStrip } = await mod();
   const html = renderPresenceStrip(null);
-  assert.equal((html.match(/pres-item--unknown/g) || []).length, 3);
+  assert.equal((html.match(/pres-item--unknown/g) || []).length, 4);
   assert.ok(!html.includes("ocioso"));
 });
 

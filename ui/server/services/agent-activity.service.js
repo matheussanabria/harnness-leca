@@ -6,6 +6,7 @@ const os = require("os");
 
 const CLAUDE_ROOT = path.join(os.homedir(), ".claude", "projects");
 const GEMINI_BRAIN = path.join(os.homedir(), ".gemini", "antigravity-ide", "brain");
+const { countCodexActive, CODEX_SESSIONS } = require("./agent-activity-codex");
 const OPENCODE_DB = path.join(os.homedir(), ".local", "share", "opencode", "opencode.db");
 
 const OPENCODE_WINDOW_MS = 30 * 60 * 1000;
@@ -43,13 +44,14 @@ function countOpenCodeActive(dbFile, now) {
 
 /**
  * Obtém a atividade real e contagem de chats em andamento por motor
- * @param {{claudeRoot?: string, geminiBrain?: string, opencodeDb?: string, now?: number}} [options]
+ * @param {{claudeRoot?: string, geminiBrain?: string, opencodeDb?: string, codexSessions?: string, now?: number}} [options]
  *   Caminhos e relogio injetaveis para testes; sem opcoes, usa os caminhos padrao do usuario.
  */
 function getActiveAgentsSummary(options = {}) {
   const claudeRoot = options.claudeRoot ?? CLAUDE_ROOT;
   const geminiBrain = options.geminiBrain ?? GEMINI_BRAIN;
   const opencodeDb = options.opencodeDb ?? OPENCODE_DB;
+  const codexSessions = options.codexSessions ?? CODEX_SESSIONS;
   const now = options.now ?? Date.now();
   const summary = {
     totalActive: 0,
@@ -83,6 +85,17 @@ function getActiveAgentsSummary(options = {}) {
         icon: "◆",
         color: "#3cb371",
         role: "Offline QA & Hacker Lab",
+        status: "idle",
+        activeCount: 0,
+        chats: [],
+        currentTask: "Em espera"
+      },
+      codex: {
+        id: "codex",
+        name: "Codex",
+        icon: "▣",
+        color: "#10a37f",
+        role: "Engenharia & Revisão",
         status: "idle",
         activeCount: 0,
         chats: [],
@@ -164,7 +177,15 @@ function getActiveAgentsSummary(options = {}) {
     summary.agents.opencode.currentTask = `${opencodeActive} chats ativos`;
   }
 
-  summary.totalActive = summary.agents.claude.activeCount + summary.agents.gemini.activeCount + summary.agents.opencode.activeCount;
+  // 4. Detectar Codex
+  const codexActive = countCodexActive(codexSessions, now);
+  if (codexActive > 0) {
+    summary.agents.codex.activeCount = codexActive;
+    summary.agents.codex.status = "active";
+    summary.agents.codex.currentTask = `${codexActive} chats ativos`;
+  }
+
+  summary.totalActive = summary.agents.claude.activeCount + summary.agents.gemini.activeCount + summary.agents.opencode.activeCount + summary.agents.codex.activeCount;
   return summary;
 }
 
