@@ -1,5 +1,5 @@
 // @ts-check
-// Header presence strip: which engines are working right now (Claude, Gemini, OpenCode).
+// Header presence strip: which engines are working right now (Claude, Gemini, OpenCode, Codex).
 // Read-only GET /api/agents/active, polled while the tab is visible. A failed read shows "n/d", never idle.
 
 const POLL_MS = 10000;
@@ -7,6 +7,7 @@ const ENGINES = [
   { id: "claude", label: "Claude", icon: "fa-asterisk" },
   { id: "gemini", label: "Gemini", icon: "fa-gem" },
   { id: "opencode", label: "OpenCode", icon: "fa-terminal" },
+  { id: "codex", label: "Codex", icon: "fa-code" },
 ];
 
 /** @param {unknown} v @returns {string} */

@@ -163,7 +163,7 @@ test("CP-13: Home keeps its actions; on a phone the drawer closes after them and
   if (!ctx.browser) return t.skip("no browser available");
   const { page, errors } = await ctx.open(t, { url: "/?p=alpha-inicial", width: 390, height: 844 });
   assert.equal(await page.isVisible(".sb-talk"), true);
-  await page.waitForFunction(() => document.querySelectorAll(".sb-dots .sb-dot").length === 3);
+  await page.waitForFunction(() => document.querySelectorAll(".sb-dots .sb-dot").length === 4);
   await capture(page, "inicio-390-barra");
   await page.click(".sb-open");
   await settle(page);
