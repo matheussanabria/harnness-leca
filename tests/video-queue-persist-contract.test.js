@@ -67,8 +67,10 @@ test("CP-10 the video state carries the last job and what a transcription can re
     const partial = path.join(dir, "trabalho", "transcricao.partial.jsonl");
     fs.mkdirSync(path.dirname(partial), { recursive: true });
     const meta = { source: "bruto/a.mp4", model: "small", language: "pt", vad: true, audioBytes: 32000 * 3600 + 44 };
-    fs.writeFileSync(partial, [{ meta }, { start: 0, end: 600000, words: [] }, { window: 600000 }, { start: 600000, end: 650000, words: [] }].map((l) => JSON.stringify(l)).join("\n") + "\n{\"cut");
+    fs.writeFileSync(partial, [{ meta }, { start: 0, end: 600, words: [] }, { window: 600 }, { start: 600, end: 650, words: [] }].map((l) => JSON.stringify(l)).join("\n") + "\n{\"cut");
     assert.deepEqual(videoState(dir).transcriptResume, { doneMs: 600000, totalMs: 3600000 * 1 });
+    fs.writeFileSync(partial, [{ meta }, { window: 1800 }].map((l) => JSON.stringify(l)).join("\n") + "\n");
+    assert.equal(videoState(dir).transcriptResume.doneMs, 1800000, "window in the partial file is seconds");
     fs.writeFileSync(partial, `${JSON.stringify({ meta })}\n`);
     assert.equal(videoState(dir).transcriptResume, null, "a header without a finished window has nothing to resume");
   } finally { removeDir(dir); }
