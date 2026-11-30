@@ -22,6 +22,7 @@ Rules: `docs/harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` (
 | `docs/features/video-transcricao/` | Dossier: BDD, `_status.md` and the recording script `roteiro-gravacao.md`. |
 | `ui/server/services/video-transcribe-resume.service.js` | Keeps the finished windows of an earlier run (meta header, `window` lines). |
 | `ui/server/services/video-index.service.js` | Pure: sentences and pauses by time (`indice.json`). |
+| `ui/server/services/video-disk-space.service.js` | `audioBytesFor` and `assertFreeSpace` (`disk_full`) before the audio extraction (EP-28.07). |
 | `tests/video-long.test.js` | EP-28.02 resume and index. |
 | `docs/features/video-fonte-longa/` | Dossier of EP-28.02. |
 | `docs/features/video-fonte-varias-horas/` | Dossier of EP-28.07 (sources of several hours). |

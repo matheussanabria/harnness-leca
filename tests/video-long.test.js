@@ -59,7 +59,8 @@ const ffmpegFake = async (/** @type {string} */ _f, /** @type {string[]} */ args
 };
 const seg = (/** @type {number} */ s, /** @type {string} */ t) => ({ type: "segment", start: s, end: s + 1, words: [{ text: t, start: s, end: s + 0.5 }] });
 const engine = (/** @type {(o: any) => any} */ body) => ({ name: "fake", remote: false, run: async (/** @type {any} */ o) => body(o) });
-const go = (/** @type {string} */ dir, /** @type {any} */ e, /** @type {object} */ extra = {}) => transcribeVideo(dir, "bruto/a.mp4", { engine: e, ffmpeg: "f", run: ffmpegFake, model: "base", ...extra });
+const fakeProbe = async () => ({ probe: { durationMs: 60000 } });
+const go = (/** @type {string} */ dir, /** @type {any} */ e, /** @type {object} */ extra = {}) => transcribeVideo(dir, "bruto/a.mp4", { engine: e, ffmpeg: "f", probe: fakeProbe, run: ffmpegFake, model: "base", ...extra });
 
 test("CP-03: a failed run resumes from the last window, without redoing it, and the result is complete", async () => {
   const dir = folder();

@@ -37,6 +37,9 @@ function fakeFfmpeg(calls = []) {
   };
 }
 
+/** Fake probe (EP-28.07): the real one needs ffprobe; transcription only reads the duration. */
+const fakeProbe = async () => ({ probe: { durationMs: 60000 } });
+
 const segment = (/** @type {number} */ start, /** @type {string[]} */ texts) => ({
   type: "segment", start, end: start + texts.length,
   words: texts.map((text, i) => ({ text, start: start + i, end: start + i + 0.5 })),
@@ -86,16 +89,16 @@ test("CP-03: transcricao.json and .srt are written, nothing temporary is left an
       onEvent({ type: "info", duration: 61.5 });
       onEvent(segment(0, ["Olá,", "pessoal"]));
     });
-    const result = await transcribeVideo(dir, "bruto/gravacao.mp4", { engine, ffmpeg: "ffmpeg-fake", run: fakeFfmpeg(), model: "base", language: "pt-BR" });
+    const result = await transcribeVideo(dir, "bruto/gravacao.mp4", { engine, ffmpeg: "ffmpeg-fake", probe: fakeProbe, run: fakeFfmpeg(), model: "base", language: "pt-BR" });
     const doc = JSON.parse(fs.readFileSync(result.file, "utf8"));
     assert.deepEqual([doc.schema, doc.language, doc.model, doc.engine, doc.remote, doc.durationMs, doc.source], ["transcription@1", "pt-BR", "base", "fake", false, 61500, "bruto/gravacao.mp4"]);
     assert.deepEqual(doc.words[0], { text: "Olá,", startMs: 0, endMs: 500 });
     assert.match(fs.readFileSync(result.srt, "utf8"), /Olá, pessoal/);
     assert.deepEqual(fs.readdirSync(path.join(dir, "trabalho")).sort(), ["audio-16k.wav", "indice.json", "transcricao.json", "transcricao.srt"]);
     const many = fakeEngine(({ onEvent }) => onEvent({ type: "segment", start: 0, end: 60000, words: Array.from({ length: 50001 }, (_, i) => ({ text: "a", start: i, end: i + 0.5 })) }));
-    const big = await transcribeVideo(dir, "bruto/gravacao.mp4", { engine: many, ffmpeg: "f", run: fakeFfmpeg(), model: "base" });
+    const big = await transcribeVideo(dir, "bruto/gravacao.mp4", { engine: many, ffmpeg: "f", probe: fakeProbe, run: fakeFfmpeg(), model: "base" });
     assert.equal(big.words, 50001);
-    await assert.rejects(() => transcribeVideo(dir, "bruto/gravacao.mp4", { engine: fakeEngine(() => undefined), ffmpeg: "f", run: fakeFfmpeg(), model: "base" }), withCode("no_speech"));
+    await assert.rejects(() => transcribeVideo(dir, "bruto/gravacao.mp4", { engine: fakeEngine(() => undefined), ffmpeg: "f", probe: fakeProbe, run: fakeFfmpeg(), model: "base" }), withCode("no_speech"));
   } finally {
     clean(base);
   }
@@ -115,11 +118,11 @@ test("CP-04: each segment is saved and reported as it arrives, and a failure kee
       onEvent(segment(20, ["tres"]));
       assert.equal(lines(), 3);
     });
-    await transcribeVideo(dir, "bruto/gravacao.mp4", { engine, ffmpeg: "f", run: fakeFfmpeg(), model: "base", onProgress: (p) => progress.push(p) });
+    await transcribeVideo(dir, "bruto/gravacao.mp4", { engine, ffmpeg: "f", probe: fakeProbe, run: fakeFfmpeg(), model: "base", onProgress: (p) => progress.push(p) });
     assert.deepEqual(progress.map((p) => [p.doneMs, p.totalMs, p.segments, p.words]), [[500, 30000, 1, 1], [10500, 30000, 2, 2], [20500, 30000, 3, 3]]);
     fs.rmSync(path.join(dir, "trabalho", "transcricao.json"));
     const failing = fakeEngine(({ onEvent }) => { onEvent(segment(0, ["um"])); throw new EngineError("engine_failed", "caiu"); });
-    await assert.rejects(() => transcribeVideo(dir, "bruto/gravacao.mp4", { engine: failing, ffmpeg: "f", run: fakeFfmpeg(), model: "base" }), (e) => e instanceof TranscribeError && e.code === "engine_failed");
+    await assert.rejects(() => transcribeVideo(dir, "bruto/gravacao.mp4", { engine: failing, ffmpeg: "f", probe: fakeProbe, run: fakeFfmpeg(), model: "base" }), (e) => e instanceof TranscribeError && e.code === "engine_failed");
     assert.equal(lines(), 1);
     assert.equal(fs.existsSync(path.join(dir, "trabalho", "transcricao.json")), false);
   } finally {
@@ -134,17 +137,17 @@ test("CP-05: audio is extracted as 16 kHz mono WAV and failures carry a code", a
   const output = path.join(base, "a.wav");
   try {
     /** @type {string[][]} */ const calls = [];
-    await extractAudio({ ffmpeg: "ffmpeg-fake", input: "in.mp4", output, run: fakeFfmpeg(calls) });
+    await extractAudio({ ffmpeg: "ffmpeg-fake", probe: fakeProbe, input: "in.mp4", output, run: fakeFfmpeg(calls) });
     const [bin, ...args] = calls[0];
     assert.equal(bin, "ffmpeg-fake");
     assert.equal(args[args.indexOf("-i") + 1], "in.mp4");
     assert.deepEqual([args.includes("-vn"), args[args.indexOf("-ac") + 1], args[args.indexOf("-ar") + 1]], [true, "1", "16000"]);
     assert.ok(fs.existsSync(output));
-    const fail = (/** @type {any} */ r) => () => extractAudio({ ffmpeg: "f", input: "in.mp4", output, run: async () => r });
+    const fail = (/** @type {any} */ r) => () => extractAudio({ ffmpeg: "f", probe: fakeProbe, input: "in.mp4", output, run: async () => r });
     await assert.rejects(fail({ code: 1, stderr: "Stream map '0:a:0' matches no streams.", timedOut: false }), withCode("no_audio"));
     await assert.rejects(fail({ code: 1, stderr: "boom", timedOut: false }), withCode("audio_extract_failed"));
     await assert.rejects(fail({ code: null, stderr: "", timedOut: true }), withCode("audio_extract_failed"));
-    await assert.rejects(() => extractAudio({ ffmpeg: "f", input: "in.mp4", output, run: async () => { throw new Error("ENOENT"); } }), withCode("audio_extract_failed"));
+    await assert.rejects(() => extractAudio({ ffmpeg: "f", probe: fakeProbe, input: "in.mp4", output, run: async () => { throw new Error("ENOENT"); } }), withCode("audio_extract_failed"));
     if (ffmpegPath) { // the real message of a video without audio must map to no_audio
       const silent = path.join(base, "mudo.mp4");
       assert.equal(spawnSync(ffmpegPath, ["-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=160x120:rate=10", "-t", "1", "-an", silent], { windowsHide: true }).status, 0);
@@ -161,11 +164,11 @@ test("CP-06: model and language come from an allow list and nothing runs otherwi
     let ran = 0;
     const engine = fakeEngine(() => { ran += 1; });
     const run = async () => { ran += 1; return { code: 0, stdout: "", stderr: "", timedOut: false }; };
-    const go = (/** @type {any} */ over) => () => transcribeVideo(dir, "bruto/gravacao.mp4", { engine, ffmpeg: "f", run, model: "base", ...over });
+    const go = (/** @type {any} */ over) => () => transcribeVideo(dir, "bruto/gravacao.mp4", { engine, ffmpeg: "f", probe: fakeProbe, run, model: "base", ...over });
     for (const model of ["--help", "../x", "turbo-x"]) await assert.rejects(go({ model }), withCode("invalid_model"), model);
     for (const language of ["--help", "portugues", "../x", "PT"]) await assert.rejects(go({ language }), withCode("invalid_language"), language);
-    await assert.rejects(() => transcribeVideo(dir, "../fora.mp4", { engine, ffmpeg: "f", run, model: "base" }), withCode("invalid_path"));
-    await assert.rejects(() => transcribeVideo(dir, "bruto/nada.mp4", { engine, ffmpeg: "f", run, model: "base" }), withCode("file_not_found"));
+    await assert.rejects(() => transcribeVideo(dir, "../fora.mp4", { engine, ffmpeg: "f", probe: fakeProbe, run, model: "base" }), withCode("invalid_path"));
+    await assert.rejects(() => transcribeVideo(dir, "bruto/nada.mp4", { engine, ffmpeg: "f", probe: fakeProbe, run, model: "base" }), withCode("file_not_found"));
     assert.equal(ran, 0);
   } finally {
     clean(base);
@@ -178,14 +181,14 @@ test("CP-07: a remote engine needs explicit consent before the audio is even ext
     /** @type {string[][]} */ const calls = [];
     const remote = fakeEngine(({ onEvent }) => onEvent(segment(0, ["oi"])), true);
     for (const consent of [undefined, false, /** @type {any} */ ("yes")]) {
-      await assert.rejects(() => transcribeVideo(dir, "bruto/gravacao.mp4", { engine: remote, ffmpeg: "f", run: fakeFfmpeg(calls), model: "base", consent }), withCode("consent_required"));
+      await assert.rejects(() => transcribeVideo(dir, "bruto/gravacao.mp4", { engine: remote, ffmpeg: "f", probe: fakeProbe, run: fakeFfmpeg(calls), model: "base", consent }), withCode("consent_required"));
     }
     assert.equal(calls.length, 0);
     /** @type {boolean[]} */ const downloads = [];
     const local = fakeEngine(({ onEvent, allowDownload }) => { downloads.push(allowDownload); onEvent(segment(0, ["oi"])); });
-    for (const allowDownload of [undefined, /** @type {any} */ ("yes"), true]) await transcribeVideo(dir, "bruto/gravacao.mp4", { engine: local, ffmpeg: "f", run: fakeFfmpeg(), model: "base", allowDownload });
+    for (const allowDownload of [undefined, /** @type {any} */ ("yes"), true]) await transcribeVideo(dir, "bruto/gravacao.mp4", { engine: local, ffmpeg: "f", probe: fakeProbe, run: fakeFfmpeg(), model: "base", allowDownload });
     assert.deepEqual(downloads, [false, false, true]);
-    const allowed = await transcribeVideo(dir, "bruto/gravacao.mp4", { engine: remote, ffmpeg: "f", run: fakeFfmpeg(calls), model: "base", consent: true });
+    const allowed = await transcribeVideo(dir, "bruto/gravacao.mp4", { engine: remote, ffmpeg: "f", probe: fakeProbe, run: fakeFfmpeg(calls), model: "base", consent: true });
     assert.equal(JSON.parse(fs.readFileSync(allowed.file, "utf8")).remote, true);
     assert.equal(createWorkerEngine({ file: process.execPath }).remote, false);
   } finally {

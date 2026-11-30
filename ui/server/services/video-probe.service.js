@@ -9,11 +9,16 @@ const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
 const { describeProbe } = require("./video-probe-describe.service");
-const { ABSOLUTE_MAX_DURATION_MS } = require("./video-schema.service");
 const { resolveBinary } = require("../../../tools/lib/video/binaries");
 const { resolveInside } = require("../../../tools/lib/video/paths");
 
+const { sourceLimits, logSourceWarningsOnce, CEILING_SOURCE_SECONDS } = require("../../../tools/lib/video/source-limits");
+
 const DEFAULT_MAX_BYTES = 8 * 1024 * 1024 * 1024;
+const ABSOLUTE_SOURCE_MS = CEILING_SOURCE_SECONDS * 1000;
+const MB = 1024 * 1024;
+/** @param {number} ms */
+const hours = (ms) => (ms / 3600000).toFixed(1).replace(".", ",");
 const TIMEOUT_MS = 60000;
 const MAX_OUTPUT = 20 * 1024 * 1024;
 
@@ -48,15 +53,22 @@ function runProgram(file, args, options = {}) {
 }
 
 /**
- * Refuses a file that is too big or too long. Pure.
+ * Refuses a source that is too big or too long (EP-28.07). Defaults come from `sourceLimits()`; an explicit limit
+ * overrides them, but a duration above the 12 h ceiling is always refused.
  * @param {{ sizeBytes: number | null, durationMs: number }} probe
  * @param {{ maxBytes?: number, maxDurationMs?: number }} [limits]
  */
 function checkLimits(probe, limits = {}) {
-  const maxBytes = limits.maxBytes ?? DEFAULT_MAX_BYTES;
-  const maxDurationMs = Math.min(limits.maxDurationMs ?? ABSOLUTE_MAX_DURATION_MS, ABSOLUTE_MAX_DURATION_MS);
-  if (probe.sizeBytes !== null && probe.sizeBytes > maxBytes) throw new ProbeError("too_large", `O arquivo tem ${probe.sizeBytes} bytes; o limite e ${maxBytes}.`);
-  if (probe.durationMs > maxDurationMs) throw new ProbeError("too_long", `O video tem ${probe.durationMs} ms; o limite e ${maxDurationMs} ms.`);
+  const configured = sourceLimits();
+  logSourceWarningsOnce(configured.warnings);
+  const maxBytes = limits.maxBytes ?? configured.maxBytes;
+  const maxDurationMs = Math.min(limits.maxDurationMs ?? configured.maxDurationMs, ABSOLUTE_SOURCE_MS);
+  if (probe.sizeBytes !== null && probe.sizeBytes > maxBytes) {
+    throw new ProbeError("too_large", `O arquivo tem ${Math.ceil(probe.sizeBytes / MB)} MB; o limite da fonte e ${Math.floor(maxBytes / MB)} MB (HARNESS_VIDEO_MAX_SOURCE_MB).`);
+  }
+  if (probe.durationMs > maxDurationMs) {
+    throw new ProbeError("too_long", `O video tem ${hours(probe.durationMs)} h; o limite da fonte e ${hours(maxDurationMs)} h (HARNESS_VIDEO_MAX_SOURCE_S, maximo ${CEILING_SOURCE_SECONDS / 3600} h).`);
+  }
 }
 
 /**

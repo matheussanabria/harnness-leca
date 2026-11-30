@@ -25,7 +25,7 @@ Started on 2026-11-30. ADR-021 decision 5 amendment approved by the user on 2026
 | BDD (bdd) | done | | `02-bdd.feature` | CP-01 to CP-06 automatic, CP-07 manual, CP-08 satisfied by the ADR amendment |
 | Prototype (prototype) | skipped | Sem elemento visual novo | | errors use the existing error line of the panel |
 | Modeling (modeling) | done | | `_status.md` | section Modeling above |
-| Development (dev) | open | | | |
-| Tests (tests) | open | | | |
-| Review (review) | open | | | |
+| Development (dev) | done | | `tools/lib/video/source-limits.js`, `ui/server/services/video-disk-space.service.js`, `video-probe.service.js`, `video-transcribe.service.js` | a bad value warns on the first probe, not at boot; transcription now writes `trabalho/sonda.json` because it probes first |
+| Tests (tests) | done | | `tests/video-long-source.test.js` | CP-01 to CP-06 automatic; CP-07 (real measurement) pending with the user |
+| Review (review) | done | | | reviewed against the modeling |
 | Commit and PR (commit-pr) | open | | | |

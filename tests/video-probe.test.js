@@ -69,12 +69,12 @@ test("CP-04: audio information and the no_audio, hdr_source and odd_start_time w
   assert.ok(codes(ok(describeProbe(raw({ nb_frames: "30" })))).includes("frame_count_mismatch"));
 });
 
-test("CP-05: a file over the size or duration limit is refused and no limit passes 6 hours", () => {
+test("CP-05: a file over the size or duration limit is refused and no limit passes 12 hours", () => {
   const probe = { sizeBytes: 1000, durationMs: 60000 };
   assert.doesNotThrow(() => checkLimits(probe));
   assert.throws(() => checkLimits({ ...probe, sizeBytes: 2001 }, { maxBytes: 2000 }), (e) => e instanceof ProbeError && e.code === "too_large");
   assert.throws(() => checkLimits({ ...probe, durationMs: 61000 }, { maxDurationMs: 60000 }), (e) => e instanceof ProbeError && e.code === "too_long");
-  const sevenHours = { sizeBytes: 1, durationMs: 7 * 3600 * 1000 };
+  const sevenHours = { sizeBytes: 1, durationMs: 13 * 3600 * 1000 };
   assert.throws(() => checkLimits(sevenHours, { maxDurationMs: Number.MAX_SAFE_INTEGER }), (e) => e instanceof ProbeError && e.code === "too_long");
 });
 
