@@ -53,6 +53,9 @@ Uma caixa só pode ser marcada com aceite e evidência registrados na história.
 | [EP-28](02-epics/EP-28-recortes-de-videos-longos/README.md) | Recortes de vídeos longos e lives para Reels, TikTok, Shorts e YouTube | P1 | Em andamento: 28.01 e 28.02 implementadas aguardando aceite; 28.03 a 28.06 planejadas. É o MVP do Live Intelligence ([estratégia](01-architecture/live-intelligence/README.md)) | 0/10 |
 | [EP-29](02-epics/EP-29-atas-de-reuniao/README.md) | Atas de reunião: transcrição de áudio e vídeo e geração de ata (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-27 | 0/0 |
 | [EP-30](02-epics/EP-30-criacao-de-videos-do-zero/README.md) | Criação de vídeos do zero: animação de conteúdo no estilo dos reels de referência (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-24 e do EP-27 | 0/0 |
+| [EP-31](02-epics/EP-31-browser-runtime/README.md) | Browser Runtime: automação de navegador em segundo plano para agentes, via MCP, com fila, evidências e aprovação (ADR-022 aceito) | P1 | Planejado em 2026-11-30; piloto local, 31.10 (VPS) adiada | 0/11 |
+| [EP-32](02-epics/EP-32-accounting-intelligence/README.md) | Accounting Intelligence: primeiro produto sobre o Browser Runtime (clientes, adaptadores, workflow contábil de consulta) | P2 | Backlog; 32.00 (levantamento com a contadora) pode começar antes | 0/5 |
+| [EP-33](02-epics/EP-33-agentes-persistentes/README.md) | Agentes persistentes: avaliar um domínio de agentes com memória, estado, fila e rotinas próprias, no estilo do OpenBot | P3 | Em avaliação; sem histórias | 0/0 |
 
 ## 2. Dependências
 
@@ -348,6 +351,15 @@ Backlog: histórias ainda não detalhadas (ver o [README do épico](02-epics/EP-
 
 ### EP-30 Criação de vídeos do zero (0/0)
 Backlog: histórias ainda não detalhadas; antes, pesquisar referências (ver o [README do épico](02-epics/EP-30-criacao-de-videos-do-zero/README.md)).
+
+### EP-31 Browser Runtime (0/11)
+Planejado: histórias 31.00 a 31.10 listadas no [README do épico](02-epics/EP-31-browser-runtime/README.md), ainda sem arquivo próprio.
+
+### EP-32 Accounting Intelligence (0/5)
+Backlog: histórias 32.00 a 32.04 listadas no [README do épico](02-epics/EP-32-accounting-intelligence/README.md).
+
+### EP-33 Agentes persistentes (0/0)
+Em avaliação: comparação com o que o Harness já tem, sem histórias (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md)).
 
 ## Trabalho disponível agora
 
