@@ -35,13 +35,29 @@ test("CP-03: selecting words makes a clip from the first start to the last end, 
 
 test("CP-04: a clip outside the destination range only warns", async () => {
   const { clipWarnings } = await load("clips-model.ts");
-  const long = clip({ endMs: 64000 });
+  const long = clip({ endMs: 200000 });
   const w = clipWarnings(long, "shorts", [long]);
   assert.deepEqual(w.map((x) => x.code), ["too_long"]);
-  assert.match(w[0].message, /Shorts.*64,0 s.*60 s/);
+  assert.match(w[0].message, /Shorts.*200,0 s.*180 s/);
   assert.deepEqual(clipWarnings(clip({ endMs: 5000 }), "reels", []).map((x) => x.code), ["too_short"]);
   assert.deepEqual(clipWarnings(clip({ endMs: 30000 }), "reels", []), []);
   assert.deepEqual(clipWarnings(clip({ endMs: 600000 }), "youtube", []), []);
+});
+
+test("CP-04b: a Reels clip of 181 s warns and one of 179 s does not (3 min limit); TikTok still warns from 61 s", async () => {
+  const { clipWarnings } = await load("clips-model.ts");
+  assert.deepEqual(clipWarnings(clip({ endMs: 179000 }), "reels", []), []);
+  assert.deepEqual(clipWarnings(clip({ endMs: 181000 }), "reels", []).map((x) => x.code), ["too_long"]);
+  assert.deepEqual(clipWarnings(clip({ endMs: 61000 }), "tiktok", []).map((x) => x.code), ["too_long"]);
+});
+
+test("CP-04c: the destination label reads 15 s a 3 min for Reels and Shorts and keeps 15 s a 60 s for TikTok", async () => {
+  const { targetRangeText, TARGETS } = await load("model.ts");
+  const label = (/** @type {string} */ id) => targetRangeText(TARGETS.find((t) => t.id === id));
+  assert.equal(label("reels"), "15 s a 3 min");
+  assert.equal(label("shorts"), "15 s a 3 min");
+  assert.equal(label("tiktok"), "15 s a 60 s");
+  assert.equal(label("youtube"), "5 min a 15 min");
 });
 
 test("CP-05: overlapping clips both stay and each warns about the other", async () => {

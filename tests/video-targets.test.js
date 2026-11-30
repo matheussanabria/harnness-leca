@@ -31,7 +31,19 @@ test("CP-02: a length outside the suggested range is a warning that points to th
   assert.equal(durationWarning(reels, 30000), null);
   assert.match(durationWarning(reels, 5000)?.message || "", /curto para Instagram Reels/);
   assert.match(durationWarning(reels, 700000)?.message || "", /longo.*Confira o limite atual da plataforma/);
-  assert.ok(TARGETS.every((t) => t.checkedAt === null), "limits are not presented as confirmed");
+  assert.match(durationWarning(reels, 5000)?.message || "", /sugestao: 15 s a 3 min\)/);
+  const tiktok = /** @type {any} */ (targetFor("tiktok"));
+  assert.match(durationWarning(tiktok, 5000)?.message || "", /sugestao: 15 s a 60 s\)/, "TikTok keeps 60 s");
+  assert.deepEqual(TARGETS.map((t) => [t.id, t.checkedAt]), [["reels", "2026-11-30"], ["tiktok", null], ["shorts", "2026-11-30"], ["youtube", null]], "only Reels and Shorts were checked");
+});
+
+test("CP-02b: a Reels or Shorts video of 179 s is fine and one of 181 s warns (3 min limit)", () => {
+  for (const id of ["reels", "shorts"]) {
+    const target = /** @type {any} */ (targetFor(id));
+    assert.equal(durationWarning(target, 179000), null, `${id} 179 s`);
+    assert.equal(durationWarning(target, 180000), null, `${id} 180 s is the limit itself`);
+    assert.match(durationWarning(target, 181000)?.message || "", /longo para/, `${id} 181 s`);
+  }
 });
 
 test("CP-03: the format accepted by the contract and the ratio check follow the destination", () => {
