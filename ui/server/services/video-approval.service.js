@@ -17,7 +17,11 @@ class ApprovalError extends Error {
 }
 
 /** @param {string} output e.g. "saida/final-2.mp4" */
-const approvalName = (output) => reportNames(output).json.replace("conferencia", "aprovacao");
+const approvalName = (output) => {
+  const json = reportNames(output).json;
+  const cut = json.lastIndexOf("/") + 1; // only the file name: a folder of a batch clip may contain the word
+  return json.slice(0, cut) + json.slice(cut).replace("conferencia", "aprovacao");
+};
 
 /**
  * The checked output a person can look at before approving. Refuses what was not checked, failed or changed since.
