@@ -6,7 +6,7 @@ updated: 2026-11-30
 ---
 # video-importacao: Importar gravacao do disco sem upload
 
-Started on 2026-11-30. Delivered in two parts: part 1 (service and CLI, no screen) and part 2 (panel entry, after the prototype is approved, CP-10).
+Started on 2026-11-30, delivered on main the same day in two parts: part 1 (service and CLI, no screen) and part 2 (panel entry, after the prototype is approved, CP-10).
 
 ## Modeling
 - **Roots** (`ui/server/services/video-import-roots.service.js`): `HARNESS_VIDEO_IMPORT_ROOTS` is a list separated by `;` (Windows) or the platform `path.delimiter`. Each root must be an absolute folder that exists; invalid entries are ignored with a warning. Empty or missing variable: every import is refused with `import_disabled` and an instruction to set the variable (CP-09).
@@ -32,4 +32,4 @@ Started on 2026-11-30. Delivered in two parts: part 1 (service and CLI, no scree
 | Development (dev) | done | | `ui/server/services/video-import-*.service.js`, `ui/server/controllers/video-import.controller.js`, `ui/server/db/migrations/028-video-jobs-import-kind.js`, `tools/video-import.js`, `ui/web/src/islands/video/Import*.tsx` | part 1: a missing file outside the roots answers `outside_roots`; link falls back to copy also on EMLINK, EACCES and EOPNOTSUPP; `originalPath` is the real path. Part 2: 028 renames the old table instead of creating `video_jobs_new` (owners test); the job view keeps its fields, so the import answer carries `sizeBytes` beside the job for the GB progress; the result card shows in the transcribe step, where the state sends the video after the import |
 | Tests (tests) | done | | `tests/video-import.test.js`, `tests/video-import-security.test.js`, `tests/video-import-panel.test.js`, `tests/video-panel-model.test.js` | CP-01 to CP-09 and CP-11 to CP-13 automatic; CP-05 ran with a directory junction on Windows; the `video_busy` part of CP-12 only proves the 409 when the first job is still running. CP-10 satisfied (prototype approved before screen code); CP-14 manual pending with the user |
 | Review (review) | done | | | reviewed against the modeling; the path check uses the real path for the link or copy |
-| Commit and PR (commit-pr) | open | | | |
+| Commit and PR (commit-pr) | done | | | part 1 commit f25e048, part 2 commit 4a8d736, both merged to main on 2026-11-30; CP-14 (import through the screen) stays pending with the user |
