@@ -16,6 +16,30 @@ const VIDEO_EXT = [".mp4", ".mov", ".mkv", ".webm"];
 const seam = { /** @type {typeof probeFile | null} */ probe: null };
 const OUTSIDE = () => new ImportError("outside_roots", "O arquivo esta fora das pastas permitidas (HARNESS_VIDEO_IMPORT_ROOTS).");
 
+const MAX_NAME = 120;
+
+/**
+ * Name of the file in bruto/: the typed name, or the original file name, made safe. Path separators and ".." are
+ * refused (never silently fixed); other characters bruto/ does not accept become "-"; the extension is always the one
+ * of the real file, so "live-gta" becomes "live-gta.mp4" and "x.mkv" for an mp4 becomes "x.mp4". Null when nothing
+ * usable is left.
+ * @param {string | undefined} typed @param {string} filePath @param {string} real
+ */
+function importFileName(typed, filePath, real) {
+  const raw = typed === undefined ? path.basename(filePath) : typed.trim();
+  if (/[\\/]/.test(raw) || raw.includes("..")) return null;
+  const ext = path.extname(real).toLowerCase();
+  const stem = (VIDEO_EXT.includes(path.extname(raw).toLowerCase()) ? raw.slice(0, -path.extname(raw).length) : raw)
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{N} ._()-]/gu, "-")
+    .replace(/-{2,}/g, "-")
+    .replace(/^[^\p{L}\p{N}]+/u, "")
+    .replace(/[ .-]+$/, "")
+    .slice(0, MAX_NAME - ext.length)
+    .trim();
+  return stem ? `${stem}${ext}` : null;
+}
+
 /** Real path of the nearest existing ancestor plus the missing tail (so short 8.3 names and links still compare). @param {string} file */
 function realIfMissing(file) {
   let head = path.resolve(file);
@@ -47,7 +71,8 @@ async function checkImport({ filePath, dir, name, env = process.env, probe = (f)
   if (!VIDEO_EXT.includes(path.extname(real).toLowerCase())) {
     throw new ImportError("not_a_video", `O arquivo nao e um video. Use ${VIDEO_EXT.join(", ")}.`);
   }
-  const finalName = name ?? path.basename(filePath);
+  const finalName = importFileName(name, filePath, real);
+  if (!finalName) throw new ImportError("invalid_name", "Nome de arquivo invalido. Use letras, numeros, espaco, ponto, hifen ou sublinhado.");
   let relative;
   try { relative = targetOf(finalName); } catch (err) { // same name rule as the upload
     const code = /** @type {any} */ (err).code === "unsupported_type" ? "not_a_video" : "invalid_name";
@@ -59,4 +84,4 @@ async function checkImport({ filePath, dir, name, env = process.env, probe = (f)
   return { realPath: real, name: finalName, sizeBytes: stat.size, modifiedAt: stat.mtime.toISOString(), probe: result.probe, warnings: result.warnings };
 }
 
-module.exports = { checkImport, VIDEO_EXT, seam };
+module.exports = { checkImport, importFileName, VIDEO_EXT, seam };

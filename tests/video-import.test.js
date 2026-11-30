@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { checkImport } = require("../ui/server/services/video-import-check.service");
+const { checkImport, importFileName } = require("../ui/server/services/video-import-check.service");
 const { transferImport, sha256File } = require("../ui/server/services/video-import-transfer.service");
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), "video-import-"));
@@ -93,6 +93,17 @@ test("CP-07 nome ja existente: file_exists e o arquivo existente nao muda", asyn
   const r = await run(s, { name: "outra.mp4" }); // --name chooses another name
   assert.equal(r.file, "bruto/outra.mp4");
   await r.hashDone;
+});
+
+test("import name is made safe: missing or wrong extension, odd characters (CP-07 follow-up)", () => {
+  const src = "C:\\Lives\\vidssave.com GTA 6 VAMOS ZERAR HOJE_ by Logitech G 480P.mp4";
+  assert.equal(importFileName("live-gta", src, src), "live-gta.mp4", "the reported case: a name without extension");
+  assert.equal(importFileName(undefined, "/lives/a b_c.mp4", "/lives/a b_c.mp4"), "a b_c.mp4");
+  assert.equal(importFileName("live.MKV", src, src), "live.mp4", "the extension follows the real file");
+  assert.equal(importFileName("Live: GTA 6 | parte #1?", src, src), "Live- GTA 6 - parte -1.mp4");
+  assert.equal(importFileName("  _live  ", src, src), "live.mp4");
+  assert.equal(importFileName("x".repeat(300), src, src)?.length, 120);
+  for (const bad of ["../x", "a/b", "a\\b", "...", "?!", ""]) assert.equal(importFileName(bad, src, src), null, bad);
 });
 
 test("CP-07 nome invalido em --name e recusado (invalid_name)", async () => {
