@@ -1,0 +1,85 @@
+/* EP-28.04: narrow layouts of the "Recortes" step (container queries, down to a 320 px frame). */
+/* Narrow: one column and two panels switched by tabs. */
+@container vc (max-width: 760px) {
+  .vc-grid {
+    display: block;
+  }
+  .vc-grid > section {
+    margin-bottom: 12px;
+  }
+  .vc-tabs {
+    display: flex;
+  }
+  .vc[data-tab="text"] .vc-listwrap,
+  .vc[data-tab="list"] .vc-trcard {
+    display: none;
+  }
+  .vc-fields {
+    grid-template-columns: 1fr;
+  }
+  .vp .vc-ctl button {
+    flex: 1 1 40%;
+  }
+  .vc-grow {
+    display: none;
+  }
+}
+/* Narrow (320 px frame): smaller type scale, targets stay 40 px high. */
+@container vc (max-width: 340px) {
+  .vc-grid,
+  .vc-tabs,
+  .vc-listwrap,
+  .vc-foot,
+  .vc-zoomctl {
+    font-size: 12px;
+  }
+  .vp .vc button,
+  .vp .vc input[type="text"],
+  .vp .vc select {
+    min-height: 40px;
+    padding: 4px 8px;
+  }
+  .vp .vc-nudges button,
+  .vp .vc-acts button {
+    min-height: 40px;
+    font-size: 12px;
+  }
+  .vc-ctl kbd {
+    display: none;
+  }
+  .vp .vc-ctl button {
+    flex: 1 1 30%;
+    padding: 4px 6px;
+  }
+  .vp .vc-zoomctl button {
+    flex: 1 1 40%;
+  }
+  .vc-zoomlabel,
+  .vc-fold,
+  .vc-fold + input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .vc-nudges fieldset {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+  .vp .vc-nudges button {
+    flex: 1 1 28%;
+  }
+  .vp .vc-foot button {
+    flex: 1 1 100%;
+  }
+  .vc-ticks,
+  .vc-legend {
+    font-size: 10px;
+  }
+  .vc-pvbar {
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+  .vp .vc-pvbar button,
+  .vp .vc-ts {
+    min-height: 40px;
+  }
+}

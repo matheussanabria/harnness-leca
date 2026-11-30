@@ -1,4 +1,6 @@
 // Typed client of the video panel (EP-27.11). Fetch is injectable for tests.
+import type { ClipsDoc } from "./clips-model.ts";
+import type { Overview } from "./clips-view.ts";
 import type { CheckItem, Step } from "./model.ts";
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
@@ -63,6 +65,12 @@ async function answer<T>(response: Response): Promise<T> {
   return body;
 }
 
+/** The server wraps the payload in a key; one place to align it (`clips`, `overview`). */
+function unwrap<T>(body: Record<string, unknown>, key: string): T {
+  const value = body[key] ?? body.data ?? body;
+  return value as T;
+}
+
 export function createVideoApi(project: string, fetchImpl: FetchLike = defaultFetch) {
   const post = (path: string, payload: unknown) =>
     fetchImpl(path, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(payload) });
@@ -73,6 +81,27 @@ export function createVideoApi(project: string, fetchImpl: FetchLike = defaultFe
     words: async (id: string) =>
       answer<{ language: string; words: { text: string; startMs: number; endMs: number }[] }>(
         await fetchImpl(`${base(project)}/video/${id}/words`),
+      ),
+    clips: async (id: string) =>
+      unwrap<ClipsDoc>(
+        await answer<Record<string, unknown>>(await fetchImpl(`${base(project)}/video/${id}/clips`)),
+        "clips",
+      ),
+    saveClips: async (id: string, doc: ClipsDoc) =>
+      unwrap<ClipsDoc>(
+        await answer<Record<string, unknown>>(
+          await fetchImpl(`${base(project)}/video/${id}/clips`, {
+            method: "POST",
+            headers: JSON_HEADERS,
+            body: JSON.stringify(doc),
+          }),
+        ),
+        "clips",
+      ),
+    overview: async (id: string) =>
+      unwrap<Overview>(
+        await answer<Record<string, unknown>>(await fetchImpl(`${base(project)}/video/${id}/overview`)),
+        "overview",
       ),
     fixWords: async (id: string, changes: { index: number; text: string }[]) =>
       answer<{ changed: number }>(await post(`${base(project)}/video/${id}/words`, { changes })),

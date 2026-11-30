@@ -1,0 +1,277 @@
+/* EP-28.04: the "Recortes" step. Same tokens as video.css; narrow layout (down to 320 px) uses container queries. */
+.vc {
+  container: vc / inline-size;
+  min-width: 0;
+}
+.vc-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.vc-grid > section {
+  min-width: 0;
+}
+.vc-tabs {
+  display: none;
+  gap: 4px;
+  margin: 12px 0;
+}
+.vc-tabs button {
+  flex: 1;
+}
+.vp .vc-tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  font-weight: 600;
+  background: var(--vp-soft);
+}
+.vc-listwrap {
+  margin-top: 16px;
+}
+.vc-flush {
+  margin: 0;
+}
+.vc-small {
+  font-size: 12px;
+}
+.vc-grow {
+  flex: 1;
+}
+.vc-accent {
+  color: var(--accent);
+}
+.vc-mute {
+  color: var(--mute);
+}
+.vc kbd {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0 5px;
+  font-size: 12px;
+}
+
+/* Player */
+.vc-player {
+  position: relative;
+  background: #0e0e0d;
+  border-radius: 10px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+.vc-player video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #0e0e0d;
+}
+.vc-time {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  background: #000a;
+  color: #f0eee6;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.vc-pvbar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 8px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  background: #000b;
+  color: #f0eee6;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.vp .vc-pvbar button {
+  min-height: 28px;
+  padding: 2px 10px;
+  color: #f0eee6;
+  background: transparent;
+  border-color: #f0eee680;
+}
+.vc-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.vc-fold {
+  font-weight: 600;
+  margin: 0;
+}
+.vc-fold + input {
+  width: 110px;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.vc-live {
+  min-height: 40px;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  background: var(--vp-soft);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.vc-live.ok {
+  border-color: var(--vp-ok);
+}
+.vc-live.warn {
+  border-color: var(--vp-warn);
+}
+.vc-live.bad {
+  border-color: var(--vp-bad);
+}
+
+/* Timeline */
+.vc-tl {
+  position: relative;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+  height: 64px;
+  overflow: hidden;
+  touch-action: none;
+}
+.vc-tl.vc-zoomed {
+  height: 84px;
+  margin-top: 6px;
+  border-color: var(--accent);
+  cursor: ew-resize;
+}
+.vc-row {
+  display: flex;
+  height: 50%;
+  align-items: flex-end;
+}
+.vc-row span {
+  flex: 1;
+  background: var(--accent);
+  opacity: 0.9;
+}
+.vc-zoomed .vc-row {
+  gap: 1px;
+}
+.vc-row.vc-loud span {
+  background: var(--mute);
+  opacity: 0.7;
+}
+.vc-row span.vc-quiet {
+  height: 100%;
+  background: var(--vp-soft);
+  opacity: 1;
+}
+.vc-region {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 3px;
+  background: color-mix(in srgb, var(--vp-ok) 33%, transparent);
+  border: 1px solid var(--vp-ok);
+}
+.vc-region.vc-warned {
+  background: color-mix(in srgb, var(--vp-warn) 40%, transparent);
+  border-color: var(--vp-warn);
+}
+.vc-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--text);
+}
+.vc-box {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 4px;
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.vc-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--bg);
+  pointer-events: none;
+}
+.vc-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--mute);
+  margin-top: 2px;
+}
+.vc-zoomctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.vc-zoomlabel {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.vc-legend {
+  font-size: 12px;
+  color: var(--mute);
+  margin: 4px 0 0;
+}
+
+/* Transcript */
+.vc-text {
+  max-height: 360px;
+  overflow: auto;
+  padding-right: 4px;
+}
+.vc-para {
+  margin: 0 0 10px;
+  line-height: 2;
+}
+.vp .vc-ts {
+  min-height: 26px;
+  padding: 0 6px;
+  font-size: 12px;
+  margin-right: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.vc-w {
+  user-select: none;
+  cursor: text;
+  padding: 2px 1px;
+  border-radius: 4px;
+}
+.vc-w:hover {
+  background: var(--vp-soft);
+}
+.vc-w.vc-inc {
+  background: color-mix(in srgb, var(--vp-ok) 22%, transparent);
+  box-shadow: inset 0 -2px var(--vp-ok);
+}
+.vc-w.vc-sel {
+  background: var(--accent);
+  color: #1f1e1d;
+}
+.vc-silence {
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin: 0 0 10px;
+  color: var(--mute);
+  font-size: 13px;
+}
