@@ -6,7 +6,7 @@ updated: 2026-11-28
 ---
 # video-painel: screen of the video editor
 
-The user accepted the prototype on 2026-11-28, with approval by a button (needs "Assisti ao vídeo inteiro") and word correction. Page `/video`, manifest entry "Editor de vídeo" (project scope). The side menu has no item for it yet: it opens from the launcher.
+The user accepted the prototype on 2026-11-28, with approval by a button (needs "Assisti ao vídeo inteiro") and word correction. Page `/video`, manifest entry "Editor de vídeo" (project scope). The side menu lists it (commit fc10216).
 
 | Stage | Status | Reason | File | Note |
 |---|---|---|---|---|
@@ -18,4 +18,4 @@ The user accepted the prototype on 2026-11-28, with approval by a button (needs 
 | Development (dev) | done | | `ui/web/src/islands/video/`, `ui/web/src/features/video/`, `ui/public/video.html`, `ui/server/controllers/video-panel.controller.js` | |
 | Tests (tests) | done | | `tests/video-panel.test.js`, `tests/video-panel-model.test.js`, `scripts/e2e-video.js` | e2e with synthetic speech: upload, transcribe, cut, render, approve; screenshots in `evidence/real-*.png` |
 | Review (review) | done | | `tests/video-panel.test.js` | code review of 2026-11-28: 3 important findings fixed (job fields, concurrent edits, check freshness) plus the nits; web approval documented in ADR-021 |
-| Commit and PR (commit-pr) | open | | | |
+| Commit and PR (commit-pr) | done | | | on main; latest commit on these paths: 07b5aa3 |

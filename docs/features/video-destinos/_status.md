@@ -18,4 +18,4 @@ Horizontal output has no captions yet (28.06). The ranges are suggestions with `
 | Development (dev) | done | | `ui/server/services/video-targets.js`, `video-render-request.service.js`, `video-render.service.js`, `video-check-rules.service.js` | |
 | Tests (tests) | done | | `tests/video-targets.test.js` | |
 | Review (review) | open | | | |
-| Commit and PR (commit-pr) | open | | | |
+| Commit and PR (commit-pr) | done | | | on main; latest commit on these paths: 07b5aa3 |

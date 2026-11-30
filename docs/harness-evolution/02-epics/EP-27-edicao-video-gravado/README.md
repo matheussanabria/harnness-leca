@@ -2,7 +2,7 @@
 id: EP-27
 titulo: "Edicao de video gravado: transcricao, cortes, legendas e composicao"
 prioridade: P1
-status: planejado
+status: em-andamento
 depende: [EP-24]
 tags: [harness-evolution, epico, video, transcricao, legenda, ffmpeg]
 ---

@@ -16,4 +16,4 @@ updated: 2026-11-26
 | Development (dev) | done | | `ui/server/services/video-schema*.js` | |
 | Tests (tests) | done | | `tests/video-schema.test.js` | |
 | Review (review) | open | | | |
-| Commit and PR (commit-pr) | open | | | |
+| Commit and PR (commit-pr) | done | | | on main; latest commit on these paths: 8d2a631 |

@@ -16,6 +16,6 @@ updated: 2026-11-27
 | Development (dev) | done | | `ui/server/services/video-captions*`, `ui/public/video-captions/`, `tools/video-captions.js` | cuts (27.05) are not applied yet |
 | Tests (tests) | done | | `tests/video-captions.test.js`, `tests/video-captions-render.test.js` | CP-01 to CP-13; CP-09 to CP-11 need Windows with Chrome or Edge |
 | Review (review) | open | | | |
-| Commit and PR (commit-pr) | open | | | |
+| Commit and PR (commit-pr) | done | | | on main; latest commit on these paths: 18d521c |
 
 Fix 2026-11-28 (found by the 27.08 check on an end-to-end run): the `box` highlight passed the safe width by 10 px on each side; regression test CP-09 of `video-conferencia`.

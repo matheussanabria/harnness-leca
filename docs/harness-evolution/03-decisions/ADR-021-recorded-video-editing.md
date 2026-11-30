@@ -1,8 +1,8 @@
 # ADR-021: Recorded-video editing is declarative data, with ffmpeg as the engine
 
-- Status: proposed (EP-27, story 27.01, 2026-11-26); needs user acceptance
+- Status: accepted by the user on 2026-11-30 (proposed in EP-27 story 27.01, 2026-11-26)
 - Date: 2026-11-26
-- Related: ADR-018 (motion@1, export without ffmpeg), ADR-013 (identity and audit), ADR-011 (React islands), EP-24, EP-27, EP-28 (long videos and live clipping, not yet created)
+- Related: ADR-018 (motion@1, export without ffmpeg), ADR-013 (identity and audit), ADR-011 (React islands), EP-24, EP-27, EP-28 (long videos and live clipping)
 - Evidence: `docs/features/edicao-video-spikes/relatorio.md` (EP-27.00, synthetic material, single runs, real Portuguese speech not yet measured)
 
 ## Context
@@ -22,7 +22,7 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
    - `captions@1`: `language`, `layout` (at most 2 lines), `highlight`, and `words` with `startMs` and `endMs`. Word text never carries markup.
    - Every file reference is a path relative to `projects/<slug>/video/<id>/`: forward slashes only, no absolute path, drive letter, empty segment or `..`, with an extension allow list per field.
 4. **Captions are rendered by state, not by frame.** A dedicated render page reads `captions@1` and implements the same `window.__harnessMotion` contract (`ready`, `seek`, `duration`), so the existing capture code is reused. One transparent PNG is produced when the highlighted word changes (about 200 states per minute of speech), and ffmpeg composes them with `overlay` and `enable='between(t,a,b)'`. `motion@1` is not used for word captions: it is capped at 200 tracks and 60 s on purpose.
-5. **Limits.** Output duration is limited by a configurable value, 180 s by default and never above 6 hours. The contract never assumes a whole file in memory. Large files reach any browser page through HTTP with `Range`, never through `route.fulfill`. Videos of minutes to hours and live clipping belong to EP-28, which reuses these contracts.
+5. **Limits.** Output duration is limited by a configurable value (`HARNESS_VIDEO_MAX_DURATION_S`), 30 min by default and never above 6 hours (raised from 180 s, see the limit change notes). The contract never assumes a whole file in memory. Large files reach any browser page through HTTP with `Range`, never through `route.fulfill`. Videos of minutes to hours and live clipping belong to EP-28, which reuses these contracts.
 6. **Jobs.** Video render runs in its own queue (one job per project, cancellable, timeout per job), separate from the motion export queue, which keeps its fixed 10 minutes. Outputs are written atomically to `saida/`.
 7. **Agents edit data, not code.** Later stories add tools that patch `video-edit@1` through the same parser, guard and validator path used by the motion tools. Nothing is published without explicit human approval per publication.
 
@@ -82,7 +82,7 @@ Measured on the reference machine (Windows 11, 14.8 GB, integrated GPU, 61.5 s s
 - Approval (`video-approval@1`) needs a checked, unchanged, not failed output. `tools/video-approve.js` requires an interactive terminal and a typed word. This stops an agent in a normal tool shell; it is not a security boundary against a process that fakes a terminal or writes the file. No publishing feature exists.
 
 ## Implementation notes (review of 2026-11-28)
-- The output limit comes from `HARNESS_VIDEO_MAX_DURATION_S` (180 s by default). `video_set_cut` applies it to the result, not to the edit being cut.
+- The output limit comes from `HARNESS_VIDEO_MAX_DURATION_S` (30 min by default). `video_set_cut` applies it to the result, not to the edit being cut.
 - Choices outside `video-edit@1` (loudness normalization) are kept in `trabalho/render-options.json`. `render.json` holds the hash of the caption layer; the check measures captions only when it matches.
 - Requests and edits are validated before anything is written. Non-square source pixels are squared before framing.
 

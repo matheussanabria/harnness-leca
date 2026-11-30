@@ -16,4 +16,4 @@ updated: 2026-11-26
 | Development (dev) | done | | `ui/server/services/video-transcribe*.service.js`, `tools/video-transcribe.js`, `tools/lib/video/transcribe_worker.py` | |
 | Tests (tests) | done | | `tests/video-transcribe.test.js` | CP-01 to CP-09 automatic |
 | Review (review) | open | | | |
-| Commit and PR (commit-pr) | open | | | |
+| Commit and PR (commit-pr) | done | | | on main; latest commit on these paths: 07b5aa3 |

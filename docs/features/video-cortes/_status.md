@@ -16,4 +16,4 @@ updated: 2026-11-28
 | Development (dev) | done | | `ui/server/services/video-cuts*.service.js`, `tools/video-cuts.js` | |
 | Tests (tests) | done | | `tests/video-cuts.test.js` | not tried on real speech |
 | Review (review) | done | | `../../../tests/video-review-fixes.test.js` | code review of 2026-11-28: 10 findings, all fixed |
-| Commit and PR (commit-pr) | open | | | |
+| Commit and PR (commit-pr) | done | | | on main; latest commit on these paths: b5bf115 |
