@@ -36,6 +36,21 @@ Pending: the 7 h run and the memory peak.
 
 Note (2026-11-30, amended at the user's request): the default of `HARNESS_VIDEO_MAX_SOURCE_S` is now 43200 (12 h), equal to the ceiling, because a real 9 h live was refused by the 8 h default. The 8 h figures above are the original decision, kept as history. Code: `tools/lib/video/source-limits.js`; tests CP-01 to CP-04 of `tests/video-long-source.test.js` adapted.
 
+## Measurement (CP-07), real 9 h live on 2026-11-30
+Real live of 9 h 08 min (640x360 H.264 30 fps, 2.5 GB), imported from Downloads by hard link, model `base`, voice filter on, reference machine (Ryzen 5 7430U, 15 GB, no GPU), while other sessions were also running tests.
+
+| Step | Result |
+|---|---|
+| Import (same disk) | hard link plus sha256 of 2.5 GB in 20.8 s |
+| Audio extraction | about 1 min; `audio-16k.wav` 1.05 GB |
+| Run 1 | stopped on purpose after 45 min at 29 % (time budget), about 3.5x real time |
+| Run 2 (resume) | resumed from the kept windows at 28 %, failed at 32 % with `engine_failed: mkl_malloc: failed to allocate memory` while memory was taken by other work; the CLI still exited with code 0 |
+| Run 3 (resume) | from 32 % to 100 % in 10,850 s (3 h 01 min) for about 6 h 12 min of audio, about 2x real time |
+| Output | 44,475 words, 7,581 sentences; `transcricao.json` 3.8 MB, `indice.json` 1.6 MB, `transcricao.srt` 551 KB |
+| Memory peak (run 1) | python worker 870 MB private, ffmpeg 669 MB private |
+
+Findings: (1) speed depends heavily on speech density: this live has about 81 words per minute against 57 in the 2 h one, so the voice filter skips less and the run is 2 to 3.5x real time instead of 12x; a 9 h live takes 3 to 4.5 hours on this machine. (2) Resume from the partial file works on a real live, twice. (3) The CLI exits 0 when the engine fails (to fix). (4) This supports EP-28.11 (mark clips while the rest is transcribed). The 64 GB size ceiling stays provisional.
+
 | Stage | Status | Reason | File | Note |
 |---|---|---|---|---|
 | Start (start) | done | | `_status.md` | worktree `.claude/worktrees/ep28-07-fonte`, branch `feat/ep28-07-fonte-longa` |
