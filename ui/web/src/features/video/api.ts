@@ -6,10 +6,13 @@ const defaultFetch: FetchLike = (input, init) => fetch(input, init);
 
 export class VideoApiError extends Error {
   readonly code: string;
-  constructor(message: string, code: string) {
+  /** Allowed import folders, sent with `outside_roots`. */
+  readonly roots?: string[];
+  constructor(message: string, code: string, roots?: string[]) {
     super(message);
     this.name = "VideoApiError";
     this.code = code;
+    this.roots = roots;
   }
 }
 
@@ -26,12 +29,20 @@ export interface VideoState {
   lastJob: Job | null;
   /** Transcription progress kept on disk after an interruption, in ms. */
   transcriptResume: { doneMs: number; totalMs: number } | null;
+  /** Where an imported recording came from (EP-28.08); sha256 is null while it is computed. */
+  origin: {
+    name: string;
+    method: "hardlink" | "copy";
+    sizeBytes: number;
+    sha256: string | null;
+    hashedAt?: string;
+  } | null;
 }
 
 export interface Job {
   id: string;
   videoId?: string;
-  kind?: "render" | "transcribe" | "cuts";
+  kind?: "render" | "transcribe" | "cuts" | "import";
   status: "queued" | "running" | "done" | "error" | "cancelled" | "interrupted";
   step?: string;
   percent: number;
@@ -46,8 +57,9 @@ const base = (project: string) => `/api/project/${encodeURIComponent(project)}`;
 const JSON_HEADERS = { "Content-Type": "application/json" };
 
 async function answer<T>(response: Response): Promise<T> {
-  const body = (await response.json().catch(() => ({}))) as { error?: string; code?: string } & T;
-  if (!response.ok) throw new VideoApiError(body.error ?? `Falha ${response.status}`, body.code ?? "failed");
+  const body = (await response.json().catch(() => ({}))) as { error?: string; code?: string; roots?: string[] } & T;
+  if (!response.ok)
+    throw new VideoApiError(body.error ?? `Falha ${response.status}`, body.code ?? "failed", body.roots);
   return body;
 }
 
@@ -68,6 +80,10 @@ export function createVideoApi(project: string, fetchImpl: FetchLike = defaultFe
       (await answer<{ job: Job }>(await post(`${base(project)}/video/${id}/jobs`, payload))).job,
     render: async (id: string, payload: Record<string, unknown>) =>
       (await answer<{ job: Job }>(await post(`${base(project)}/video/${id}/render`, payload))).job,
+    importFile: async (id: string, path: string, name?: string) =>
+      answer<{ job: Job; sizeBytes: number }>(
+        await post(`${base(project)}/video/${id}/import`, name ? { path, name } : { path }),
+      ),
     job: async (id: string) => (await answer<{ job: Job }>(await fetchImpl(`${base(project)}/video-jobs/${id}`))).job,
     cancel: async (id: string) =>
       answer<{ cancelled: boolean }>(

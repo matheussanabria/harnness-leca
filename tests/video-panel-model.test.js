@@ -72,3 +72,52 @@ test("EP-28.09: the interrupted notice counts kept 10-min windows and varies by 
   assert.match(interruptedSummary({ kind: "cuts" }, null).message, /reiniciou/);
   assert.equal(jobLabel({ status: "interrupted", percent: 30 }), "Interrompido");
 });
+
+test("EP-28.08: copy progress in GB, short sha, name and size sources of the import card", async () => {
+  const { formatGb, copyProgressText, importSize, shortSha, importName } = await load("import-model.ts");
+  const size = 6.8 * 1024 ** 3;
+  assert.equal(formatGb(size), "6,8");
+  assert.equal(copyProgressText(47, size), "3,2 de 6,8 GB (47%)");
+  assert.equal(copyProgressText(47, null), "47%");
+  assert.equal(copyProgressText(47, 0), "47%");
+  assert.equal(importSize({ sizeBytes: 10 }, { sizeBytes: 20 }), 10);
+  assert.equal(importSize(null, { sizeBytes: 20 }), 20);
+  assert.equal(importSize(null, undefined), null);
+  assert.equal(shortSha("9f2c41ab00112233445566778899aabbccddeeff00112233445566778899e07d63"), "9f2c41ab…e07d63");
+  assert.equal(shortSha("abc"), "abc");
+  assert.equal(importName("D:\\Lives\\live.mp4", ""), "live.mp4");
+  assert.equal(importName("/mnt/x/live.mp4", "  novo.mp4 "), "novo.mp4");
+});
+
+test("EP-28.08: each API code becomes a message that points to the field and the way out", async () => {
+  const { importProblem } = await load("import-model.ts");
+  const outside = importProblem("outside_roots", "x", ["D:\\Lives", "E:\\Gravacoes"]);
+  assert.deepEqual(outside.roots, ["D:\\Lives", "E:\\Gravacoes"]);
+  assert.equal(outside.field, "path");
+  assert.match(outside.title, /não está liberada/);
+  const off = importProblem("import_disabled", "x");
+  assert.equal(off.setup, true);
+  assert.match(off.hint, /\.env.*reinicie/);
+  assert.equal(importProblem("file_exists", "x").field, "name");
+  assert.equal(importProblem("invalid_name", "x").field, "name");
+  for (const code of ["not_a_file", "not_a_video"]) assert.equal(importProblem(code, "x").field, "path");
+  assert.equal(importProblem("video_busy", "x").field, null);
+  assert.equal(importProblem("other", "Mensagem do servidor").title, "Mensagem do servidor");
+});
+
+test("EP-28.08: the client posts the import and keeps code and roots of the error", async () => {
+  const { createVideoApi, VideoApiError } = await load("api.ts");
+  const calls = [];
+  const fake = async (url, init) => {
+    calls.push([url, init?.method, init?.body]);
+    return JSON.parse(init.body).path === "C:\\x.mp4"
+      ? new Response(JSON.stringify({ error: "Fora", code: "outside_roots", roots: ["D:\\Lives"] }), { status: 403 })
+      : new Response(JSON.stringify({ ok: true, job: { id: "j1", kind: "import", status: "queued", percent: 0 }, sizeBytes: 7 }), { status: 202 });
+  };
+  const api = createVideoApi("p", fake);
+  assert.equal((await api.importFile("v", "D:\\Lives\\a.mp4", "b.mp4")).job.id, "j1");
+  assert.deepEqual(calls[0], ["/api/project/p/video/v/import", "POST", JSON.stringify({ path: "D:\\Lives\\a.mp4", name: "b.mp4" })]);
+  await api.importFile("v", "D:\\Lives\\a.mp4");
+  assert.equal(calls[1][2], JSON.stringify({ path: "D:\\Lives\\a.mp4" }));
+  await assert.rejects(api.importFile("v", "C:\\x.mp4"), (e) => e instanceof VideoApiError && e.code === "outside_roots" && e.roots[0] === "D:\\Lives");
+});

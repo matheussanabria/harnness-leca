@@ -3,7 +3,7 @@ domain: frontend
 module: web
 feature: video-panel
 summary: Video editor screen at /video: island, endpoints, prototype and end-to-end run (EP-27.11).
-paths: [ui/web/src/islands/video/*, ui/web/src/features/video/*.ts, ui/public/video.html, scripts/e2e-video.js, tests/video-panel-model.test.js, docs/features/video-painel/**]
+paths: [docs/features/video-importacao/**, ui/web/src/islands/video/*, ui/web/src/features/video/*.ts, ui/public/video.html, scripts/e2e-video.js, tests/video-panel-model.test.js, docs/features/video-painel/**]
 keywords: [video, panel, painel, prototype, editor, recording script, EP-27]
 updated: 2026-11-30
 ---
@@ -22,3 +22,7 @@ updated: 2026-11-30
 | `scripts/e2e-video.js` | Browser run of CP-09 to CP-13 (`npm run e2e:video`). |
 | `ui/web/src/islands/video/CutsList.tsx` | List of removed stretches: play the join in the final video or the stretch in the recording. |
 | `ui/web/src/islands/video/InterruptedNotice.tsx` | Amber "Interrompido" notice of a job stopped by a restart (EP-28.09): kept windows, Tentar de novo and Descartar. |
+| `ui/web/src/features/video/import-model.ts` | Pure rules of "Importar do disco" (EP-28.08): GB progress text, short sha256, name and size sources, API error code to message. |
+| `ui/web/src/islands/video/ImportCard.tsx` | Card "Importar do disco" in the upload step: path and name fields, progress in GB, cancel, errors (EP-28.08). |
+| `ui/web/src/islands/video/ImportNotice.tsx` | Error box of the import card: allowed folders, `.env` example for `HARNESS_VIDEO_IMPORT_ROOTS`. |
+| `ui/web/src/islands/video/ImportResult.tsx` | Result card in the transcribe step: link or copy done, "Calculando a verificação (sha256)", then "Verificado". |

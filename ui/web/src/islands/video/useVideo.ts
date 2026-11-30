@@ -4,6 +4,7 @@ import { createVideoApi, type Job, type VideoState } from "../../features/video/
 import { interruptedSummary } from "../../features/video/model.ts";
 
 const POLL_MS = 1000;
+const HASH_POLL_MS = 3000;
 
 function projectFromUrl(): string {
   const p = new URLSearchParams(window.location.search).get("p") ?? "";
@@ -142,6 +143,31 @@ export function useVideo() {
     [api, jobKind, refreshState, fail],
   );
 
+  // The hash of an imported recording runs after the job: read the state until sha256 shows up (EP-28.08).
+  const hashPending = !!state?.origin && state.origin.sha256 === null;
+  useEffect(() => {
+    if (!hashPending || !videoId) return;
+    let stopped = false;
+    const timer = window.setInterval(() => {
+      api
+        .state(videoId)
+        .then((next) => !stopped && setState(next))
+        .catch(() => undefined);
+    }, HASH_POLL_MS);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+    };
+  }, [api, videoId, hashPending]);
+
+  /** Follows a job started elsewhere (the import card) like the ones started by `run`. */
+  const adoptJob = useCallback((kind: string, next: Job) => {
+    setError("");
+    setNotice("");
+    setJobKind(kind);
+    setJob(next);
+  }, []);
+
   const createVideo = useCallback((id: string) => {
     setVideos((v) => (v.includes(id) ? v : [...v, id].sort()));
     setVideoId(id);
@@ -162,6 +188,7 @@ export function useVideo() {
     run,
     retry,
     discard,
+    adoptJob,
     refreshState,
     createVideo,
     fail,

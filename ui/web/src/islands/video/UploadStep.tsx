@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { uploadFile } from "../../features/video/api.ts";
+import { ImportCard } from "./ImportCard.tsx";
 import type { VideoModel } from "./useVideo.ts";
 
 const MAX_GB = 2;
@@ -47,28 +48,31 @@ export function UploadStep({ m }: { m: VideoModel }) {
     );
   }
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: dropping is an extra; the button below does the same
-    <section
-      className="vp-drop"
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault();
-        void send(e.dataTransfer.files[0]);
-      }}
-    >
-      <i className="fa-solid fa-cloud-arrow-up" aria-hidden="true" />
-      <h2>Solte a gravação aqui</h2>
-      <p className="vp-mute">MP4, MOV, MKV ou WebM, até {MAX_GB} GB. O arquivo fica neste computador.</p>
-      <input
-        ref={input}
-        type="file"
-        accept=".mp4,.mov,.mkv,.webm,video/*"
-        hidden
-        onChange={(e) => void send(e.target.files?.[0])}
-      />
-      <button type="button" className="vp-primary" onClick={() => input.current?.click()}>
-        Escolher arquivo
-      </button>
-    </section>
+    <div className="vp-opts">
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: dropping is an extra; the button below does the same */}
+      <section
+        className="vp-drop"
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          void send(e.dataTransfer.files[0]);
+        }}
+      >
+        <i className="fa-solid fa-cloud-arrow-up" aria-hidden="true" />
+        <h2>Solte a gravação aqui</h2>
+        <p className="vp-mute">MP4, MOV, MKV ou WebM, até {MAX_GB} GB. O arquivo fica neste computador.</p>
+        <input
+          ref={input}
+          type="file"
+          accept=".mp4,.mov,.mkv,.webm,video/*"
+          hidden
+          onChange={(e) => void send(e.target.files?.[0])}
+        />
+        <button type="button" className="vp-primary" onClick={() => input.current?.click()}>
+          Escolher arquivo
+        </button>
+      </section>
+      <ImportCard m={m} />
+    </div>
   );
 }

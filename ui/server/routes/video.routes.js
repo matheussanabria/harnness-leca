@@ -3,6 +3,7 @@
 // and ui/server/config.js.
 const { apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, apiVideoJobRetry, apiVideoOutput, apiVideoSource } = require("../controllers/video.controller");
 const p = require("../controllers/video-panel.controller");
+const { apiVideoImport } = require("../controllers/video-import.controller");
 
 const videoRoutes = [
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/upload$/, handler: apiVideoUpload },
@@ -17,6 +18,7 @@ const videoRoutes = [
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/words$/, handler: p.apiVideoWords },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/words$/, handler: p.apiVideoWordsFix },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/jobs$/, handler: p.apiVideoJobStart },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/import$/, handler: apiVideoImport },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/approve$/, handler: p.apiVideoApprove },
 ];
 

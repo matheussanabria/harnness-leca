@@ -62,11 +62,14 @@ function videoState(dir, extra = {}) {
   const check = output ? readJson(path.join(dir, "saida", last.replace("final", "conferencia").replace(".mp4", ".json"))) : null;
   const cuts = readJson(path.join(dir, "trabalho", "cortes.json"));
   const approved = output ? isApproved(dir, output) : false;
+  const o = readJson(path.join(dir, "trabalho", "origem.json"));
+  // The original path stays on the server: the panel only gets what it shows.
+  const origin = o && { name: o.name, method: o.method, sizeBytes: o.sizeBytes, sha256: o.sha256 ?? null, hashedAt: o.hashedAt ?? null };
   const has = { source: sources.length > 0, transcription: Boolean(transcript), output: Boolean(output), approved };
   return {
     step: nextStep(has), sources, transcribed: has.transcription, wordCount: transcript?.words?.length ?? 0,
     cuts: cuts && { keep: cuts.keep, removedMs: cuts.removedMs, outputMs: cuts.outputMs, sourceDurationMs: cuts.sourceDurationMs },
-    output, approved, lastJob: extra.lastJob ?? null,
+    output, approved, lastJob: extra.lastJob ?? null, origin: origin || null,
     transcriptResume: peekProgress(path.join(dir, "trabalho", "transcricao.partial.jsonl")),
     // A check only counts for the file it measured.
     check: check && output && check.sha256 === hashFile(path.join(dir, output)) ? { status: check.status, items: check.items, sha256: check.sha256 } : null,

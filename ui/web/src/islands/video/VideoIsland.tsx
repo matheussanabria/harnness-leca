@@ -1,8 +1,9 @@
 // The video editor screen (EP-27.11): send a recording, transcribe, cut and caption, render, check and approve.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cleanVideoId, STEP_LABELS, stageIndex } from "../../features/video/model.ts";
 import type { IslandProps } from "../../shared/island";
 import { EditStep } from "./EditStep.tsx";
+import { ImportResult } from "./ImportResult.tsx";
 import { JobPanel } from "./JobPanel.tsx";
 import { ReviewStep } from "./ReviewStep.tsx";
 import { UploadStep } from "./UploadStep.tsx";
@@ -13,11 +14,19 @@ export function VideoIsland(_props: IslandProps) {
   const m = useVideo();
   const [creating, setCreating] = useState(false);
   const [draft, setDraft] = useState("");
+  const [resultSeen, setResultSeen] = useState(false);
   const { state } = m;
   const busy = m.job?.status === "queued" || m.job?.status === "running";
   const rendering = busy && m.jobKind === "render";
   const stage = stageIndex(state?.step ?? "upload", rendering);
   const source = state?.sources[0] ?? "";
+
+  // The import result card is per video: a new video shows its own again.
+  useEffect(() => setResultSeen(false), [m.videoId]);
+  const goTranscribe = () => {
+    setResultSeen(true);
+    window.setTimeout(() => document.getElementById("vp-transcribe-go")?.focus(), 0);
+  };
 
   const create = () => {
     const id = cleanVideoId(draft);
@@ -99,12 +108,14 @@ export function VideoIsland(_props: IslandProps) {
       {state?.step === "transcribe" && (
         <>
           <JobPanel m={m} title="Transcrevendo" />
+          {!resultSeen && !busy && <ImportResult m={m} onGo={goTranscribe} />}
           {!busy && (
             <section className="vp-card">
               <h2>{source}</h2>
               <p className="vp-mute">A transcrição roda neste computador, sem enviar o áudio.</p>
               <button
                 type="button"
+                id="vp-transcribe-go"
                 className="vp-primary"
                 onClick={() =>
                   void m.run("transcribe", () => m.api.startJob(m.videoId, { kind: "transcribe", source }))

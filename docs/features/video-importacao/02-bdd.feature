@@ -62,3 +62,27 @@ Funcionalidade: Importar gravacao do disco
     Dado que a entrada no painel nao tem prototipo aprovado
     Quando se tenta implementar a tela
     Entao a historia nao avanca na tela e a CLI segue valida
+
+  @auto
+  Cenario: CP-11 Importacao pelo painel vira job
+    Dado um video dentro de uma raiz permitida
+    Quando a pessoa pede a importacao pela rota do painel
+    Entao um job de importacao entra na fila e o estado do video mostra a origem sem o caminho original
+
+  @auto
+  Cenario: CP-12 Erros da rota de importacao
+    Dado um caminho fora das raizes, um nome existente ou a importacao desligada
+    Quando a rota de importacao e chamada
+    Entao a resposta traz o codigo certo e, fora das raizes, a lista de pastas permitidas
+
+  @auto
+  Cenario: CP-13 Migracao aceita o tipo import
+    Dado um banco com jobs gravados antes da migracao 028
+    Quando a migracao roda
+    Entao os jobs continuam la e a tabela aceita o tipo import
+
+  @manual
+  Cenario: CP-14 Importar pela tela
+    Dado a live de 2 h no disco, dentro de uma pasta permitida
+    Quando a pessoa importa pelo cartao Importar do disco
+    Entao ve o link ou a copia com progresso e depois Verificado
