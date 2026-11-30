@@ -48,14 +48,21 @@ document.querySelectorAll('.clip').forEach(box=>{const n=Number(box.dataset.n);p
 document.getElementById('save').onclick=()=>{const out={};
  for(const c of CLIPS){const s=state[c.n]||{};out[c.n]={avaliacao:s.avaliacao||null,nota:s.nota||''}}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));
- a.download='avaliacao-spike.json';a.click();URL.revokeObjectURL(a.href)};
+ a.download='avaliacao-spike.json';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},10000)};
 count();`;
+
+const FALLBACK_HTML = `<section id="fb" style="display:none;padding:12px 20px"><p class="meta">Se o download não chegou à pasta Downloads, copie o JSON abaixo e salve num arquivo.</p><textarea id="fbtxt" readonly rows="10" style="width:100%;background:#0e1118;color:#e8ecf4;border:1px solid #2b3244;border-radius:6px"></textarea><div class="row"><button id="copy" type="button"><i class="fa-regular fa-copy"></i> Copiar</button><span class="meta" id="copied"></span></div></section>`;
+const FALLBACK_JS = `
+document.getElementById("save").addEventListener("click",()=>{const out={};for(const c of CLIPS){const s=state[c.n]||{};out[c.n]={avaliacao:s.avaliacao||null,nota:s.nota||""}}
+ const t=JSON.stringify(out,null,2);document.getElementById("fb").style.display="block";const ta=document.getElementById("fbtxt");ta.value=t;ta.scrollIntoView()});
+document.getElementById("copy").onclick=async()=>{const ta=document.getElementById("fbtxt");ta.select();let ok=false;try{await navigator.clipboard.writeText(ta.value);ok=true}catch{ok=document.execCommand("copy")}document.getElementById("copied").textContent=ok?"Copiado":"Selecione o texto e copie com Ctrl+C"};`;
 
 /**
  * @param {{ n: number, startMs: number, endMs: number, reason: string }[]} clips
  * @param {string} videoRel path of the video relative to the page
+ * @param {{ storageKey?: string, fileName?: string, fallback?: boolean }} [opts] round 2: own draft key, file name and a copyable textarea
  */
-function renderReview(clips, videoRel) {
+function renderReview(clips, videoRel, opts = {}) {
   const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
   const cards = clips.map((c) => `
     <section class="clip" data-n="${c.n}">
@@ -68,6 +75,7 @@ function renderReview(clips, videoRel) {
       <div class="row"><input type="text" placeholder="Nota opcional" aria-label="Nota do trecho ${c.n}"></div>
       <details><summary><i class="fa-regular fa-eye"></i> Mostrar o motivo (só depois de decidir)</summary><p>${esc(c.reason)}</p></details>
     </section>`).join("\n");
+  const script = SCRIPT.replace("avaliacao-spike-rascunho", opts.storageKey || "avaliacao-spike-rascunho").replace("avaliacao-spike.json", opts.fileName || "avaliacao-spike.json");
   const data = JSON.stringify(clips.map((c) => ({ n: c.n, startMs: c.startMs, endMs: c.endMs })));
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -83,7 +91,8 @@ function renderReview(clips, videoRel) {
   </div>
 </main>
 <div class="bar"><button class="save" id="save" type="button"><i class="fa-solid fa-download"></i> Salvar avaliação</button><span class="meta" id="cnt"></span></div>
-<script>const CLIPS=${data};${SCRIPT}</script>
+${opts.fallback ? FALLBACK_HTML : ""}
+<script>const CLIPS=${data};${script}${opts.fallback ? FALLBACK_JS.replace("__FILE__", opts.fileName || "avaliacao-spike.json") : ""}</script>
 </body></html>
 `;
 }

@@ -26,6 +26,13 @@ Measurement only: nothing here is product code and nothing is wired into `packag
 | `tools/video-spike/run-claude.js` | EP-28.10 mode C: Claude CLI haiku from a scratch folder, text only, time and reported usage. |
 | `tools/video-spike/build-review.js` | EP-28.10 merges the 20 clips, shuffles with a fixed seed, writes revisao.html, chave.json and resultados.json. |
 | `tools/video-spike/sugestao-review-html.js` | EP-28.10 renders the blind review page (no mode names, FontAwesome CDN icons). |
+| `tools/video-spike/sugestao-r2-common.js` | EP-28.10 round 2 shared pieces: rodada-2 output folder, 20-60 s clip fitting, reaction file loading. |
+| `tools/video-spike/sugestao-reacao.js` | EP-28.10 round 2 audio reaction detector (loudness jumps, zero-crossing and brightness cues) from the 16 kHz PCM. |
+| `tools/video-spike/sugestao-nvad.js` | EP-28.10 round 2 re-transcribes the top reaction windows without the voice filter with transcribe_worker.py. |
+| `tools/video-spike/sugestao-viral.js` | EP-28.10 round 2 virality prompt (pt-BR criteria and rubric), chunks with reaction markers, JSON parsing. |
+| `tools/video-spike/run-rules-v2.js` | EP-28.10 round 2 mode R2-A: reaction-driven rules, no model. |
+| `tools/video-spike/run-haiku-viral.js` | EP-28.10 round 2 mode R2-C: Claude CLI haiku with the virality prompt and reaction markers, text only. |
+| `tools/video-spike/build-review-r2.js` | EP-28.10 round 2 merges clips, shuffles with a fixed seed, writes rodada-2/revisao.html (download plus copy fallback). |
 | `tools/video-spike/README-sugestao.md` | EP-28.10 how to rerun the suggestion measurement. |
 | `docs/features/edicao-video-spikes/relatorio.md` | Numbers, limits of the measurement and the recommendation that closes EP-27.01. |
 | `docs/features/video-sugestao-spike/` | EP-28.10 dossier: plan and report comparing rules, local Ollama and a cheap external model to suggest clips. |
