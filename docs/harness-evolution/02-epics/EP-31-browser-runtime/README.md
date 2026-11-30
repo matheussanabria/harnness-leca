@@ -12,7 +12,7 @@ tags: [harness-evolution, epico, browser, playwright, mcp, fila, evidencias, pro
 
 [Voltar ao indice](../../00-index.md) | Produto que valida este epico: [EP-32 Accounting Intelligence](../EP-32-accounting-intelligence/README.md) | Decisao de stack: [ADR-022](../../03-decisions/ADR-022-browser-runtime.md)
 
-Status: **planejado em 2026-11-30**; decisoes do usuario registradas abaixo. Nenhuma historia iniciada.
+Status: **planejado em 2026-11-30**; decisoes do usuario registradas abaixo. **31.00 aceita em 2026-11-30**: interface do agente e camada propria sobre playwright-core ([relatorio](../../../features/ep-31-browser-spike/report.md), ADR-022 decisao 4). 31.01 em andamento.
 
 ## Origem
 Documento mestre "Harness: Browser Automation & Accounting Intelligence" (v1.0, enviado pelo usuario em 2026-11-30). Ele pede primeiro o diagnostico (Fase 0) e so depois a implementacao. Este README e o diagnostico e a proposta consolidada; a separacao pedida pelo documento fica preservada: **o Browser Runtime e infraestrutura do Harness, o Accounting Intelligence e um produto construido sobre ela.**
