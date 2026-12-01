@@ -97,4 +97,4 @@ async function readOverview(dir, durationMs) {
   return overview;
 }
 
-module.exports = { readOverview, BUCKET_MS };
+module.exports = { readOverview, BUCKET_MS, wavHeader };

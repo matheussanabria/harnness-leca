@@ -18,7 +18,8 @@ const SOURCE_RE = /^bruto\/[^/\\]{1,200}$/;
 const ORIGINS = ["manual", "suggested"];
 const STATES = ["pending", "accepted"];
 const DOC_KEYS = ["schema", "source", "rev", "items"];
-const ITEM_KEYS = ["id", "origin", "state", "startMs", "endMs", "target", "title"];
+const ITEM_KEYS = ["id", "origin", "state", "startMs", "endMs", "target", "title", "suggestion"];
+const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model"];
 
 class ClipsError extends Error {
   /** @param {number} status @param {string} code @param {string} message */
@@ -32,7 +33,8 @@ class ClipsError extends Error {
 /** @param {string} message */
 const invalid = (message) => new ClipsError(400, "invalid_clip", message);
 
-/** @typedef {{ id: string, origin: "manual" | "suggested", state: "pending" | "accepted", startMs: number, endMs: number, target: string, title: string }} Clip */
+/** @typedef {{ title?: string, hook: string, reason: string, score: number, engine: string, model: string }} Suggestion why the engine suggested the clip (EP-28.03) */
+/** @typedef {{ id: string, origin: "manual" | "suggested", state: "pending" | "accepted", startMs: number, endMs: number, target: string, title: string, suggestion?: Suggestion }} Clip */
 /** @typedef {{ schema: "video-clips@1", source: string | null, rev: number, items: Clip[] }} ClipsDoc */
 
 /** @returns {ClipsDoc} */
@@ -45,6 +47,21 @@ const isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v)
 function noUnknownKeys(obj, allowed, what) {
   const extra = Object.keys(obj).find((k) => !allowed.includes(k));
   if (extra !== undefined) throw invalid(`${what}: campo desconhecido '${extra.slice(0, 40)}'.`);
+}
+
+/** Optional `suggestion` of a clip (EP-28.03). @param {unknown} value @param {string} label @returns {Suggestion} */
+function checkSuggestion(value, label) {
+  if (!isObject(value)) throw invalid(`${label}: a sugestao precisa ser um objeto.`);
+  noUnknownKeys(value, SUGGESTION_KEYS, `${label}, sugestao`);
+  const text = (/** @type {string} */ key, /** @type {number} */ max) => {
+    if (typeof value[key] !== "string" || value[key].length > max) throw invalid(`${label}: sugestao.${key} precisa ser texto de ate ${max} caracteres.`);
+    return value[key];
+  };
+  if (typeof value.score !== "number" || !Number.isFinite(value.score) || value.score < 0 || value.score > 10) throw invalid(`${label}: sugestao.score precisa ser um numero de 0 a 10.`);
+  /** @type {Suggestion} */
+  const out = { hook: text("hook", 300), reason: text("reason", 600), score: value.score, engine: text("engine", 40), model: text("model", 80) };
+  if (value.title !== undefined) out.title = text("title", MAX_TITLE);
+  return out;
 }
 
 /** @param {unknown} item @param {number} position @param {number} durationMs @returns {Clip} */
@@ -60,7 +77,8 @@ function checkItem(item, position, durationMs) {
   if (item.endMs > durationMs) throw invalid(`${label}: o fim passa do fim da fonte (${durationMs} ms).`);
   if (typeof item.target !== "string" || !TARGETS.some((t) => t.id === item.target)) throw invalid(`${label}: destino desconhecido.`);
   if (typeof item.title !== "string" || item.title.length > MAX_TITLE) throw invalid(`${label}: o titulo precisa ser texto de ate ${MAX_TITLE} caracteres.`);
-  return { id: item.id, origin: item.origin, state: item.state, startMs: item.startMs, endMs: item.endMs, target: item.target, title: item.title };
+  const clean = { id: item.id, origin: item.origin, state: item.state, startMs: item.startMs, endMs: item.endMs, target: item.target, title: item.title };
+  return item.suggestion === undefined ? clean : { ...clean, suggestion: checkSuggestion(item.suggestion, label) };
 }
 
 /**

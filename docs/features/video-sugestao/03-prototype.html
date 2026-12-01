@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Sugestão de recortes (EP-28.03)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Same tokens and layout as the approved prototype of EP-28.04. Prototype only: demo data, nothing is sent anywhere. */
+:root{--bg:#1f1e1d;--panel:#262624;--soft:#30302e;--line:#3a3937;--text:#f0eee6;--mute:#9a978e;--accent:#d97757;--ok:#6fbf8b;--warn:#e0b050;--bad:#e2685f;--on-accent:#1f1e1d}
+:root[data-theme="light"]{--bg:#faf9f5;--panel:#fff;--soft:#f0eee6;--line:#e3e0d5;--text:#1f1e1d;--mute:#6f6c63;--accent:#a94f31;--ok:#256b41;--warn:#7a5a0b;--bad:#a8302a;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;min-height:36px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled,select:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+nav{border-right:1px solid var(--line);padding:16px 10px;background:var(--panel)}
+nav b{display:block;padding:0 8px 12px;font-size:16px}
+nav a{display:flex;gap:10px;padding:7px 8px;border-radius:8px;color:var(--mute);text-decoration:none}
+nav a[aria-current]{background:var(--soft);color:var(--text)}
+main{padding:0 0 40px;min-width:0}.page{padding:20px 28px;max-width:1240px}
+header{margin-bottom:16px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}h3{font-size:13px;margin:12px 0 2px}
+.mute{color:var(--mute)}
+.demo{background:var(--soft);border-bottom:2px dashed var(--warn);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.demo strong{color:var(--warn);text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.demo button{padding:4px 10px;min-height:32px}.demo button[aria-pressed=true]{border-color:var(--accent);background:var(--panel);font-weight:600}
+ol.steps{list-style:none;display:flex;gap:4px;padding:0;margin:0 0 18px;overflow-x:auto}
+ol.steps li{flex:1 0 auto;padding-right:14px;min-width:110px;border-top:3px solid var(--line);padding-top:6px;color:var(--mute);white-space:nowrap}
+ol.steps li.now{border-color:var(--accent);color:var(--text);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+#frame{container:f/inline-size;background:var(--bg)}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+.player{background:#0e0e0d;border-radius:10px;aspect-ratio:16/8;display:grid;place-items:center;position:relative;color:#9a978e;text-align:center;padding:10px;overflow:hidden}
+.player .big{font-size:34px;color:#5a574f}
+.player .tm{position:absolute;right:10px;bottom:8px;background:#000a;color:#f0eee6;padding:2px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
+.player .pv{position:absolute;left:10px;top:8px;right:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#000b;color:#f0eee6;padding:4px 8px;border-radius:6px;font-size:13px;text-align:left}
+.player .pv button{min-height:28px;padding:2px 10px}
+.tl{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;height:64px;overflow:hidden}
+.tl .row{display:flex;height:50%;align-items:flex-end}
+.tl .row span{flex:1;background:var(--accent);opacity:.9}.tl .ld span{background:var(--mute);opacity:.7}.tl .row span.z{height:100%!important;background:var(--soft);opacity:1}
+.tl .rg{position:absolute;top:0;bottom:0;min-width:3px;background:#6fbf8b55;border:1px solid var(--ok)}
+.tl .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--text);box-shadow:0 0 0 1px var(--bg)}
+.tl .mk{position:absolute;top:0;bottom:0;border-left:2px dashed var(--text)}
+.rx{position:absolute;top:0;width:2px;margin-left:-1px;background:var(--warn);cursor:pointer;z-index:2}
+.rx::after{content:"";position:absolute;inset:0 -6px;min-height:100%}
+.rx.l1{height:9px;opacity:.75}.rx.l2{height:18px}.rx.sh{height:20px;background:var(--bad);width:3px}
+.rx.sh::before{content:"";position:absolute;top:0;left:50%;width:8px;height:8px;margin:0 0 0 -4px;border-radius:50%;background:var(--bad);border:1px solid var(--bg)}
+#frame[data-rx=off] .rx{display:none}
+.lg{display:inline-block;width:2px;background:var(--warn);vertical-align:middle;margin:0 4px 0 6px}.lg.sh{background:var(--bad);width:8px;border-radius:50%;height:8px}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:2px}
+.ctl,.zctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.ctl .sp{flex:1}.zctl .zl{font-size:13px;font-variant-numeric:tabular-nums}
+.tl.zm{height:84px;margin-top:6px;border-color:var(--accent);cursor:ew-resize;touch-action:none}.zm .row{gap:1px}
+.tl .zb{position:absolute;top:0;bottom:0;border:2px solid var(--accent);background:#d9775722;border-radius:4px;pointer-events:none;min-width:4px}
+kbd{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px}
+#live{min-height:40px;margin-top:10px;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:8px 12px}
+#live.warn{border-color:var(--warn)}#live.bad{border-color:var(--bad)}#live.ok{border-color:var(--ok)}
+.legend{font-size:12px;color:var(--mute);margin-top:4px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0;font-size:13px}.chk input{width:20px;height:20px;margin:0;accent-color:var(--accent);flex:none}
+.tr{max-height:360px;overflow:auto;padding-right:4px}.tr p{margin:0 0 10px;line-height:2}
+.tr .ts{min-height:26px;padding:0 6px;font-size:12px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w{cursor:pointer;padding:2px 1px;border-radius:4px}.w:hover{background:var(--soft)}
+.tabs,.stabs{display:flex;gap:4px;margin:0 0 12px}.tabs{display:none;margin:12px 0}.tabs button,.stabs button{flex:1}
+.tabs button[aria-selected=true],.stabs button[aria-selected=true]{border-color:var(--accent);font-weight:600;background:var(--soft)}
+ul.clips{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.clip{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}.clip.cur{border-color:var(--accent)}.clip.pend{border-style:dashed}
+.ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.bd{font-size:12px;border:1px solid var(--ok);color:var(--ok);border-radius:999px;padding:0 8px;white-space:nowrap}.bd.sug{border-color:var(--accent);color:var(--accent)}.bd.slow{border-color:var(--warn);color:var(--warn)}
+.hook{margin:6px 0 0;padding-left:10px;border-left:3px solid var(--accent);font-style:italic}
+.sc{font-weight:600}.sc.hi{color:var(--ok)}.sc.mid{color:var(--warn)}.sc.lo{color:var(--bad)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-weight:600;font-size:13px;margin:6px 0 2px}
+input[type=text],select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.acts button{min-height:32px;padding:2px 10px;font-size:13px}
+.sgc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}
+.sgc p{margin:0;flex:1 1 200px;font-size:13px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--bg)}.box.bad{border-color:var(--bad)}
+.box progress{width:100%;height:10px;accent-color:var(--accent);margin:6px 0}
+.foot{position:sticky;bottom:0;margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;max-width:600px;width:calc(100% - 28px);max-height:92vh}dialog::backdrop{background:#000a}
+dialog fieldset{border:0;padding:0;margin:0}dialog legend,.gh{font-weight:600;font-size:13px;padding:0;margin:12px 0 2px}
+.eng{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;font-weight:400;cursor:pointer}
+.eng input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}.eng:has(input:checked){border-color:var(--accent);background:var(--soft)}.eng:has(:focus-visible){outline:2px solid var(--accent)}
+.cons{border:1px solid var(--warn);border-radius:8px;padding:8px 10px;margin-top:12px}.cons p{margin:0 0 4px}
+.est{background:var(--soft);border-radius:8px;padding:8px 10px;margin-top:12px;font-size:13px}
+.s-ok{color:var(--ok)}.s-warn{color:var(--warn)}.s-bad{color:var(--bad)}
+[hidden]{display:none!important}
+@container f (max-width:760px){.grid{display:block}.grid>section{margin-bottom:12px}.tabs{display:flex}#frame[data-tab=tr] #pcl,#frame[data-tab=cl] #ptr{display:none}.f2{grid-template-columns:1fr}.player{aspect-ratio:16/9}.ctl button{flex:1 1 40%}.ctl .sp{display:none}}
+@media (max-width:760px){body{grid-template-columns:1fr}nav{display:none}.page{padding:16px 14px}}
+body.nar{grid-template-columns:1fr}body.nar nav{display:none}body.nar .page{padding:12px 0}body.nar #frame{max-width:320px;margin:0 auto;border:1px solid var(--line);padding:8px}
+body.nar ol.steps,body.nar header{max-width:320px;margin-left:auto;margin-right:auto}body.nar dialog{max-width:300px}
+/* Narrow (320 px frame): smaller type scale, compact controls, targets stay at 40 px high. */
+@container f (max-width:340px){.grid,.tabs,#pcl,.foot,.zctl,dialog{font-size:12px}h1{font-size:18px}h2{font-size:14px}
+button,input[type=text],select{min-height:40px;padding:4px 8px}.acts button{min-height:40px;font-size:12px}.eng{min-height:40px}.chk{min-height:40px;align-items:center}
+.ctl kbd{display:none}.ctl button{flex:1 1 30%;padding:4px 6px}.zctl button{flex:1 1 40%}.zctl .zl{flex:1 1 100%}.foot button,.sgc button{flex:1 1 100%}.ticks,.legend{font-size:10px}
+.player .pv{flex-wrap:wrap;font-size:11px}.player .pv button{min-height:40px}.tr .ts{min-height:40px}.tabs button,.stabs button{min-height:40px}.acts button{flex:1 1 45%}}
+@media (max-width:480px){.demo button{flex:1 1 46%}}
+</style>
+</head>
+<body>
+<nav aria-label="Navegação (ilustrativa)"><b>Harness</b>
+  <a href="#"><i class="fa-solid fa-house" aria-hidden="true"></i> Início</a><a href="#"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Visão geral</a>
+  <a href="#" aria-current="page"><i class="fa-solid fa-film" aria-hidden="true"></i> Vídeo</a><a href="#"><i class="fa-solid fa-comments" aria-hidden="true"></i> Conversas</a><a href="#"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Catálogo</a></nav>
+<main>
+<div class="demo" role="group" aria-label="Demonstração"><strong>Demonstração</strong>
+  <button data-st="rx" aria-pressed="true">1. Marcadores de reação</button><button data-st="panel" aria-pressed="false">2. Painel aberto (Haiku)</button><button data-st="run" aria-pressed="false">3. Analisando</button>
+  <button data-st="res" aria-pressed="false">4. Cinco sugestões, uma aceita</button><button data-st="err" aria-pressed="false">5. Erro: motor não conectado</button><button data-st="nar" aria-pressed="false">6. Estreito (320 px)</button>
+  <button data-st="notr" aria-pressed="false">Erro: sem transcrição</button><button data-st="time" aria-pressed="false">Erro: tempo esgotado</button><button data-a="theme">Tema claro ou escuro</button>
+  <span class="mute">No painel, Gemini simula “não conectado”, Codex “não instalado” e OpenCode “tempo esgotado”.</span></div>
+<div class="page">
+  <header><h1>Editor de vídeo</h1><span class="mute">Projeto demonstração · fonte <b>live-gta.mp4</b> · 1 h 59 min · gameplay GTA 6</span></header>
+  <ol class="steps"><li>1. Enviar</li><li>2. Transcrever</li><li class="now" aria-current="step">3. Recortes</li><li>4. Cortes e legenda</li><li>5. Renderizar</li><li>6. Conferir e aprovar</li></ol>
+  <div id="frame" data-tab="tr" data-rx="on">
+    <div class="grid">
+      <section aria-labelledby="h-pl"><h2 id="h-pl" class="mute">Player e linha do tempo</h2>
+        <div class="player"><div><i class="fa-solid fa-gamepad big" aria-hidden="true"></i><div>Fonte longa: o player lê só o trecho pedido (demonstração)</div></div>
+          <div class="pv" id="pvbar" hidden><span id="pvtxt"></span><button type="button" data-a="stop"><i class="fa-solid fa-stop" aria-hidden="true"></i> Parar</button></div><span class="tm" id="tm" aria-hidden="true"></span></div>
+        <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Linha do tempo da fonte" aria-valuemin="0" aria-valuemax="7140"><div class="row sp" id="rsp" aria-hidden="true"></div><div class="row ld" id="rld" aria-hidden="true"></div><div id="ov" aria-hidden="true"></div><div id="orx" aria-hidden="true"></div><div class="zb" id="zb" aria-hidden="true"></div></div>
+        <div class="ticks" aria-hidden="true"><span>0:00</span><span>0:30:00</span><span>1:00:00</span><span>1:30:00</span><span>1:59:00</span></div>
+        <div class="zctl" role="group" aria-label="Zoom da linha do tempo"><button type="button" data-a="zout"><i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i> Afastar</button><button type="button" data-a="zin"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i> Aproximar</button><span class="zl" id="zl"></span></div>
+        <div class="tl zm" id="zm" role="group" aria-label="Linha do tempo ampliada ao redor do ponto de reprodução"><div class="row sp" id="zrs" aria-hidden="true"></div><div class="row ld" id="zrl" aria-hidden="true"></div><div id="zov" aria-hidden="true"></div></div>
+        <div class="ticks" id="ztk" aria-hidden="true"></div>
+        <div class="legend" id="lgd"><i class="fa-solid fa-square" style="color:var(--accent)" aria-hidden="true"></i> fala (acima) · <i class="fa-solid fa-square" style="color:var(--mute)" aria-hidden="true"></i> volume (abaixo) ·
+          reações: <span class="lg" style="height:9px"></span>forte <span class="lg" style="height:18px"></span>muito forte <span class="lg sh"></span>grito ou risada (estimado pelo som). Clique num traço para ir até ele.</div>
+        <div class="ctl"><label class="chk" for="rxon" style="margin:0"><input type="checkbox" id="rxon" checked> Mostrar reações</label><button type="button" data-a="rprev"><i class="fa-solid fa-angles-left" aria-hidden="true"></i> Reação anterior</button><button type="button" data-a="rnext">Próxima reação <i class="fa-solid fa-angles-right" aria-hidden="true"></i></button></div>
+        <div class="ctl"><button type="button" data-a="play" id="bplay"><i class="fa-solid fa-play" aria-hidden="true"></i> <span>Reproduzir</span></button><button type="button" data-a="seek" data-d="-5" aria-label="Voltar 5 segundos"><i class="fa-solid fa-backward" aria-hidden="true"></i> 5 s</button><button type="button" data-a="seek" data-d="5" aria-label="Avançar 5 segundos">5 s <i class="fa-solid fa-forward" aria-hidden="true"></i></button><span class="sp"></span>
+          <button type="button" class="primary" data-a="in"><i class="fa-solid fa-flag" aria-hidden="true"></i> Marcar início <kbd>I</kbd></button><button type="button" class="primary" data-a="out"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Marcar fim <kbd>O</kbd></button></div>
+        <div id="live" role="status" aria-live="polite" aria-atomic="true"></div></section>
+      <section class="card" id="ptr" aria-labelledby="h-tr"><h2 id="h-tr"><i class="fa-solid fa-closed-captioning" aria-hidden="true"></i> Transcrição</h2><p class="mute" style="margin:0 0 8px;font-size:13px">Clique numa palavra para levar o player até ela. Demonstração: 1:02:10 a 1:05:00.</p><div class="tr" id="tr"></div></section>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Painéis"><button role="tab" data-a="tab" data-tab="tr" aria-selected="true">Transcrição</button><button role="tab" data-a="tab" data-tab="cl" aria-selected="false" id="tabcl">Recortes</button></div>
+    <section class="card" id="pcl" aria-labelledby="h-cl" style="margin-top:16px">
+      <div class="stabs" role="tablist" aria-label="Etapa"><button role="tab" aria-selected="true" id="stcl">Recortes</button><button role="tab" aria-selected="false" data-a="stfake">Cortes e legenda</button></div>
+      <h2 id="h-cl" tabindex="-1"><i class="fa-solid fa-scissors" aria-hidden="true"></i> Recortes <span class="mute" id="cnt"></span></h2>
+      <div class="sgc"><p><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true" style="color:var(--accent)"></i> <b>Sugerir recortes</b><br><span class="mute">Uma IA propõe trechos. Nada entra na lista final sem o seu Aceitar.</span></p><button type="button" class="primary" id="bsug" data-a="open" data-k="open"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Sugerir recortes</button></div>
+      <div id="sg"></div><div id="lst"></div>
+    </section>
+    <div class="foot"><span class="mute" id="fhint"></span><button type="button" class="primary" id="go" data-a="go"></button>
+    </div>
+    <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Sugerir recortes</h2><p class="mute" style="margin:0">Fonte <b>live-gta.mp4</b>, 1 h 59 min. A IA só propõe; você aceita, edita ou descarta.</p>
+      <div role="radiogroup" aria-labelledby="eg"><div id="eg" class="gh">Motor e modelo</div><div id="engs"></div></div>
+      <fieldset><legend>O que será enviado</legend><div><i class="fa-solid fa-circle-check s-ok" aria-hidden="true"></i> Texto com os tempos <span class="mute">(sempre)</span></div>
+        <label class="chk" id="imgrow"><input type="checkbox" id="img"><span>Também imagens em baixa resolução dos trechos candidatos <span class="mute">(quadros soltos, sem áudio; só neste motor)</span></span></label></fieldset>
+      <div class="cons" id="cons" role="group" aria-label="Consentimento de envio"><p><i class="fa-solid fa-shield-halved s-warn" aria-hidden="true"></i> <span id="constxt"></span></p><label class="chk"><input type="checkbox" id="ok"><span>Entendi e autorizo este envio</span></label></div>
+      <div class="f2"><fieldset><legend>Quantas sugestões</legend><label class="chk"><input type="radio" name="cnt" value="5" checked> 5</label><label class="chk"><input type="radio" name="cnt" value="10"> 10</label></fieldset>
+        <div><label for="dest">Destino padrão das sugestões</label><select id="dest"><option>Reels 9:16, 15 a 60 s</option><option>TikTok 9:16, 15 a 60 s</option><option>Shorts 9:16, 15 a 60 s</option><option>YouTube 16:9, 5 a 15 min</option></select></div></div>
+      <div class="est" id="est" aria-live="polite"></div>
+      <p class="mute" id="rerun" style="margin:8px 0 0;font-size:13px"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Rodar de novo <b>troca as sugestões pendentes</b> e <b>mantém as já aceitas</b>.</p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px"><span class="mute" id="runh" style="flex:1 1 100%;text-align:right;font-size:12px"></span><button type="button" data-a="close">Cancelar</button><button type="button" class="primary" id="brun" data-a="run" aria-describedby="runh"><i class="fa-solid fa-play" aria-hidden="true"></i> Sugerir 5 recortes</button></div></dialog>
+  </div>
+</div></main>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const DUR = 7140, pad = (n) => String(n).padStart(2, "0"), cm = (n) => n.toFixed(1).replace(".", ",");
+const fmt = (t) => `${Math.floor(t / 3600)}:${pad(Math.floor(t % 3600 / 60))}:${pad(Math.floor(t % 60))},${Math.floor(t % 1 * 10)}`, hm = (v) => fmt(v).slice(0, -2);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dd = (n) => `${cm(n)} s`;
+// Engines (names from tools/lib/engines/catalog.json; Ollama qwen3.5:4b is the model used in the spike). img = reads images (assumption to confirm).
+const ENG = { ollama: { g: 0, n: "Ollama qwen3.5:4b", tag: "lento no processador", note: "Roda aqui, sem custo. No teste levou cerca de 6 min por hora de live e quase todas as notas saíram altas.", t: "cerca de 12 min", c: "sem custo", img: 0 },
+  haiku: { g: 1, n: "Claude Haiku 5.5", tag: "Recomendado", prov: "Claude (Anthropic)", note: "Cerca de 1 min por hora de live, centavos. Deu as razões mais coerentes no teste.", t: "cerca de 2 min", c: "centavos (US$ 0,03 no teste)", img: 1 },
+  sonnet: { g: 1, n: "Claude Sonnet 5.5", prov: "Claude (Anthropic)", note: "Mais cuidadoso que o Haiku; não medido no teste.", t: "alguns minutos (não medido)", c: "mais que o Haiku (não medido)", img: 1 },
+  gemini: { g: 1, n: "Gemini 3.8 Flash", prov: "Gemini (Google)", note: "Pensado para velocidade; não medido no teste.", t: "não medido", c: "não medido", img: 1 },
+  codex: { g: 1, n: "GPT-5.6 Terra (Codex)", prov: "Codex (OpenAI)", note: "Equilibrado; não medido no teste.", t: "não medido", c: "não medido", img: 1 },
+  opencode: { g: 1, n: "GLM 5.3 Flash (OpenCode)", prov: "OpenCode e o provedor do modelo", note: "Rápido e gratuito; não lê imagens; não medido no teste.", t: "não medido", c: "não medido", img: 0 } };
+const SUG = [{ id: 11, s: 3799, e: 3858, title: "Pulo da lancha direto no carro", hook: "Olha isso, ele pulou da lancha direto no carro!", why: "Cena inesperada com reação forte do narrador logo no início.", sc: 7 },
+  { id: 12, s: 3856, e: 3896, title: "Helicóptero cai na água", hook: "Meu Deus, caiu na água, eu sabia.", why: "Frase curta e fechamento claro: o resultado vem na hora.", sc: 8 },
+  { id: 13, s: 1480, e: 1531, title: "Risada com o chat", hook: "Chat, vocês não vão acreditar nisso.", why: "Risada seguida de reação do chat; falta contexto do que causou.", sc: 5 },
+  { id: 14, s: 5210, e: 5262, title: "Perseguição na ponte", hook: "Segura, segura, quase lá.", why: "Tensão crescente, mas o final se perde na fala fragmentada.", sc: 4 },
+  { id: 15, s: 6420, e: 6480, title: "Fuga final antes do fim", hook: "Bora de novo, agora com mais calma.", why: "Pico de volume sem história clara; vale conferir a imagem.", sc: 4 }];
+const label = (n) => n >= 8 ? ["Forte", "hi"] : n >= 6 ? ["Bom", "hi"] : n >= 4 ? ["Médio", "mid"] : ["Fraco", "lo"];
+const SENT = [[3730.9, "Pronto, entrei na cidade e já tem polícia atrás de mim."], [3739, "Vou tentar despistar pela ponte antes que fechem a rua."], [3748, "Segura, segura, quase lá."], [3801.5, "Olha isso, ele pulou da lancha direto no carro!"],
+  [3817, "Eu esperava mais, mas a cidade está muito mais viva do que antes."], [3860, "Meu Deus, caiu na água, eu sabia."], [3871, "Bora de novo, agora com mais calma."]];
+const rnd = (i, k) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453 % 1);
+// Reactions (local, from the audio): [time s, 1 loud | 2 very loud | 3 shout or laughter]. Deterministic fake data.
+const RX = [...Array.from({ length: 128 }, (_, i) => [Math.floor(rnd(i, 5) * 7100) + 20, rnd(i, 6) > .66 ? 2 : 1]).map(([t, l], i) => [t, i < 40 ? 3 : l]), [3742, 2], [3801, 3], [3832, 1], [3862, 3]].sort((a, b) => a[0] - b[0]);
+const RXN = ["forte", "muito forte", "grito ou risada"];
+let clips = [], t = 3744, pv = null, playing = false, timer = null, nid = 1, mark = null, zi = 2, zs = 0, zdrag = false, tab = "tr";
+let eng = "haiku", ok = false, img = false, run = null, err = null;
+// ---- timeline bins (30 s) and zoom strip
+const NB = 238, SIL = [[0, 12], [28, 62], [96, 110], [140, 164], [192, 206]], dens = (i) => SIL.some(([a, b]) => i >= a && i < b) ? 0 : .12 + .45 * rnd(i, 1);
+$("#rsp").innerHTML = Array.from({ length: NB }, (_, i) => { const d = dens(i); return d ? `<span style="height:${Math.round(d * 100)}%"></span>` : '<span class="z"></span>'; }).join("");
+$("#rld").innerHTML = Array.from({ length: NB }, (_, i) => `<span style="height:${Math.round((.2 + .3 * rnd(i, 2) + dens(i) * .5) * 100)}%"></span>`).join("");
+const rxHtml = (a, b) => RX.filter(([x]) => x >= a && x <= b).map(([x, l]) => `<span class="rx ${["l1", "l2", "sh"][l - 1]}" style="left:${(x - a) / (b - a) * 100}%" data-t="${x}" title="Reação ${RXN[l - 1]} em ${hm(x)}"></span>`).join("");
+$("#orx").innerHTML = rxHtml(0, DUR);
+const ZL = [[DUR, "2 h (tudo)"], [1800, "30 min"], [600, "10 min"], [120, "2 min"]], zspan = () => Math.min(ZL[zi][0], DUR);
+function zfit(c) {
+  const sp = zspan(), N = 80; zs = clamp(c - sp / 2, 0, DUR - sp);
+  const bar = (k, f) => Array.from({ length: N }, (_, i) => { const x = zs + (i + .5) / N * sp; return f(dens(Math.min(NB - 1, Math.floor(x / 30))), rnd(Math.floor(x / Math.max(sp / N, 1)), k)); }).join("");
+  $("#zrs").innerHTML = bar(1, (d, r) => d ? `<span style="height:${Math.round(clamp(d * (.6 + .8 * r), .06, 1) * 100)}%"></span>` : '<span class="z"></span>');
+  $("#zrl").innerHTML = bar(2, (d, r) => `<span style="height:${Math.round((.2 + .3 * r + d * .5) * 100)}%"></span>`);
+  $("#zl").textContent = `Janela: ${ZL[zi][1]} · ${hm(zs)} a ${hm(zs + sp)}`;
+  $("#ztk").innerHTML = [0, .25, .5, .75, 1].map((p) => `<span>${hm(zs + p * sp)}</span>`).join("");
+}
+function paintZ() {
+  const sp = zspan(), p = (v) => (v - zs) / sp * 100; if (t < zs || t > zs + sp) zfit(t);
+  $("#zov").innerHTML = rxHtml(zs, zs + sp) + clips.filter((c) => c.st !== "pend" && c.e > zs && c.s < zs + sp).map((c) => `<div class="rg" style="left:${p(Math.max(c.s, zs))}%;width:${p(Math.min(c.e, zs + sp)) - p(Math.max(c.s, zs))}%"></div>`).join("") + `<div class="ph" style="left:${p(t)}%"></div>`;
+  $("#zb").style.left = zs / DUR * 100 + "%"; $("#zb").style.width = sp / DUR * 100 + "%";
+}
+function zoom(d) { const n = clamp(zi + d, 0, ZL.length - 1); if (n === zi) return say("Zoom no limite.", "warn"); zi = n; zfit(t); paint(); say(`Zoom: janela de ${ZL[zi][1]}.`); }
+function say(m, c = "") { const l = $("#live"); l.className = c; l.innerHTML = m; }
+const seek = (v) => { t = clamp(v, 0, DUR); pv = null; paint(); };
+function jump(dir) { const r = dir > 0 ? RX.find(([x]) => x > t + 1) : [...RX].reverse().find(([x]) => x < t - 1); if (!r) return say("Não há mais reações nesse sentido.", "warn"); seek(r[0]); say(`<i class="fa-solid fa-bolt s-warn" aria-hidden="true"></i> Reação ${RXN[r[1] - 1]} em ${hm(r[0])}.`); }
+// ---- player (fake)
+function stop() { playing = false; clearInterval(timer); timer = null; }
+function play() { if (pv && t >= pv.e - .05) t = pv.s; playing = true; clearInterval(timer); timer = setInterval(() => { t = Math.min(DUR, t + .1); if (pv && t >= pv.e) { t = pv.e; stop(); say("Fim do trecho da pré-visualização."); } paint(); }, 100); paint(); }
+function paint() {
+  $("#tm").textContent = fmt(t) + " / 1:59:00,0"; const sl = $("#tl"); sl.setAttribute("aria-valuenow", Math.round(t)); sl.setAttribute("aria-valuetext", fmt(t));
+  $("#ph") && ($("#ph").style.left = t / DUR * 100 + "%"); $("#bplay span").textContent = playing ? "Pausar" : "Reproduzir"; $("#bplay i").className = "fa-solid " + (playing ? "fa-pause" : "fa-play");
+  paintZ(); $("#pvbar").hidden = !pv; if (pv) $("#pvtxt").innerHTML = `<i class="fa-solid fa-eye" aria-hidden="true"></i> Pré-visualizando: ${hm(pv.s)} a ${hm(pv.e)} (${Math.round((t - pv.s) / (pv.e - pv.s) * 100)}%)`;
+}
+// ---- suggestion panel
+function engines() {
+  const row = (k) => { const x = ENG[k]; return `<label class="eng"><input type="radio" name="eng" value="${k}"${k === eng ? " checked" : ""}><span><b>${x.n}</b> ${x.tag ? `<span class="bd ${k === "haiku" ? "sug" : "slow"}">${x.tag}</span>` : ""}<br><span class="mute">${x.note}</span></span></label>`; };
+  $("#engs").innerHTML = `<h3>Neste computador</h3>${row("ollama")}<h3>Fora deste computador <span class="mute" style="font-weight:400">(o texto é enviado)</span></h3>${["haiku", "sonnet", "gemini", "codex", "opencode"].map(row).join("")}`;
+}
+function panel() {
+  const x = ENG[eng], ext = x.g === 1, n = +$("input[name=cnt]:checked").value, withImg = x.img && img;
+  $("#imgrow").hidden = !x.img; if (!x.img) img = false; $("#img").checked = img; $("#cons").hidden = !ext; $("#ok").checked = ok;
+  $("#constxt").textContent = ext ? `O texto desta live ${withImg ? "e imagens em baixa resolução dos trechos candidatos serão enviados" : "será enviado"} para ${x.prov}. ${withImg ? "Os quadros vão sem áudio. " : ""}Áudio e vídeo nunca saem deste computador.` : "";
+  $("#est").innerHTML = `<i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Tempo estimado: <b>${x.t}</b>${withImg ? " (mais um pouco com imagens)" : ""} · <i class="fa-solid fa-coins" aria-hidden="true"></i> Custo: <b>${x.c}</b>${withImg && ext ? " (imagens somam; não medido)" : ""}. <span class="mute">Para uma live de 1 h 59 min; estimativa do estudo, não garantia.</span>`;
+  $("#brun").innerHTML = `<i class="fa-solid fa-play" aria-hidden="true"></i> Sugerir ${n} recortes`; $("#brun").disabled = ext && !ok;
+  $("#runh").textContent = ext && !ok ? "Marque a autorização de envio para continuar." : ""; $("#rerun").hidden = !clips.some((c) => c.st);
+}
+function open() { $("#dlg").showModal(); panel(); $("#engs input:checked").focus(); }
+function start() {
+  const x = ENG[eng]; $("#dlg").close(); err = null;
+  if (eng === "gemini") err = { k: "conn", p: "Gemini" }; if (eng === "codex") err = { k: "inst", p: "Codex" };
+  if (err) { say(`<i class="fa-solid fa-circle-xmark s-bad" aria-hidden="true"></i> A análise não começou. Nada foi enviado.`, "bad"); return render(); }
+  run = { n: 0, total: 12, eng }; tick(); say(`Análise iniciada com ${x.n}. Você pode continuar marcando recortes enquanto isso.`);
+}
+function tick() { clearInterval(run.tm); run.tm = setInterval(() => { run.n++; if (run.eng === "opencode" && run.n === 7) { clearInterval(run.tm); run = null; err = { k: "time", p: "OpenCode" }; render(); return say("A análise passou do tempo limite. Nada foi adicionado.", "bad"); } if (run.n >= run.total) return finish(); renderSg(); }, 1100); renderSg(); }
+function finish() {
+  const r = run; clearInterval(r.tm); run = null; const keep = clips.filter((c) => c.st !== "pend"), cnt = +$("input[name=cnt]:checked").value;
+  const fresh = SUG.slice(0, cnt).filter((s) => !keep.some((c) => c.sid === s.id)).map((s) => ({ ...s, sid: s.id, id: nid++, dest: "reels", st: "pend", eng: ENG[r.eng].n }));
+  clips = keep.concat(fresh).sort((a, b) => a.s - b.s); render(); $("#h-cl").focus();
+  say(`<i class="fa-solid fa-circle-check s-ok" aria-hidden="true"></i> ${fresh.length} sugestões novas na lista${keep.length ? `; ${keep.length} já aceita${keep.length > 1 ? "s foram mantidas" : " foi mantida"}` : ""}. Revise cada uma.`, "ok");
+}
+function renderSg() {
+  const fk = document.activeElement?.dataset?.k; let h = "";
+  if (run) h = `<div class="box" role="status" aria-live="polite"><b><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Analisando ${run.n} de ${run.total} trechos</b> <span class="mute">com ${ENG[run.eng].n}</span><progress max="${run.total}" value="${run.n}" aria-label="Progresso da análise"></progress><button type="button" data-a="cancel" data-k="cancel"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cancelar análise</button></div>`;
+  if (err) { const M = { conn: [`${err.p} não está conectado neste computador`, "Nada foi enviado. Conecte a conta no terminal (por exemplo, rodando o login do motor) e tente de novo, ou escolha outro motor."], inst: [`${err.p} não está instalado neste computador`, "Nada foi enviado. Instale o motor pelo Catálogo de motores ou escolha outro."],
+      notr: ["Esta live ainda não tem transcrição", "As sugestões usam o texto com os tempos. Transcreva a live na etapa 2 e volte aqui. As reações no gráfico já funcionam sem isso."], time: [`${err.p} não respondeu a tempo`, "Passou de 5 min. Nada foi adicionado e as sugestões aceitas continuam na lista. Tente de novo ou use um motor mais rápido."] }[err.k];
+    h = `<div class="box bad" role="alert"><b><i class="fa-solid fa-circle-xmark s-bad" aria-hidden="true"></i> ${M[0]}</b><div>${M[1]}</div><div class="acts">${err.k === "notr" ? '<button type="button" class="primary" data-a="gotr" data-k="gotr"><i class="fa-solid fa-closed-captioning" aria-hidden="true"></i> Ir para Transcrever</button>' : '<button type="button" class="primary" data-a="open" data-k="retry"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Tentar de novo ou trocar de motor</button>'}<button type="button" data-a="dismiss" data-k="dismiss">Fechar aviso</button></div></div>`; }
+  $("#sg").innerHTML = h; $("#bsug").disabled = !!run; if (fk) document.querySelector(`[data-k="${fk}"]`)?.focus();
+}
+// ---- list
+const num = (c) => clips.filter((x) => x.st !== "pend").indexOf(c) + 1;
+function clipHtml(c) {
+  const [lb, cl] = c.sc ? label(c.sc) : [], dur = c.e - c.s, bad = dur > 60 || dur < 15, why = c.why ? `<div class="mute" style="font-size:13px">${esc(c.why)} <i class="fa-solid fa-microchip" aria-hidden="true"></i> ${c.eng}</div><blockquote class="hook">“${esc(c.hook)}”</blockquote>` : "";
+  const pvb = `<button type="button" data-a="pv" data-id="${c.id}" data-k="pv${c.id}"><i class="fa-solid fa-play" aria-hidden="true"></i> Pré-visualizar</button>`;
+  if (c.st === "pend") return `<li class="clip pend${pv && pv.id === c.id ? " cur" : ""}" aria-label="Sugestão: ${esc(c.title)}"><div class="ch"><span class="bd sug">Sugerido</span><b>${esc(c.title)}</b><span class="mute">${fmt(c.s)} – ${fmt(c.e)} · ${dd(dur)}</span></div>
+<div><span class="sc ${cl}"><i class="fa-solid fa-star" aria-hidden="true"></i> ${c.sc}/10 · ${lb}</span> <span class="mute">nota da IA, não garante alcance</span></div>${why}
+<div class="acts"><button type="button" class="primary" data-a="acc" data-id="${c.id}" data-k="acc${c.id}"><i class="fa-solid fa-check" aria-hidden="true"></i> Aceitar</button><button type="button" data-a="dis" data-id="${c.id}" data-k="dis${c.id}"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Descartar</button>${pvb}</div></li>`;
+  return `<li class="clip${pv && pv.id === c.id ? " cur" : ""}" aria-label="Recorte ${num(c)}"><div class="ch"><span class="bd">${c.st === "acc" ? "Sugerido, aceito" : "Manual"}</span><b>Recorte ${num(c)}</b><span class="mute">${fmt(c.s)} – ${fmt(c.e)} · </span><b class="${bad ? "s-warn" : ""}">${dd(dur)}</b></div>
+<div class="f2"><div><label for="t${c.id}">Título</label><input type="text" id="t${c.id}" data-t="${c.id}" value="${esc(c.title)}"></div><div><label for="d${c.id}">Destino</label><select id="d${c.id}"><option>Reels 9:16, 15 a 60 s</option></select></div></div>${why}
+<div class="acts">${pvb}<button type="button" data-a="rm" data-id="${c.id}"><i class="fa-solid fa-trash" aria-hidden="true"></i> Remover</button></div></li>`;
+}
+function render() {
+  const acc = clips.filter((c) => c.st !== "pend").length, pend = clips.length - acc;
+  $("#cnt").textContent = `(${acc}${pend ? ` + ${pend} sugeridos` : ""})`; $("#tabcl").textContent = `Recortes (${acc})`;
+  $("#lst").innerHTML = clips.length ? `<ul class="clips" aria-label="Lista de recortes">${clips.map(clipHtml).join("")}</ul>` : `<p class="mute">Nenhum recorte ainda. Marque início e fim, selecione palavras ou use <b>Sugerir recortes</b>.</p>`;
+  $("#go").disabled = !acc; $("#go").innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i> Aprovar lista e gerar ${acc} recorte${acc === 1 ? "" : "s"}`;
+  $("#fhint").textContent = pend ? `${pend} sugestão(ões) pendente(s): só o que você aceitar entra na geração.` : acc ? "Você confere a lista antes de gerar." : "Aceite ou marque ao menos um recorte.";
+  $("#ov").innerHTML = clips.filter((c) => c.st !== "pend").map((c) => `<div class="rg" style="left:${c.s / DUR * 100}%;width:${(c.e - c.s) / DUR * 100}%"></div>`).join("") + (mark ? `<div class="mk" style="left:${mark / DUR * 100}%"></div>` : "") + '<div class="ph" id="ph"></div>';
+  $("#tr").innerHTML = SENT.map(([ts, tx]) => `<p><button type="button" class="ts" data-a="ts" data-t="${ts}" aria-label="Ir para ${fmt(ts)}">${hm(ts)}</button>${tx.split(" ").map((w) => `<span class="w" data-t="${ts}">${esc(w)}</span>`).join(" ")}</p>`).join("");
+  renderSg(); paint();
+}
+function setTab(x) { tab = x; $("#frame").dataset.tab = x; $$("[data-a=tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === x)); }
+function demo(s) {
+  stop(); clearInterval(run?.tm); run = null; err = null; mark = null; pv = null; clips = []; say(""); ok = false; img = false; eng = "haiku"; nid = 1; $("#dlg").open && $("#dlg").close();
+  document.body.classList.toggle("nar", s === "nar"); t = 3744; zi = 2; zfit(t); setTab(s === "nar" ? "cl" : "tr"); engines();
+  $$(".demo [data-st]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.st === s));
+  const pend = (i) => ({ ...SUG[i], sid: SUG[i].id, id: nid++, dest: "reels", st: "pend", eng: ENG.haiku.n });
+  if (s === "res" || s === "nar") { clips = SUG.map((x, i) => pend(i)); clips[1].st = "acc"; clips.sort((a, b) => a.s - b.s); t = 3856; zfit(t); }
+  if (s === "err") err = { k: "conn", p: "Claude" }; if (s === "notr") err = { k: "notr" }; if (s === "time") err = { k: "time", p: "Claude Haiku" };
+  render(); if (s === "run") { run = { n: 3, total: 12, eng: "haiku" }; tick(); say("Análise iniciada com Claude Haiku 5.5."); } if (s === "panel") open();
+  if (s === "res" || s === "nar") say(`<i class="fa-solid fa-circle-check s-ok" aria-hidden="true"></i> 5 sugestões na lista; 1 aceita.`, "ok");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-a],[data-st]"), rx = e.target.closest(".rx"), w = e.target.closest(".w");
+  if (rx) { seek(+rx.dataset.t); return say(`<i class="fa-solid fa-bolt s-warn" aria-hidden="true"></i> Player em ${hm(+rx.dataset.t)}, onde há uma reação.`); }
+  if (w && !b) return seek(+w.dataset.t); if (!b) return; if (b.dataset.st) return demo(b.dataset.st);
+  const a = b.dataset.a, id = +b.dataset.id, c = clips.find((x) => x.id === id);
+  if (a === "theme") document.documentElement.dataset.theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  if (a === "play") playing ? (stop(), paint()) : play(); if (a === "seek") seek(t + +b.dataset.d); if (a === "ts") seek(+b.dataset.t); if (a === "tab") setTab(b.dataset.tab);
+  if (a === "zin") zoom(1); if (a === "zout") zoom(-1); if (a === "rprev") jump(-1); if (a === "rnext") jump(1); if (a === "open") open(); if (a === "close") $("#dlg").close(); if (a === "run") start();
+  if (a === "stfake") say("Cortes e legenda é a etapa seguinte; fica fora desta tela.");
+  if (a === "in") { mark = t; render(); say(`Início marcado em ${hm(t)}. Falta o fim.`); }
+  if (a === "out") { if (mark === null || t - mark < 1) return say("Marque o início antes do fim.", "warn"); clips.push({ id: nid++, s: mark, e: t, title: `Recorte ${clips.length + 1}`, st: "man" }); mark = null; clips.sort((x, y) => x.s - y.s); render(); say("Recorte manual criado.", "ok"); }
+  if (a === "cancel") { clearInterval(run.tm); run = null; renderSg(); say("Análise cancelada. Nada foi adicionado; o que você já tinha segue igual.", "warn"); $("#bsug").focus(); }
+  if (a === "dismiss") { err = null; renderSg(); $("#bsug").focus(); } if (a === "gotr") say("Demonstração: levaria à etapa 2, Transcrever.");
+  if (a === "acc") { c.st = "acc"; render(); say(`<i class="fa-solid fa-circle-check s-ok" aria-hidden="true"></i> Sugestão aceita: virou o Recorte ${num(c)}, com o selo “Sugerido, aceito”.`, "ok"); document.querySelector(`[data-k="pv${id}"]`)?.focus(); }
+  if (a === "dis") { clips = clips.filter((x) => x !== c); render(); say(`Sugestão descartada. Restam ${clips.filter((x) => x.st === "pend").length} pendentes.`, "warn"); $("#h-cl").focus(); }
+  if (a === "rm") { clips = clips.filter((x) => x !== c); render(); say("Recorte removido.", "warn"); $("#h-cl").focus(); }
+  if (a === "pv") { pv = c; t = c.s; zfit((c.s + c.e) / 2); render(); play(); say(`Pré-visualizando só “${esc(c.title)}”. Imagem e som do trecho; nada é enviado.`); }
+  if (a === "stop") { stop(); pv = null; render(); say("Pré-visualização encerrada."); }
+  if (a === "go") say("Demonstração: gerar os arquivos é a EP-28.05.", "ok");
+});
+document.addEventListener("change", (e) => {
+  const n = e.target; if (n.name === "eng") { eng = n.value; ok = false; } if (n.id === "ok") ok = n.checked; if (n.id === "img") { img = n.checked; ok = false; } if (n.id === "rxon") $("#frame").dataset.rx = n.checked ? "on" : "off";
+  if (n.closest("#dlg")) panel();
+});
+document.addEventListener("input", (e) => { if (e.target.dataset.t) clips.find((x) => x.id === +e.target.dataset.t).title = e.target.value; });
+$("#tl").addEventListener("click", (e) => { const r = $("#tl").getBoundingClientRect(); seek((e.clientX - r.left) / r.width * DUR); });
+const zseek = (e) => { const r = $("#zm").getBoundingClientRect(); seek(zs + clamp((e.clientX - r.left) / r.width, 0, 1) * zspan()); };
+$("#zm").addEventListener("pointerdown", (e) => { if (e.target.closest(".rx")) return; zdrag = true; $("#zm").setPointerCapture(e.pointerId); zseek(e); });
+$("#zm").addEventListener("pointermove", (e) => { if (zdrag) zseek(e); });
+["pointerup", "pointercancel"].forEach((n) => $("#zm").addEventListener(n, () => { zdrag = false; }));
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || $("#dlg").open || ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName) || e.target.getAttribute("role") === "tab") return;
+  const k = e.key.toLowerCase(); if (k === "i") { e.preventDefault(); $("[data-a=in]").click(); } else if (k === "o") { e.preventDefault(); $("[data-a=out]").click(); }
+  else if (e.key === "+" || e.key === "=") zoom(1); else if (e.key === "-") zoom(-1); else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); seek(t + (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 10 : 1)); }
+});
+demo("rx");
+</script>
+</body>
+</html>

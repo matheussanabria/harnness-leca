@@ -3,8 +3,8 @@ domain: frontend
 module: web
 feature: video-panel
 summary: Video editor screen at /video: island, endpoints, prototype and end-to-end run (EP-27.11).
-paths: [docs/features/video-importacao/**, docs/features/video-marcacao/**, ui/web/src/islands/video/*, ui/web/src/features/video/*.ts, ui/public/video.html, scripts/e2e-video.js, tests/video-panel-model.test.js, tests/video-clips-model.test.js, tests/video-batch-model.test.js, docs/features/video-painel/**]
-keywords: [clips, recortes, marcacao, timeline, video, panel, painel, prototype, editor, recording script, EP-27]
+paths: [docs/features/video-importacao/**, docs/features/video-marcacao/**, ui/web/src/islands/video/*, ui/web/src/features/video/*.ts, ui/public/video.html, scripts/e2e-video.js, tests/video-panel-model.test.js, tests/video-clips-model.test.js, tests/video-batch-model.test.js, tests/video-suggest-model.test.js, docs/features/video-painel/**, docs/features/video-sugestao/**]
+keywords: [sugestao, suggest, reacoes, motores, clips, recortes, marcacao, timeline, video, panel, painel, prototype, editor, recording script, EP-27]
 updated: 2026-11-30
 ---
 # Video panel
@@ -56,3 +56,14 @@ updated: 2026-11-30
 | `ui/web/src/islands/video/useClipKeys.ts` | Shortcuts I, O, Space, arrows, plus and minus; off while typing or with a dialog open. |
 | `ui/web/src/islands/video/clips.css`, `clips-narrow.css` | Styles of the step; narrow layouts down to 320 px by container queries. |
 | `ui/web/src/islands/video/clips-list.css` | Styles of the clip list, footer and approval dialog of the "Recortes" step (EP-28.04). |
+| `docs/features/video-sugestao/` | Dossier, BDD and prototype of EP-28.03: clip suggestions. |
+| `ui/web/src/features/video/suggest-model.ts` | Pure rules of the suggestions (EP-28.03): engine grouping and default, consent, estimate, score label, reaction navigation and thinning, issue texts. |
+| `tests/video-suggest-model.test.js` | Unit tests of the suggestion rules and of the reactions, engines and suggest client calls. |
+| `ui/web/src/islands/video/useSuggest.ts` | Reactions, engines, the suggest job and its outcome (reloads the list when it ends). |
+| `ui/web/src/islands/video/SuggestPanel.tsx` | "Sugerir recortes" block of the list: button, progress with cancel, error box with "Tentar com outro modelo". |
+| `ui/web/src/islands/video/SuggestDialog.tsx` | Dialog: engine and model, what is sent, consent (remote only), count, destination, estimate. |
+| `ui/web/src/islands/video/EngineChoice.tsx` | Radio group of engines and models: local first, remote second, "em breve" and unavailable disabled. |
+| `ui/web/src/islands/video/ReactionControls.tsx` | "Mostrar reações", "Reação anterior", "Próxima reação" and the legend. |
+| `ui/web/src/islands/video/SuggestedItem.tsx` | Pending suggestion: title, score "N/10" with caption, reason, hook, Aceitar, Descartar, Pré-visualizar. |
+| `ui/web/src/islands/video/SuggestedNote.tsx` | Reason, engine and hook in quotes of a suggested clip (pending or accepted). |
+| `ui/web/src/islands/video/suggest.css` | Styles of reaction ticks, the suggestion panel, dialog and items. |
