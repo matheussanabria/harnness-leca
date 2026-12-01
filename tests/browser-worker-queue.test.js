@@ -51,22 +51,24 @@ test("CP-02: high priority runs first when only one job runs at a time", async (
 test("CP-08: the drain counts running browser jobs and a forced restart ends them interrupted", async () => {
   const db = createTestDatabase();
   const repo = createBrowserJobsRepo(db);
-  const worker = createBrowserWorker({ repo, pool: fakePool(), jobsDir: "x", log: () => {}, open: fakeOpen([], { hang: true }) });
   let idle = 0;
-  const drain = createDrain({ onIdle: () => { idle++; }, activeRuns: () => worker.activeIds(), interruptRun: (id) => worker.interrupt(id), pollMs: 10 });
+  /** @type {ReturnType<typeof createDrain> | undefined} */
+  let drain;
+  const worker = createBrowserWorker({ repo, pool: fakePool(), jobsDir: "x", log: () => {}, open: fakeOpen([], { hang: true }), refusing: () => Boolean(drain?.refusing()) });
+  drain = createDrain({ onIdle: () => { idle++; }, activeRuns: () => worker.activeIds(), interruptRun: (id) => worker.interrupt(id), pollMs: 10 });
   try {
     repo.insert({ id: "j", job: spec() });
     worker.start(10);
     await until(repo, "j", ["running"]);
     assert.equal(drain.begin().active, 1);
     repo.insert({ id: "k", job: spec() });
-    const refusing = createBrowserWorker({ repo, pool: fakePool(), jobsDir: "x", log: () => {}, refusing: () => drain.refusing() });
-    refusing.kick();
+    worker.kick();
     assert.equal(repo.get("k").status, "queued", "no new job is taken while draining");
     drain.force();
     await until(repo, "j", ["interrupted"]);
     assert.equal(repo.get("j").code, "host_restart");
     assert.equal(idle, 1);
+    assert.equal(repo.get("k").status, "queued", "the freed slot is not refilled while draining");
   } finally {
     await worker.stop();
     db.close();
