@@ -38,7 +38,7 @@ Approved by the user with the five recommendations: (1) the Ollama model list co
 | BDD (bdd) | done | | `02-bdd.feature` | CP-01 to CP-10 automatic, CP-11 manual |
 | Prototype (prototype) | done | | `03-prototype.html` | approved by the user on 2026-11-30 (see above) |
 | Modeling (modeling) | done | | `_status.md` | section Modeling above |
-| Development (dev) | open | | | |
-| Tests (tests) | open | | | |
-| Review (review) | open | | | |
+| Development (dev) | done | | `ui/server/services/video-suggest-*.service.js`, `video-reactions.service.js`, `ui/server/controllers/video-suggest.controller.js`, `ui/web/src/islands/video/Suggest*.tsx`, `ui/web/src/features/video/suggest-model.ts` | v1 engines Claude and Ollama (others listed as em breve), text only; default Claude Haiku when available; the job view adds `kept`/`leftOut` only for kind `suggest`; suggest jobs are not persisted across restarts; one failed chunk does not stop the job; unavailable engines are disabled in the dialog |
+| Tests (tests) | done | | `tests/video-reactions.test.js`, `tests/video-suggest.test.js`, `tests/video-suggest-http.test.js`, `tests/video-suggest-model.test.js` | CP-01 to CP-10 automatic; 256 video, db, host and BDD tests pass; CP-11 manual pending with the user |
+| Review (review) | done | | | default engine fixed to Haiku as approved; backend map split into `docs/mapa/backend/video/video-clips.md` (size limit) |
 | Commit and PR (commit-pr) | open | | | |

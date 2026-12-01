@@ -1,0 +1,246 @@
+/* EP-28.03: reaction markers, the "Sugerir recortes" panel and dialog, suggested items. Tokens as in clips.css. */
+.vc-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-weight: 400;
+  margin: 6px 0;
+  font-size: 13px;
+}
+.vc-check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+  flex: none;
+}
+.vc-ctl > .vc-check {
+  margin: 0;
+  align-items: center;
+}
+
+/* Reaction ticks: the shape tells strength (height) and kind (dot on top for shout or laughter), not only colour. */
+.vc-rx {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--vp-warn);
+  cursor: pointer;
+  z-index: 2;
+}
+.vc-rx::after {
+  content: "";
+  position: absolute;
+  inset: 0 -6px;
+}
+.vc-rx-media {
+  height: 9px;
+  opacity: 0.8;
+}
+.vc-rx-forte {
+  height: 18px;
+}
+.vc-rx-g {
+  width: 3px;
+  margin-left: -1.5px;
+  height: 20px;
+  background: var(--vp-bad);
+}
+.vc-rx-g::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--vp-bad);
+  border: 1px solid var(--bg);
+}
+.vc-lg {
+  display: inline-block;
+  width: 2px;
+  vertical-align: middle;
+  margin: 0 4px 0 6px;
+  background: var(--vp-warn);
+}
+.vc-lg-m {
+  height: 9px;
+}
+.vc-lg-f {
+  height: 18px;
+}
+.vc-lg-g {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vp-bad);
+}
+
+/* Panel in the list card */
+.vc-sgc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.vc-sgc p {
+  margin: 0;
+  flex: 1 1 200px;
+  font-size: 13px;
+}
+.vc-box {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: var(--bg);
+}
+.vc-box-bad {
+  border-color: var(--vp-bad);
+}
+.vc-box progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--accent);
+  margin: 6px 0;
+}
+
+/* Suggested item */
+.vc-hook {
+  margin: 6px 0 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--accent);
+  font-style: italic;
+}
+.vc-small-text {
+  font-size: 13px;
+}
+.vc-score {
+  font-weight: 600;
+}
+.vc-score.vc-hi {
+  color: var(--vp-ok);
+}
+.vc-score.vc-mid {
+  color: var(--vp-warn);
+}
+.vc-score.vc-lo {
+  color: var(--vp-bad);
+}
+
+/* Dialog */
+.vc-sgdlg {
+  max-width: 600px;
+  max-height: 92vh;
+}
+.vc-gh {
+  font-weight: 600;
+  font-size: 13px;
+  padding: 0;
+  margin: 12px 0 2px;
+}
+.vc-h3 {
+  font-size: 13px;
+  margin: 12px 0 2px;
+}
+.vc-normal {
+  font-weight: 400;
+}
+.vc-plain {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.vc-eng {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  margin: 6px 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+.vc-eng input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+  flex: none;
+}
+.vc-eng:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--vp-soft);
+}
+.vc-eng:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+.vc-eng-off {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.vc-slow {
+  border-color: var(--vp-warn);
+  color: var(--vp-warn);
+  white-space: nowrap;
+}
+.vc-cons {
+  min-width: 0;
+  border: 1px solid var(--vp-warn);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 12px;
+}
+.vc-cons p {
+  margin: 0 0 4px;
+}
+.vc-est {
+  background: var(--vp-soft);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.vc-sgdlg .vc-dialog-acts {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.vc-hint {
+  flex: 1 1 100%;
+  text-align: right;
+  min-height: 1em;
+}
+@container vc (max-width: 340px) {
+  .vc-sgc button,
+  .vc-box button {
+    flex: 1 1 100%;
+  }
+  .vc-check {
+    min-height: 40px;
+    align-items: center;
+  }
+}
+@media (max-width: 480px) {
+  .vc-sgdlg {
+    font-size: 12px;
+  }
+  .vc-sgdlg button,
+  .vc-sgdlg select {
+    min-height: 40px;
+  }
+  .vc-sgdlg .vc-fields {
+    grid-template-columns: 1fr;
+  }
+}

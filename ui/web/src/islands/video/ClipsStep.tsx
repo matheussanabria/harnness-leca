@@ -7,16 +7,20 @@ import { ClipsList } from "./ClipsList.tsx";
 import { ClipsPlayer } from "./ClipsPlayer.tsx";
 import { ClipsTimeline } from "./ClipsTimeline.tsx";
 import { ClipsTranscript } from "./ClipsTranscript.tsx";
+import { SuggestDialog } from "./SuggestDialog.tsx";
+import { SuggestPanel } from "./SuggestPanel.tsx";
 import { useBatch } from "./useBatch.ts";
 import { useClipKeys } from "./useClipKeys.ts";
 import { type Tone, useClipOps } from "./useClipOps.ts";
 import { useClips } from "./useClips.ts";
 import { usePlayer } from "./usePlayer.ts";
+import { useSuggest } from "./useSuggest.ts";
 import type { VideoModel } from "./useVideo.ts";
 import { useZoom } from "./useZoom.ts";
 import "./clips.css";
 import "./clips-list.css";
 import "./clips-narrow.css";
+import "./suggest.css";
 
 export function ClipsStep({ m }: { m: VideoModel }) {
   const data = useClips(m);
@@ -31,6 +35,7 @@ export function ClipsStep({ m }: { m: VideoModel }) {
   const player = usePlayer(() => say("Fim do trecho da pré-visualização."));
   const source = m.state?.sources[0] ?? "";
   const totalMs = data.overview?.durationMs || m.state?.cuts?.sourceDurationMs || player.durationMs;
+  const suggest = useSuggest(m, data, say);
   const zoom = useZoom(player.timeMs, totalMs);
   const ops = useClipOps({ data, player, totalMs, say, centerOn: zoom.centerOn });
   const warned = useMemo(
@@ -119,6 +124,7 @@ export function ClipsStep({ m }: { m: VideoModel }) {
             warned={warned}
             onSeek={player.seek}
             say={say}
+            suggest={suggest}
           />
         </section>
         <section className="vp-card vc-trcard" id="vc-tr" aria-labelledby="vc-tr-title">
@@ -146,8 +152,19 @@ export function ClipsStep({ m }: { m: VideoModel }) {
         </button>
       </fieldset>
       <div className="vc-listwrap">
-        <ClipsList data={data} ops={ops} previewId={player.preview?.id ?? null} />
+        <ClipsList data={data} ops={ops} previewId={player.preview?.id ?? null} top={<SuggestPanel s={suggest} />} />
       </div>
+      <SuggestDialog
+        open={suggest.open}
+        onClose={() => suggest.setOpen(false)}
+        engines={suggest.engines}
+        failed={suggest.enginesFailed}
+        source={source}
+        durationMs={totalMs}
+        rerun={data.items.some((c) => c.origin === "suggested")}
+        busy={suggest.busy}
+        onRun={(request, name) => void suggest.run(request, name)}
+      />
       <ClipsFooter
         items={data.items}
         save={data.save}

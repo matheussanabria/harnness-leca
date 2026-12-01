@@ -2,6 +2,8 @@
 import { type Clip, clipWarnings, MAX_TITLE, secondsText, stamp } from "../../features/video/clips-model.ts";
 import { TARGETS, targetRangeText } from "../../features/video/model.ts";
 import { ClipNudges } from "./ClipNudges.tsx";
+import { SuggestedItem } from "./SuggestedItem.tsx";
+import { SuggestedNote } from "./SuggestedNote.tsx";
 import type { ClipOps } from "./useClipOps.ts";
 
 interface Props {
@@ -13,7 +15,6 @@ interface Props {
 }
 
 const rangeText = (c: Clip) => `${stamp(c.startMs)} – ${stamp(c.endMs)}`;
-const targetLabel = (id: string) => TARGETS.find((t) => t.id === id)?.label ?? id;
 
 export function ClipItem({ clip, n, all, ops, previewing }: Props) {
   const warnings = clipWarnings(clip, clip.target, all);
@@ -21,28 +22,7 @@ export function ClipItem({ clip, n, all, ops, previewing }: Props) {
   const suggested = clip.origin === "suggested";
   const badge = !suggested ? "Manual" : clip.state === "accepted" ? "Sugerido, aceito" : "Sugerido";
 
-  if (clip.state === "pending") {
-    return (
-      <li className="vc-clip" aria-label={`Recorte sugerido ${n}`}>
-        <div className="vc-clip-head">
-          <span className="vc-badge vc-sug">{badge}</span>
-          <b>{clip.title || "Candidato do sistema"}</b>
-          <span className="vc-mute">
-            {rangeText(clip)} · {secondsText(clip.endMs - clip.startMs)}
-          </span>
-        </div>
-        <div className="vc-mute">{targetLabel(clip.target)}</div>
-        <div className="vc-acts">
-          <button type="button" className="vc-primary" onClick={() => ops.accept(clip.id)}>
-            <i className="fa-solid fa-check" aria-hidden="true" /> Aceitar
-          </button>
-          <button type="button" onClick={() => ops.discard(clip.id)}>
-            <i className="fa-solid fa-xmark" aria-hidden="true" /> Descartar
-          </button>
-        </div>
-      </li>
-    );
-  }
+  if (clip.state === "pending") return <SuggestedItem clip={clip} n={n} ops={ops} previewing={previewing} />;
   return (
     <li className={`vc-clip${previewing ? " vc-current" : ""}`} aria-label={`Recorte ${n}`}>
       <div className="vc-clip-head">
@@ -84,6 +64,7 @@ export function ClipItem({ clip, n, all, ops, previewing }: Props) {
           <span>{w.message}</span>
         </div>
       ))}
+      {clip.suggestion && <SuggestedNote s={clip.suggestion} />}
       <ClipNudges clipId={clip.id} onMove={ops.move} onSnap={ops.snap} />
       <div className="vc-acts">
         <button type="button" onClick={() => ops.preview(clip.id)}>

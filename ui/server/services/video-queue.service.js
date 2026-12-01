@@ -15,7 +15,7 @@ const DEFAULT_TIMEOUT_MS = 60 * 60 * 1000;
 const LEFTOVER_AGE_MS = 24 * 60 * 60 * 1000;
 const KEEP_FINISHED = 50;
 const LEFTOVER_RE = /\.tmp$/;
-const KINDS = ["render", "transcribe", "cuts", "import", "clips"]; // checked here: the table no longer restricts the kind (029)
+const KINDS = ["render", "transcribe", "cuts", "import", "clips", "suggest"]; // checked here: the table no longer restricts the kind (029)
 
 /**
  * @typedef {{ id: string, slug: string, videoId: string, spec: any, timeoutMs: number,

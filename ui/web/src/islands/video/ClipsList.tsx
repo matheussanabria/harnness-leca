@@ -1,4 +1,5 @@
 // List of clips of the "Recortes" step, with the guide when it is empty and the card of a mark in progress.
+import type { ReactNode } from "react";
 import { stamp } from "../../features/video/clips-model.ts";
 import { ClipItem } from "./ClipItem.tsx";
 import type { ClipOps } from "./useClipOps.ts";
@@ -8,6 +9,8 @@ interface Props {
   data: ClipsData;
   ops: ClipOps;
   previewId: string | null;
+  /** Block under the heading (the "Sugerir recortes" panel). */
+  top?: ReactNode;
 }
 
 function Guide() {
@@ -40,7 +43,7 @@ function Guide() {
   );
 }
 
-export function ClipsList({ data, ops, previewId }: Props) {
+export function ClipsList({ data, ops, previewId, top }: Props) {
   const { items } = data;
   const accepted = items.filter((c) => c.state === "accepted").length;
   return (
@@ -48,6 +51,7 @@ export function ClipsList({ data, ops, previewId }: Props) {
       <h2 id="vc-list-title" tabIndex={-1}>
         <i className="fa-solid fa-scissors" aria-hidden="true" /> Recortes <span className="vp-mute">({accepted})</span>
       </h2>
+      {top}
       {ops.mark !== null && (
         <ul className="vc-clips">
           <li className="vc-clip vc-pending" aria-label="Marcação em andamento">

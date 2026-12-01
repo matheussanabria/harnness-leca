@@ -3,6 +3,7 @@ import type { Batch } from "./batch-model.ts";
 import type { ClipsDoc } from "./clips-model.ts";
 import type { Overview } from "./clips-view.ts";
 import type { CheckItem, Step } from "./model.ts";
+import type { EngineInfo, ReactionMarker, SuggestRequest } from "./suggest-model.ts";
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 const defaultFetch: FetchLike = (input, init) => fetch(input, init);
@@ -47,7 +48,7 @@ export interface VideoState {
 export interface Job {
   id: string;
   videoId?: string;
-  kind?: "render" | "transcribe" | "cuts" | "import" | "clips";
+  kind?: "render" | "transcribe" | "cuts" | "import" | "clips" | "suggest";
   status: "queued" | "running" | "done" | "error" | "cancelled" | "interrupted";
   step?: string;
   percent: number;
@@ -106,6 +107,21 @@ export function createVideoApi(project: string, fetchImpl: FetchLike = defaultFe
         await answer<Record<string, unknown>>(await fetchImpl(`${base(project)}/video/${id}/overview`)),
         "overview",
       ),
+    /** Reaction markers of the audio (EP-28.03); an empty list when the server sends none. */
+    reactions: async (id: string): Promise<ReactionMarker[]> => {
+      const body = unwrap<{ markers?: ReactionMarker[] }>(
+        await answer<Record<string, unknown>>(await fetchImpl(`${base(project)}/video/${id}/reactions`)),
+        "reactions",
+      );
+      return Array.isArray(body.markers) ? body.markers : [];
+    },
+    /** Engines of the suggestion (global, not per project). */
+    suggestEngines: async (): Promise<EngineInfo[]> => {
+      const body = await answer<{ engines?: EngineInfo[] }>(await fetchImpl("/api/video/suggest/engines"));
+      return Array.isArray(body.engines) ? body.engines : [];
+    },
+    suggest: async (id: string, request: SuggestRequest) =>
+      (await answer<{ job: Job }>(await post(`${base(project)}/video/${id}/suggest`, request))).job,
     fixWords: async (id: string, changes: { index: number; text: string }[]) =>
       answer<{ changed: number }>(await post(`${base(project)}/video/${id}/words`, { changes })),
     startJob: async (id: string, payload: Record<string, unknown>) =>
