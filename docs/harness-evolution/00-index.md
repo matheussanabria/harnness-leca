@@ -361,7 +361,7 @@ Planejado: histórias 31.00 a 31.10 listadas no [README do épico](02-epics/EP-3
 - [ ] [31.02](02-epics/EP-31-browser-runtime/31.02-executor-no-engine-host.md) Executor de automacoes no engine host (implementada, aguardando aceite)
 - [ ] 31.03 Cofre de segredos local (cifrado, fora do contexto do LLM) e sessoes por site com expiracao (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
 - [ ] 31.04 Evidencias: screenshot, download, HAR, log e resultado estruturado ligados ao registro de artefatos (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
-- [ ] 31.05 Servidor MCP `harness-browser` para os quatro motores (iniciar, consultar, acompanhar, resultado, evidencias, cancelar) (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
+- [ ] [31.05](02-epics/EP-31-browser-runtime/31.05-servidor-mcp-harness-browser.md) Servidor MCP harness-browser e modo interativo (implementada, aguardando aceite)
 - [ ] 31.06 Politica de dominios, defesa contra prompt injection da pagina, parada em login/CAPTCHA (`REQUIRES_INPUT`) (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
 - [ ] 31.07 Aprovacao de acoes sensiveis reaproveitando `workflow-approval` (sem quarto mecanismo) (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))
 - [ ] 31.08 Painel Browser Automation Center (ilha React): fila, execucoes, evidencias, aprovacoes, sessoes (ver o [README do épico](02-epics/EP-31-browser-runtime/README.md))

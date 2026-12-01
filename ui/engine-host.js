@@ -42,12 +42,16 @@ function startEngineHost(options = {}) {
   let server;
   /** @type {ReturnType<typeof createBrowserHost>} */
   let browser = null;
-  // EP-31.02: the drain waits for browser jobs too, and a forced restart ends them interrupted.
-  const browserIds = () => (browser ? browser.worker.activeIds() : []);
+  // EP-31.02/31.05: the drain waits for browser jobs and interactive sessions too; a forced restart interrupts them.
+  const sessionIds = () => (browser?.interactive ? browser.interactive.activeIds() : []);
+  const browserIds = () => (browser ? [...browser.worker.activeIds(), ...sessionIds()] : []);
   const drain = createDrain({
     limitMs: options.drainLimitMs,
     activeRuns: () => [...listActiveRuns(), ...browserIds()],
-    interruptRun: (id) => (browserIds().includes(id) ? browser?.worker.interrupt(id) : getRun(id)?.interrupt()),
+    interruptRun: (id) => {
+      if (sessionIds().includes(id)) return browser?.interactive.interrupt(id);
+      return browserIds().includes(id) ? browser?.worker.interrupt(id) : getRun(id)?.interrupt();
+    },
     onIdle: () => {
       if (options.onRestart) return options.onRestart();
       console.log(`[engine-host] drained, restarting (pid ${process.pid})`);
