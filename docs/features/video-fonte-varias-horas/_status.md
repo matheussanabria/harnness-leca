@@ -44,12 +44,12 @@ Real live of 9 h 08 min (640x360 H.264 30 fps, 2.5 GB), imported from Downloads 
 | Import (same disk) | hard link plus sha256 of 2.5 GB in 20.8 s |
 | Audio extraction | about 1 min; `audio-16k.wav` 1.05 GB |
 | Run 1 | stopped on purpose after 45 min at 29 % (time budget), about 3.5x real time |
-| Run 2 (resume) | resumed from the kept windows at 28 %, failed at 32 % with `engine_failed: mkl_malloc: failed to allocate memory` while memory was taken by other work; the CLI still exited with code 0 |
+| Run 2 (resume) | resumed from the kept windows at 28 %, failed at 32 % with `engine_failed: mkl_malloc: failed to allocate memory` while memory was taken by other work; the CLI exited with code 1 (an earlier note saying 0 was wrong: the 0 came from the wrapper command that ran after it) |
 | Run 3 (resume) | from 32 % to 100 % in 10,850 s (3 h 01 min) for about 6 h 12 min of audio, about 2x real time |
 | Output | 44,475 words, 7,581 sentences; `transcricao.json` 3.8 MB, `indice.json` 1.6 MB, `transcricao.srt` 551 KB |
 | Memory peak (run 1) | python worker 870 MB private, ffmpeg 669 MB private |
 
-Findings: (1) speed depends heavily on speech density: this live has about 81 words per minute against 57 in the 2 h one, so the voice filter skips less and the run is 2 to 3.5x real time instead of 12x; a 9 h live takes 3 to 4.5 hours on this machine. (2) Resume from the partial file works on a real live, twice. (3) The CLI exits 0 when the engine fails (to fix). (4) This supports EP-28.11 (mark clips while the rest is transcribed). The 64 GB size ceiling stays provisional.
+Findings: (1) speed depends heavily on speech density: this live has about 81 words per minute against 57 in the 2 h one, so the voice filter skips less and the run is 2 to 3.5x real time instead of 12x; a 9 h live takes 3 to 4.5 hours on this machine. (2) Resume from the partial file works on a real live, twice. (3) The CLI does exit 1 when the engine fails; two real exit-0 gaps were fixed in other paths (render check failure, uncoded transcribe errors). (4) This supports EP-28.11 (mark clips while the rest is transcribed). The 64 GB size ceiling stays provisional.
 
 | Stage | Status | Reason | File | Note |
 |---|---|---|---|---|

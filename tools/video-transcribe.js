@@ -38,9 +38,9 @@ if (!slug || !id || !relative) {
   console.log(`${result.words} palavras em ${(result.durationMs / 1000).toFixed(1)} s de audio, ${((Date.now() - started) / 1000).toFixed(1)} s de trabalho.`);
   console.log(`Gravado em ${result.file} e ${result.srt}`);
 })().catch((err) => {
-  if (err instanceof TranscribeError || err instanceof VideoPathError) {
-    console.error(`${err.code}: ${err.message}`);
-    process.exit(err instanceof VideoPathError ? 2 : 1);
-  }
-  throw err;
+  // Every failure sets a non-zero exit code, coded or not, so a script can tell a failed run from a good one.
+  // exitCode (not process.exit) lets the stderr text reach the pipe before the process ends.
+  if (err instanceof TranscribeError || err instanceof VideoPathError || typeof err?.code === "string") console.error(`${err.code}: ${err.message}`);
+  else console.error(err);
+  process.exitCode = err instanceof VideoPathError ? 2 : 1;
 });
