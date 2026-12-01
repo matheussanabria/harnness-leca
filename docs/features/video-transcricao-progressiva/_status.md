@@ -26,5 +26,5 @@ Started on 2026-11-30. A 9 h live takes hours to transcribe (EP-28.07), and toda
 | Modeling (modeling) | done | | `_status.md` | section Modeling above |
 | Development (dev) | done | | `ui/server/services/video-transcribe-progress.service.js`, `ui/web/src/features/video/partial-model.ts`, `ui/web/src/islands/video/PartialStatus.tsx` | server and panel |
 | Tests (tests) | pending | | `tests/video-transcribe-progress*.test.js` | CP-01 to CP-07 automatic on the server, CP-02 to CP-04 also on screen in a browser (job state faked); manual CP-08 open with the user |
-| Review (review) | pending | | | |
-| Commit and PR (commit-pr) | pending | | | |
+| Review (review) | done | | | self-review of the diff; fixed the default view of a recording transcribed in the same session |
+| Commit and PR (commit-pr) | done | | | commit e58a0ec; merge into main authorized by the user on 2026-12-01; manual CP-08 still open |
