@@ -1,0 +1,38 @@
+/* Marking clips while the transcription runs (EP-28.11). */
+.vp .vc-todo {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  background: repeating-linear-gradient(45deg, rgb(148 163 184 / 22%) 0 6px, transparent 6px 12px);
+  border-left: 2px dashed currentcolor;
+  pointer-events: none;
+}
+
+.vp .vc-limit {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px dashed currentcolor;
+  border-radius: 8px;
+}
+
+.vp .vc-limit button {
+  margin-top: 8px;
+}
+
+.vp .vc-notext {
+  margin-block: 6px;
+}
+
+.vp .vc-status {
+  margin-bottom: 16px;
+}
+
+.vp .vc-status .vp-title {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vp .vc-status h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

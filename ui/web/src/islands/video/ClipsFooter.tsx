@@ -15,6 +15,8 @@ interface Props {
   refusal: string;
   busy: boolean;
   onOpen: () => void;
+  /** Why the files cannot be generated yet; empty when they can. */
+  locked?: string;
 }
 
 const SAVE_TEXT: Record<SaveState, string> = {
@@ -26,7 +28,18 @@ const SAVE_TEXT: Record<SaveState, string> = {
   error: "",
 };
 
-export function ClipsFooter({ items, save, saveMessage, source, onRetry, onConfirm, refusal, busy, onOpen }: Props) {
+export function ClipsFooter({
+  items,
+  save,
+  saveMessage,
+  source,
+  onRetry,
+  onConfirm,
+  refusal,
+  busy,
+  onOpen,
+  locked = "",
+}: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const go = useRef<HTMLButtonElement>(null);
   const list = items.filter((c) => c.state === "accepted");
@@ -39,7 +52,7 @@ export function ClipsFooter({ items, save, saveMessage, source, onRetry, onConfi
   return (
     <div className="vc-foot">
       <div>
-        <span className="vp-mute">{hint}</span>{" "}
+        <span className="vp-mute">{locked || hint}</span>{" "}
         <span className="vp-mute" role="status" aria-live="polite">
           {SAVE_TEXT[save]}
         </span>
@@ -58,7 +71,7 @@ export function ClipsFooter({ items, save, saveMessage, source, onRetry, onConfi
         type="button"
         ref={go}
         className="vp-primary"
-        disabled={!list.length}
+        disabled={!list.length || !!locked}
         onClick={() => {
           onRetry();
           onOpen();

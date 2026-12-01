@@ -14,6 +14,7 @@ import {
   sortClips,
   stamp,
 } from "../../features/video/clips-model.ts";
+import { afterLimit, wordsForSnap } from "../../features/video/partial-model.ts";
 import type { ClipsData } from "./useClips.ts";
 import type { Player } from "./usePlayer.ts";
 
@@ -31,7 +32,7 @@ interface Args {
 const focusList = () => window.setTimeout(() => document.getElementById("vc-list-title")?.focus(), 0);
 
 export function useClipOps({ data, player, totalMs, say, centerOn }: Args) {
-  const { items, words, setItems } = data;
+  const { items, words, limitMs, setItems } = data;
   const [mark, setMark] = useState<number | null>(null);
   const [marginMs, setMarginMs] = useState(300);
   const limit = totalMs > 0 ? totalMs : Number.POSITIVE_INFINITY;
@@ -55,12 +56,12 @@ export function useClipOps({ data, player, totalMs, say, centerOn }: Args) {
   };
 
   const markIn = () => {
-    const snap = snapToWords(player.timeMs, words, marginMs, 1000, "start");
+    const snap = snapToWords(player.timeMs, wordsForSnap(words, player.timeMs, limitMs), marginMs, 1000, "start");
     setMark(snap.ms);
     const where = `Início em ${stamp(snap.ms)}`;
     if (snap.index === null)
       say(
-        `Sem fala perto de ${stamp(player.timeMs)}: mantive o tempo do player. ${where}. Falta marcar o fim.`,
+        `${afterLimit(player.timeMs, limitMs) ? "Depois do limite transcrito" : `Sem fala perto de ${stamp(player.timeMs)}`}: mantive o tempo do player. ${where}. Falta marcar o fim.`,
         "warn",
       );
     else
@@ -72,7 +73,7 @@ export function useClipOps({ data, player, totalMs, say, centerOn }: Args) {
 
   const markOut = () => {
     if (mark === null) return say("Marque o início primeiro (tecla I).", "warn");
-    const snap = snapToWords(player.timeMs, words, marginMs, 1000, "end");
+    const snap = snapToWords(player.timeMs, wordsForSnap(words, player.timeMs, limitMs), marginMs, 1000, "end");
     add(mark, snap.ms, snap.index === null ? "fim no tempo do player" : "fim encaixado na palavra");
   };
 

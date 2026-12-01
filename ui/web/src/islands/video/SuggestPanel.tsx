@@ -2,7 +2,8 @@
 // and the error box (engine not connected, no transcription, timeout).
 import type { SuggestData } from "./useSuggest.ts";
 
-export function SuggestPanel({ s }: { s: SuggestData }) {
+/** `locked` says why suggestions cannot run yet; empty when they can. */
+export function SuggestPanel({ s, locked = "" }: { s: SuggestData; locked?: string }) {
   const { job, issue } = s;
   return (
     <>
@@ -10,9 +11,11 @@ export function SuggestPanel({ s }: { s: SuggestData }) {
         <p>
           <i className="fa-solid fa-wand-magic-sparkles vc-accent" aria-hidden="true" /> <b>Sugerir recortes</b>
           <br />
-          <span className="vc-mute">Uma IA propõe trechos. Nada entra na lista final sem o seu Aceitar.</span>
+          <span className="vc-mute">
+            {locked || "Uma IA propõe trechos. Nada entra na lista final sem o seu Aceitar."}
+          </span>
         </p>
-        <button type="button" className="vp-primary" disabled={s.running} onClick={s.openDialog}>
+        <button type="button" className="vp-primary" disabled={s.running || !!locked} onClick={s.openDialog}>
           <i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true" /> Sugerir recortes
         </button>
       </div>

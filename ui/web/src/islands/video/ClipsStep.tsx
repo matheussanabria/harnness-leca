@@ -1,6 +1,7 @@
 // The "Recortes" step (EP-28.04): mark stretches of a long recording by hand, with destination and title.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { clipWarnings } from "../../features/video/clips-model.ts";
+import { LOCKED_BATCH, LOCKED_SUGGEST } from "../../features/video/partial-model.ts";
 import { BatchCard } from "./BatchCard.tsx";
 import { ClipsFooter } from "./ClipsFooter.tsx";
 import { ClipsList } from "./ClipsList.tsx";
@@ -15,20 +16,34 @@ import { type Tone, useClipOps } from "./useClipOps.ts";
 import { useClips } from "./useClips.ts";
 import { usePlayer } from "./usePlayer.ts";
 import { useSuggest } from "./useSuggest.ts";
+import type { TranscriptText } from "./useTranscriptText.ts";
 import type { VideoModel } from "./useVideo.ts";
 import { useZoom } from "./useZoom.ts";
 import "./clips.css";
 import "./clips-list.css";
 import "./clips-narrow.css";
 import "./suggest.css";
+import "./partial.css";
 
-export function ClipsStep({ m }: { m: VideoModel }) {
-  const data = useClips(m);
+export function ClipsStep({
+  m,
+  text,
+  onCount,
+}: {
+  m: VideoModel;
+  text: TranscriptText;
+  /** Tells how many clips the list has (the status above shows it when the transcription ends). */
+  onCount?: (n: number) => void;
+}) {
+  const data = useClips(m, text);
+  // Generating and suggesting wait for the final transcription (EP-28.11).
+  const partial = data.limitMs !== null || !m.state?.transcribed;
+  useEffect(() => onCount?.(data.items.length), [data.items.length, onCount]);
   const batch = useBatch(m);
   const [showBatch, setShowBatch] = useState<boolean | null>(null);
   const [focusBatch, setFocusBatch] = useState(false);
   // The list is locked (not shown) while a batch runs; afterwards the person reads the result or goes back to edit.
-  const batchOpen = batch.active || (showBatch ?? (batch.loaded && !!batch.batch));
+  const batchOpen = !partial && (batch.active || (showBatch ?? (batch.loaded && !!batch.batch)));
   const [live, setLive] = useState<{ text: string; tone: Tone }>({ text: "", tone: "" });
   const [tab, setTab] = useState<"text" | "list">("text");
   const say = (text: string, tone: Tone = "") => setLive({ text, tone });
@@ -152,7 +167,12 @@ export function ClipsStep({ m }: { m: VideoModel }) {
         </button>
       </fieldset>
       <div className="vc-listwrap">
-        <ClipsList data={data} ops={ops} previewId={player.preview?.id ?? null} top={<SuggestPanel s={suggest} />} />
+        <ClipsList
+          data={data}
+          ops={ops}
+          previewId={player.preview?.id ?? null}
+          top={<SuggestPanel s={suggest} locked={partial ? LOCKED_SUGGEST : ""} />}
+        />
       </div>
       <SuggestDialog
         open={suggest.open}
@@ -175,6 +195,7 @@ export function ClipsStep({ m }: { m: VideoModel }) {
         refusal={batch.refusal}
         busy={batch.busy}
         onOpen={batch.clearRefusal}
+        locked={partial ? LOCKED_BATCH : ""}
       />
     </div>
   );
