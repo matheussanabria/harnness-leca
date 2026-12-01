@@ -26,8 +26,12 @@ export function ClipsTimeline({ data, zoom, totalMs, timeMs, mark, warned, onSee
   const { overview, items, overviewIssue } = data;
   const { win, level } = zoom;
   const reactions = suggest.show ? suggest.reactions : [];
-  const common = { overview, items, warned, mark, timeMs, onSeek, reactions };
-  const silent = overview ? overview.speech.filter((s) => s === 0).length : 0;
+  const { limitMs } = data;
+  const common = { overview, items, warned, mark, timeMs, onSeek, reactions, limitMs };
+  // Silence is only known where there is text already.
+  const heard =
+    overview && limitMs !== null ? overview.speech.slice(0, Math.floor(limitMs / overview.bucketMs)) : overview?.speech;
+  const silent = heard ? heard.filter((s) => s === 0).length : 0;
   const quietMin = overview ? Math.round((silent * overview.bucketMs) / 60_000) : 0;
   return (
     <div>
@@ -71,7 +75,8 @@ export function ClipsTimeline({ data, zoom, totalMs, timeMs, mark, warned, onSee
       </div>
       <p className="vc-legend">
         <i className="fa-solid fa-square vc-accent" aria-hidden="true" /> densidade de fala (acima){" "}
-        <i className="fa-solid fa-square vc-mute" aria-hidden="true" /> volume (abaixo) · bloco cinza = sem fala.{" "}
+        <i className="fa-solid fa-square vc-mute" aria-hidden="true" /> volume (abaixo) · bloco cinza = sem fala
+        {limitMs !== null ? " · listrado = ainda não transcrito" : ""}.{" "}
         {overviewIssue || (overview ? `${quietMin} min sem fala no total.` : "Carregando a visão geral…")}
       </p>
       <ReactionControls

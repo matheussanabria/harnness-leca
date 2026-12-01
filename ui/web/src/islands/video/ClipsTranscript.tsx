@@ -2,6 +2,8 @@
 import { useMemo, useState } from "react";
 import { stamp, type Word } from "../../features/video/clips-model.ts";
 import { firstWordAt, paragraphs } from "../../features/video/clips-view.ts";
+import { textTimeMs } from "../../features/video/partial-model.ts";
+import { TranscriptLimit } from "./TranscriptLimit.tsx";
 import type { ClipsData } from "./useClips.ts";
 
 interface Props {
@@ -16,11 +18,12 @@ const BLOCK_MS = 180_000;
 const hms = (ms: number) => stamp(ms).slice(0, -2);
 
 export function ClipsTranscript({ data, timeMs, mark, onSeek, onCreate }: Props) {
-  const { words, items } = data;
+  const { words, items, limitMs } = data;
   const [anchor, setAnchor] = useState<number | null>(null);
   const [drag, setDrag] = useState<{ a: number; b: number } | null>(null);
   // Only about nine minutes around the playhead are drawn, so a 2 h recording stays light.
-  const base = Math.floor(timeMs / BLOCK_MS) * BLOCK_MS;
+  // Past the transcribed limit the last text stays on screen.
+  const base = Math.floor(textTimeMs(timeMs, limitMs) / BLOCK_MS) * BLOCK_MS;
   const from = firstWordAt(words, base - BLOCK_MS);
   const to = firstWordAt(words, base + 2 * BLOCK_MS);
   const paras = useMemo(() => paragraphs(words, from, to), [words, from, to]);
@@ -41,7 +44,8 @@ export function ClipsTranscript({ data, timeMs, mark, onSeek, onCreate }: Props)
     setDrag(null);
   };
 
-  if (!words.length) return <p className="vc-mute">Sem palavras: transcreva o vídeo primeiro.</p>;
+  const nearLimit = limitMs !== null && base + 2 * BLOCK_MS >= limitMs;
+  if (!words.length && limitMs === null) return <p className="vc-mute">Sem palavras: transcreva o vídeo primeiro.</p>;
   return (
     // biome-ignore-start lint/a11y: pointer shortcut; the keyboard route is I and O on the player
     <div
@@ -98,6 +102,7 @@ export function ClipsTranscript({ data, timeMs, mark, onSeek, onCreate }: Props)
           </p>
         </div>
       ))}
+      {nearLimit && <TranscriptLimit timeMs={timeMs} limitMs={limitMs} running={data.transcribing} onSeek={onSeek} />}
     </div>
     // biome-ignore-end lint/a11y: pointer shortcut
   );

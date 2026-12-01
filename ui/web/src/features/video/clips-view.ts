@@ -8,6 +8,9 @@ export interface Overview {
   speech: number[];
   /** Loudness per bucket, in dBFS (0 is the loudest, about -60 is silence). */
   dbfs: number[];
+  /** Set while the transcription is unfinished (EP-28.11): speech covers `transcribedUntilMs` only. */
+  partial?: boolean;
+  transcribedUntilMs?: number;
 }
 
 export interface Bar {

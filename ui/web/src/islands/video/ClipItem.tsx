@@ -1,6 +1,7 @@
 // One clip of the list: destination, title, warnings, nudges, preview and remove. Pending suggestions ask first.
 import { type Clip, clipWarnings, MAX_TITLE, secondsText, stamp } from "../../features/video/clips-model.ts";
 import { TARGETS, targetRangeText } from "../../features/video/model.ts";
+import { afterLimit } from "../../features/video/partial-model.ts";
 import { ClipNudges } from "./ClipNudges.tsx";
 import { SuggestedItem } from "./SuggestedItem.tsx";
 import { SuggestedNote } from "./SuggestedNote.tsx";
@@ -12,11 +13,13 @@ interface Props {
   all: Clip[];
   ops: ClipOps;
   previewing: boolean;
+  /** How far the text goes while the transcription is unfinished. */
+  limitMs?: number | null;
 }
 
 const rangeText = (c: Clip) => `${stamp(c.startMs)} – ${stamp(c.endMs)}`;
 
-export function ClipItem({ clip, n, all, ops, previewing }: Props) {
+export function ClipItem({ clip, n, all, ops, previewing, limitMs = null }: Props) {
   const warnings = clipWarnings(clip, clip.target, all);
   const range = warnings.some((w) => w.code !== "overlap");
   const suggested = clip.origin === "suggested";
@@ -31,6 +34,12 @@ export function ClipItem({ clip, n, all, ops, previewing }: Props) {
         <span className="vc-mute">{rangeText(clip)} · </span>
         <b className={range ? "vc-warn" : ""}>{secondsText(clip.endMs - clip.startMs)}</b>
       </div>
+      {afterLimit(clip.endMs, limitMs) && (
+        <div className="vc-notext" role="note">
+          <span className="vp-badge-warn">Sem texto ainda</span>{" "}
+          <span className="vc-mute">Tempos do player mantidos. O texto aparece quando a janela chegar.</span>
+        </div>
+      )}
       <div className="vc-fields">
         <div>
           <label htmlFor={`vc-t-${clip.id}`}>Título</label>

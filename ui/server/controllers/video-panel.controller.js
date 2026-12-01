@@ -5,7 +5,8 @@ const os = require("os");
 const fs = require("fs");
 const { getProjects, send, readJsonBody } = require("../config");
 const { HttpError, fail, checkWrite, checkProject, queue, view } = require("./video.controller");
-const { listVideos, videoState, readWords, correctWords } = require("../services/video-panel-state.service");
+const { listVideos, videoState, correctWords } = require("../services/video-panel-state.service");
+const { readTranscriptView } = require("../services/video-transcribe-progress.service");
 const { approve } = require("../services/video-approval.service");
 const { videoDir, resolveInside } = require("../../../tools/lib/video/paths");
 
@@ -29,9 +30,9 @@ async function apiVideoState({ res, params: [slug, id] }) {
   } catch (err) { return fail(res, err); }
 }
 
-/** GET /api/project/:slug/video/:id/words */
+/** GET /api/project/:slug/video/:id/words  (`partial` and `transcribedUntilMs` while the transcription is unfinished) */
 async function apiVideoWords({ res, params: [slug, id] }) {
-  try { checkProject(slug); return send(res, 200, { ok: true, ...readWords(videoDir(getProjects(), slug, id)) }); } catch (err) { return fail(res, err); }
+  try { checkProject(slug); return send(res, 200, { ok: true, ...readTranscriptView(videoDir(getProjects(), slug, id)) }); } catch (err) { return fail(res, err); }
 }
 
 /** POST /api/project/:slug/video/:id/words  { changes: [{ index, text }] } */

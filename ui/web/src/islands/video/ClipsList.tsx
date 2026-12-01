@@ -73,7 +73,15 @@ export function ClipsList({ data, ops, previewId, top }: Props) {
       {items.length > 0 && (
         <ul className="vc-clips" aria-label="Lista de recortes">
           {items.map((c, i) => (
-            <ClipItem key={c.id} clip={c} n={i + 1} all={items} ops={ops} previewing={previewId === c.id} />
+            <ClipItem
+              key={c.id}
+              clip={c}
+              n={i + 1}
+              all={items}
+              ops={ops}
+              previewing={previewId === c.id}
+              limitMs={data.limitMs}
+            />
           ))}
         </ul>
       )}
