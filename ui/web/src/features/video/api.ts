@@ -83,9 +83,12 @@ export function createVideoApi(project: string, fetchImpl: FetchLike = defaultFe
     state: async (id: string) =>
       (await answer<{ state: VideoState }>(await fetchImpl(`${base(project)}/video/${id}/state`))).state,
     words: async (id: string) =>
-      answer<{ language: string; words: { text: string; startMs: number; endMs: number }[] }>(
-        await fetchImpl(`${base(project)}/video/${id}/words`),
-      ),
+      answer<{
+        language: string;
+        words: { text: string; startMs: number; endMs: number }[];
+        partial?: boolean;
+        transcribedUntilMs?: number;
+      }>(await fetchImpl(`${base(project)}/video/${id}/words`)),
     clips: async (id: string) =>
       unwrap<ClipsDoc>(
         await answer<Record<string, unknown>>(await fetchImpl(`${base(project)}/video/${id}/clips`)),

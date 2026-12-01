@@ -4,12 +4,13 @@
  * Overview of a long recording for the marking screen (EP-28.04): per block of 5 s, how much of it has speech (the
  * share of the block covered by transcribed words, 0 to 1) and how loud it is (RMS in dBFS, read from the 16 kHz mono
  * 16-bit WAV as a stream, never whole). The result is cached in `trabalho/visao-geral.json` and rebuilt when the WAV
- * or the transcription changes.
+ * or the transcription changes. While the transcription runs (EP-28.11) the speech covers the finished windows only.
  */
 const fs = require("fs");
 const path = require("path");
 const { resolveInside } = require("../../../tools/lib/video/paths");
-const { PanelError, readWords } = require("./video-panel-state.service");
+const { PanelError } = require("./video-panel-state.service");
+const { readTranscriptView } = require("./video-transcribe-progress.service");
 
 const BUCKET_MS = 5000;
 const SILENCE_DBFS = -100;
@@ -76,20 +77,27 @@ function speechDensity(words, buckets) {
   return covered.map((ms) => Math.round(Math.min(1, ms / BUCKET_MS) * 1000) / 1000);
 }
 
-/** @param {string} dir @param {number} durationMs @returns {Promise<{ bucketMs: number, durationMs: number, speech: number[], dbfs: number[] }>} */
+/** @typedef {{ bucketMs: number, durationMs: number, speech: number[], dbfs: number[], partial?: true, transcribedUntilMs?: number }} Overview */
+
+/** @param {string} dir @param {number} durationMs @returns {Promise<Overview>} */
 async function readOverview(dir, durationMs) {
-  const { words } = readWords(dir);
+  const { words, partial, transcribedUntilMs } = readTranscriptView(dir);
   const wav = resolveInside(dir, AUDIO);
   let wavStat;
   try { wavStat = fs.statSync(wav); } catch { throw new PanelError(404, "no_audio", "O audio deste video ainda nao foi extraido."); }
-  const key = { wavSize: wavStat.size, wavMtimeMs: Math.round(wavStat.mtimeMs), transcriptMtimeMs: Math.round(fs.statSync(resolveInside(dir, "trabalho/transcricao.json")).mtimeMs), durationMs };
+  // A partial view changes only when a window ends, so its key is the limit and not the file that keeps growing.
+  const text = partial ? { untilMs: transcribedUntilMs } : { transcriptMtimeMs: Math.round(fs.statSync(resolveInside(dir, "trabalho/transcricao.json")).mtimeMs) };
+  const key = { wavSize: wavStat.size, wavMtimeMs: Math.round(wavStat.mtimeMs), ...text, durationMs };
   const cacheFile = resolveInside(dir, CACHE);
-  try {
-    const cached = JSON.parse(fs.readFileSync(cacheFile, "utf8"));
-    if (cached && JSON.stringify(cached.key) === JSON.stringify(key)) return cached.overview;
-  } catch { /* no cache, or unreadable: rebuild */ }
+  let cached = null;
+  try { cached = JSON.parse(fs.readFileSync(cacheFile, "utf8")); } catch { /* no cache, or unreadable: rebuild */ }
+  if (cached && JSON.stringify(cached.key) === JSON.stringify(key)) return cached.overview;
   const buckets = Math.max(1, Math.ceil(durationMs / BUCKET_MS));
-  const overview = { bucketMs: BUCKET_MS, durationMs, speech: speechDensity(words, buckets), dbfs: await loudness(wav, buckets) };
+  // The loudness depends on the audio alone: a new window or the final text reuses it instead of reading the WAV again.
+  const sameAudio = cached?.key?.wavSize === key.wavSize && cached.key.wavMtimeMs === key.wavMtimeMs && cached.key.durationMs === durationMs;
+  const dbfs = sameAudio ? cached.overview.dbfs : await loudness(wav, buckets);
+  /** @type {Overview} */
+  const overview = { bucketMs: BUCKET_MS, durationMs, speech: speechDensity(words, buckets), dbfs, ...(partial ? { partial, transcribedUntilMs } : {}) };
   const tmp = `${cacheFile}.${process.pid}.tmp`;
   fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
   fs.writeFileSync(tmp, JSON.stringify({ key, overview }));

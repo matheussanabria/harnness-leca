@@ -1,27 +1,20 @@
 // Data of the "Recortes" step (EP-28.04): the clip list with a debounced save, the words and the overview.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { VideoApiError } from "../../features/video/api.ts";
-import { type Clip, type ClipsDoc, sortClips, type Word } from "../../features/video/clips-model.ts";
-import type { Overview } from "../../features/video/clips-view.ts";
+import { type Clip, type ClipsDoc, sortClips } from "../../features/video/clips-model.ts";
+import type { TranscriptText } from "./useTranscriptText.ts";
 import type { VideoModel } from "./useVideo.ts";
 
 export type SaveState = "idle" | "pending" | "saving" | "saved" | "stale" | "error";
 export type Load = "loading" | "ready" | "error";
 
 const DEBOUNCE_MS = 600;
-const OVERVIEW_ISSUES: Record<string, string> = {
-  no_transcription: "A visão geral precisa da transcrição.",
-  no_audio: "A visão geral precisa do áudio extraído; a linha do tempo fica sem os gráficos.",
-};
 
-export function useClips(m: VideoModel) {
+export function useClips(m: VideoModel, text: TranscriptText) {
   const { api, videoId } = m;
   const source = m.state?.sources[0] ?? null;
   const [doc, setDoc] = useState<ClipsDoc | null>(null);
   const [load, setLoad] = useState<Load>("loading");
-  const [words, setWords] = useState<Word[]>([]);
-  const [overview, setOverview] = useState<Overview | null>(null);
-  const [overviewIssue, setOverviewIssue] = useState("");
   const [save, setSave] = useState<SaveState>("idle");
   const [saveMessage, setSaveMessage] = useState("");
   const docRef = useRef<ClipsDoc | null>(null);
@@ -36,8 +29,6 @@ export function useClips(m: VideoModel) {
     setDoc(null);
     setLoad("loading");
     setSave("idle");
-    setOverview(null);
-    setOverviewIssue("");
     api
       .clips(videoId)
       .then((next) => {
@@ -51,18 +42,6 @@ export function useClips(m: VideoModel) {
         setLoad("error");
         m.fail(e);
       });
-    api
-      .words(videoId)
-      .then((r) => alive && setWords(r.words))
-      .catch(m.fail);
-    api
-      .overview(videoId)
-      .then((o) => alive && setOverview(o))
-      .catch(
-        (e) =>
-          alive &&
-          setOverviewIssue(OVERVIEW_ISSUES[(e as VideoApiError).code] ?? "Não foi possível ler a visão geral."),
-      );
     return () => {
       alive = false;
     };
@@ -166,9 +145,12 @@ export function useClips(m: VideoModel) {
     reload,
     load,
     settle,
-    words,
-    overview,
-    overviewIssue,
+    words: text.words,
+    overview: text.overview,
+    overviewIssue: text.overviewIssue,
+    /** How far the text goes while the transcription is unfinished; null when complete. */
+    limitMs: text.limitMs,
+    transcribing: text.running,
     save,
     saveMessage,
     setItems,

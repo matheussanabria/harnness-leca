@@ -30,9 +30,9 @@ tests/                           node:test suites
 | Domain | Modules | Files | Size |
 |---|---|---|---|
 | `agents` | skills | 1 | 1.1 KB |
-| `backend` | artifacts, atelier, browser, canvas, chat, content, core, coverage, db, deploy, hosts, motion, orchestration, projects, prototype, screen-state, video | 49 | 127.2 KB |
+| `backend` | artifacts, atelier, browser, canvas, chat, content, core, coverage, db, deploy, hosts, motion, orchestration, projects, prototype, screen-state, video | 49 | 128.0 KB |
 | `design` | atelier-quality, system | 5 | 18.1 KB |
-| `frontend` | canvas, chat, coverage, css, design, office, projects, studio, web, window-manager | 64 | 194.8 KB |
+| `frontend` | canvas, chat, coverage, css, design, office, projects, studio, web, window-manager | 65 | 196.1 KB |
 | `intelligence` | hia, runtime | 7 | 17.5 KB |
 | `office` | hq | 5 | 13.3 KB |
 | `planning` | epics, product, projects | 8 | 18.3 KB |

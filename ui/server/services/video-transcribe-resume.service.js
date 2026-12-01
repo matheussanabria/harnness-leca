@@ -14,29 +14,40 @@ const fs = require("fs");
 /** @typedef {import("./video-transcribe-words.service").Word} Word */
 
 /**
- * @param {string} file @param {Meta} meta
- * @returns {{ words: Word[], segments: number, resumeFrom: number }}
+ * The finished part of a partial file: everything before its last `window` line. Safe to call while the job appends to
+ * the file, because a line still being written ends what is read. Null when no window is finished.
+ * @param {string} file
+ * @returns {{ meta: Meta, words: Word[], segments: number, untilSeconds: number } | null}
  */
-function loadResume(file, meta) {
-  const fresh = { words: [], segments: 0, resumeFrom: 0 };
+function readFinished(file) {
   let text;
-  try { text = fs.readFileSync(file, "utf8"); } catch { return fresh; }
+  try { text = fs.readFileSync(file, "utf8"); } catch { return null; }
   /** @type {any[]} */ const lines = [];
   for (const raw of text.split("\n")) {
     if (!raw.trim()) continue;
     try { lines.push(JSON.parse(raw)); } catch { break; } // a line cut by a crash ends what can be trusted
   }
-  const head = lines[0]?.meta;
-  if (!head || JSON.stringify(head) !== JSON.stringify(meta)) return fresh;
+  const meta = lines[0]?.meta;
+  if (!meta) return null;
   let lastWindow = -1;
   lines.forEach((l, i) => { if (typeof l.window === "number") lastWindow = i; });
-  if (lastWindow < 0) return fresh;
+  if (lastWindow < 0) return null;
   /** @type {Word[]} */ const words = [];
   let segments = 0;
   for (const l of lines.slice(1, lastWindow)) {
     if (Array.isArray(l.words)) { words.push(...l.words); segments += 1; }
   }
-  return { words, segments, resumeFrom: lines[lastWindow].window };
+  return { meta, words, segments, untilSeconds: lines[lastWindow].window };
+}
+
+/**
+ * @param {string} file @param {Meta} meta
+ * @returns {{ words: Word[], segments: number, resumeFrom: number }}
+ */
+function loadResume(file, meta) {
+  const done = readFinished(file);
+  if (!done || JSON.stringify(done.meta) !== JSON.stringify(meta)) return { words: [], segments: 0, resumeFrom: 0 };
+  return { words: done.words, segments: done.segments, resumeFrom: done.untilSeconds };
 }
 
 /**
@@ -68,4 +79,4 @@ function startPartial(file, meta, kept) {
   fs.writeFileSync(file, `${lines.join("\n")}\n`);
 }
 
-module.exports = { loadResume, startPartial, peekProgress };
+module.exports = { loadResume, startPartial, peekProgress, readFinished };

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Transcrição progressiva (EP-28.11)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Same tokens as the approved clip marking prototype (EP-28.04). Prototype only: demo data, nothing is sent anywhere. */
+:root{--bg:#1f1e1d;--panel:#262624;--soft:#30302e;--line:#3a3937;--text:#f0eee6;--mute:#9a978e;--accent:#d97757;--ok:#6fbf8b;--warn:#e0b050;--bad:#e2685f;--on-accent:#1f1e1d}
+:root[data-theme="light"]{--bg:#faf9f5;--panel:#fff;--soft:#f0eee6;--line:#e3e0d5;--text:#1f1e1d;--mute:#6f6c63;--accent:#a94f31;--ok:#256b41;--warn:#7a5a0b;--bad:#a8302a;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;min-height:36px}
+button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.demo{background:var(--soft);border-bottom:2px dashed var(--warn);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.demo strong{color:var(--warn);text-transform:uppercase;font-size:12px}.demo button{padding:4px 10px;min-height:32px}
+.demo button[aria-pressed=true]{border-color:var(--accent);background:var(--panel);font-weight:600}
+.page{padding:20px 16px 40px;max-width:1240px;margin:0 auto;container:f/inline-size}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}.mute{color:var(--mute)}.small{font-size:12px}
+ol.steps{list-style:none;display:flex;gap:4px;padding:0;margin:14px 0 16px;overflow-x:auto}
+ol.steps li{flex:1 0 auto;min-width:118px;border-top:3px solid var(--line);padding:6px 12px 0 0;color:var(--mute);white-space:nowrap}
+ol.steps li.now{border-color:var(--accent);color:var(--text);font-weight:600}ol.steps li.run{border-color:var(--warn);color:var(--text)}ol.steps li.ok{border-color:var(--ok)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.status{margin-bottom:14px;border-color:var(--warn)}.status.bad{border-color:var(--bad)}.status.ok{border-color:var(--ok)}
+.status .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0 6px}.bar span{display:block;height:100%;background:var(--accent)}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+.player{background:#0e0e0d;border-radius:10px;aspect-ratio:16/8;display:grid;place-items:center;position:relative;color:#9a978e}
+.player i{font-size:34px}.player .tm{position:absolute;right:10px;bottom:8px;background:#000a;color:#f0eee6;padding:2px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
+.tl{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;height:66px;overflow:hidden}
+.tl.zm{height:86px;border-color:var(--accent)}
+.tl .r{display:flex;height:50%;align-items:flex-end}.tl .r span{flex:1;background:var(--accent)}.tl .r.ld span{background:var(--mute);opacity:.7}.tl .r span.z{height:100%!important;background:var(--soft)}
+.tl .todo{position:absolute;top:0;height:50%;right:0;background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 8px);border-left:2px solid var(--warn)}
+.tl .rg{position:absolute;top:0;bottom:0;min-width:3px;background:#6fbf8b55;border:1px solid var(--ok)}.tl .mk{position:absolute;top:0;bottom:0;border-left:2px dashed var(--text)}
+.tl .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--text);box-shadow:0 0 0 1px var(--bg)}
+.tl .rx{position:absolute;bottom:0;width:0;border:5px solid transparent;border-bottom:8px solid var(--text);transform:translateX(-50%)}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.ctl .sp{flex:1}
+#live{min-height:40px;margin-top:10px;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:8px 12px}
+.tr{max-height:340px;overflow:auto}.tr p{margin:0 0 10px;line-height:2}.ts{min-height:26px;padding:0 6px;font-size:12px;margin-right:6px}
+.limit{border:1px dashed var(--warn);border-radius:8px;padding:10px;font-size:13px}.limit button{margin-top:8px}
+ul.clips{list-style:none;margin:0;padding:0;display:grid;gap:10px}.clips li{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.bd{font-size:12px;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:0 8px;white-space:nowrap}
+.foot{position:sticky;bottom:0;margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.s-ok{color:var(--ok)}.s-warn{color:var(--warn)}.s-bad{color:var(--bad)}[hidden]{display:none!important}
+@container f (max-width:760px){.grid{display:block}.grid>section{margin-bottom:12px}.ctl button{flex:1 1 40%}.ctl .sp{display:none}}
+body.nar .page{max-width:320px;padding:10px 8px;border:1px solid var(--line);font-size:12px}body.nar h1{font-size:18px}body.nar button{min-height:40px;padding:4px 8px}body.nar .foot button{width:100%}
+</style>
+</head>
+<body>
+<div class="demo" role="group" aria-label="Demonstração">
+  <strong>Demonstração</strong>
+  <button data-st="wait">1. Antes da 1ª janela</button><button data-st="run">2. Transcrevendo</button>
+  <button data-st="after">3. Marca depois do limite</button><button data-st="int">4. Interrompida</button>
+  <button data-st="err">5. Falhou</button><button data-st="done">6. Completa</button><button data-st="nar">7. Estreito (320 px)</button>
+  <button data-a="win"><i class="fa-solid fa-forward-step" aria-hidden="true"></i> Simular fim de uma janela</button><button data-a="theme">Tema</button>
+</div>
+<main class="page">
+  <h1>Editor de vídeo</h1><span class="mute">Projeto demonstração · fonte <b>live-longa.mp4</b> · 3 h 00 min</span>
+  <ol class="steps" id="steps"></ol>
+  <section class="card status" id="status" aria-labelledby="st-title"></section>
+  <section class="card" id="waiting" hidden>
+    <h2><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> A primeira janela ainda não ficou pronta</h2>
+    <p class="mute">Quando os primeiros 10 min de texto estiverem prontos, o botão abaixo libera. A tela não muda sozinha.</p>
+    <button class="primary" disabled><i class="fa-solid fa-scissors" aria-hidden="true"></i> Marcar recortes agora</button>
+  </section>
+  <div id="work">
+    <div class="grid">
+      <section aria-label="Player e linha do tempo">
+        <div class="player"><i class="fa-solid fa-film" aria-hidden="true"></i><span class="tm" id="tm"></span></div>
+        <div class="tl" id="ov" role="slider" tabindex="0" aria-label="Linha do tempo da fonte" aria-valuemin="0" aria-valuemax="10800"></div>
+        <div class="ticks" aria-hidden="true"><span>0:00</span><span>0:45:00</span><span>1:30:00</span><span>2:15:00</span><span>3:00:00</span></div>
+        <div class="tl zm" id="zm" aria-label="Linha do tempo ampliada (30 min)"></div><div class="ticks" id="zt" aria-hidden="true"></div>
+        <div class="small mute" id="legend"></div>
+        <div class="ctl"><button data-a="seek" data-d="-600"><i class="fa-solid fa-backward" aria-hidden="true"></i> 10 min</button><button data-a="seek" data-d="600">10 min <i class="fa-solid fa-forward" aria-hidden="true"></i></button><span class="sp"></span>
+          <button class="primary" data-a="in"><i class="fa-solid fa-flag" aria-hidden="true"></i> Marcar início</button><button class="primary" data-a="out"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Marcar fim</button></div>
+        <div id="live" role="status" aria-live="polite"></div>
+      </section>
+      <section class="card" aria-labelledby="h-tr"><h2 id="h-tr"><i class="fa-solid fa-closed-captioning" aria-hidden="true"></i> Transcrição</h2><div class="tr" id="tr"></div></section>
+    </div>
+    <section class="card" style="margin-top:16px" aria-labelledby="h-cl">
+      <h2 id="h-cl"><i class="fa-solid fa-scissors" aria-hidden="true"></i> Recortes <span class="mute" id="cnt"></span></h2>
+      <div class="ctl" style="margin:0 0 10px"><button id="sug"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Sugerir recortes</button><span class="small mute" id="sughint"></span></div>
+      <ul class="clips" id="list"></ul>
+    </section>
+    <div class="card foot"><span class="mute" id="fhint"></span><button class="primary" id="go"></button></div>
+  </div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s), DUR = 10800, WIN = 600, N = 180;
+const pad = (n) => String(n).padStart(2, "0"), hm = (v) => `${Math.floor(v / 3600)}:${pad(Math.floor(v % 3600 / 60))}:${pad(Math.floor(v % 60))}`;
+const rnd = (i, k) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453 % 1);
+const REACT = [620, 1980, 3300, 4710, 5890, 7400, 8120, 9500, 10300];
+const LINES = ["Pronto, entrei na cidade e já tem gente atrás de mim.", "Vou tentar despistar pela ponte antes que fechem a rua.", "Olha isso, ele pulou da lancha direto no carro.", "Chat, o que vocês acharam do trailer novo?", "Bora de novo, agora com mais calma."];
+let st = "run", limit = 4200, t = 3744, mark = null, clips = [], nid = 1;
+const ready = () => st === "done" ? DUR : st === "wait" ? 0 : limit;
+const say = (m, c = "") => { $("#live").className = c; $("#live").innerHTML = m; };
+function strip(el, a, b, n) {
+  const p = (v) => (v - a) / (b - a) * 100, lim = ready();
+  const bars = (k, f) => Array.from({ length: n }, (_, i) => { const x = a + (i + .5) / n * (b - a), s = Math.floor(x / 60); return f(rnd(s, k), x); }).join("");
+  let h = `<div class="r" aria-hidden="true">${bars(1, (r, x) => x > lim ? '<span style="height:0"></span>' : r < .18 ? '<span class="z"></span>' : `<span style="height:${20 + r * 70}%"></span>`)}</div><div class="r ld" aria-hidden="true">${bars(2, (r) => `<span style="height:${25 + r * 65}%"></span>`)}</div>`;
+  if (lim < b) h += `<div class="todo" style="left:${Math.max(0, p(lim))}%" aria-hidden="true"></div>`;
+  h += REACT.filter((r) => r >= a && r <= b).map((r) => `<div class="rx" style="left:${p(r)}%" aria-hidden="true"></div>`).join("");
+  h += clips.filter((c) => c.e > a && c.s < b).map((c) => `<div class="rg" style="left:${p(Math.max(a, c.s))}%;width:${p(Math.min(b, c.e)) - p(Math.max(a, c.s))}%"></div>`).join("");
+  if (mark !== null && mark >= a && mark <= b) h += `<div class="mk" style="left:${p(mark)}%"></div>`;
+  if (t >= a && t <= b) h += `<div class="ph" style="left:${p(t)}%"></div>`;
+  el.innerHTML = h;
+}
+function status() {
+  const lim = ready(), pc = Math.round(limit / DUR * 100), el = $("#status");
+  const head = (ic, title, acts) => `<div class="row"><b id="st-title"><i class="fa-solid ${ic}" aria-hidden="true"></i> ${title}</b><span>${acts}</span></div>`;
+  const bar = (p) => `<div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Transcrição"><span style="width:${p}%"></span></div>`;
+  const retry = '<button class="primary" data-a="retry"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Tentar de novo</button> ';
+  el.className = "card status" + (st === "err" ? " bad" : st === "done" ? " ok" : "");
+  if (st === "wait") el.innerHTML = head("fa-spinner", "Transcrevendo, 2%", '<button>Cancelar transcrição</button>') + bar(2) + '<span class="small mute">Áudio extraído. Primeira janela em andamento.</span>';
+  else if (st === "int") el.innerHTML = head("fa-triangle-exclamation s-warn", `Interrompida: texto pronto até ${hm(lim)} de ${hm(DUR)}`, retry + "<button>Descartar</button>") + bar(pc) + '<span class="small mute">O servidor reiniciou. As janelas prontas foram mantidas e você pode continuar marcando.</span>';
+  else if (st === "err") el.innerHTML = head("fa-circle-xmark s-bad", `A transcrição falhou: texto pronto até ${hm(lim)}`, retry) + bar(pc) + '<span class="small mute">O motor ficou sem memória. Feche outros programas e tente de novo; o que já está pronto é reaproveitado. <button>Ver detalhes</button></span>';
+  else if (st === "done") el.innerHTML = head("fa-circle-check s-ok", "Transcrição completa", "") + `<span class="small mute">Seus ${clips.length} recortes foram mantidos com os mesmos tempos. Gerar, sugerir e Cortes e legenda estão liberados.</span>`;
+  else el.innerHTML = head("fa-spinner", `Transcrevendo: texto pronto até ${hm(lim)} de ${hm(DUR)}`, "<button>Cancelar transcrição</button>") + bar(pc) + '<span class="small mute">Você já pode marcar recortes. O limite avança sozinho a cada janela de 10 min, sem mover o player.</span>';
+}
+function transcript() {
+  const lim = ready(), end = Math.min(lim, t + 120), start = Math.max(0, Math.min(t - 60, end - 180));
+  let h = "";
+  for (let x = Math.floor(start / 30) * 30; x < end; x += 30) h += `<p><button class="ts" data-a="go" data-t="${x}">${hm(x)}</button>${LINES[(x / 30) % LINES.length]}</p>`;
+  if (lim < DUR && t + 120 >= lim) h += `<div class="limit" role="note"><i class="fa-solid fa-hourglass-half s-warn" aria-hidden="true"></i> <b>Transcrito até ${hm(lim)}.</b> ${t > lim ? "O ponto atual ainda não tem texto: marque de ouvido, usando o volume e as reações." : st === "run" ? "O restante aparece aqui sozinho." : "Tente de novo para continuar."}<br><button data-a="go" data-t="${Math.max(0, lim - 30)}">Ir para o fim do texto</button></div>`;
+  $("#tr").innerHTML = h;
+}
+function render() {
+  const lim = ready(), done = st === "done";
+  $("#steps").innerHTML = ["Enviar", "Transcrever", "Recortes", "Cortes e legenda", "Renderizar", "Conferir e aprovar"].map((s, i) => { const c = i === 0 || (i === 1 && done) ? "ok" : i === 1 ? "run" : i === 2 && st !== "wait" ? "now" : ""; return `<li class="${c}">${i + 1}. ${s}${i === 1 && !done ? ` <span class="small mute">${Math.round(lim / DUR * 100)}%</span>` : ""}${i === 3 && !done ? ' <i class="fa-solid fa-lock small" aria-label="liberada no fim da transcrição"></i>' : ""}</li>`; }).join("");
+  status(); $("#waiting").hidden = st !== "wait"; $("#work").hidden = st === "wait";
+  strip($("#ov"), 0, DUR, N); const za = Math.max(0, Math.min(DUR - 1800, t - 900)); strip($("#zm"), za, za + 1800, 90);
+  $("#zt").innerHTML = [0, .5, 1].map((f) => `<span>${hm(za + f * 1800)}</span>`).join("");
+  $("#ov").setAttribute("aria-valuetext", hm(t)); $("#tm").textContent = `${hm(t)} / ${hm(DUR)}`;
+  $("#legend").innerHTML = `<i class="fa-solid fa-square" style="color:var(--accent)" aria-hidden="true"></i> fala (acima) · <i class="fa-solid fa-square" aria-hidden="true"></i> volume (abaixo, live inteira) · <i class="fa-solid fa-caret-up" aria-hidden="true"></i> reação${done ? "" : " · listrado = ainda não transcrito"}`;
+  transcript();
+  $("#cnt").textContent = `(${clips.length})`;
+  $("#list").innerHTML = clips.length ? clips.map((c) => `<li><b>${c.title}</b> <span class="mute">${hm(c.s)} a ${hm(c.e)}</span> ${c.e > lim ? '<span class="bd">Sem texto ainda</span><div class="small mute">Tempos do player mantidos. O texto aparece quando a janela chegar.</div>' : ""}<div class="ctl"><button data-a="go" data-t="${c.s}"><i class="fa-solid fa-play" aria-hidden="true"></i> Pré-visualizar</button><button data-a="rm" data-id="${c.id}"><i class="fa-solid fa-trash" aria-hidden="true"></i> Remover</button></div></li>`).join("") : '<li class="mute">Nenhum recorte ainda.</li>';
+  $("#sug").disabled = !done; $("#sughint").textContent = done ? "" : "Disponível quando a transcrição terminar.";
+  $("#go").disabled = !done || !clips.length; $("#go").innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i> Aprovar lista e gerar ${clips.length} recorte${clips.length === 1 ? "" : "s"}`;
+  $("#fhint").textContent = done ? "Você confere a lista antes de gerar." : "A lista é salva sozinha. Gerar os arquivos precisa da transcrição completa (legendas).";
+}
+function demo(name) {
+  document.body.classList.toggle("nar", name === "nar");
+  st = ["wait", "int", "err", "done"].includes(name) ? name : "run"; limit = 4200; mark = null; say("Pronto para marcar.");
+  clips = [{ id: 1, s: 3730, e: 3772, title: "Recorte 1" }]; nid = 2; t = 3744;
+  if (name === "after") { clips.push({ id: 2, s: 5880, e: 5925, title: "Recorte 2" }); nid = 3; t = 5890; say('<i class="fa-solid fa-circle-info s-warn" aria-hidden="true"></i> Recorte 2 criado depois do limite: tempo do player mantido.'); }
+  if (name === "done") clips.push({ id: 2, s: 5880, e: 5925, title: "Recorte 2" });
+  document.querySelectorAll("[data-st]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.st === name));
+  render();
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-a],[data-st]"); if (!b) return;
+  if (b.dataset.st) return demo(b.dataset.st);
+  const a = b.dataset.a;
+  if (a === "theme") document.documentElement.dataset.theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  if (a === "seek") t = Math.max(0, Math.min(DUR, t + +b.dataset.d));
+  if (a === "go") t = +b.dataset.t;
+  if (a === "rm") clips = clips.filter((c) => c.id !== +b.dataset.id);
+  if (a === "retry") { st = "run"; say("Transcrição retomada: as janelas prontas foram reaproveitadas."); }
+  if (a === "win" && (st === "run" || st === "wait")) { limit = st === "wait" ? WIN : Math.min(DUR, limit + WIN); st = limit >= DUR ? "done" : "run"; say(`<i class="fa-solid fa-circle-check s-ok" aria-hidden="true"></i> Mais uma janela pronta: texto até ${hm(limit)}.`); }
+  if (a === "in") { mark = t; say(`Início em ${hm(t)}. Falta marcar o fim.`); }
+  if (a === "out") { if (mark === null || t <= mark) say("Marque o início antes e avance o player."); else { clips.push({ id: nid, s: mark, e: t, title: `Recorte ${nid++}` }); mark = null; say(t > ready() ? "Recorte criado depois do limite: tempo do player mantido." : "Recorte criado."); } }
+  render();
+});
+$("#ov").addEventListener("click", (e) => { const r = $("#ov").getBoundingClientRect(); t = Math.round((e.clientX - r.left) / r.width * DUR); render(); });
+$("#zm").addEventListener("click", (e) => { const r = $("#zm").getBoundingClientRect(), a = Math.max(0, Math.min(DUR - 1800, t - 900)); t = Math.round(a + (e.clientX - r.left) / r.width * 1800); render(); });
+$("#ov").addEventListener("keydown", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); t = Math.max(0, Math.min(DUR, t + (e.key === "ArrowLeft" ? -60 : 60))); render(); } });
+demo("run");
+</script>
+</body>
+</html>

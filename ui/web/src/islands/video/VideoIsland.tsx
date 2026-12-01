@@ -1,14 +1,18 @@
 // The video editor screen (EP-27.11): send a recording, transcribe, cut and caption, render, check and approve.
 import { useEffect, useState } from "react";
 import { cleanVideoId, defaultEditView, STEP_LABELS, stageIndex } from "../../features/video/model.ts";
+import { offersEarlyMarking, percentReady } from "../../features/video/partial-model.ts";
 import type { IslandProps } from "../../shared/island";
 import { ClipsStep } from "./ClipsStep.tsx";
+import { EarlyMarkCard } from "./EarlyMarkCard.tsx";
 import { EditStep } from "./EditStep.tsx";
 import { ImportResult } from "./ImportResult.tsx";
 import { JobPanel } from "./JobPanel.tsx";
+import { PartialStatus } from "./PartialStatus.tsx";
 import { ReviewStep } from "./ReviewStep.tsx";
 import { type EditView, StepSwitch } from "./StepSwitch.tsx";
 import { UploadStep } from "./UploadStep.tsx";
+import { useTranscriptText } from "./useTranscriptText.ts";
 import { useVideo } from "./useVideo.ts";
 import "./video.css";
 
@@ -22,8 +26,14 @@ export function VideoIsland(_props: IslandProps) {
   const { state } = m;
   const busy = m.job?.status === "queued" || m.job?.status === "running";
   const rendering = busy && m.jobKind === "render";
-  const clipsView = view === "clips" && !rendering;
-  const stage = stageIndex(state?.step ?? "upload", rendering, clipsView);
+  // Set when the person starts marking during the transcription; it keeps the same screen mounted when the job ends.
+  const [marking, setMarking] = useState(false);
+  const [clipCount, setClipCount] = useState<number | null>(null);
+  const clipsView = (marking || view === "clips") && !rendering;
+  const early = marking && state?.step === "transcribe";
+  const showClips = early || (state?.step === "edit" && clipsView);
+  const text = useTranscriptText(m, state?.step === "transcribe" || showClips);
+  const stage = early ? 2 : stageIndex(state?.step ?? "upload", rendering, clipsView);
   const source = state?.sources[0] ?? "";
 
   // The import result card is per video: a new video shows its own again.
@@ -31,10 +41,12 @@ export function VideoIsland(_props: IslandProps) {
     setResultSeen(false);
     setView("edit");
     setDecided(false);
+    setMarking(false);
+    setClipCount(null);
   }, [m.videoId]);
-  // The default view is decided once per video, when its state first loads; later it is the person's choice.
+  // The default view is decided once per video, when its transcribed state first loads; later it is the person's choice.
   useEffect(() => {
-    if (decided || !state) return;
+    if (decided || !state?.transcribed) return;
     setDecided(true);
     setView(defaultEditView(state));
   }, [decided, state]);
@@ -115,14 +127,30 @@ export function VideoIsland(_props: IslandProps) {
             aria-current={i === stage ? "step" : undefined}
           >
             {i + 1}. {label}
+            {early && i === 1 && (
+              <span className="vp-mute">
+                {" "}
+                {percentReady(text.limitMs, text.overview?.durationMs ?? state?.sourceDurationMs ?? 0)}%
+              </span>
+            )}
+            {early && i === 3 && (
+              <>
+                {" "}
+                <i className="fa-solid fa-lock" role="img" aria-label="Liberada no fim da transcrição" />
+              </>
+            )}
           </li>
         ))}
       </ol>
       {!m.videoId && <p className="vp-mute">Crie um vídeo para começar.</p>}
       {m.videoId && state?.step === "upload" && <UploadStep m={m} />}
-      {state?.step === "transcribe" && (
+      {marking && showClips && <PartialStatus m={m} text={text} clips={clipCount} />}
+      {state?.step === "transcribe" && !marking && (
         <>
           <JobPanel m={m} title="Transcrevendo" />
+          {offersEarlyMarking(state, text.running, text.limitMs) && (
+            <EarlyMarkCard limitMs={text.limitMs} onOpen={() => setMarking(true)} />
+          )}
           {!resultSeen && !busy && <ImportResult m={m} onGo={goTranscribe} />}
           {!busy && (
             <section className="vp-card">
@@ -142,8 +170,16 @@ export function VideoIsland(_props: IslandProps) {
           )}
         </>
       )}
-      {state?.step === "edit" && !rendering && <StepSwitch view={view} onChange={setView} />}
-      {state?.step === "edit" && clipsView && <ClipsStep m={m} />}
+      {state?.step === "edit" && !rendering && (
+        <StepSwitch
+          view={clipsView ? "clips" : view}
+          onChange={(next) => {
+            setMarking(false);
+            setView(next);
+          }}
+        />
+      )}
+      {showClips && <ClipsStep m={m} text={text} onCount={setClipCount} />}
       {state && (state.step === "edit" || rendering) && !clipsView && (
         <EditStep m={m} onClips={() => setView("clips")} />
       )}
