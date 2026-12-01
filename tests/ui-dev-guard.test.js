@@ -20,7 +20,8 @@ fs.mkdirSync(main);
 initSandboxRepo(main);
 sandboxGit(main, ["commit", "-q", "--allow-empty", "-m", "init"]);
 sandboxGit(main, ["worktree", "add", "-q", "-b", "feat-x", wt]);
-test.after(() => fs.rmSync(root, { recursive: true, force: true }));
+// Windows keeps a directory locked until the process using it as cwd is gone (the watch-mode grandchild lags).
+test.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
 
 /** @param {string[]} execArgv @param {string} cwd */
 function run(execArgv, cwd) {
@@ -89,9 +90,10 @@ function realWatchRun(cwd) {
     const child = spawn(process.execPath, ["--watch-path=" + root, "--watch-preserve-output", script], { cwd, env });
     let out = "";
     const timer = setTimeout(() => { child.kill(); reject(new Error(`no result in 10 s: ${out}`)); }, 10000);
+    child.once("exit", () => { if (out.includes("RESULT:")) resolve(out); });
     child.stdout.on("data", (chunk) => {
       out += chunk;
-      if (out.includes("RESULT:")) { clearTimeout(timer); child.kill(); resolve(out); }
+      if (out.includes("RESULT:")) { clearTimeout(timer); child.kill(); }
     });
   });
 }
