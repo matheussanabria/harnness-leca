@@ -8,4 +8,5 @@ cd "$root" || exit 1
 if [ -f quality/regression-enforced ] || [ "$HARNESS_REGRESSION" = "1" ]; then
   exec node scripts/regressao.js
 fi
-exec node --test "tests/*.test.js"
+# Four files at a time: with one per core the browser and timing tests fail on a busy machine.
+exec node --test --test-concurrency=4 "tests/*.test.js"

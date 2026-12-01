@@ -17,6 +17,7 @@ process.env.HARNESS_PROJECTS_DIR = path.join(TMP, "projects");
 fs.mkdirSync(path.join(TMP, "projects", SLUG), { recursive: true });
 
 const SLOW = { timeout: 120000 };
+const HEADER = { sequence: "sequenceDiagram", er: "erDiagram", flowchart: "flowchart TD" };
 const EDITOR = ".diagram-editor__text";
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let server;
@@ -66,6 +67,8 @@ async function create(template) {
   await page.click("[data-canvas-create]");
   await page.click(`[data-canvas-template="${template}"]`);
   await page.waitForSelector(EDITOR, { timeout: 60000 });
+  // The page may already show the previous diagram: wait until the editor holds the new one.
+  await eventually(() => text(page), (v) => v.includes(HEADER[template]), `the new ${template} diagram did not open`);
   return { page, errors };
 }
 

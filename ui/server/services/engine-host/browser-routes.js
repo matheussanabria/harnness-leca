@@ -4,12 +4,14 @@
 //   GET  /browser/jobs               list (?status, ?project, ?limit)
 //   GET  /browser/jobs/:id           one job, fill values redacted
 //   GET  /browser/jobs/:id/events    journal from ?from (seq)
-//   POST /browser/jobs/:id/cancel    cancel a queued or running job
+//   POST /browser/jobs/:id/cancel    cancel a queued or running job (script or interactive)
+//   POST /browser/jobs/:id/step      EP-31.05: run one step of an interactive job ({ step }); opens the session first
+//   POST /browser/jobs/:id/finish    EP-31.05: end an interactive session as succeeded
 const crypto = require("crypto");
 const { validateBrowserJob } = require("../browser/browser-job-schema");
 const { redactStep } = require("../browser/browser-job-steps");
 
-const JOB_PATH = /^\/browser\/jobs\/(bj-[a-f0-9]{16})(?:\/(events|cancel))?$/;
+const JOB_PATH = /^\/browser\/jobs\/(bj-[a-f0-9]{16})(?:\/(events|cancel|step|finish))?$/;
 
 /** @param {any} job */
 function view(job) {
@@ -20,7 +22,7 @@ function view(job) {
 /**
  * @param {{ method: string, url: URL, req: import("http").IncomingMessage, res: import("http").ServerResponse,
  *   json: (res: import("http").ServerResponse, status: number, body: unknown) => void, body: (req: import("http").IncomingMessage) => Promise<any>,
- *   browser: { repo: any, worker: any } | null | undefined, refusing: () => boolean }} c
+ *   browser: { repo: any, worker: any, interactive?: any } | null | undefined, refusing: () => boolean }} c
  * @returns {Promise<boolean>} true when the route was handled
  */
 async function handleBrowserRoute({ method, url, req, res, json, body, browser, refusing }) {
@@ -59,6 +61,18 @@ async function handleBrowserRoute({ method, url, req, res, json, body, browser, 
   if (sub === "cancel" && method === "POST") {
     const r = worker.cancel(id);
     json(res, r.ok ? 202 : 409, r);
+    return true;
+  }
+  if (sub === "step" && method === "POST" && browser.interactive) {
+    if (refusing() && job.status === "queued") { json(res, 503, { error: "host is restarting; try again shortly", code: "host-restarting" }); return true; }
+    const data = await body(req);
+    const r = await browser.interactive.step(id, data && data.step);
+    json(res, r.ok ? 200 : r.code === "not_found" ? 404 : r.code === "invalid_step" ? 400 : 409, r);
+    return true;
+  }
+  if (sub === "finish" && method === "POST" && browser.interactive) {
+    const r = await browser.interactive.finish(id);
+    json(res, r.ok ? 200 : 409, r);
     return true;
   }
   json(res, 405, { error: "method not allowed" });

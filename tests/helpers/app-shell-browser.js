@@ -58,6 +58,8 @@ function shellBrowser(test) {
     const context = await ctx.browser.newContext({ viewport: { width, height }, ...options });
     t.after(() => context.close());
     const page = await context.newPage();
+    // The CDN stylesheet delays the "load" event on a slow network; only screenshots need its icons.
+    if (!process.env.HARNESS_CAPTURE_DIR) await page.route(/^https:/, (route) => route.fulfill({ contentType: "text/css", body: "" }));
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     if (before) await before(page);
