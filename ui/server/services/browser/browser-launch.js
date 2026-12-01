@@ -3,8 +3,12 @@
 /**
  * One shared headless browser for the browser worker (EP-31.02, ADR-022 decision 3). Each job gets its own context.
  * The browser starts on first use (installed Chrome, then Edge: tools/atelier-pilot/lib/browser.js) and closes after
- * it has been idle for a while, so an idle host holds no browser process.
+ * it has been idle for a while, so an idle host holds no browser process. Every context goes through the filtering
+ * proxy of the operator policy and runs without service workers, which would bypass the document guard (EP-31.06).
  */
+
+const { createPolicy } = require("./browser-policy");
+const { startPolicyProxy } = require("./browser-proxy");
 
 const IDLE_CLOSE_MS = 2 * 60 * 1000;
 
@@ -19,11 +23,15 @@ class BrowserUnavailable extends Error {
 }
 
 /**
- * @param {{ launch?: () => Promise<{ browser: Browser }>, idleCloseMs?: number }} [options] launch is replaced in tests
+ * @param {{ launch?: () => Promise<{ browser: Browser }>, idleCloseMs?: number,
+ *   policy?: ReturnType<typeof createPolicy> }} [options] launch is replaced in tests
  */
 function createBrowserPool(options = {}) {
   const launch = options.launch || (() => require("../../../../tools/atelier-pilot/lib/browser").launchBrowser());
   const idleMs = options.idleCloseMs ?? IDLE_CLOSE_MS;
+  const policy = options.policy || createPolicy();
+  /** @type {ReturnType<typeof startPolicyProxy> | null} */
+  let proxying = null;
   /** @type {Promise<Browser> | null} */
   let starting = null;
   let open = 0;
@@ -43,6 +51,11 @@ function createBrowserPool(options = {}) {
     return starting;
   }
 
+  function proxy() {
+    if (!proxying) proxying = startPolicyProxy(policy).catch((error) => { proxying = null; throw error; });
+    return proxying;
+  }
+
   function scheduleIdleClose() {
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = setTimeout(() => { if (open === 0) close(); }, idleMs);
@@ -51,8 +64,11 @@ function createBrowserPool(options = {}) {
 
   async function close() {
     const pending = starting;
+    const filtering = proxying;
     starting = null;
+    proxying = null;
     if (pending) await pending.then((b) => b.close()).catch(() => {});
+    if (filtering) await filtering.then((p) => p.close()).catch(() => {});
   }
 
   return {
@@ -67,7 +83,8 @@ function createBrowserPool(options = {}) {
       let context;
       try {
         const b = await browser();
-        context = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true, ...contextOptions });
+        const { url } = await proxy();
+        context = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true, ...contextOptions, serviceWorkers: "block", proxy: { server: url } });
       } catch (error) {
         open -= 1;
         if (open === 0) scheduleIdleClose();

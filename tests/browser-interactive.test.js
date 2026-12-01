@@ -7,6 +7,9 @@ const { startFixtureServer } = require("./helpers/browser-fixture-server");
 const { createBrowserPool } = require("../ui/server/services/browser/browser-launch");
 const { createDrain } = require("../ui/server/services/engine-host/drain");
 
+// EP-31.06: values read from the page reach the agent fenced.
+const fenced = (body) => new RegExp(`^--- PAGE_CONTENT nonce=([a-f0-9]{16}) [^\n]+\n${body}\n--- END_PAGE_CONTENT nonce=\\1 ---$`);
+
 let fx, available = false;
 test.before(async () => {
   fx = await startFixtureServer();
@@ -50,7 +53,7 @@ test("CP-02: an agent drives a session by snapshot refs to the end", async (t) =
     assert.equal((await s.c.tool("browser_finish", { id: s.id })).isError, false);
     const status = await s.c.tool("browser_status", { id: s.id });
     assert.equal(status.json.job.status, "succeeded");
-    assert.equal(status.json.job.result.extracts.protocolo, "Protocolo 12345 para Ana (SP)");
+    assert.match(status.json.job.result.extracts.protocolo, fenced("Protocolo 12345 para Ana \\(SP\\)"));
     assert.equal(status.json.job.submitted, true);
     const events = (await s.c.tool("browser_events", { id: s.id })).json.events;
     assert.deepEqual([events[0].type, events.at(-1).type], ["started", "end"]);
@@ -70,7 +73,7 @@ test("CP-03: a failing step is returned to the agent and the session goes on", a
     assert.equal(bad.json.status, "running");
     const ok = await s.c.tool("browser_step", { id: s.id, step: { op: "extract", name: "titulo", target: { css: "h1" } } });
     assert.equal(ok.isError, false, JSON.stringify(ok.json));
-    assert.equal(ok.json.data.value, "Consulta de cadastro");
+    assert.match(ok.json.data.value, fenced("Consulta de cadastro"));
   } finally {
     await s.close();
   }
