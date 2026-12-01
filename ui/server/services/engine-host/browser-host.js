@@ -8,22 +8,24 @@ const { createBrowserJobsRepo } = require("../../db/repos/browser-jobs.repo");
 const { createBrowserPool } = require("../browser/browser-launch");
 const { createBrowserWorker } = require("../browser/browser-worker.service");
 const { createInteractiveSessions } = require("../browser/browser-interactive.service");
+const { createPolicy } = require("../browser/browser-policy");
 
 const JOBS_DIR = path.join(ROOT, "data", "browser-jobs");
 
 /**
  * @param {{ refusing: () => boolean, env?: NodeJS.ProcessEnv }} options
  * @returns {{ repo: ReturnType<typeof createBrowserJobsRepo>, worker: ReturnType<typeof createBrowserWorker>, pool: ReturnType<typeof createBrowserPool>,
- *   interactive: ReturnType<typeof createInteractiveSessions> } | null}
+ *   interactive: ReturnType<typeof createInteractiveSessions>, policy: ReturnType<typeof createPolicy> } | null}
  */
 function createBrowserHost({ refusing, env = process.env }) {
   if (env.HARNESS_BROWSER_WORKER === "0") return null;
   try {
     const repo = createBrowserJobsRepo(getDb());
-    const pool = createBrowserPool();
-    const interactive = createInteractiveSessions({ repo, pool, jobsDir: JOBS_DIR });
-    const worker = createBrowserWorker({ repo, pool, jobsDir: JOBS_DIR, refusing, othersActive: () => interactive.activeIds().length });
-    return { repo, worker, pool, interactive };
+    const policy = createPolicy({ env });
+    const pool = createBrowserPool({ policy });
+    const interactive = createInteractiveSessions({ repo, pool, jobsDir: JOBS_DIR, policy });
+    const worker = createBrowserWorker({ repo, pool, jobsDir: JOBS_DIR, refusing, policy, othersActive: () => interactive.activeIds().length });
+    return { repo, worker, pool, interactive, policy };
   } catch (error) {
     console.warn("[engine-host] browser worker off:", (error && /** @type {any} */ (error).message) || error);
     return null;

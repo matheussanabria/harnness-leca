@@ -1,6 +1,7 @@
 // @ts-check
 // Browser job routes of the engine host (EP-31.02). The host token is checked by host-routes.js before these run.
-//   POST /browser/jobs               create (browser-job@1); 400 with { errors } when invalid, 503 while draining
+//   POST /browser/jobs               create (browser-job@1); 400 with { errors } when invalid or refused by the
+//                                    operator policy (EP-31.06), 503 while draining
 //   GET  /browser/jobs               list (?status, ?project, ?limit)
 //   GET  /browser/jobs/:id           one job, fill values redacted
 //   GET  /browser/jobs/:id/events    journal from ?from (seq)
@@ -10,6 +11,7 @@
 const crypto = require("crypto");
 const { validateBrowserJob } = require("../browser/browser-job-schema");
 const { redactStep } = require("../browser/browser-job-steps");
+const { createPolicy } = require("../browser/browser-policy");
 
 const JOB_PATH = /^\/browser\/jobs\/(bj-[a-f0-9]{16})(?:\/(events|cancel|step|finish))?$/;
 
@@ -22,7 +24,7 @@ function view(job) {
 /**
  * @param {{ method: string, url: URL, req: import("http").IncomingMessage, res: import("http").ServerResponse,
  *   json: (res: import("http").ServerResponse, status: number, body: unknown) => void, body: (req: import("http").IncomingMessage) => Promise<any>,
- *   browser: { repo: any, worker: any, interactive?: any } | null | undefined, refusing: () => boolean }} c
+ *   browser: { repo: any, worker: any, interactive?: any, policy?: ReturnType<typeof createPolicy> } | null | undefined, refusing: () => boolean }} c
  * @returns {Promise<boolean>} true when the route was handled
  */
 async function handleBrowserRoute({ method, url, req, res, json, body, browser, refusing }) {
@@ -35,6 +37,8 @@ async function handleBrowserRoute({ method, url, req, res, json, body, browser, 
     const data = await body(req);
     const checked = validateBrowserJob(data);
     if (!checked.ok) { json(res, 400, { error: "invalid browser-job@1", errors: checked.errors }); return true; }
+    const refused = await (browser.policy || createPolicy()).checkJob(checked.job);
+    if (refused.length) { json(res, 400, { error: "refused by the browser policy", code: refused[0].code, errors: refused }); return true; }
     const id = `bj-${crypto.randomBytes(8).toString("hex")}`;
     repo.insert({ id, job: checked.job });
     worker.kick();

@@ -13,10 +13,11 @@ const { validateStep, redactStep } = require("./browser-job-steps");
 const IDLE_MS = 5 * 60 * 1000;
 const MAX_SESSIONS = 4;
 const MAX_EVENT_TEXT = 20_000;
-const ENDING_CODES = ["domain_blocked"];
+const ENDING_CODES = ["domain_blocked", "policy_blocked", "policy_unavailable"];
 
 /**
- * @param {{ repo: any, pool: any, jobsDir: string, open?: typeof openSession, idleMs?: number, maxSessions?: number }} options
+ * @param {{ repo: any, pool: any, jobsDir: string, open?: typeof openSession, idleMs?: number, maxSessions?: number,
+ *   policy?: ReturnType<typeof import("./browser-policy").createPolicy> }} options
  */
 function createInteractiveSessions(options) {
   const { repo, pool, jobsDir } = options;
@@ -40,8 +41,9 @@ function createInteractiveSessions(options) {
     s.ended = true;
     clearTimeout(s.idle);
     clearTimeout(s.deadline);
-    emit(id, { type: "end", status, code: extra.code });
-    repo.setStatus(id, status, { ...extra, result: { extracts: s.extracts, files: s.files } });
+    const { url, ...rest } = extra;
+    emit(id, { type: "end", status, code: extra.code, ...(url ? { url } : {}) });
+    repo.setStatus(id, status, { ...rest, result: { extracts: s.extracts, files: s.files } });
     sessions.delete(id);
     await s.lease?.release();
   }
@@ -52,6 +54,14 @@ function createInteractiveSessions(options) {
     clearTimeout(s.idle);
     s.idle = setTimeout(() => end(id, "failed", { code: "idle_timeout", error: `no step for ${idleMs} ms` }), idleMs);
     s.idle.unref?.();
+  }
+
+  /** Ends a session on a refusal or on a page that needs a person. @param {string} id @param {any} e */
+  function stop(id, e) {
+    const s = sessions.get(id);
+    if (e && e.file) s?.files.push(String(e.file));
+    const why = { code: (e && e.code) || "failed", error: String((e && e.message) || e).slice(0, 500), url: e && e.url };
+    return end(id, e && e.requiresInput ? "requires_input" : "failed", why);
   }
 
   /** @param {any} job */
@@ -65,12 +75,12 @@ function createInteractiveSessions(options) {
     emit(job.id, { type: "started", mode: "interactive", startUrl: job.startUrl });
     try {
       s.lease = await pool.newContext();
-      s.session = await open({ context: s.lease.context, allowDomains: job.spec.allowDomains, dir: path.join(jobsDir, job.id) });
+      s.session = await open({ context: s.lease.context, allowDomains: job.spec.allowDomains, dir: path.join(jobsDir, job.id), policy: options.policy });
       await s.session.run({ op: "goto", url: job.startUrl });
       return { ok: true };
     } catch (error) {
       const e = /** @type {any} */ (error);
-      await end(job.id, "failed", { code: (e && e.code) || "failed", error: String((e && e.message) || e).slice(0, 500) });
+      await stop(job.id, e);
       return { ok: false, code: (e && e.code) || "failed", message: String((e && e.message) || e) };
     } finally {
       s.busy = false;
@@ -114,9 +124,8 @@ function createInteractiveSessions(options) {
         const e = /** @type {any} */ (error);
         const code = (e && e.code) || "step_failed";
         const message = String((e && e.message) || e).slice(0, 500);
-        emit(id, { type: "step_error", step: redactStep(st), code, message });
-        if (e && e.requiresInput) await end(id, "requires_input", { code, error: message });
-        else if (ENDING_CODES.includes(code)) await end(id, "failed", { code, error: message });
+        emit(id, { type: "step_error", step: redactStep(st), code, message, ...(e && e.url ? { url: e.url } : {}) });
+        if ((e && e.requiresInput) || ENDING_CODES.includes(code)) await stop(id, e);
         return { ok: false, code, message, status: repo.get(id).status };
       } finally {
         if (sessions.has(id)) { s.busy = false; touch(id); }
@@ -124,7 +133,17 @@ function createInteractiveSessions(options) {
     },
     /** @param {string} id */
     async finish(id) {
-      if (!sessions.has(id)) return { ok: false, code: "not_open" };
+      const s = sessions.get(id);
+      if (!s) return { ok: false, code: "not_open" };
+      if (s.busy) return { ok: false, code: "busy", message: "one step at a time per job" };
+      s.busy = true;
+      try {
+        await s.session.check?.();
+      } catch (error) {
+        const e = /** @type {any} */ (error);
+        await stop(id, e);
+        return { ok: false, code: (e && e.code) || "failed", message: String((e && e.message) || e), status: repo.get(id).status };
+      }
       await end(id, "succeeded");
       return { ok: true };
     },

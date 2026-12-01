@@ -19,6 +19,7 @@ const MAX_EVENT_TEXT = 20_000;
  *   pool: ReturnType<typeof import("./browser-launch").createBrowserPool>,
  *   jobsDir: string, concurrency?: number, pollMs?: number,
  *   open?: typeof openSession, log?: (msg: string) => void, refusing?: () => boolean, othersActive?: () => number,
+ *   policy?: ReturnType<typeof import("./browser-policy").createPolicy>,
  * }} options refusing: true while the host drains for a restart (no new job is taken)
  */
 function createBrowserWorker(options) {
@@ -57,8 +58,9 @@ function createBrowserWorker(options) {
     const end = (/** @type {string} */ status, /** @type {any} */ extra = {}) => {
       if (finished) return;
       finished = true;
-      emit({ type: "end", status, code: extra.code });
-      repo.setStatus(row.id, status, { ...extra, result: { extracts, files } });
+      const { url, ...rest } = extra;
+      emit({ type: "end", status, code: extra.code, ...(url ? { url } : {}) });
+      repo.setStatus(row.id, status, { ...rest, result: { extracts, files } });
     };
     const done = (async () => {
       try {
@@ -66,7 +68,7 @@ function createBrowserWorker(options) {
         emit({ type: "started", mode: row.mode, startUrl: row.startUrl });
         leasing = pool.newContext();
         lease = await Promise.race([leasing, stopped]);
-        const session = await Promise.race([open({ context: /** @type {any} */ (lease).context, allowDomains: row.spec.allowDomains, dir: path.join(jobsDir, row.id) }), stopped]);
+        const session = await Promise.race([open({ context: /** @type {any} */ (lease).context, allowDomains: row.spec.allowDomains, dir: path.join(jobsDir, row.id), policy: options.policy }), stopped]);
         await Promise.race([session.run({ op: "goto", url: row.startUrl }), stopped]);
         const steps = row.spec.steps || [];
         for (let i = 0; i < steps.length; i++) {
@@ -80,14 +82,18 @@ function createBrowserWorker(options) {
           const snapshot = typeof data.snapshot === "string" ? data.snapshot.slice(0, MAX_EVENT_TEXT) : undefined;
           emit({ type: "step", index: i, step, ms: Date.now() - t0, ...(snapshot ? { snapshot } : {}), ...(data.file ? { file: data.file } : {}) });
         }
+        await Promise.race([Promise.resolve(session.check?.()), stopped]);
         end("succeeded");
       } catch (error) {
         const e = /** @type {any} */ (error);
         if (stopReason === "cancel") end("cancelled", { code: "cancelled" });
         else if (stopReason === "interrupt") end("interrupted", { code: "host_restart" });
         else if (stopReason === "timeout") end("failed", { code: "timeout", error: `job exceeded ${row.timeoutMs} ms` });
-        else if (e && e.requiresInput) end("requires_input", { code: e.code, error: e.message });
-        else end("failed", { code: (e && e.code) || "failed", error: String((e && e.message) || e).slice(0, 500) });
+        else {
+          if (e && e.file) files.push(String(e.file));
+          const why = { code: (e && e.code) || "failed", error: String((e && e.message) || e).slice(0, 500), url: e && e.url };
+          end(e && e.requiresInput ? "requires_input" : "failed", why);
+        }
       } finally {
         clearTimeout(timeout);
         // A stop can win the race while the context is still opening: close it once it exists.
