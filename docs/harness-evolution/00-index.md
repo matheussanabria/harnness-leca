@@ -7,7 +7,7 @@ atualizado: 2026-10-21
 
 Documento mestre do programa de evolução. Cada entrega aceita tem um documento próprio em `02-epics/`, para que um agente receba só a história que vai implementar e as dependências dela.
 
-> Snapshot verificado em 2026-11-23: 157/245 entregas concluídas (EP-25 planejado em 2026-11-23, 13 entregas novas; EP-28 planejado em 2026-11-28 com 6 entregas e ampliado em 2026-11-30 para 10 (e para 11 com a 28.11), 25.01 implementada aguardando aceite) (EP-24 aceito em 2026-11-21; 17.01 e 23.01 a 23.04 aceitas em 2026-11-22; 17.02 e 23.05 a 23.07 aceitas em 2026-11-23, com as conferências manuais como pendências nas histórias; EP-23 encerrado). Estão planejadas as 11 restantes do EP-17, a 20.01 do EP-20, as 11 restantes do EP-21 (a 21.03 já implementada) e as 6 do EP-22. Para evitar divergência entre agentes, este arquivo define o backlog, [progress.md](05-progress/progress.md) define o status aceito e [multi-agent-sync.md](05-progress/multi-agent-sync.md) registra a coordenação das frentes.
+> Snapshot verificado em 2026-11-23: 157/246 entregas concluídas (EP-25 planejado em 2026-11-23, 13 entregas novas; EP-28 planejado em 2026-11-28 com 6 entregas e ampliado em 2026-11-30 para 10 (para 11 com a 28.11 e para 12 com a 28.12), 25.01 implementada aguardando aceite) (EP-24 aceito em 2026-11-21; 17.01 e 23.01 a 23.04 aceitas em 2026-11-22; 17.02 e 23.05 a 23.07 aceitas em 2026-11-23, com as conferências manuais como pendências nas histórias; EP-23 encerrado). Estão planejadas as 11 restantes do EP-17, a 20.01 do EP-20, as 11 restantes do EP-21 (a 21.03 já implementada) e as 6 do EP-22. Para evitar divergência entre agentes, este arquivo define o backlog, [progress.md](05-progress/progress.md) define o status aceito e [multi-agent-sync.md](05-progress/multi-agent-sync.md) registra a coordenação das frentes.
 
 > Revisão de 2026-10-24: "concluído" significa contrato aceito (API, módulo e testes). Vários épicos têm entregas sem tela ou sem fiação no cliente; o detalhe verificado está em [epic-gaps](05-progress/epic-gaps.md). Os épicos abaixo marcados com "UI pendente" não devem ser tratados como utilizáveis pelo usuário.
 
@@ -50,7 +50,7 @@ Uma caixa só pode ser marcada com aceite e evidência registrados na história.
 | [EP-24](02-epics/EP-24-motion-design/README.md) | Motion design no Atelier: timeline declarativa, player, tools do agente e exportação de vídeo (ADR-018) | P1 | Concluído; 24.01 a 24.06 aceitas em 2026-11-21 (inclui a correção do portão HTTP para PUT/DELETE de motion e do cabeçalho do Atelier) | 6/6 |
 | [EP-25](02-epics/EP-25-escopos-artefatos-distribuicao/README.md) | Escopos de funcionalidade, posse de artefatos e distribuição aberta: uso sem projeto, mover e copiar artefatos, Docker e abertura do repositório (ADR-019, ADR-020) | P0 | Planejado; histórias 25.01 a 25.09 detalhadas, 25.01 implementada aguardando aceite | 0/13 |
 | [EP-27](02-epics/EP-27-edicao-video-gravado/README.md) | Edição de vídeo gravado: transcrição, cortes, legendas e composição (ADR-021 aceito em 2026-11-30) | P1 | Implementado e aguardando aceite: 27.00 a 27.09 e 27.11 no main; 27.10 não iniciada; 27.09 sem fiação no chat do app (auditoria de 2026-11-30) | 0/12 |
-| [EP-28](02-epics/EP-28-recortes-de-videos-longos/README.md) | Recortes de vídeos longos e lives para Reels, TikTok, Shorts e YouTube | P1 | Em andamento: 28.01 e 28.02 implementadas aguardando aceite; 28.03 a 28.06 planejadas. É o MVP do Live Intelligence ([estratégia](01-architecture/live-intelligence/README.md)) | 0/11 |
+| [EP-28](02-epics/EP-28-recortes-de-videos-longos/README.md) | Recortes de vídeos longos e lives para Reels, TikTok, Shorts e YouTube | P1 | Em andamento: 28.01 e 28.02 implementadas aguardando aceite; 28.03 a 28.06 planejadas. É o MVP do Live Intelligence ([estratégia](01-architecture/live-intelligence/README.md)) | 0/12 |
 | [EP-29](02-epics/EP-29-atas-de-reuniao/README.md) | Atas de reunião: transcrição de áudio e vídeo e geração de ata (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-27 | 0/0 |
 | [EP-30](02-epics/EP-30-criacao-de-videos-do-zero/README.md) | Criação de vídeos do zero: animação de conteúdo no estilo dos reels de referência (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-24 e do EP-27 | 0/0 |
 | [EP-31](02-epics/EP-31-browser-runtime/README.md) | Browser Runtime: automação de navegador em segundo plano para agentes, via MCP, com fila, evidências e aprovação (ADR-022 aceito) | P1 | Planejado em 2026-11-30; piloto local, 31.10 (VPS) adiada; 31.00 aceita | 1/11 |
@@ -72,7 +72,7 @@ flowchart TD
     MOD --> OPS["EP-09 a EP-12 Operação, qualidade e protótipos"]
 ```
 
-## 3. Backlog (157/245)
+## 3. Backlog (157/246)
 
 Títulos ainda não detalhados de EP-02 a EP-11 permanecem provisórios até a criação e o aceite do documento da história. EP-12 detalha as 32 histórias do motor multiframework. `HAR-xxx` indica o item equivalente do [backlog da Fase 0](08-prioritized-backlog.md).
 
@@ -335,7 +335,7 @@ Títulos ainda não detalhados de EP-02 a EP-11 permanecem provisórios até a c
 - [ ] [27.10](02-epics/EP-27-edicao-video-gravado/27.10-perfil-estilo-referencias.md) Perfil de estilo por referencias
 - [ ] [27.11](02-epics/EP-27-edicao-video-gravado/27.11-painel-react.md) Painel de video em ilha React (implementada, aguardando aceite)
 
-### EP-28 Recortes de vídeos longos e lives (0/11)
+### EP-28 Recortes de vídeos longos e lives (0/12)
 - [ ] [28.01](02-epics/EP-28-recortes-de-videos-longos/28.01-destinos-formatos.md) Destinos e formatos de saida (implementada, aguardando aceite)
 - [ ] [28.02](02-epics/EP-28-recortes-de-videos-longos/28.02-fonte-longa.md) Fonte longa: sonda, transcricao e indice por tempo (implementada, aguardando aceite)
 - [ ] [28.03](02-epics/EP-28-recortes-de-videos-longos/28.03-sugestao-de-trechos.md) Sugestao de trechos pelo texto
@@ -347,6 +347,7 @@ Títulos ainda não detalhados de EP-02 a EP-11 permanecem provisórios até a c
 - [ ] [28.09](02-epics/EP-28-recortes-de-videos-longos/28.09-fila-de-video-persistente.md) Fila de video persistente no SQLite
 - [ ] [28.10](02-epics/EP-28-recortes-de-videos-longos/28.10-spike-modo-de-sugestao.md) Spike: regras locais, Ollama ou motor externo na sugestao de trechos
 - [ ] [28.11](02-epics/EP-28-recortes-de-videos-longos/28.11-transcricao-progressiva.md) Transcricao progressiva
+- [ ] [28.12](02-epics/EP-28-recortes-de-videos-longos/28.12-spike-outros-modelos.md) Spike: outros modelos e quadros do video na sugestao de trechos
 
 ### EP-29 Atas de reunião (0/0)
 Backlog: histórias ainda não detalhadas (ver o [README do épico](02-epics/EP-29-atas-de-reuniao/README.md)).
@@ -396,7 +397,7 @@ Os três chats usam o motor OpenCode; o que os distingue é a **frente**, e é e
 1. **opencode/qualidade:** 09.02 (event log, projeções e recuperação SSE) em andamento; 09.04 e 09.05 detalhadas em documentação; 11.05 (regressão automatizada) e a dívida de tipos. Destrava o restante do EP-09.
 2. **opencode/deploy:** EP-10 encerrado (5/5): pipelines, saude por ambiente, linha do tempo com logs, acoes autorizadas e paridade com o escritorio; proxima frente: EP-11 (11.04 e 11.05) ou apoio ao EP-09.
 3. **opencode/jira:** integração com o Jira (snapshot, consulta e sincronização com o quadro).
-4. EP-03, EP-06, EP-08, EP-09, EP-13 e EP-14 encerrados (9/9, 5/5, 8/8, 6/6, 9/9 e 12/12); EP-11 encerrado (5/5); EP-24 encerrado (6/6); 157/245 global (EP-23 encerrado (7/7); EP-17 em andamento; EP-20 e EP-22 planejados; EP-21 em andamento, 21.01 e 21.02 aceitas). Cada chat commita apenas os arquivos da própria frente, por caminho.
+4. EP-03, EP-06, EP-08, EP-09, EP-13 e EP-14 encerrados (9/9, 5/5, 8/8, 6/6, 9/9 e 12/12); EP-11 encerrado (5/5); EP-24 encerrado (6/6); 157/246 global (EP-23 encerrado (7/7); EP-17 em andamento; EP-20 e EP-22 planejados; EP-21 em andamento, 21.01 e 21.02 aceitas). Cada chat commita apenas os arquivos da própria frente, por caminho.
 5. A próxima história de EP-09/EP-10/EP-11 deve ser criada e aceita a partir do template antes da implementação.
 6. Código parcial já existente em EP-02, EP-04, EP-05 e EP-06 deve ser reconciliado com os critérios da respectiva história antes de alterar qualquer contador.
 7. A divisão completa e os handoffs obrigatórios estão no [painel de coordenação](05-progress/multi-agent-sync.md).
