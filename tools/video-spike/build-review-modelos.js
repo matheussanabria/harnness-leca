@@ -2,13 +2,14 @@
 "use strict";
 /**
  * EP-28.12: merges the top clips of every model (both arms), joins windows that overlap in half or more, shuffles with a
- * fixed seed and writes modelos/revisao.html (blind), chave.json and resultados.json.
- * With `--score <avaliacao.json>` it joins the person's answers with chave.json and prints the acceptance per model.
+ * fixed seed and writes modelos/revisao.html (blind, grade 1 to 5), chave.json and resultados.json.
+ * With `--score <notas.json>` it joins the person's answers with chave.json and prints the grades per model.
  */
 const fs = require("fs");
 const path = require("path");
-const { renderReview } = require("./sugestao-review-html");
+const { renderGrades } = require("./sugestao-notas-html");
 const { OUT_MODELS, TOP, writeModels, readResults, isComplete } = require("./sugestao-modelos-common");
+const { WORK } = require("./sugestao-common");
 
 const SEED = 28120;
 
@@ -43,26 +44,34 @@ function build() {
     n: i + 1, startMs: g.startMs, endMs: g.endMs, reason: [...new Set(g.items.map((/** @type {any} */ x) => x.reason))].join(" | "),
     modes: [...new Set(g.items.map((/** @type {any} */ x) => x.mode))],
   }));
-  const opts = { storageKey: "avaliacao-spike-modelos-rascunho", fileName: "avaliacao-spike-modelos.json", fallback: true };
-  fs.writeFileSync(path.join(OUT_MODELS, "revisao.html"), renderReview(clips, "../../../bruto/live-gta.mp4", opts), "utf8");
+  const videoDir = path.dirname(WORK), id = path.basename(videoDir);
+  const source = fs.readdirSync(path.join(videoDir, "bruto")).find((n) => /\.(mp4|mov|mkv|webm)$/i.test(n));
+  if (!source) throw new Error(`no recording in ${path.join(videoDir, "bruto")}`);
+  const videoRel = path.relative(OUT_MODELS, path.join(videoDir, "bruto", source)).split(path.sep).map(encodeURIComponent).join("/");
+  const opts = { videoRel, storageKey: `notas-spike-${id}`, fileName: `notas-${id}.json` };
+  fs.writeFileSync(path.join(OUT_MODELS, "revisao.html"), renderGrades(clips, opts), "utf8");
   writeModels("chave.json", { note: "Do not open before the review: maps each clip number to the models that suggested it.", seed: SEED, clips: clips.map(({ n, startMs, endMs, modes }) => ({ n, startMs, endMs, modes })) });
   const summary = results.map(({ answers, per, allCandidates, ...r }) => r);
   writeModels("resultados.json", { clipsPerModel: TOP, seed: SEED, clipsBeforeMerge: all.length, clipsAfterMerge: clips.length, models: summary, incomplete });
   console.log(`revisao.html: ${clips.length} clips from ${all.length} (${results.length} results, ${incomplete.length} incomplete left out)`);
 }
 
+/** Mean grade and how many clips got 4 or 5, per model. */
 function score(/** @type {string} */ file) {
   const answers = JSON.parse(fs.readFileSync(file, "utf8"));
   const { clips } = JSON.parse(fs.readFileSync(path.join(OUT_MODELS, "chave.json"), "utf8"));
-  /** @type {Record<string, { good: number, reviewed: number }>} */ const per = {};
+  /** @type {Record<string, number[]>} */ const per = {};
   for (const c of clips) {
-    const verdict = answers[c.n]?.avaliacao;
+    const grade = answers[c.n]?.grade;
     for (const m of c.modes) {
-      per[m] ||= { good: 0, reviewed: 0 };
-      if (verdict) { per[m].reviewed++; if (verdict === "good") per[m].good++; }
+      per[m] ||= [];
+      if (grade) per[m].push(grade);
     }
   }
-  for (const [m, r] of Object.entries(per)) console.log(`${m}: ${r.good} good of ${r.reviewed} reviewed`);
+  const mean = (/** @type {number[]} */ g) => (g.length ? g.reduce((a, b) => a + b, 0) / g.length : 0);
+  for (const [m, g] of Object.entries(per).sort((a, b) => mean(b[1]) - mean(a[1]))) {
+    console.log(`${m}: mean ${mean(g).toFixed(2)} of 5, ${g.filter((x) => x >= 4).length} of ${g.length} graded 4 or 5`);
+  }
 }
 
 const at = process.argv.indexOf("--score");

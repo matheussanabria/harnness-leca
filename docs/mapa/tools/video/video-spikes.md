@@ -44,7 +44,8 @@ Measurement only: nothing here is product code and nothing is wired into `packag
 | `tools/video-spike/run-modelos.js` | EP-28.12 text arm: one model over the live with the product prompt, parser and selection; resumable per chunk. |
 | `tools/video-spike/run-modelos-frames.js` | EP-28.12 frames arm: 6 frames of the windows the text models proposed, judged by Claude vision with the speech around them. |
 | `tools/video-spike/sugestao-modelos-frames-prompt.js` | EP-28.12 frames arm rules: window ranking, vision prompt and answer parser. |
-| `tools/video-spike/build-review-modelos.js` | EP-28.12 blind review page of all models and, with `--score`, acceptance per model. |
+| `tools/video-spike/build-review-modelos.js` | EP-28.12 blind review page of all models and, with `--score`, grades per model. |
+| `tools/video-spike/sugestao-notas-html.js` | EP-28.12 follow-up: blind review page with a grade from 1 to 5 per clip. |
 | `docs/features/edicao-video-spikes/relatorio.md` | Numbers, limits of the measurement and the recommendation that closes EP-27.01. |
 | `docs/features/video-sugestao-spike/` | EP-28.10 dossier: plan and report comparing rules, local Ollama and a cheap external model to suggest clips. |
 | `docs/features/video-sugestao-spike/relatorio.md` | EP-28.10 report: two rounds, numbers, limits and the recommendation (manual marking first; text-only suggestion not the main path). |
