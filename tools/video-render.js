@@ -67,6 +67,8 @@ function parseKeep(text) {
   const check = await checkAfterRender(dir, result.output);
   for (const p of check.problems) console.log(`conferencia [${p.status}] ${p.id}: ${p.message}`);
   console.log(`Conferencia: ${check.status}${check.report ? `. Relatorio: ${path.join(dir, check.report)}` : ""}`);
+  // A failed or unrunnable check is a failed render for scripts (same rule as tools/video-edit.js render).
+  if (check.status === "failed" || check.status === "error") process.exitCode = 1;
 })().catch((err) => {
   const known = err instanceof RenderError || err instanceof ProbeError || err instanceof VideoPathError || typeof err.code === "string";
   if (!known) throw err;
