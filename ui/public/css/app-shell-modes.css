@@ -61,6 +61,11 @@ header.app-shell .sb-bar .hp-trigger { height: 44px; }
 header.app-shell .sb-bar .hp-kbd { display: none; }
 header.app-shell .sb-dots { display: inline-flex; flex: none; align-items: center; gap: 4px; }
 header.app-shell .sb-btn.sb-talk { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* Narrowest phones: tighter engine dots so the project name keeps its room. */
+@media (max-width: 359px) {
+  header.app-shell .sb-dots { gap: 2px; }
+  header.app-shell .sb-dots .sb-dot { width: 6px; height: 6px; }
+}
 
 /* Menu over the page: drawer from the left on phones, full menu over the rail on tablets and lying phones. */
 header.app-shell[data-mode="phone"] .sb-panel { display: none; }

@@ -21,6 +21,8 @@ interface Props {
   box?: { startMs: number; endMs: number };
   /** Reaction markers to draw (empty when hidden). Clicking one seeks to it. */
   reactions?: ReactionMarker[];
+  /** How far the text goes while the transcription is unfinished: the rest is striped. */
+  limitMs?: number | null;
   label: string;
   slider?: { max: number };
   className?: string;
@@ -30,14 +32,17 @@ const RX_SLOTS = 300;
 const pct = (ms: number, startMs: number, span: number) => `${((ms - startMs) / span) * 100}%`;
 const height = (value: number) => `${Math.round(Math.max(0.04, value) * 100)}%`;
 
-function Row({ bars, kind }: { bars: Bar[]; kind: "speech" | "loud" }) {
+/** `known` is how many bars have text: past it the speech row stays blank instead of looking silent. */
+function Row({ bars, kind, known = bars.length }: { bars: Bar[]; kind: "speech" | "loud"; known?: number }) {
   return (
     <div className={`vc-row ${kind === "loud" ? "vc-loud" : ""}`} aria-hidden="true">
       {bars.map((b, i) => (
         <span
           key={i}
-          className={kind === "speech" && b.silent ? "vc-quiet" : ""}
-          style={{ height: kind === "speech" ? (b.silent ? undefined : height(b.speech)) : height(b.loud) }}
+          className={kind === "speech" && b.silent && i < known ? "vc-quiet" : ""}
+          style={{
+            height: kind === "loud" ? height(b.loud) : i >= known ? 0 : b.silent ? undefined : height(b.speech),
+          }}
         />
       ))}
     </div>
@@ -91,8 +96,15 @@ export function TimelineStrip(p: Props) {
         dragging.current = false;
       }}
     >
-      <Row bars={bars} kind="speech" />
+      <Row bars={bars} kind="speech" known={Math.ceil((((p.limitMs ?? p.endMs) - p.startMs) / span) * bars.length)} />
       <Row bars={bars} kind="loud" />
+      {p.limitMs != null && p.limitMs < p.endMs && (
+        <div
+          className="vc-todo"
+          style={{ left: pct(Math.max(p.limitMs, p.startMs), p.startMs, span) }}
+          aria-hidden="true"
+        />
+      )}
       {p.items.filter(visible).map((c) => {
         const from = Math.max(c.startMs, p.startMs);
         const to = Math.min(c.endMs, p.endMs);

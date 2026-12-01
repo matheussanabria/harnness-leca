@@ -14,7 +14,9 @@ test("CP-01: with the default chrome every slide renders exactly as before", asy
   const { slideInnerHtml, slideClass } = await load("render.ts");
   const baseline = fixture("render-baseline.json");
   for (const [name, slides] of Object.entries(baseline)) {
-    const data = normalize(fixture(`${name}.json`));
+    // The examples may omit the date, which then defaults to today: pin the month the baseline was captured in.
+    const raw = fixture(`${name}.json`);
+    const data = normalize({ ...raw, meta: { data: "Novembro 2026", ...raw.meta } });
     assert.equal(data.meta.elementos, undefined, "default chrome is not stored");
     slides.forEach((expected, i) => {
       assert.equal(slideClass(data, i), expected.cls, `${name} ${i} class`);

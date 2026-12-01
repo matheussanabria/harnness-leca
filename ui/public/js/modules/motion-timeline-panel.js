@@ -11,7 +11,7 @@ import { rulerHtml, labelsHtml, lanesHtml, inspectorHtml, panelShellHtml, pct } 
 import { startKeyDrag } from "./motion-timeline-drag.js";
 
 const HOST_ID = "atelierMotionTimeline";
-const p = { open: false, available: false, doc: /** @type {any} */ (null), rev: /** @type {string | null} */ (null), sel: { track: 0, key: 0 }, time: 0, tree: /** @type {any[]} */ ([]), saving: Promise.resolve(), installed: false };
+const p = { open: false, available: false, doc: /** @type {any} */ (null), rev: /** @type {string | null} */ (null), sel: { track: 0, key: 0 }, time: 0, tree: /** @type {any[]} */ ([]), saving: Promise.resolve(), installed: false, refocusing: false };
 
 const hostEl = () => document.getElementById(HOST_ID);
 const part = (/** @type {string} */ name) => /** @type {HTMLElement | null} */ (hostEl()?.querySelector(`[data-tl="${name}"]`) || null);
@@ -24,6 +24,18 @@ function paintPlayhead() {
   if (head && p.doc) head.style.left = pct(p.time, p.doc.duration);
 }
 
+const FOCUS_ATTRS = ["data-tl-track", "data-tl-key", "data-tl-prop", "data-tl-ease", "data-tl-bez", "data-tl-act"];
+
+/** Selector that finds the focused panel control again after a repaint replaces it ("" when focus is elsewhere). */
+function focusedSelector() {
+  const el = document.activeElement;
+  if (!el || !hostEl()?.contains(el)) return "";
+  const attrs = FOCUS_ATTRS.filter((a) => el.hasAttribute(a)).map((a) => `[${a}="${CSS.escape(el.getAttribute(a) || "")}"]`);
+  return attrs.length ? `${el.tagName.toLowerCase()}${el.classList[0] ? `.${el.classList[0]}` : ""}${attrs.join("")}` : "";
+}
+
+const focusSelectedKey = () => /** @type {HTMLElement | null} */ (part("rows")?.querySelector(".motion-tl__key.is-sel") || null)?.focus();
+
 export function renderTimeline() {
   const host = hostEl();
   const button = document.querySelector('[data-motion="timeline"]');
@@ -35,11 +47,16 @@ export function renderTimeline() {
   if (host.dataset.built !== "1") { host.innerHTML = panelShellHtml(); host.dataset.built = "1"; }
   const tree = p.tree.length ? p.tree : ctx.tree || [];
   p.sel.track = Math.min(p.sel.track, p.doc.tracks.length - 1);
+  const refocus = focusedSelector();
   /** @type {HTMLElement} */ (part("ruler")).innerHTML = rulerHtml(p.doc.duration);
   /** @type {HTMLElement} */ (part("labels")).innerHTML = labelsHtml(p.doc, tree, p.sel.track);
   /** @type {HTMLElement} */ (part("rows")).innerHTML = lanesHtml(p.doc, tree, p.sel);
   /** @type {HTMLElement} */ (part("inspector")).innerHTML = inspectorHtml(p.doc, tree, p.sel);
   paintPlayhead();
+  if (!refocus) return;
+  p.refocusing = true; // giving focus back is not a user choice: the focusin listener must not change the selection
+  /** @type {HTMLElement | null} */ (host.querySelector(refocus))?.focus({ preventScroll: true });
+  p.refocusing = false;
 }
 
 async function reload() {
@@ -146,8 +163,8 @@ function onKey(/** @type {KeyboardEvent} */ e) {
     if (t === key.t) return;
     p.time = t;
     commit(moveKey(p.doc, p.sel.track, p.sel.key, t), `Keyframe movido para ${t} ms`);
-    /** @type {HTMLElement | null} */ (part("rows")?.querySelector(".motion-tl__key.is-sel") || null)?.focus();
-  } else if (e.key === "Delete" && key) { e.preventDefault(); e.stopPropagation(); removeSelected(); }
+    focusSelectedKey();
+  } else if (e.key === "Delete" && key) { e.preventDefault(); e.stopPropagation(); removeSelected(); if (target.closest(".motion-tl__key")) focusSelectedKey(); }
   else if (e.key === "Enter" && key && target.closest(".motion-tl__key")) { e.preventDefault(); /** @type {HTMLElement | null} */ (part("inspector")?.querySelector("input:not([disabled]), select:not([disabled])") || null)?.focus(); }
 }
 
@@ -186,7 +203,7 @@ export function setupTimelinePanel() {
   document.addEventListener("keydown", onKey, true);
   document.addEventListener("focusin", (e) => {
     const label = /** @type {HTMLElement} */ (e.target)?.closest?.(`#${HOST_ID} .motion-tl__label`);
-    if (label && Number(label.getAttribute("data-tl-track")) !== p.sel.track) { select(Number(label.getAttribute("data-tl-track"))); /** @type {HTMLElement | null} */ (part("labels")?.querySelector(".is-sel") || null)?.focus(); }
+    if (label && !p.refocusing && Number(label.getAttribute("data-tl-track")) !== p.sel.track) { select(Number(label.getAttribute("data-tl-track"))); /** @type {HTMLElement | null} */ (part("labels")?.querySelector(".is-sel") || null)?.focus(); }
   });
   window.addEventListener("message", onMessage);
   // A new document in the iframe (undo, agent write, screen switch) means the timeline on disk may have changed.

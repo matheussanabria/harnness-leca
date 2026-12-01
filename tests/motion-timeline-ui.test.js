@@ -52,9 +52,9 @@ async function waitDisk(check) {
   return disk();
 }
 
-test("keyframe panel: opens with one lane per track, drag snaps and saves, arrows and Delete edit, ease saves, layer select follows", async (t) => {
-  const browser = await tryBrowser();
-  if (!browser) return t.skip("no Chrome or Edge available");
+/** Opens a host page with the player and the keyframe panel over the saved DOC. @param {any} browser */
+async function openPanel(browser) {
+  fs.writeFileSync(motionFile, JSON.stringify(DOC));
   const origin = `http://127.0.0.1:${port}`;
   const host = `<!doctype html><html><head><link rel="stylesheet" href="/css/design.css"></head><body style="width:1200px">
     <iframe id="atelierIframe" sandbox="allow-scripts" style="width:1100px;height:240px"></iframe>
@@ -69,25 +69,33 @@ test("keyframe panel: opens with one lane per track, drag snaps and saves, arrow
       // Same order as the Atelier view: the player listens before the iframe loads.
       document.getElementById("atelierIframe").src = "/api/project/${fixture.slug}/design/prototypes/${PROTO}/render/home";
     </script></body></html>`;
+  const page = await browser.newPage({ viewport: { width: 1240, height: 800 } });
+  /** @type {string[]} */ const errors = [];
+  page.on("pageerror", (/** @type {Error} */ e) => errors.push(e.message));
+  await page.route(`${origin}/host`, (/** @type {any} */ route) => route.fulfill({ contentType: "text/html", body: host }));
+  await page.goto(`${origin}/host`);
+  await page.waitForFunction(() => /** @type {any} */ (window).__ready === true);
+  await page.waitForSelector("#btnAtelierMotion:not([hidden])", { timeout: 10000 });
+  if (await page.$eval("#atelierMotionBar", (/** @type {HTMLElement} */ b) => b.hidden)) await page.click("#btnAtelierMotion");
+  await page.click('[data-motion="timeline"]');
+  await page.waitForSelector("#atelierMotionTimeline:not([hidden]) .motion-tl__key", { timeout: 10000 });
+  return { page, errors };
+}
+
+test("keyframe panel: opens with one lane per track, drag snaps and saves, arrows and Delete edit, ease saves, layer select follows", async (t) => {
+  const browser = await tryBrowser();
+  if (!browser) return t.skip("no Chrome or Edge available");
   try {
-    const page = await browser.newPage({ viewport: { width: 1240, height: 800 } });
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.route(`${origin}/host`, (route) => route.fulfill({ contentType: "text/html", body: host }));
-    await page.goto(`${origin}/host`);
-    await page.waitForFunction(() => /** @type {any} */ (window).__ready === true);
-    await page.waitForSelector("#btnAtelierMotion:not([hidden])", { timeout: 10000 });
-    if (await page.$eval("#atelierMotionBar", (b) => /** @type {HTMLElement} */ (b).hidden)) await page.click("#btnAtelierMotion");
-    await page.click('[data-motion="timeline"]');
-    await page.waitForSelector("#atelierMotionTimeline:not([hidden]) .motion-tl__key", { timeout: 10000 });
+    const { page, errors } = await openPanel(browser);
     assert.equal(await page.$$eval(".motion-tl__lane", (l) => l.length), 2);
     assert.equal(await page.$$eval(".motion-tl__key", (k) => k.length), 5);
 
     // Drag p-3's middle key (900 ms) toward 1047 ms: it snaps to the 1033 ms frame and saves.
-    const rows = await page.$('[data-tl="rows"]');
-    const rowsBox = /** @type {any} */ (await rows?.boundingBox());
-    const key = await page.$('.motion-tl__key[data-tl-track="1"][data-tl-key="1"]');
-    const box = /** @type {any} */ (await key?.boundingBox());
+    // Find and measure inside one evaluate: a repaint (iframe tree message) replaces the keys, and $eval resolves the
+    // element before it measures, so it can measure a detached key (all zeros) and the drag misses.
+    const rect = (/** @type {string} */ selector) => page.evaluate((/** @type {string} */ s) => /** @type {Element} */ (document.querySelector(s)).getBoundingClientRect().toJSON(), selector);
+    const rowsBox = await rect('[data-tl="rows"]');
+    const box = await rect('.motion-tl__key[data-tl-track="1"][data-tl-key="1"]');
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await page.mouse.move(rowsBox.x + rowsBox.width * (1047 / 1800), box.y + box.height / 2, { steps: 8 });
@@ -110,6 +118,53 @@ test("keyframe panel: opens with one lane per track, drag snaps and saves, arrow
     await page.click('.motion-tl__label[data-tl-track="0"]');
     assert.equal(await page.$eval(".motion-tl__label.is-sel", (l) => l.getAttribute("data-tl-track")), "0");
     assert.match(await page.$eval('[data-tl="inspector"] h3', (h) => h.textContent || ""), /0 ms/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("keyframe panel CP-16, CP-17, CP-18: a repaint keeps the keyboard focus without changing the selection", async (t) => {
+  const browser = await tryBrowser();
+  if (!browser) return t.skip("no Chrome or Edge available");
+  try {
+    const { page, errors } = await openPanel(browser);
+    /** Delivers a message as the preview iframe would and returns the selected track after the synchronous repaint,
+     * in one step, so no real iframe message can land in between. @param {object} data */
+    const fromFrame = (data) => page.evaluate((/** @type {object} */ msg) => {
+      const frame = /** @type {HTMLIFrameElement} */ (document.getElementById("atelierIframe"));
+      window.dispatchEvent(new MessageEvent("message", { data: msg, source: frame.contentWindow }));
+      return document.querySelector(".motion-tl__label.is-sel")?.getAttribute("data-tl-track");
+    }, data);
+    const focused = (/** @type {string} */ selector) => page.evaluate((/** @type {string} */ s) => document.activeElement === document.querySelector(s), selector);
+
+    // CP-16: a key, a layer label and an inspector field keep the focus across a repaint.
+    const key = '.motion-tl__key[data-tl-track="1"][data-tl-key="1"]';
+    await page.click(key);
+    for (const selector of [key, '.motion-tl__label[data-tl-track="1"]', "[data-tl-ease]", '[data-tl-prop="opacity"]']) {
+      await page.focus(selector);
+      await page.$eval(selector, (/** @type {HTMLElement} */ el) => { el.dataset.stale = "1"; });
+      await fromFrame({ type: "HARNESS_PROTO_TREE", tree: [] });
+      assert.equal(await page.$eval(selector, (/** @type {HTMLElement} */ el) => el.dataset.stale || ""), "", `${selector} was not repainted`);
+      assert.equal(await focused(selector), true, `${selector} lost the focus`);
+    }
+
+    // CP-17: with a label focused, selecting another element on the canvas moves the selection and it stays there.
+    // Focusing the label selects p-2 in the preview, which answers later: wait for that answer first.
+    const answered = page.evaluate(() => new Promise((resolve) => {
+      window.addEventListener("message", (e) => { if (e.data?.type === "HARNESS_PROTO_SELECT" && e.data.pid === "p-2") resolve(true); });
+      setTimeout(() => resolve(false), 5000);
+    }));
+    await page.focus('.motion-tl__label[data-tl-track="0"]');
+    assert.equal(await answered, true, "the preview did not answer the layer selection");
+    assert.equal(await fromFrame({ type: "HARNESS_PROTO_SELECT", pid: "p-3" }), "1");
+
+    // CP-18: Delete leaves the focus on the keyframe that became selected.
+    await page.click(key);
+    await page.keyboard.press("Delete");
+    assert.equal(await focused(".motion-tl__key.is-sel"), true, "Delete lost the focus");
+    assert.equal(await page.$eval(".motion-tl__key.is-sel", (/** @type {Element} */ k) => k.getAttribute("data-tl-key")), "0");
+    assert.equal((await waitDisk((d) => d.tracks[1].keys.length === 2)).tracks[1].keys.length, 2);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

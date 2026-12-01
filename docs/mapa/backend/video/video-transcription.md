@@ -3,7 +3,7 @@ domain: backend
 module: video
 feature: video-transcription
 summary: Local transcription with word timing: audio extraction, windowed faster-whisper worker, json and srt (EP-27.04).
-paths: [ui/server/services/video-transcribe-resume.service.js, ui/server/services/video-index.service.js, tests/video-long.test.js, docs/features/video-fonte-longa/**, docs/features/video-fonte-varias-horas/**, ui/server/services/video-transcribe*.service.js, tools/video-transcribe.js, tools/lib/video/transcribe_worker.py, tests/video-transcribe.test.js, tests/video-cli-exit.test.js, docs/features/video-transcricao/**]
+paths: [ui/server/services/video-transcribe-resume.service.js, ui/server/services/video-index.service.js, tests/video-long.test.js, docs/features/video-fonte-longa/**, docs/features/video-fonte-varias-horas/**, ui/server/services/video-transcribe*.service.js, tools/video-transcribe.js, tools/lib/video/transcribe_worker.py, tests/video-transcribe.test.js, tests/video-cli-exit.test.js, docs/features/video-transcricao/**, tests/video-transcribe-progress*.test.js, docs/features/video-transcricao-progressiva/**]
 keywords: [video, transcription, whisper, faster-whisper, audio, srt, words, meeting, EP-27]
 updated: 2026-11-30
 ---
@@ -27,3 +27,7 @@ Rules: `docs/harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` (
 | `tests/video-long.test.js` | EP-28.02 resume and index. |
 | `docs/features/video-fonte-longa/` | Dossier of EP-28.02. |
 | `docs/features/video-fonte-varias-horas/` | Dossier of EP-28.07 (sources of several hours). |
+| `ui/server/services/video-transcribe-progress.service.js` | Final transcription or, while unfinished, the finished windows marked `partial` with `transcribedUntilMs` (EP-28.11). |
+| `tests/video-transcribe-progress.test.js` | EP-28.11 CP-01 to CP-07 over the real transcription service with a fake engine. |
+| `tests/video-transcribe-progress-http.test.js` | EP-28.11 words route before, during and after the transcription. |
+| `docs/features/video-transcricao-progressiva/` | Dossier of EP-28.11 (BDD, prototype and `_status.md`). |
