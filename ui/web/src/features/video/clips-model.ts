@@ -7,6 +7,16 @@ export interface Word {
   endMs: number;
 }
 
+/** What the AI said about a suggested clip (EP-28.03). The score is the AI's own, not a promise of reach. */
+export interface Suggestion {
+  title?: string;
+  hook: string;
+  reason: string;
+  score: number;
+  engine: string;
+  model: string;
+}
+
 export interface Clip {
   id: string;
   origin: "manual" | "suggested";
@@ -15,6 +25,8 @@ export interface Clip {
   endMs: number;
   target: string;
   title: string;
+  /** Only on `origin: "suggested"` items written by the suggestion job. */
+  suggestion?: Suggestion;
 }
 
 /** Contract `video-clips@1`. */

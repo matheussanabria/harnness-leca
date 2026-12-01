@@ -2,6 +2,7 @@
 import { useMemo, useRef } from "react";
 import type { Clip } from "../../features/video/clips-model.ts";
 import { type Bar, barsFor, type Overview } from "../../features/video/clips-view.ts";
+import { type ReactionMarker, reactionText, visibleMarkers } from "../../features/video/suggest-model.ts";
 
 interface Props {
   overview: Overview | null;
@@ -18,11 +19,14 @@ interface Props {
   drag?: boolean;
   /** Region of the whole recording shown by the zoom strip. */
   box?: { startMs: number; endMs: number };
+  /** Reaction markers to draw (empty when hidden). Clicking one seeks to it. */
+  reactions?: ReactionMarker[];
   label: string;
   slider?: { max: number };
   className?: string;
 }
 
+const RX_SLOTS = 300;
 const pct = (ms: number, startMs: number, span: number) => `${((ms - startMs) / span) * 100}%`;
 const height = (value: number) => `${Math.round(Math.max(0.04, value) * 100)}%`;
 
@@ -71,6 +75,8 @@ export function TimelineStrip(p: Props) {
       {...a11y}
       className={`vc-tl ${p.drag ? "vc-zoomed" : ""} ${p.className ?? ""}`}
       onPointerDown={(e) => {
+        const hit = (e.target as HTMLElement).closest<HTMLElement>("[data-rx]");
+        if (hit) return p.onSeek(Number(hit.dataset.rx));
         if (p.drag) {
           dragging.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -112,6 +118,16 @@ export function TimelineStrip(p: Props) {
           aria-hidden="true"
         />
       )}
+      {visibleMarkers(p.reactions ?? [], p.startMs, p.endMs, RX_SLOTS).map((m) => (
+        <span
+          key={m.atMs}
+          className={`vc-rx vc-rx-${m.strength}${m.kind === "grito" ? " vc-rx-g" : ""}`}
+          style={{ left: pct(m.atMs, p.startMs, span) }}
+          data-rx={m.atMs}
+          title={reactionText(m)}
+          aria-hidden="true"
+        />
+      ))}
       <div className="vc-head" style={{ left: pct(p.timeMs, p.startMs, span) }} aria-hidden="true" />
     </div>
   );

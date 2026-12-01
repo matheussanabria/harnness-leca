@@ -50,4 +50,4 @@ async function apiVideoOverview({ res, params: [slug, id] }) {
   } catch (err) { return fail(res, err); }
 }
 
-module.exports = { apiVideoClips, apiVideoClipsSave, apiVideoOverview };
+module.exports = { apiVideoClips, apiVideoClipsSave, apiVideoOverview, sourceDurationMs, SOURCE_RE };

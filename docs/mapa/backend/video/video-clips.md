@@ -1,0 +1,34 @@
+---
+domain: backend
+module: video
+feature: video-clips
+summary: Clips of a long recording: marking list, overview, batch render and suggestions (EP-28.03, 28.04, 28.05).
+paths: [ui/server/services/video-clips*.js, ui/server/controllers/video-clips.controller.js, tests/video-clips*.test.js, docs/features/video-marcacao/**, docs/features/video-lote/**, ui/server/db/migrations/029-video-jobs-kind-free.js, ui/server/services/video-batch.service.js, ui/server/services/video-batch-job.service.js, ui/server/services/video-batch-retry.service.js, ui/server/services/video-batch-view.service.js, ui/server/controllers/video-batch.controller.js, tests/video-batch*.test.js, ui/server/services/video-reactions.service.js, ui/server/services/video-suggest-*.js, ui/server/controllers/video-suggest.controller.js, tests/video-suggest*.test.js, tests/video-reactions.test.js, docs/features/video-sugestao/**]
+keywords: [video, clips, recortes, batch, lote, suggestions, sugestao, reactions, EP-28]
+updated: 2026-11-30
+---
+# Video clips (EP-28)
+
+| File | Responsibility |
+|---|---|
+| `ui/server/services/video-clips.service.js` | EP-28.04: clip list `trabalho/recortes.json` (`video-clips@1`): read, validate, atomic save with `rev` (`stale_clips`). |
+| `ui/server/services/video-clips-overview.service.js` | EP-28.04: speech density and loudness (dBFS) per 5 s from the words and the 16 kHz WAV, streamed, cached in `trabalho/visao-geral.json`. |
+| `ui/server/controllers/video-clips.controller.js` | EP-28.04: `GET`/`PUT` `.../video/:id/clips` and `GET` `.../video/:id/overview`. |
+| `tests/video-clips.test.js`, `tests/video-clips-overview.test.js` | EP-28.04 CP-06 to CP-08. |
+| `ui/server/services/video-reactions.service.js` | EP-28.03: reaction markers (`atMs`, `strength`, `kind`) from the 16 kHz WAV, streamed, cached in `trabalho/reacoes.json`. |
+| `ui/server/services/video-suggest-engines.service.js` | EP-28.03: engines for suggestions (Ollama local, Claude remote, coming ones disabled) with injectable probes. |
+| `ui/server/services/video-suggest-call.service.js` | EP-28.03: one engine call (bare Claude CLI or Ollama), 5 min limit (`engine_timeout`), injectable runner. |
+| `ui/server/services/video-suggest-prompt.service.js` | EP-28.03: 10 min chunks of text with times and reaction markers, virality rubric, JSON answer parser. |
+| `ui/server/services/video-suggest-select.service.js` | EP-28.03: clamp 20 s to 3 min, word snap, overlaps, minimum score, best first. |
+| `ui/server/services/video-suggest-job.service.js` | EP-28.03: queue job `suggest`; replaces the pending suggested items of `recortes.json`; result `{ kept, leftOut }`. |
+| `ui/server/controllers/video-suggest.controller.js` | EP-28.03: `POST .../video/:id/suggest`, `GET .../video/:id/reactions`, `GET /api/video/suggest/engines`. |
+| `tests/video-suggest.test.js`, `tests/video-suggest-http.test.js`, `tests/video-reactions.test.js` | EP-28.03 CP-01 to CP-10. |
+| `ui/server/services/video-batch.service.js` | EP-28.05: `trabalho/lote.json` (`video-batch@1`) read and written atomically, `planBatch` (stale_clips, no_clips; accepted clips only), clip folder name and the render request of one clip. |
+| `ui/server/services/video-batch-job.service.js` | EP-28.05: runner of the job kind `clips`: renders each accepted clip into `saida/recortes/<folder>/` with its check; a failure does not stop the rest; cancel marks the rest `cancelled`. `seam` swaps the render and check in tests. |
+| `ui/server/controllers/video-batch.controller.js` | EP-28.05: `POST` `.../video/:id/clips/render` `{ rev }` (202, job and batch) and `GET` `.../clips/batch` (items with the computed `approved`, no snapshot) and `POST` `.../clips/batch/retry` `{ clipIds? }` (202; `video_busy`, `nothing_to_retry`, `unknown_clip`). |
+| `ui/server/services/video-batch-retry.service.js` | EP-28.05: `planRetry`: the clips in `error` or `cancelled` (all or the given ids) from the approved snapshot kept in `lote.json`. |
+| `ui/server/services/video-batch-view.service.js` | EP-28.05: what the panel gets of a batch: no snapshot, plus `approved` per item computed from the file hash. |
+| `ui/server/db/migrations/029-video-jobs-kind-free.js` | Rebuilds `video_jobs` without the CHECK on `kind` (validated in `video-queue.service.js`); status CHECK, rows and indexes are kept. |
+| `tests/video-batch.test.js`, `tests/video-batch-http.test.js` | EP-28.05 CP-01 to CP-09. |
+| `tests/video-batch-retry.test.js` | EP-28.05 retry route (CP-04 and CP-05 follow-ups). |
+| `docs/features/video-marcacao/`, `docs/features/video-lote/`, `docs/features/video-sugestao/` | Dossiers of EP-28.04, EP-28.05 and EP-28.03. |

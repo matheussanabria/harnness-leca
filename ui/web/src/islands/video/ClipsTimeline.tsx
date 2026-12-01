@@ -1,8 +1,10 @@
 // Timeline of the "Recortes" step: overview of the whole recording and a zoom strip around the playhead.
 import { stamp } from "../../features/video/clips-model.ts";
+import { ReactionControls } from "./ReactionControls.tsx";
 import { TimelineStrip } from "./TimelineStrip.tsx";
 import type { Say } from "./useClipOps.ts";
 import type { ClipsData } from "./useClips.ts";
+import type { SuggestData } from "./useSuggest.ts";
 import type { useZoom } from "./useZoom.ts";
 
 interface Props {
@@ -14,15 +16,17 @@ interface Props {
   warned: ReadonlySet<string>;
   onSeek: (ms: number) => void;
   say: Say;
+  suggest: SuggestData;
 }
 
 const hms = (ms: number) => stamp(ms).slice(0, -2);
 const ticks = (startMs: number, endMs: number) => [0, 0.25, 0.5, 0.75, 1].map((f) => startMs + f * (endMs - startMs));
 
-export function ClipsTimeline({ data, zoom, totalMs, timeMs, mark, warned, onSeek, say }: Props) {
+export function ClipsTimeline({ data, zoom, totalMs, timeMs, mark, warned, onSeek, say, suggest }: Props) {
   const { overview, items, overviewIssue } = data;
   const { win, level } = zoom;
-  const common = { overview, items, warned, mark, timeMs, onSeek };
+  const reactions = suggest.show ? suggest.reactions : [];
+  const common = { overview, items, warned, mark, timeMs, onSeek, reactions };
   const silent = overview ? overview.speech.filter((s) => s === 0).length : 0;
   const quietMin = overview ? Math.round((silent * overview.bucketMs) / 60_000) : 0;
   return (
@@ -70,6 +74,15 @@ export function ClipsTimeline({ data, zoom, totalMs, timeMs, mark, warned, onSee
         <i className="fa-solid fa-square vc-mute" aria-hidden="true" /> volume (abaixo) · bloco cinza = sem fala.{" "}
         {overviewIssue || (overview ? `${quietMin} min sem fala no total.` : "Carregando a visão geral…")}
       </p>
+      <ReactionControls
+        reactions={suggest.reactions}
+        note={suggest.reactionsNote}
+        show={suggest.show}
+        onShow={suggest.setShow}
+        timeMs={timeMs}
+        onSeek={onSeek}
+        say={say}
+      />
     </div>
   );
 }

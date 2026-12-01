@@ -147,8 +147,23 @@ export function useClips(m: VideoModel) {
     return dirty.current || !docRef.current ? null : docRef.current.rev;
   }, [flush]);
 
+  /** Reads the list again (the suggestion job wrote into it). Null when unsaved edits could not be kept first. */
+  const reload = useCallback(async () => {
+    if ((await settle()) === null) return null;
+    try {
+      const next = await api.clips(videoId);
+      docRef.current = next;
+      setDoc(next);
+      return next.items;
+    } catch (e) {
+      m.fail(e);
+      return null;
+    }
+  }, [api, videoId, settle, m.fail]);
+
   return {
     items: doc?.items ?? [],
+    reload,
     load,
     settle,
     words,

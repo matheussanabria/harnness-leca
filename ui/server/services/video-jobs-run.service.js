@@ -1,6 +1,6 @@
 // @ts-check
 "use strict";
-/** What a queued video job does, by kind (EP-27.11): render with its check, transcription, automatic cuts, import or a batch of clips. */
+/** What a queued video job does, by kind (EP-27.11): render with its check, transcription, automatic cuts, import, a batch of clips or clip suggestions. */
 const { prepareEdit } = require("./video-render-request.service");
 const { renderVideo } = require("./video-render.service");
 const { checkAfterRender } = require("./video-check.service");
@@ -9,6 +9,7 @@ const { resolveLocalEngine } = require("./video-transcribe-engine.service");
 const { createCuts } = require("./video-cuts.service");
 const { runImportJob } = require("./video-import-job.service");
 const { runBatchJob } = require("./video-batch-job.service");
+const { runSuggestJob } = require("./video-suggest-job.service");
 
 /** @param {any} job @param {{ signal: AbortSignal, onProgress: (p: { step: string, percent: number }) => void }} ctx */
 async function runVideoJob(job, ctx) {
@@ -24,6 +25,7 @@ async function runVideoJob(job, ctx) {
   }
   if (kind === "import") return runImportJob(job, ctx);
   if (kind === "clips") return runBatchJob(job, ctx);
+  if (kind === "suggest") return runSuggestJob(job, ctx);
   if (kind === "cuts") {
     const r = await createCuts(dir, request.source, { minPauseMs: request.minPauseMs, padMs: request.padMs });
     return { cuts: r.cuts, removedMs: r.removedMs, outputMs: r.outputMs, warnings: r.warnings };

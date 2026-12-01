@@ -5,6 +5,7 @@ const { apiVideoUpload, apiVideoRender, apiVideoJobStatus, apiVideoJobCancel, ap
 const p = require("../controllers/video-panel.controller");
 const c = require("../controllers/video-clips.controller");
 const b = require("../controllers/video-batch.controller");
+const sg = require("../controllers/video-suggest.controller");
 const { apiVideoImport } = require("../controllers/video-import.controller");
 
 const videoRoutes = [
@@ -28,6 +29,9 @@ const videoRoutes = [
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/clips\/batch$/, handler: b.apiVideoClipsBatch },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/clips\/batch\/retry$/, handler: b.apiVideoClipsBatchRetry },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/overview$/, handler: c.apiVideoOverview },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/reactions$/, handler: sg.apiVideoReactions },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/suggest$/, handler: sg.apiVideoSuggest },
+  { method: "GET", path: "/api/video/suggest/engines", handler: sg.apiSuggestEngines },
 ];
 
 module.exports = { videoRoutes };
