@@ -26,4 +26,4 @@ Started on 2026-12-02 after the EP-35.03 merge, at the user's request. Story: `.
 - Grouping runs after all chunks, locally, with no extra engine call: same entity, at most 2 min between the points, and the group at most 3 min. A group that would pass 3 min stays as separate candidates until the series of EP-35.01 exists.
 - The best score leads the title, hook and reason of the group; spans and entities are joined (up to 6).
 - `Suggestion.entities` is validated strictly (up to 6, name 1 to 60 characters, known type).
-- The filter by entity in the list (RF4, CP-05) is not built: it needs the prototype approved first.
+- The filter by entity in the list (RF4, CP-05) was built on 2026-12-02 after the person approved the prototype: chips from the names of the pending suggestions (`ui/web/src/features/video/entity-filter.ts`, `EntityFilter.tsx`), entity tags on each suggestion, and a count line. Accepted and manual clips are never hidden. Rules tested in `tests/video-entity-filter.test.js`.

@@ -2,8 +2,10 @@
 import { type ReactNode, useState } from "react";
 import { toggleOpen } from "../../features/video/clip-editor.ts";
 import { stamp } from "../../features/video/clips-model.ts";
+import { visibleItems } from "../../features/video/entity-filter.ts";
 import type { EditorSource } from "./ClipEditor.tsx";
 import { ClipItem } from "./ClipItem.tsx";
+import { EntityFilter } from "./EntityFilter.tsx";
 import type { ClipOps } from "./useClipOps.ts";
 import type { ClipsData } from "./useClips.ts";
 
@@ -50,6 +52,8 @@ function Guide() {
 export function ClipsList({ data, ops, previewId, top, editor }: Props) {
   const { items } = data;
   const [openId, setOpenId] = useState<string | null>(null);
+  const [entity, setEntity] = useState<string | null>(null);
+  const shown = visibleItems(items, entity);
   const accepted = items.filter((c) => c.state === "accepted").length;
   return (
     <section className="vp-card vc-listcard" aria-labelledby="vc-list-title">
@@ -57,6 +61,7 @@ export function ClipsList({ data, ops, previewId, top, editor }: Props) {
         <i className="fa-solid fa-scissors" aria-hidden="true" /> Recortes <span className="vp-mute">({accepted})</span>
       </h2>
       {top}
+      <EntityFilter items={items} active={entity} onChange={setEntity} />
       {ops.mark !== null && (
         <ul className="vc-clips">
           <li className="vc-clip vc-pending" aria-label="Marcação em andamento">
@@ -77,11 +82,11 @@ export function ClipsList({ data, ops, previewId, top, editor }: Props) {
       {items.length === 0 && ops.mark === null && <Guide />}
       {items.length > 0 && (
         <ul className="vc-clips" aria-label="Lista de recortes">
-          {items.map((c, i) => (
+          {shown.map((c) => (
             <ClipItem
               key={c.id}
               clip={c}
-              n={i + 1}
+              n={items.indexOf(c) + 1}
               all={items}
               ops={ops}
               previewing={previewId === c.id}

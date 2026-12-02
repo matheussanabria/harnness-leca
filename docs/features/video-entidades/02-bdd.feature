@@ -27,7 +27,7 @@ Funcionalidade: Entidades nos cortes sugeridos
     Quando o pedido e montado e o arquivo e validado
     Entao o pedido pede entidades e o contrato recusa a entidade invalida
 
-  @manual
+  @auto
   Cenario: CP-05 Filtro por entidade na lista
     Dado a lista de sugestoes com entidades
     Quando a pessoa escolhe uma entidade
