@@ -6,6 +6,8 @@ import { loadScreen, patchScreen } from "./shared/screen-state.js";
 import { projectSelection } from "./shared/project-selection.js";
 import { countActive, renderActive, renderFilters } from "./projetos-filters.js";
 import { counterText, invalidNotice, renderCards, renderSkeleton, renderState, renderTable } from "./projetos-view.js";
+import { applyMeta } from "./projetos-classify.js";
+import { mountClassify } from "./projetos-classify-ui.js";
 import { browserActive, loadProjects, openProject, persistState, restoreState } from "./projetos-data.js";
 
 const WIDE_QUERY = "(min-width: 1024px)"; // the table needs the room; below it only cards (RF2)
@@ -15,10 +17,10 @@ const el = (/** @type {EventTarget | null} */ target) => /** @type {HTMLElement}
 
 /**
  * @param {Document} doc
- * @param {{ fetchImpl?: (url: string) => Promise<any>, load?: Function, save?: Function, selection?: any, navigate?: (url: string) => void }} [deps]
+ * @param {{ fetchImpl?: (url: string) => Promise<any>, load?: Function, save?: Function, selection?: any, navigate?: (url: string) => void, post?: import("./projetos-classify.js").Post }} [deps]
  */
 export function startProjetosPage(doc = document, deps = {}) {
-  const { fetchImpl = (/** @type {string} */ url) => fetch(url), load = loadScreen, save = patchScreen, selection = projectSelection, navigate = (/** @type {string} */ url) => location.assign(url) } = deps;
+  const { fetchImpl = (/** @type {string} */ url) => fetch(url), load = loadScreen, save = patchScreen, selection = projectSelection, navigate = (/** @type {string} */ url) => location.assign(url), post } = deps;
   const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (doc.getElementById(id));
   const media = doc.defaultView?.matchMedia?.(WIDE_QUERY);
   const state = { query: "", category: /** @type {string | null} */ (null), tags: /** @type {string[]} */ ([]), showArchived: false, sortField: "lastChatAt", sortAsc: false, view: "table", status: "loading", data: /** @type {any} */ (null), invalidCount: 0, expanded: false, message: "" };
@@ -89,6 +91,20 @@ export function startProjetosPage(doc = document, deps = {}) {
     $("pjNotice").hidden = !$("pjNotice").textContent;
   }
 
+  /** A saved classification: list, facet counts and notice repaint from the new data, no reload. The header picker asks the API again every time it opens. */
+  function onSaved(/** @type {string} */ slug, /** @type {any} */ meta) {
+    if (!state.data) return;
+    const projects = applyMeta(state.data.projects, slug, meta);
+    state.data = { ...state.data, projects };
+    state.invalidCount = projects.filter((p) => p.invalid).length;
+    state.message = "";
+    render();
+  }
+  const classify = mountClassify({
+    doc, post, onSaved, getData: () => ({ projects: state.data?.projects || [], taxonomy: state.data?.taxonomy || [] }),
+    onNotice: (text) => { state.message = text; render(); }, focusFallback: () => $("pjSearch"),
+  });
+
   const commit = () => { render(); void persistState(save, state); };
   const clearFilters = () => { Object.assign(state, { query: "", category: null, tags: [], showArchived: false }); commit(); };
 
@@ -141,7 +157,11 @@ export function startProjetosPage(doc = document, deps = {}) {
     const open = /** @type {HTMLElement | null} */ (target.closest("[data-open]"));
     const sort = /** @type {HTMLElement | null} */ (target.closest("[data-sort]"));
     const action = /** @type {HTMLElement | null} */ (target.closest("[data-action]"))?.dataset.action;
-    if (open) {
+    const menuItem = /** @type {HTMLElement | null} */ (target.closest("[data-menu]"));
+    if (menuItem) {
+      menuItem.closest("details")?.removeAttribute("open");
+      classify.run(menuItem.dataset.menu || "", menuItem.dataset.slug || "");
+    } else if (open) {
       state.message = "";
       const result = await openProject({ slug: open.dataset.open || "", projects: state.data?.projects || [], selection, navigate });
       if (!result.ok) { state.message = result.message; render(); }
@@ -195,6 +215,12 @@ export function startProjetosPage(doc = document, deps = {}) {
     event.preventDefault();
     $("pjSearch").focus();
   }, true);
+  $("pjList").addEventListener("keydown", (e) => { // Esc closes an open "..." menu and keeps the focus on its button
+    const menu = el(e.target).closest("details.pj-menu[open]");
+    if (!menu || /** @type {KeyboardEvent} */ (e).key !== "Escape") return;
+    menu.removeAttribute("open");
+    el(menu.querySelector("summary")).focus();
+  });
   doc.addEventListener("click", (event) => { // an open "..." menu closes on a click elsewhere
     doc.querySelectorAll("details.pj-menu[open]").forEach((d) => { if (!d.contains(/** @type {Node} */ (event.target))) d.removeAttribute("open"); });
   });

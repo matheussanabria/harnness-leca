@@ -1,8 +1,9 @@
 // @ts-check
-// EP-22.05: markup of the project list (table, cards, states, counter). Receives ready data and returns strings;
+// EP-22.05: markup of the project list (EP-22.06: the "..." menu comes from projetos-classify-view.js) (table, cards, states, counter). Receives ready data and returns strings;
 // every value that comes from the data is escaped with esc(). No state and no events here.
 import { esc } from "./shared/dom.js";
 import { categoryOf } from "./projetos-filters.js";
+import { renderMenu } from "./projetos-classify-view.js";
 
 export const MAX_TAGS_SHOWN = 3; // the rest collapses into a "+N" pill
 const ic = (/** @type {string} */ cls) => `<i class="${cls}" aria-hidden="true"></i>`;
@@ -39,13 +40,6 @@ function nameOf(/** @type {any} */ project, /** @type {string} */ activeSlug) {
     + (project.archived ? ' <span class="pj-pill">arquivado</span>' : "");
 }
 
-/** "..." menu: the actions exist but stay disabled and labelled until EP-22.06. @param {string} slug */
-function menu(slug) {
-  const item = (/** @type {string} */ icon, /** @type {string} */ text) => `<button type="button" class="pj-menu__item" disabled aria-disabled="true">${ic(icon)} ${text} <span class="pj-muted">(em breve)</span></button>`;
-  return `<details class="pj-menu"><summary class="pj-btn pj-btn--icon" aria-label="Mais ações de ${esc(slug)}" title="Mais ações">${ic("fa-solid fa-ellipsis")}</summary>`
-    + `<div class="pj-menu__list" role="group" aria-label="Ações de ${esc(slug)}">${item("fa-solid fa-tags", "Editar categoria e tags")}${item("fa-solid fa-thumbtack", "Fixar")}${item("fa-solid fa-box-archive", "Arquivar")}</div></details>`;
-}
-
 const openButton = (/** @type {string} */ slug) => `<button type="button" class="pj-btn pj-btn--primary" data-open="${esc(slug)}" aria-label="Abrir ${esc(slug)}">Abrir ${ic("fa-solid fa-arrow-right")}</button>`;
 
 const COLUMNS = [
@@ -62,7 +56,7 @@ export function renderTable({ projects, taxonomy, activeSlug, sortField, sortAsc
     return `<th scope="col" aria-sort="${on ? (sortAsc ? "ascending" : "descending") : "none"}"><button type="button" class="pj-sort" data-sort="${c.field}">${c.label} ${ic(`fa-solid ${arrow}`)}</button></th>`;
   }).join("") + '<th scope="col">Ações</th>';
   const rows = projects.map((p) => `<tr><th scope="row">${nameOf(p, activeSlug)}</th><td>${category(p, taxonomy)}</td><td>${renderTags(p.tags || [])}</td>`
-    + `<td class="pj-num">${p.chatCount || 0}</td><td>${formatDate(p.lastChatAt)}</td><td>${reviews(p.pendingReviews || 0)}</td><td class="pj-actions">${openButton(p.slug)}${menu(p.slug)}</td></tr>`).join("");
+    + `<td class="pj-num">${p.chatCount || 0}</td><td>${formatDate(p.lastChatAt)}</td><td>${reviews(p.pendingReviews || 0)}</td><td class="pj-actions">${openButton(p.slug)}${renderMenu(p)}</td></tr>`).join("");
   return `<div class="pj-table-wrap"><table class="pj-table"><caption class="sr-only">Projetos</caption><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
@@ -71,7 +65,7 @@ export function renderCards({ projects, taxonomy, activeSlug }) {
   const cards = projects.map((p) => `<li class="pj-card"><div class="pj-card__head">${nameOf(p, activeSlug)}</div>`
     + `<div>${category(p, taxonomy)}</div><div>${renderTags(p.tags || [])}</div>`
     + `<p class="pj-card__meta">${p.chatCount || 0} conversas · último chat ${formatDate(p.lastChatAt)}</p><div>Revisões: ${reviews(p.pendingReviews || 0)}</div>`
-    + `<div class="pj-actions">${openButton(p.slug)}${menu(p.slug)}</div></li>`).join("");
+    + `<div class="pj-actions">${openButton(p.slug)}${renderMenu(p)}</div></li>`).join("");
   return `<ul class="pj-cards" aria-label="Projetos">${cards}</ul>`;
 }
 

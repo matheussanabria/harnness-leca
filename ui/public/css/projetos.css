@@ -86,10 +86,37 @@ summary.pj-btn::-webkit-details-marker { display: none; }
 .pj-pill--ok { color: var(--ok); }
 .pj-pill--warn { color: var(--warn); }
 
-/* "..." menu (actions arrive with EP-22.06; here they are disabled and labelled) */
+/* "..." menu */
 .pj-menu { position: relative; }
 .pj-menu__list { position: absolute; right: 0; z-index: 5; display: flex; flex-direction: column; min-width: 240px; margin-top: 4px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
-.pj-menu__item { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px; background: none; border: 0; color: var(--mute); font: inherit; font-size: 13px; text-align: left; }
+.pj-menu__item { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px; background: none; border: 0; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.pj-menu__item:hover, .pj-menu__item:focus-visible { background: var(--panel2); color: var(--accent); }
+.pj-menu__item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Classify dialog (EP-22.06): native <dialog>; centred on desktop, nearly full width on phones */
+.pj-dialog { width: min(520px, calc(100% - 16px)); max-height: 92dvh; padding: 0; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; }
+.pj-dialog[open] { display: flex; flex-direction: column; }
+.pj-dialog::backdrop { background: rgba(0, 0, 0, .55); }
+.pj-dialog__form { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.pj-dialog__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+.pj-fieldset { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.pj-fieldset legend, .pj-legend { padding: 0; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--mute); }
+.pj-radios { display: flex; flex-wrap: wrap; gap: 8px; }
+.pj-radio { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; font-size: 13px; cursor: pointer; }
+.pj-radio:has(input:checked) { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.pj-radio:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pj-radio input { accent-color: var(--accent); }
+.pj-input { width: 100%; min-height: 36px; padding: 0 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.pj-input:focus-visible, .pj-chip-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pj-input[aria-invalid] { border-color: var(--warn); }
+.pj-chip--edit { cursor: default; }
+.pj-chip-x { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; }
+.pj-field-error, .pj-form-error { margin: 0; font-size: 13px; color: var(--warn); }
+.pj-field-error:empty, .pj-form-error:empty { display: none; }
+.pj-form-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--warn); border-radius: 8px; }
+.pj-suggest:empty { display: none; }
+.pj-flags { flex-direction: row; flex-wrap: wrap; gap: 8px 20px; }
+.pj-filter-label--wide { width: auto; padding: 0; }
 
 /* States */
 .pj-state { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 16px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; }
@@ -124,6 +151,7 @@ summary.pj-btn::-webkit-details-marker { display: none; }
 }
 /* Touch targets of 44 px on phones and tablets */
 @media (pointer: coarse), (max-width: 639.98px) {
-  :is(.pj-btn, .pj-search, .pj-sort-select select, .pj-chip, .pj-check, .pj-link, .pj-active-chip, .pj-menu__item) { min-height: 44px; }
+  :is(.pj-btn, .pj-search, .pj-sort-select select, .pj-chip, .pj-check, .pj-link, .pj-active-chip, .pj-menu__item, .pj-radio, .pj-input) { min-height: 44px; }
+  .pj-chip-x { min-width: 44px; min-height: 44px; }
   .pj-btn--icon { width: 44px; }
 }
