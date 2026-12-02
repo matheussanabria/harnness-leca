@@ -13,7 +13,7 @@ const MIN_MS = 20 * 1000;
 const MAX_MS = 3 * 60 * 1000;
 const DEFAULT_MIN_SCORE = 3; // the spike scale: Haiku gave 2 to 6
 
-/** @typedef {{ startMs: number, endMs: number, title: string, hook: string, reason: string, score: number, premiseMs?: number, pulledBackMs?: number, titleCheck?: "ok" | "revisar" }} Candidate */
+/** @typedef {{ startMs: number, endMs: number, title: string, hook: string, reason: string, score: number, premiseMs?: number, pulledBackMs?: number, entities?: { name: string, type: string }[], titleCheck?: "ok" | "revisar" }} Candidate */
 /** @typedef {{ startMs: number, endMs: number }} Span */
 
 /** The value of `xs` (ascending) nearest to `x`. @param {number[]} xs @param {number} x */

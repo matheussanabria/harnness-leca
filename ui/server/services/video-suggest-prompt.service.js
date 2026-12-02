@@ -8,6 +8,7 @@
  */
 
 const { titleRuleLines, checkTitle } = require("./video-suggest-titles.service");
+const { validEntities } = require("./video-suggest-entities.service");
 
 const CHUNK_MS = 10 * 60 * 1000;
 const LINE_GAP_MS = 1200; // a pause this long ends a line
@@ -17,7 +18,7 @@ const SENTENCE_END = /[.!?]$/;
 /** @typedef {{ startMs: number, endMs: number, text: string }} Word */
 /** @typedef {{ atMs: number, strength: string, kind: string }} Marker */
 /** @typedef {{ startMs: number, endMs: number, lines: string, markers: number }} Chunk */
-/** @typedef {{ startMs: number, endMs: number, title: string, hook: string, reason: string, score: number, titleCheck?: "ok" | "revisar", premiseMs?: number }} Candidate */
+/** @typedef {{ startMs: number, endMs: number, title: string, hook: string, reason: string, score: number, titleCheck?: "ok" | "revisar", premiseMs?: number, entities?: { name: string, type: string }[] }} Candidate */
 
 /** @param {number} s seconds @returns {string} hh:mm:ss */
 const hms = (s) => `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -85,10 +86,11 @@ function buildPrompt(chunk, { examples = [], titleExamples = [] } = {}) {
     "7. Premissa: o inicio traz a pergunta ou a ideia sem a qual o trecho nao se entende, nao so o pico do assunto. Nunca comece em \"entao\", \"isso\", \"ele\" ou outra palavra que aponte para algo dito antes. Informe em premissa_em o segundo em que a pergunta ou a premissa comeca (no maximo 60 segundos antes do inicio).",
     "",
     "Nota de 1 a 10, calibrada: 1-3 = fraco ou sem contexto (a maioria dos trechos); 4-5 = tem um criterio; 6-7 = tem tres ou quatro criterios; 8-10 = SOMENTE se TODOS os criterios forem atendidos. Seja severo: um pico de volume sozinho nao e um corte. Se os dados nao bastam para julgar uma historia, de nota baixa e diga isso.",
+    "Entidades: liste em entidades as pessoas, regioes, simbolos e conceitos que o momento realmente cita, com o nome como aparece na fala (tipo: pessoa, regiao, simbolo ou conceito). Nunca liste um nome que nao esta nos dados.",
     ...titleRuleLines(titleExamples),
     "Devolva no maximo 4 momentos, so os melhores, e use {\"momentos\":[]} se nada servir. Nao invente o que nao esta nos dados.",
     "Responda SOMENTE com JSON, sem texto extra:",
-    "{\"momentos\":[{\"inicio\":<segundo>,\"fim\":<segundo>,\"premissa_em\":<segundo em que a pergunta ou premissa comeca>,\"titulo\":\"<titulo gancho, ate 80 caracteres>\",\"gancho\":\"<frase de abertura ou acao dos 3 primeiros segundos>\",\"por_que_viraliza\":\"<uma ou duas frases>\",\"nota\":<1-10>}]}",
+    "{\"momentos\":[{\"inicio\":<segundo>,\"fim\":<segundo>,\"premissa_em\":<segundo em que a pergunta ou premissa comeca>,\"titulo\":\"<titulo gancho, ate 80 caracteres>\",\"gancho\":\"<frase de abertura ou acao dos 3 primeiros segundos>\",\"por_que_viraliza\":\"<uma ou duas frases>\",\"entidades\":[{\"nome\":\"<nome na fala>\",\"tipo\":\"pessoa|regiao|simbolo|conceito\"}],\"nota\":<1-10>}]}",
     ...(examples.length ? ["", `Ajustes que a pessoa fez em cortes anteriores (segundos, proposto -> aprovado): ${examples.map((e) => `${e.proposed[0]}-${e.proposed[1]} -> ${e.approved[0]}-${e.approved[1]}`).join("; ")}. Use como pista de preferencia, sem copiar os tempos.`] : []),
     "",
     "Dados:",
@@ -113,8 +115,9 @@ function parseAnswer(text, chunk) {
     const startMs = Math.round(Number(m?.inicio) * 1000), endMs = Math.round(Number(m?.fim) * 1000), score = Number(m?.nota);
     if (![startMs, endMs, score].every(Number.isFinite) || endMs <= startMs || startMs < chunk.startMs - 5000 || startMs > chunk.endMs) continue;
     const title = clean(m.titulo, 80);
+    const entities = validEntities(m.entidades, /** @type {string} */ (chunk.lines));
     const premiseMs = m.premissa_em === undefined || m.premissa_em === null ? NaN : Math.round(Number(m.premissa_em) * 1000);
-    out.push({ startMs: Math.max(0, startMs), endMs, score: Math.min(10, Math.max(0, score)), title, hook: clean(m.gancho, 200), reason: clean(m.por_que_viraliza, 400), ...(Number.isFinite(premiseMs) && premiseMs >= 0 && premiseMs < startMs ? { premiseMs } : {}), ...(typeof chunk.lines === "string" && title ? { titleCheck: checkTitle(title, chunk.lines) } : {}) });
+    out.push({ startMs: Math.max(0, startMs), endMs, score: Math.min(10, Math.max(0, score)), title, hook: clean(m.gancho, 200), reason: clean(m.por_que_viraliza, 400), ...(Number.isFinite(premiseMs) && premiseMs >= 0 && premiseMs < startMs ? { premiseMs } : {}), ...(entities.length ? { entities } : {}), ...(typeof chunk.lines === "string" && title ? { titleCheck: checkTitle(title, chunk.lines) } : {}) });
   }
   return out;
 }
