@@ -67,7 +67,10 @@ test("CP-04: the parts of the answer keep their title, a long one is split again
   const parts = clips.filter((c) => c.series?.part);
   assert.deepEqual(parts.map((p) => p.title), ["A", "B (parte 1 de 2)", "B (parte 2 de 2)"]);
   assert.ok(parts.every((p) => p.endMs - p.startMs <= MAX_PART_MS));
-  assert.match(buildPrompt({ startMs: 0, endMs: 600000, lines: "[1] a", markers: 0 }), /"partes":\[/);
+  const prompt = buildPrompt({ startMs: 0, endMs: 600000, lines: "[1] a", markers: 0 });
+  assert.match(prompt, /"partes":\[/);
+  assert.match(prompt, /arco fechado/, "the horizontal moment closes its arc");
+  assert.match(prompt, /Descarte: trecho que comeca no meio de uma frase/);
 });
 
 test("CP-05: the series is saved with the list and a bad value is refused", () => {
