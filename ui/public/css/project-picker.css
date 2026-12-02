@@ -34,6 +34,9 @@
 .hp-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; background: var(--bg, #0d1117); color: var(--text, #e6edf3); border: 1px solid var(--line, #30363d); border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; }
 .hp-skeleton { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; }
 .hp-skeleton span { height: 32px; border-radius: 8px; background: var(--line, #30363d); opacity: .5; animation: hp-pulse 1.2s ease-in-out infinite; }
+.hp-all { display: flex; align-items: center; gap: 8px; flex: none; min-height: 40px; padding: 0 16px; border-top: 1px solid var(--line, #30363d); color: var(--accent, #d97757); font-size: 13px; text-decoration: none; }
+.hp-all:hover { text-decoration: underline; }
+.hp-all:focus-visible { outline: 2px solid var(--accent, #d97757); outline-offset: -2px; }
 .hp-hints { display: flex; flex-wrap: wrap; gap: 14px; flex: none; padding: 8px 16px; border-top: 1px solid var(--line, #30363d); font-size: 12px; color: var(--mute, #8b949e); }
 .hp-trigger:focus-visible, .hp-chip:focus-visible, .hp-btn:focus-visible, .hp-close:focus-visible { outline: 2px solid var(--accent, #d97757); outline-offset: 2px; }
 @keyframes hp-pulse { 50% { opacity: .2; } }
@@ -41,7 +44,7 @@
   .hp-trigger { height: 44px; max-width: 100%; }
   .hp-trigger .hp-kbd { display: none; }
   .hp-dialog { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
-  .hp-chip, .hp-btn { min-height: 44px; }
+  .hp-chip, .hp-btn, .hp-all { min-height: 44px; }
   .hp-close { height: 44px; }
   .hp-option { flex-wrap: wrap; row-gap: 2px; }
   .hp-hints { display: none; }
