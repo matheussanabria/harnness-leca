@@ -3,7 +3,7 @@ domain: frontend
 module: web
 feature: video-clip-editor
 summary: Editor inside an open clip card of /video: video, strips with draggable handles, transcript (EP-37.02, 37.04).
-paths: [ui/web/src/features/video/clip-editor.ts, ui/web/src/islands/video/ClipEditor.tsx, ui/web/src/islands/video/EditorZoomStrip.tsx, ui/web/src/islands/video/EditorText.tsx, ui/web/src/islands/video/useEditorPlayer.ts, ui/web/src/islands/video/clip-editor.css, tests/video-clip-editor-model.test.js, docs/features/video-editor-card/**, docs/harness-evolution/02-epics/EP-37-editor-de-recorte-no-card/**]
+paths: [ui/web/src/features/video/clip-editor.ts, ui/web/src/islands/video/ClipEditor.tsx, ui/web/src/islands/video/EditorZoomStrip.tsx, ui/web/src/islands/video/EditorText.tsx, ui/web/src/islands/video/useEditorPlayer.ts, ui/web/src/features/video/destinations.ts, ui/web/src/islands/video/DestinationPanel.tsx, ui/web/src/islands/video/CropFrame.tsx, tests/video-destinations-ui.test.js, ui/web/src/islands/video/clip-editor.css, tests/video-clip-editor-model.test.js, docs/features/video-editor-card/**, docs/harness-evolution/02-epics/EP-37-editor-de-recorte-no-card/**]
 keywords: [editor, card, recorte, faixa, alca, handle, zoom, transcricao, video, EP-37]
 updated: 2026-12-02
 ---
@@ -16,6 +16,10 @@ updated: 2026-12-02
 | `ui/web/src/islands/video/EditorZoomStrip.tsx` | Zoom strip: start and end handles to drag, window walk by drag, wheel and keys, click to seek. |
 | `ui/web/src/islands/video/EditorText.tsx` | Transcript of the clip with the clip words highlighted; a click goes to the word. |
 | `ui/web/src/islands/video/useEditorPlayer.ts` | Own `<video>` of the open card; plays the clip and stops at its end; speed. |
+| `ui/web/src/features/video/destinations.ts` | EP-37.03: pure rules: list of destinations (up to 4, the last stays), crop on the vertical ones, length warnings. |
+| `ui/web/src/islands/video/DestinationPanel.tsx` | EP-37.03: tabs Vertical and Horizontal, destination chips, count of files and length warnings. |
+| `ui/web/src/islands/video/CropFrame.tsx` | EP-37.03: the 9:16 frame over the video, draggable (or arrow keys); the whole picture for a horizontal one. |
+| `tests/video-destinations-ui.test.js` | EP-37.03 CP-01 to CP-05 (pure rules). |
 | `ui/web/src/islands/video/clip-editor.css` | Styles of the editor in the card. |
 | `tests/video-clip-editor-model.test.js` | Tests of the pure rules (CP-02, CP-03 of 37.02; CP-01 to CP-04 of 37.04). |
 | `docs/features/video-editor-card/` | Dossier: status, BDD and the approved prototype of EP-37. |

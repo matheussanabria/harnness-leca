@@ -2,7 +2,7 @@
 import { type ReactNode, useState } from "react";
 import { toggleOpen } from "../../features/video/clip-editor.ts";
 import { stamp } from "../../features/video/clips-model.ts";
-import { visibleItems } from "../../features/video/entity-filter.ts";
+import { entityNames, visibleItems } from "../../features/video/entity-filter.ts";
 import type { EditorSource } from "./ClipEditor.tsx";
 import { ClipItem } from "./ClipItem.tsx";
 import { EntityFilter } from "./EntityFilter.tsx";
@@ -52,7 +52,9 @@ function Guide() {
 export function ClipsList({ data, ops, previewId, top, editor }: Props) {
   const { items } = data;
   const [openId, setOpenId] = useState<string | null>(null);
-  const [entity, setEntity] = useState<string | null>(null);
+  const [picked, setEntity] = useState<string | null>(null);
+  // A name that no pending suggestion cites any more (accepted, discarded) no longer filters.
+  const entity = picked !== null && entityNames(items).includes(picked) ? picked : null;
   const shown = visibleItems(items, entity);
   const accepted = items.filter((c) => c.state === "accepted").length;
   return (
