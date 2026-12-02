@@ -89,7 +89,7 @@ test("EP-14.10: office hidrata HUD, sensibilidade e modo de visao pelo estado da
   assert.equal(EMOJI_REGEX.test(read("ui/public/js/office-screen-state.js")), false);
 });
 
-test("EP-14.10: overview hidrata pagina, tamanho e ordenacao do estado da tela", async () => {
+test("EP-14.10: overview hidrata pagina e tamanho do estado da tela (EP-22.06: sem busca nem ordenacao salvas)", async () => {
   const els = new Map();
   const el = () => ({
     innerHTML: "", textContent: "", className: "", value: "", checked: false,
@@ -140,13 +140,13 @@ test("EP-14.10: overview hidrata pagina, tamanho e ordenacao do estado da tela",
   };
   assert.ok(await until(() => calls.length > 0), "a pagina deve consultar a API");
   assert.match(calls[0], /page=2&pageSize=25/);
-  assert.match(sandbox.$("rows").innerHTML, /alpha[\s\S]*beta/, "ordenacao por conversas ascendente");
+  assert.match(sandbox.$("rows").innerHTML, /alpha[\s\S]*beta/, "ordem da atividade mais recente; sortField e query salvos antes sao ignorados");
   assert.equal(sandbox.$("selSize").value, "25");
 
   vm.runInContext("goPage(3)", context);
   await until(() => patches.length > 0);
   assert.equal(JSON.stringify(patches[0][1]),
-    JSON.stringify({ page: 3, pageSize: 25, sortField: "chats", sortAsc: true, query: "" }));
+    JSON.stringify({ page: 3, pageSize: 25 }));
   assert.equal(EMOJI_REGEX.test(read("ui/public/js/overview.js")), false);
 });
 
