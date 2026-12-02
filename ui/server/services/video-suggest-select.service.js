@@ -3,14 +3,17 @@
 /**
  * Picks the suggestions to show (EP-28.03) from the candidates the engine returned: those below the minimum score are
  * left out (and counted), each window is clamped to 20 s to 3 min and snapped to word edges, overlaps keep the higher
- * score, and the best come first, up to `count`.
+ * score, and the best come first, up to `count`. The start first goes back to the premise (EP-35.03) and the clip
+ * keeps how much it went back in `pulledBackMs`.
  */
+
+const { pullBackToPremise } = require("./video-suggest-premise.service");
 
 const MIN_MS = 20 * 1000;
 const MAX_MS = 3 * 60 * 1000;
 const DEFAULT_MIN_SCORE = 3; // the spike scale: Haiku gave 2 to 6
 
-/** @typedef {{ startMs: number, endMs: number, title: string, hook: string, reason: string, score: number }} Candidate */
+/** @typedef {{ startMs: number, endMs: number, title: string, hook: string, reason: string, score: number, premiseMs?: number, pulledBackMs?: number, titleCheck?: "ok" | "revisar" }} Candidate */
 /** @typedef {{ startMs: number, endMs: number }} Span */
 
 /** The value of `xs` (ascending) nearest to `x`. @param {number[]} xs @param {number} x */
@@ -52,6 +55,22 @@ function snap(span, words, durationMs) {
   return { startMs, endMs: Math.min(endMs, durationMs) };
 }
 
+/**
+ * The candidate inside the media: start back at the premise, then clamped and snapped. `pulledBackMs` is how much
+ * earlier it starts than it would without the premise, left out when zero.
+ * @param {Candidate} c @param {{ startMs: number, endMs: number, text?: string }[]} words @param {number} durationMs @returns {Candidate}
+ */
+function fit(c, words, durationMs) {
+  const spoken = /** @type {{ startMs: number, endMs: number, text: string }[]} */ (words.filter((w) => typeof w.text === "string"));
+  const base = snap(clamp(c, durationMs), words, durationMs);
+  const pulled = pullBackToPremise(c, spoken);
+  const { premiseMs, ...plain } = c;
+  if (pulled.startMs === c.startMs) return { ...plain, ...base };
+  const moved = snap(clamp(pulled, durationMs), words, durationMs);
+  const back = base.startMs - moved.startMs;
+  return { ...plain, ...moved, ...(back > 0 ? { pulledBackMs: back } : {}) };
+}
+
 /** @param {Span} a @param {Span} b */
 const overlaps = (a, b) => a.startMs < b.endMs && b.startMs < a.endMs;
 
@@ -62,7 +81,7 @@ const overlaps = (a, b) => a.startMs < b.endMs && b.startMs < a.endMs;
 function selectClips(candidates, { durationMs, words, count, minScore = DEFAULT_MIN_SCORE }) {
   const above = candidates.filter((c) => c.score >= minScore);
   const fitted = above
-    .map((c) => ({ ...c, ...snap(clamp(c, durationMs), words, durationMs) }))
+    .map((c) => fit(c, words, durationMs))
     .filter((c) => c.endMs - c.startMs >= MIN_MS - 1 && c.endMs <= durationMs)
     .sort((a, b) => b.score - a.score || a.startMs - b.startMs);
   /** @type {Candidate[]} */ const chosen = [];
