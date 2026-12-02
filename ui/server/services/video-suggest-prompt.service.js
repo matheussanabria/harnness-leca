@@ -18,7 +18,7 @@ const SENTENCE_END = /[.!?]$/;
 /** @typedef {{ startMs: number, endMs: number, text: string }} Word */
 /** @typedef {{ atMs: number, strength: string, kind: string }} Marker */
 /** @typedef {{ startMs: number, endMs: number, lines: string, markers: number }} Chunk */
-/** @typedef {{ startMs: number, endMs: number, title: string, hook: string, reason: string, score: number, titleCheck?: "ok" | "revisar", premiseMs?: number, entities?: { name: string, type: string }[] }} Candidate */
+/** @typedef {{ startMs: number, endMs: number, title: string, hook: string, reason: string, score: number, titleCheck?: "ok" | "revisar", premiseMs?: number, entities?: { name: string, type: string }[], parts?: { startMs: number, endMs: number, title?: string }[] }} Candidate */
 
 /** @param {number} s seconds @returns {string} hh:mm:ss */
 const hms = (s) => `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -82,7 +82,7 @@ function buildPrompt(chunk, { examples = [], titleExamples = [] } = {}) {
     "3. Desfecho: piada, virada, conquista ou falha engracada no final.",
     "4. Emocao forte: surpresa, raiva, riso ou empolgacao visivel na voz.",
     "5. Frase marcante: uma fala que da para citar.",
-    "6. Duracao de 20 segundos a 3 minutos; use o tempo que a historia pedir para o contexto nao ser cortado. O inicio deve ser ANTES da reacao, para dar contexto.",
+    "6. Duracao de 20 segundos a 3 minutos; use o tempo que a historia pedir para o contexto nao ser cortado. O inicio deve ser ANTES da reacao, para dar contexto. Se o assunto rende mais de 4 minutos seguidos dentro deste trecho, devolva UM momento denso (inicio a fim do assunto) e liste em partes os cortes verticais de ate 3 minutos, em ordem, cada um com titulo gancho; as partes podem pular enchimento.",
     "7. Premissa: o inicio traz a pergunta ou a ideia sem a qual o trecho nao se entende, nao so o pico do assunto. Nunca comece em \"entao\", \"isso\", \"ele\" ou outra palavra que aponte para algo dito antes. Informe em premissa_em o segundo em que a pergunta ou a premissa comeca (no maximo 60 segundos antes do inicio).",
     "",
     "Nota de 1 a 10, calibrada: 1-3 = fraco ou sem contexto (a maioria dos trechos); 4-5 = tem um criterio; 6-7 = tem tres ou quatro criterios; 8-10 = SOMENTE se TODOS os criterios forem atendidos. Seja severo: um pico de volume sozinho nao e um corte. Se os dados nao bastam para julgar uma historia, de nota baixa e diga isso.",
@@ -90,7 +90,7 @@ function buildPrompt(chunk, { examples = [], titleExamples = [] } = {}) {
     ...titleRuleLines(titleExamples),
     "Devolva no maximo 4 momentos, so os melhores, e use {\"momentos\":[]} se nada servir. Nao invente o que nao esta nos dados.",
     "Responda SOMENTE com JSON, sem texto extra:",
-    "{\"momentos\":[{\"inicio\":<segundo>,\"fim\":<segundo>,\"premissa_em\":<segundo em que a pergunta ou premissa comeca>,\"titulo\":\"<titulo gancho, ate 80 caracteres>\",\"gancho\":\"<frase de abertura ou acao dos 3 primeiros segundos>\",\"por_que_viraliza\":\"<uma ou duas frases>\",\"entidades\":[{\"nome\":\"<nome na fala>\",\"tipo\":\"pessoa|regiao|simbolo|conceito\"}],\"nota\":<1-10>}]}",
+    "{\"momentos\":[{\"inicio\":<segundo>,\"fim\":<segundo>,\"premissa_em\":<segundo em que a pergunta ou premissa comeca>,\"titulo\":\"<titulo gancho, ate 80 caracteres>\",\"gancho\":\"<frase de abertura ou acao dos 3 primeiros segundos>\",\"por_que_viraliza\":\"<uma ou duas frases>\",\"partes\":[{\"inicio\":<segundo>,\"fim\":<segundo>,\"titulo\":\"<titulo gancho da parte>\"}],\"entidades\":[{\"nome\":\"<nome na fala>\",\"tipo\":\"pessoa|regiao|simbolo|conceito\"}],\"nota\":<1-10>}]}",
     ...(examples.length ? ["", `Ajustes que a pessoa fez em cortes anteriores (segundos, proposto -> aprovado): ${examples.map((e) => `${e.proposed[0]}-${e.proposed[1]} -> ${e.approved[0]}-${e.approved[1]}`).join("; ")}. Use como pista de preferencia, sem copiar os tempos.`] : []),
     "",
     "Dados:",
@@ -100,6 +100,15 @@ function buildPrompt(chunk, { examples = [], titleExamples = [] } = {}) {
 
 /** @param {unknown} v @param {number} max */
 const clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+
+/** The parts the engine listed for a dense moment (EP-35.01): up to 8, each with seconds and an optional title. @param {unknown} raw @returns {{ startMs: number, endMs: number, title?: string }[]} */
+function readParts(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 8).flatMap((p) => {
+    const startMs = Math.round(Number(p?.inicio) * 1000), endMs = Math.round(Number(p?.fim) * 1000), title = clean(p?.titulo, 80);
+    return Number.isFinite(startMs) && Number.isFinite(endMs) && startMs >= 0 && endMs > startMs ? [{ startMs, endMs, ...(title ? { title } : {}) }] : [];
+  });
+}
 
 /**
  * Candidates from the model's answer; anything that is not valid JSON or does not start inside the chunk is ignored.
@@ -117,7 +126,8 @@ function parseAnswer(text, chunk) {
     const title = clean(m.titulo, 80);
     const entities = validEntities(m.entidades, /** @type {string} */ (chunk.lines));
     const premiseMs = m.premissa_em === undefined || m.premissa_em === null ? NaN : Math.round(Number(m.premissa_em) * 1000);
-    out.push({ startMs: Math.max(0, startMs), endMs, score: Math.min(10, Math.max(0, score)), title, hook: clean(m.gancho, 200), reason: clean(m.por_que_viraliza, 400), ...(Number.isFinite(premiseMs) && premiseMs >= 0 && premiseMs < startMs ? { premiseMs } : {}), ...(entities.length ? { entities } : {}), ...(typeof chunk.lines === "string" && title ? { titleCheck: checkTitle(title, chunk.lines) } : {}) });
+    const parts = readParts(m.partes);
+    out.push({ startMs: Math.max(0, startMs), endMs, score: Math.min(10, Math.max(0, score)), title, hook: clean(m.gancho, 200), reason: clean(m.por_que_viraliza, 400), ...(Number.isFinite(premiseMs) && premiseMs >= 0 && premiseMs < startMs ? { premiseMs } : {}), ...(entities.length ? { entities } : {}), ...(parts.length ? { parts } : {}), ...(typeof chunk.lines === "string" && title ? { titleCheck: checkTitle(title, chunk.lines) } : {}) });
   }
   return out;
 }

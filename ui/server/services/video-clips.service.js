@@ -20,7 +20,7 @@ const STATES = ["pending", "accepted"];
 const DOC_KEYS = ["schema", "source", "rev", "items"];
 const ITEM_KEYS = ["id", "origin", "state", "startMs", "endMs", "target", "title", "suggestion", "destinations"];
 const MAX_DESTINATIONS = 4;
-const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model", "proposedStartMs", "proposedEndMs", "titleCheck", "pulledBackMs", "entities"];
+const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model", "proposedStartMs", "proposedEndMs", "titleCheck", "pulledBackMs", "entities", "seriesId", "part", "parts", "partsLeftOut"];
 
 class ClipsError extends Error {
   /** @param {number} status @param {string} code @param {string} message */
@@ -34,7 +34,7 @@ class ClipsError extends Error {
 /** @param {string} message */
 const invalid = (message) => new ClipsError(400, "invalid_clip", message);
 
-/** @typedef {{ title?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number, titleCheck?: "ok" | "revisar", pulledBackMs?: number, entities?: { name: string, type: string }[] }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
+/** @typedef {{ title?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number, titleCheck?: "ok" | "revisar", pulledBackMs?: number, entities?: { name: string, type: string }[], seriesId?: string, part?: number, parts?: number, partsLeftOut?: number }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
 /** @typedef {{ target: string, cropX?: number }} Destination one output of a clip (EP-37.03): the destination and, for a vertical one, where the 9:16 frame sits on the picture (0 left to 1 right) */
 /** @typedef {{ id: string, origin: "manual" | "suggested", state: "pending" | "accepted", startMs: number, endMs: number, target: string, title: string, suggestion?: Suggestion, destinations?: Destination[] }} Clip `target` is the main destination; `destinations`, when present, lists every output and starts with it */
 /** @typedef {{ schema: "video-clips@1", source: string | null, rev: number, items: Clip[] }} ClipsDoc */
@@ -82,6 +82,15 @@ function checkSuggestion(value, label) {
     if (!Number.isInteger(value.pulledBackMs) || value.pulledBackMs <= 0) throw invalid(`${label}: sugestao.pulledBackMs precisa ser milissegundos inteiros maiores que zero.`);
     out.pulledBackMs = value.pulledBackMs;
   }
+  if (value.seriesId !== undefined) {
+    if (typeof value.seriesId !== "string" || !ID_RE.test(value.seriesId)) throw invalid(`${label}: sugestao.seriesId invalido.`);
+    const whole = (/** @type {unknown} */ n, /** @type {number} */ max) => Number.isInteger(n) && /** @type {number} */ (n) >= 1 && /** @type {number} */ (n) <= max;
+    if (!whole(value.parts, 20) || (value.part !== undefined && !whole(value.part, value.parts))) throw invalid(`${label}: sugestao.parts e part precisam ser inteiros, part de 1 ate parts.`);
+    if (value.partsLeftOut !== undefined && !whole(value.partsLeftOut, 200)) throw invalid(`${label}: sugestao.partsLeftOut precisa ser um inteiro maior que zero.`);
+    out.seriesId = value.seriesId; out.parts = value.parts;
+    if (value.part !== undefined) out.part = value.part;
+    if (value.partsLeftOut !== undefined) out.partsLeftOut = value.partsLeftOut;
+  } else if (value.part !== undefined || value.parts !== undefined || value.partsLeftOut !== undefined) throw invalid(`${label}: part, parts e partsLeftOut exigem seriesId.`);
   if (value.titleCheck !== undefined) {
     if (value.titleCheck !== "ok" && value.titleCheck !== "revisar") throw invalid(`${label}: sugestao.titleCheck precisa ser ok ou revisar.`);
     out.titleCheck = value.titleCheck;
