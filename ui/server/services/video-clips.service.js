@@ -8,7 +8,7 @@
 const fs = require("fs");
 const path = require("path");
 const { resolveInside } = require("../../../tools/lib/video/paths");
-const { TARGETS } = require("./video-targets");
+const { TARGETS, targetFor, isVertical } = require("./video-targets");
 
 const SCHEMA = "video-clips@1";
 const MAX_ITEMS = 200;
@@ -18,7 +18,8 @@ const SOURCE_RE = /^bruto\/[^/\\]{1,200}$/;
 const ORIGINS = ["manual", "suggested"];
 const STATES = ["pending", "accepted"];
 const DOC_KEYS = ["schema", "source", "rev", "items"];
-const ITEM_KEYS = ["id", "origin", "state", "startMs", "endMs", "target", "title", "suggestion"];
+const ITEM_KEYS = ["id", "origin", "state", "startMs", "endMs", "target", "title", "suggestion", "destinations"];
+const MAX_DESTINATIONS = 4;
 const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model", "proposedStartMs", "proposedEndMs", "titleCheck", "pulledBackMs", "entities"];
 
 class ClipsError extends Error {
@@ -34,7 +35,8 @@ class ClipsError extends Error {
 const invalid = (message) => new ClipsError(400, "invalid_clip", message);
 
 /** @typedef {{ title?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number, titleCheck?: "ok" | "revisar", pulledBackMs?: number, entities?: { name: string, type: string }[] }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
-/** @typedef {{ id: string, origin: "manual" | "suggested", state: "pending" | "accepted", startMs: number, endMs: number, target: string, title: string, suggestion?: Suggestion }} Clip */
+/** @typedef {{ target: string, cropX?: number }} Destination one output of a clip (EP-37.03): the destination and, for a vertical one, where the 9:16 frame sits on the picture (0 left to 1 right) */
+/** @typedef {{ id: string, origin: "manual" | "suggested", state: "pending" | "accepted", startMs: number, endMs: number, target: string, title: string, suggestion?: Suggestion, destinations?: Destination[] }} Clip `target` is the main destination; `destinations`, when present, lists every output and starts with it */
 /** @typedef {{ schema: "video-clips@1", source: string | null, rev: number, items: Clip[] }} ClipsDoc */
 
 /** @returns {ClipsDoc} */
@@ -92,6 +94,28 @@ function checkSuggestion(value, label) {
   return out;
 }
 
+/**
+ * Destinations of a clip (EP-37.03): 1 to 4, no repeats, the first one is the main `target`; `cropX` (0 to 1) only on vertical ones.
+ * @param {unknown} value @param {string} main @param {string} label @returns {Destination[]}
+ */
+function checkDestinations(value, main, label) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > MAX_DESTINATIONS) throw invalid(`${label}: destinations precisa ser uma lista de 1 a ${MAX_DESTINATIONS} destinos.`);
+  const seen = new Set();
+  return value.map((d, i) => {
+    if (!isObject(d)) throw invalid(`${label}: cada destino precisa ser um objeto.`);
+    noUnknownKeys(d, ["target", "cropX"], `${label}, destino`);
+    const target = typeof d.target === "string" ? targetFor(d.target) : null;
+    if (!target) throw invalid(`${label}: destino desconhecido em destinations.`);
+    if (seen.has(target.id)) throw invalid(`${label}: o destino ${target.id} aparece duas vezes.`);
+    seen.add(target.id);
+    if (i === 0 && target.id !== main) throw invalid(`${label}: o primeiro destino de destinations precisa ser o target.`);
+    if (d.cropX === undefined) return { target: target.id };
+    if (typeof d.cropX !== "number" || !(d.cropX >= 0 && d.cropX <= 1)) throw invalid(`${label}: cropX precisa ser um numero de 0 a 1.`);
+    if (!isVertical(target.size)) throw invalid(`${label}: cropX so vale para destino vertical (${target.id}).`);
+    return { target: target.id, cropX: d.cropX };
+  });
+}
+
 /** @param {unknown} item @param {number} position @param {number} durationMs @returns {Clip} */
 function checkItem(item, position, durationMs) {
   const label = `Recorte ${position + 1}`;
@@ -106,7 +130,8 @@ function checkItem(item, position, durationMs) {
   if (typeof item.target !== "string" || !TARGETS.some((t) => t.id === item.target)) throw invalid(`${label}: destino desconhecido.`);
   if (typeof item.title !== "string" || item.title.length > MAX_TITLE) throw invalid(`${label}: o titulo precisa ser texto de ate ${MAX_TITLE} caracteres.`);
   const clean = { id: item.id, origin: item.origin, state: item.state, startMs: item.startMs, endMs: item.endMs, target: item.target, title: item.title };
-  return item.suggestion === undefined ? clean : { ...clean, suggestion: checkSuggestion(item.suggestion, label) };
+  const full = item.destinations === undefined ? clean : { ...clean, destinations: checkDestinations(item.destinations, item.target, label) };
+  return item.suggestion === undefined ? full : { ...full, suggestion: checkSuggestion(item.suggestion, label) };
 }
 
 /**

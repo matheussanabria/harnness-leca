@@ -147,7 +147,7 @@ async function renderVideo(dir, edit, options = {}) {
 
   /** @type {import("./video-compose-plan.service").PlanSpec} */
   const spec = {
-    segments, sourceFrames: Math.floor((probe.durationMs * fps) / 1000), fps, size, fit, hasAudio: probe.hasAudio, captions,
+    segments, sourceFrames: Math.floor((probe.durationMs * fps) / 1000), fps, size, fit, ...(typeof edit.cropX === "number" ? { cropX: edit.cropX } : {}), hasAudio: probe.hasAudio, captions,
     music: edit.music ? { gainDb: edit.music.gainDb } : null, loudnorm,
   };
   const filterFile = path.join(workDir, "compose.filter");

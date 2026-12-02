@@ -21,7 +21,7 @@ const { targetFor, isVertical } = require("./video-targets");
 /**
  * @typedef {{ source: string, style?: string, captions?: boolean, autoCuts?: boolean, keep?: { from: number, to: number }[],
  *   fit?: string, fps?: number, position?: string, font?: string, fontSize?: number, music?: string, musicGainDb?: number,
- *   loudnorm?: boolean, target?: string }} RenderRequest
+ *   loudnorm?: boolean, target?: string, cropX?: number }} RenderRequest
  */
 
 /** Refuses a request that cannot start, before anything is queued or written. @param {RenderRequest} request */
@@ -31,6 +31,7 @@ function checkRequest(request) {
     throw new RenderError("style_required", `Escolha o estilo da legenda (${Object.keys(STYLE_PRESETS).join(", ")}) ou desligue as legendas.`);
   }
   if (!targetFor(request.target)) throw new RenderError("invalid_target", "Destino desconhecido. Use reels, tiktok, shorts ou youtube.");
+  if (request.cropX !== undefined && !(typeof request.cropX === "number" && request.cropX >= 0 && request.cropX <= 1)) throw new RenderError("invalid_crop", "cropX precisa ser um numero de 0 a 1.");
   if (request.autoCuts && request.keep) throw new RenderError("conflicting_cuts", "Use os cortes automaticos ou os trechos manuais, nao os dois.");
 }
 
@@ -46,6 +47,7 @@ async function prepareEdit(dir, request) {
   if (request.captions !== false && !isVertical(target.size)) throw new RenderError("captions_not_available_horizontal", `A legenda para ${target.label} (video horizontal) ainda nao existe. Desligue as legendas.`);
   const keep = request.autoCuts ? readCuts(dir, source) : request.keep;
   /** @type {any} */ const edit = { schema: "video-edit@1", fps, size: { ...target.size }, source, fit: request.fit || "cover" };
+  if (request.cropX !== undefined) edit.cropX = request.cropX;
   if (keep) edit.cuts = { mode: "manual", keep };
   if (request.music !== undefined) edit.music = { file: request.music, gainDb: request.musicGainDb ?? -22 };
   const { probe } = await probeVideo(dir, source);
