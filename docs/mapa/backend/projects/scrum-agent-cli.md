@@ -3,7 +3,7 @@ domain: backend
 module: projects
 feature: scrum-agent-cli
 summary: Scrum CRUD CLI for agents and scripts over the existing scrum services, with a recorded actor and human-only approvals.
-paths: [tools/scrum.js, tools/lib/scrum-cli/*.js, ui/server/services/project-scrum-actor.js, tests/scrum-cli.test.js, tests/done-check-stages.test.js, tests/project-scrum-sprints.test.js, tests/scrum-sprint-http.test.js, docs/features/done-check-dossiers/*]
+paths: [tools/scrum.js, tools/lib/scrum-cli/*.js, ui/server/services/project-scrum-actor.js, tests/scrum-cli.test.js, tools/sync-index-to-scrum.js, tools/lib/scrum-index-sync/*.js, tests/scrum-index-sync.test.js, tests/scrum-index-sync-cli.test.js, tests/done-check-stages.test.js, tests/project-scrum-sprints.test.js, tests/scrum-sprint-http.test.js, docs/features/done-check-dossiers/*]
 keywords: [scrum, cli, agent, actor, crud, story, transition, guard, done-check, gate, dossie, ledger]
 updated: 2026-11-27
 ---
@@ -24,3 +24,7 @@ Same services as the HTTP API (`projects-scrum.md`); the store is `scrum.json` t
 | `ui/server/services/project-scrum-actor.js` | Validates `human:<id>` / `agent:<engine>:<run>` (stored as `actor` on transitions) and `normalizeLedgerId` for the story `ledgerId` field. |
 | `tests/project-scrum-sprints.test.js`, `tests/scrum-sprint-http.test.js` | Lifecycle rules, merge-safe `upsertSprint`, summary and velocity, 409 on a second running sprint, CLI actor rules. |
 | `tests/scrum-cli.test.js` | End to end on a temp projects folder: actor rules, draft capture, duplicates, agent limits, recorded actor. |
+| `tools/sync-index-to-scrum.js` | EP-36.01: `--project <slug> [--apply] [--json]`; mirrors the epic index into scrum.json (dry run by default, backup `scrum.backup-<stamp>.json`, refuses Jira-backed projects with exit 4). |
+| `tools/lib/scrum-index-sync/read-index.js` | Reads epics (table and `### EP-NN` headings) and stories (via `readBacklog`) from the index. |
+| `tools/lib/scrum-index-sync/plan.js` | Pure `planSync`: creates, updates title/epic/doc path only, reports drift, orphans and cards without epic; never deletes. |
+| `tests/scrum-index-sync.test.js`, `tests/scrum-index-sync-cli.test.js` | CP-01..CP-05 (pure) and CP-06/CP-07 (CLI on a temp projects folder). |

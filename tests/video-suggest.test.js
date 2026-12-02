@@ -85,7 +85,7 @@ test("CP-05: valid candidates become pending suggested clips with reason, hook a
     assert.equal(doc.items.length, 1);
     const [item] = doc.items;
     assert.deepEqual([item.origin, item.state, item.target, item.title], ["suggested", "pending", "reels", "Helicoptero cai"]);
-    assert.deepEqual(item.suggestion, { title: "Helicoptero cai", hook: "Olha isso", reason: "Surpresa", score: 6, engine: "claude", model: "haiku" });
+    assert.deepEqual(item.suggestion, { title: "Helicoptero cai", hook: "Olha isso", reason: "Surpresa", score: 6, engine: "claude", model: "haiku", proposedStartMs: item.startMs, proposedEndMs: item.endMs }); // EP-35.05: the proposed span is what the engine asked for
     assert.equal(item.startMs, 10000);
     assert.equal(item.endMs, 49900);
   } finally { removeDir(dir); }

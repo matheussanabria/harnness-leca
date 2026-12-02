@@ -45,7 +45,7 @@ function writeSuggestions(dir, request, clips) {
     const added = clips.slice(0, Math.max(0, MAX_ITEMS - kept.length)).map((c) => ({
       id: freshId(taken), origin: /** @type {"suggested"} */ ("suggested"), state: /** @type {"pending"} */ ("pending"),
       startMs: c.startMs, endMs: c.endMs, target: request.target, title: (c.title || c.hook || "Sugestao").slice(0, MAX_TITLE),
-      suggestion: { ...(c.title ? { title: c.title.slice(0, MAX_TITLE) } : {}), hook: c.hook, reason: c.reason, score: c.score, engine: request.engine, model: request.model },
+      suggestion: { ...(c.title ? { title: c.title.slice(0, MAX_TITLE) } : {}), hook: c.hook, reason: c.reason, score: c.score, engine: request.engine, model: request.model, proposedStartMs: c.startMs, proposedEndMs: c.endMs },
     }));
     try {
       saveClips(dir, { ...current, source: current.source ?? request.source, items: [...kept, ...added] }, { durationMs: request.durationMs });
