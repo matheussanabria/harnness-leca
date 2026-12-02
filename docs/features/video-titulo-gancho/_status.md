@@ -19,7 +19,7 @@ Started on 2026-12-02 in parallel with the merge of EP-35.05, at the user's requ
 | Development (dev) | done | | `ui/server/services/video-suggest-titles.service.js`, `global/video-title-examples.json` | |
 | Tests (tests) | done | | `tests/video-suggest-titles.test.js` | 6 new pass; full suite 3777 pass, 2 fail under load (menu CP-06, browser-interactive CP-04) and both pass alone |
 | Review (review) | done | | | Self review of the diff; no external reviewer |
-| Commit and PR (commit-pr) | pending | | | |
+| Commit and PR (commit-pr) | done | | commit 07f4b9b on `feat/ep-35-04-titulo-gancho` | Merged into main on 2026-12-02 with the person approval |
 
 ## Decisions
 - The title already existed (`titulo` in the answer, 80 characters). This story adds the rule, the examples and the check, no new field for the title itself.
