@@ -95,6 +95,7 @@ const TELAS = {
   },
   diario: { escopo: "global", migraDe: [], regras: [] },
   lists: { escopo: "global", migraDe: [], regras: [] },
+  projetos: { escopo: "global", migraDe: [], regras: [] }, // EP-22.05: no legacy key
 };
 
 export const SCREEN_SCOPES = Object.freeze(

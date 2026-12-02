@@ -2,10 +2,10 @@
 domain: frontend
 module: projects
 feature: project-navigation
-summary: Pure model of the project list and the searchable project picker (Ctrl+K) of Home and Office.
-paths: [ui/public/js/shared/projetos-model.js, tests/projetos-model.test.js, ui/public/js/shared/project-picker.js, ui/public/js/shared/project-picker-data.js, ui/public/js/shared/project-picker-view.js, ui/public/js/shared/project-picker-keys.js, ui/public/css/project-picker.css, ui/public/css/unsaved-dialog.css, tests/project-picker.test.js, tests/project-picker-browser.test.js]
-keywords: [projetos, project list, search, filter, facets, picker, recent, pinned, screen-state, EP-22]
-updated: 2026-11-26
+summary: Pure project-list model, the Ctrl+K project picker and the Projetos tab (/projetos): table, cards, filters.
+paths: [ui/public/projetos.html, ui/public/js/projetos.js, ui/public/js/projetos-view.js, ui/public/js/projetos-filters.js, ui/public/js/projetos-data.js, ui/public/css/projetos.css, tests/projetos-page.test.js, ui/public/js/shared/projetos-model.js, tests/projetos-model.test.js, ui/public/js/shared/project-picker.js, ui/public/js/shared/project-picker-data.js, ui/public/js/shared/project-picker-view.js, ui/public/js/shared/project-picker-keys.js, ui/public/css/project-picker.css, ui/public/css/unsaved-dialog.css, tests/project-picker.test.js, tests/project-picker-browser.test.js]
+keywords: [projetos, aba projetos, table, cards, drawer, EP-22.05, project list, search, filter, facets, picker, recent, pinned, screen-state, EP-22]
+updated: 2026-12-02
 ---
 # Project list model (EP-22.03)
 
@@ -22,3 +22,17 @@ One ES module with every rule of the project list, so the header picker and the 
 | `ui/public/css/project-picker.css` | Styles; full screen below 640 px; compact header. Pages opt in with `<select data-project-picker>`, mounted by `app-header.js`. |
 | `tests/project-picker.test.js`, `tests/project-picker-browser.test.js` | CP-01 to CP-19 of `docs/features/project-picker/02-bdd.feature`; the browser file runs on a temporary root and saves screenshots with `HARNESS_CAPTURE_DIR`. |
 | `ui/public/css/unsaved-dialog.css` | Style of the unsaved-changes dialog on Home and Office. |
+
+# Projetos tab (EP-22.05)
+
+Page `/projetos` (side menu item "Projetos", `NAV_ITEMS` id `projetos`). One call to `GET /api/projects`; everything is filtered in the browser with the model above. Screen state under the `projetos` key (server registry and the client list in `screen-state-migrate.js`).
+
+| File | Responsibility |
+|---|---|
+| `ui/public/projetos.html` | Page shell: header with side menu, toolbar (search, sort, Tabela/Cards, Filtros), filter region, live counter, list, filter drawer (`<dialog>`). |
+| `ui/public/js/projetos.js` | Wiring: state, load, events, repaint with focus kept; `/` shortcut (capture phase, before the picker's). |
+| `ui/public/js/projetos-view.js` | Markup of table (`aria-sort`), cards, 3 tags plus "+N", disabled "..." menu, skeleton, empty and error states, counter text. |
+| `ui/public/js/projetos-filters.js` | Markup of the category radiogroup, tag chips with counts (dimmed, not hidden), archived switch and active filters. |
+| `ui/public/js/projetos-data.js` | `loadProjects`, `restoreState` and `persistState` (screen state), `openProject` (select, then Home on `/?p=slug`). |
+| `ui/public/css/projetos.css` | Styles; table from 1024 px, filters in a drawer below 640 px, 44 px targets on touch. |
+| `tests/projetos-page.test.js` | CP-01 to CP-10 of `docs/features/projects-tab/02-bdd.feature`; CP-10 runs in Chrome on a temporary root and saves screenshots with `HARNESS_CAPTURE_DIR`. |

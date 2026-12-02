@@ -8,6 +8,7 @@
 export const NAV_ITEMS = [
   // EP-25: the launcher is the home. The old home (conversations and project list) stays at "/" and is a card in the launcher.
   { id: "launcher", href: "/funcionalidades", icon: "fa-house", label: "Início", title: "Todas as funcionalidades, com ou sem projeto" },
+  { id: "projetos", href: "/projetos", icon: "fa-folder-tree", label: "Projetos", title: "Todos os projetos, com busca e filtros por categoria e tags" },
   { id: "overview", href: "/overview", icon: "fa-chart-simple", label: "Visão geral", title: "Resumo de todos os projetos e ações do sistema" },
   { id: "diario", href: "/diario", icon: "fa-book", label: "Diário", title: "Diário de atividade: o que foi pedido e feito, dia a dia" },
   { id: "conversas", href: "/conversas", icon: "fa-comments", label: "Conversas", title: "Gestor de conversas por projeto: triar e mover" },

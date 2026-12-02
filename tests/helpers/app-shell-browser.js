@@ -28,6 +28,7 @@ const PAGES = [
   { name: "consumo", url: "/consumo", current: "/consumo" },
   { name: "catalogo", url: "/catalogo", current: "/catalogo" },
   { name: "deploy", url: "/deploy", current: "/deploy" },
+  { name: "projetos", url: "/projetos", current: "/projetos" },
 ];
 
 /** @param {import("node:test")} test */

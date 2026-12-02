@@ -134,14 +134,14 @@ test("CP-08: loading shows a skeleton, a failed load offers to try again and kee
   assert.match(kept, /role="option"/);
 });
 
-test("CP-09: combobox roles, live counter, escaped data, FontAwesome icons and no footer or emoji", () => {
+test("CP-09: combobox roles, live counter, escaped data, FontAwesome icons and the Projetos footer and no emoji", () => {
   const hostile = p('x"><img src=x onerror=alert(1)>', { category: "trabalho" });
   const built = buildSections({ projects: [hostile, ...LIST], taxonomy: TAXONOMY });
   const html = renderTrigger({ label: "<b>x</b>" }) + renderPanel({ taxonomy: TAXONOMY, category: null, reduced: false }) + view(built);
   for (const needle of ['role="combobox"', 'aria-expanded="true"', 'role="listbox"', 'role="option"', 'aria-live="polite"', "Ctrl K", "fa-solid fa-briefcase"]) assert.ok(html.includes(needle), needle);
   assert.equal(html.includes("<img"), false);
   assert.equal(html.includes("<b>x</b>"), false);
-  assert.equal(html.includes("/projetos"), false, "the footer waits for the Projetos tab (22.05)");
+  assert.ok(html.includes('href="/projetos"'), "the footer leads to the Projetos tab (22.05)");
   assert.equal(renderPanel({ taxonomy: [], category: null, reduced: true }).includes("hp-chips"), false);
   assert.ok(!/[\u{1F300}-\u{1FAFF}☀-➿]/u.test(html));
 });
