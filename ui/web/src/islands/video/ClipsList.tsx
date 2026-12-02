@@ -1,6 +1,8 @@
 // List of clips of the "Recortes" step, with the guide when it is empty and the card of a mark in progress.
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { toggleOpen } from "../../features/video/clip-editor.ts";
 import { stamp } from "../../features/video/clips-model.ts";
+import type { EditorSource } from "./ClipEditor.tsx";
 import { ClipItem } from "./ClipItem.tsx";
 import type { ClipOps } from "./useClipOps.ts";
 import type { ClipsData } from "./useClips.ts";
@@ -11,6 +13,8 @@ interface Props {
   previewId: string | null;
   /** Block under the heading (the "Sugerir recortes" panel). */
   top?: ReactNode;
+  /** What the editor of a card needs (EP-37.02). */
+  editor?: EditorSource;
 }
 
 function Guide() {
@@ -43,8 +47,9 @@ function Guide() {
   );
 }
 
-export function ClipsList({ data, ops, previewId, top }: Props) {
+export function ClipsList({ data, ops, previewId, top, editor }: Props) {
   const { items } = data;
+  const [openId, setOpenId] = useState<string | null>(null);
   const accepted = items.filter((c) => c.state === "accepted").length;
   return (
     <section className="vp-card vc-listcard" aria-labelledby="vc-list-title">
@@ -81,6 +86,9 @@ export function ClipsList({ data, ops, previewId, top }: Props) {
               ops={ops}
               previewing={previewId === c.id}
               limitMs={data.limitMs}
+              editor={editor}
+              open={openId === c.id}
+              onToggle={(id) => setOpenId((cur) => toggleOpen(cur, id))}
             />
           ))}
         </ul>
