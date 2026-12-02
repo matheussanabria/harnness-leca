@@ -19,7 +19,7 @@ const ORIGINS = ["manual", "suggested"];
 const STATES = ["pending", "accepted"];
 const DOC_KEYS = ["schema", "source", "rev", "items"];
 const ITEM_KEYS = ["id", "origin", "state", "startMs", "endMs", "target", "title", "suggestion"];
-const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model"];
+const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model", "proposedStartMs", "proposedEndMs"];
 
 class ClipsError extends Error {
   /** @param {number} status @param {string} code @param {string} message */
@@ -33,7 +33,7 @@ class ClipsError extends Error {
 /** @param {string} message */
 const invalid = (message) => new ClipsError(400, "invalid_clip", message);
 
-/** @typedef {{ title?: string, hook: string, reason: string, score: number, engine: string, model: string }} Suggestion why the engine suggested the clip (EP-28.03) */
+/** @typedef {{ title?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
 /** @typedef {{ id: string, origin: "manual" | "suggested", state: "pending" | "accepted", startMs: number, endMs: number, target: string, title: string, suggestion?: Suggestion }} Clip */
 /** @typedef {{ schema: "video-clips@1", source: string | null, rev: number, items: Clip[] }} ClipsDoc */
 
@@ -61,6 +61,11 @@ function checkSuggestion(value, label) {
   /** @type {Suggestion} */
   const out = { hook: text("hook", 300), reason: text("reason", 600), score: value.score, engine: text("engine", 40), model: text("model", 80) };
   if (value.title !== undefined) out.title = text("title", MAX_TITLE);
+  if (value.proposedStartMs !== undefined || value.proposedEndMs !== undefined) {
+    const ok = [value.proposedStartMs, value.proposedEndMs].every((n) => Number.isInteger(n) && n >= 0) && value.proposedStartMs < value.proposedEndMs;
+    if (!ok) throw invalid(`${label}: sugestao.proposedStartMs e proposedEndMs precisam ser milissegundos inteiros, o inicio menor que o fim.`);
+    out.proposedStartMs = value.proposedStartMs; out.proposedEndMs = value.proposedEndMs;
+  }
   return out;
 }
 
@@ -112,6 +117,18 @@ function readClips(dir) {
 }
 
 /**
+ * The proposed span is written once, when the suggestion is created (EP-35.05): a save never changes or drops it.
+ * @param {Clip[]} items @param {Clip[]} stored @returns {Clip[]}
+ */
+function keepProposals(items, stored) {
+  return items.map((item) => {
+    const old = stored.find((c) => c.id === item.id)?.suggestion;
+    if (!old || old.proposedStartMs === undefined || !item.suggestion) return item;
+    return { ...item, suggestion: { ...item.suggestion, proposedStartMs: old.proposedStartMs, proposedEndMs: old.proposedEndMs } };
+  });
+}
+
+/**
  * Saves the list when `doc.rev` is the rev on disk; the stored rev becomes rev + 1. Nothing is written on a refusal.
  * @param {string} dir @param {unknown} doc @param {{ durationMs: number }} limits @returns {ClipsDoc}
  */
@@ -119,7 +136,7 @@ function saveClips(dir, doc, { durationMs }) {
   const clean = validateClips(doc, { durationMs });
   const current = readClips(dir);
   if (clean.rev !== current.rev) throw new ClipsError(409, "stale_clips", "A lista mudou desde que voce a abriu. Recarregue para ver a versao atual.");
-  const next = { ...clean, rev: current.rev + 1 };
+  const next = { ...clean, items: keepProposals(clean.items, current.items), rev: current.rev + 1 };
   const file = resolveInside(dir, "trabalho/recortes.json");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
