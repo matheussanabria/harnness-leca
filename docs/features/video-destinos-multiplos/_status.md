@@ -28,6 +28,9 @@ Server and contract side of EP-37.03, on the person's decision (2026-12-02) of o
 - `cropX` reaches the render through `video-edit@1` (new optional key `cropX`, 0 to 1) and the ffmpeg crop expression `(iw-ow)*cropX`. Without it the filter is the same as before (centred).
 - Horizontal destinations have no captions yet (EP-28.06), so a YouTube output of a clip is rendered without them.
 
+## UI (2026-12-02, branch feat/ep-37-03-ui)
+Tabs, destination chips, the 9:16 frame over the video (drag or arrow keys) and the length warnings are in the open card (`DestinationPanel.tsx`, `CropFrame.tsx`, rules in `destinations.ts`, tests in `tests/video-destinations-ui.test.js`). The closed card keeps its select for the main destination and notes the extra ones.
+
 ## Pending
 - The panel UI of 37.03 (tabs, moldura, chips, duration warning per destination) and its reading of `parentId` items of the batch.
 - The batch card of the panel shows one row per unit; the extra rows are not yet grouped under their clip.

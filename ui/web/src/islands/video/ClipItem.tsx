@@ -1,5 +1,6 @@
 // One clip of the list: destination, title, warnings, nudges, preview and remove. Pending suggestions ask first.
 import { type Clip, clipWarnings, MAX_TITLE, secondsText, stamp } from "../../features/video/clips-model.ts";
+import { destinationsOf, setMainDestination } from "../../features/video/destinations.ts";
 import { TARGETS, targetRangeText } from "../../features/video/model.ts";
 import { afterLimit } from "../../features/video/partial-model.ts";
 import { ClipEditor, type EditorSource } from "./ClipEditor.tsx";
@@ -61,7 +62,7 @@ export function ClipItem({ clip, n, all, ops, previewing, limitMs = null, editor
           <select
             id={`vc-d-${clip.id}`}
             value={clip.target}
-            onChange={(e) => ops.patch(clip.id, { target: e.target.value })}
+            onChange={(e) => ops.patch(clip.id, setMainDestination(clip, e.target.value))}
           >
             {TARGETS.map((t) => (
               <option key={t.id} value={t.id}>
@@ -70,6 +71,12 @@ export function ClipItem({ clip, n, all, ops, previewing, limitMs = null, editor
               </option>
             ))}
           </select>
+          {destinationsOf(clip).length > 1 && (
+            <span className="vc-mute vc-small-text">
+              <i className="fa-solid fa-film" aria-hidden="true" /> + {destinationsOf(clip).length - 1} destino(s) no
+              editor
+            </span>
+          )}
         </div>
       </div>
       {warnings.map((w) => (

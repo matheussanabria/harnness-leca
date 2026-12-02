@@ -5,6 +5,9 @@ import { halfWindow, panWindow, setEdge, windowOfClip } from "../../features/vid
 import type { Clip, Edge, Word } from "../../features/video/clips-model.ts";
 import { stamp } from "../../features/video/clips-model.ts";
 import type { Overview } from "../../features/video/clips-view.ts";
+import { TARGETS } from "../../features/video/model.ts";
+import { CropFrame } from "./CropFrame.tsx";
+import { DestinationPanel, type Kind } from "./DestinationPanel.tsx";
 import { EditorText } from "./EditorText.tsx";
 import { EditorZoomStrip } from "./EditorZoomStrip.tsx";
 import { TimelineStrip } from "./TimelineStrip.tsx";
@@ -20,6 +23,7 @@ export interface EditorSource {
   onOpen: () => void;
 }
 
+const isHorizontal = (id: string) => TARGETS.find((t) => t.id === id)?.horizontal ?? false;
 const NONE: ReadonlySet<string> = new Set();
 const hms = (ms: number) => stamp(ms).slice(0, -2);
 
@@ -27,6 +31,7 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
   const { src, words, overview, totalMs, onOpen } = source;
   const player = useEditorPlayer(clip);
   const [win, setWin] = useState(() => windowOfClip(clip, totalMs));
+  const [kind, setKind] = useState<Kind>(() => (isHorizontal(clip.target) ? "h" : "v"));
   useEffect(() => {
     onOpen();
   }, []);
@@ -38,10 +43,12 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
   };
   return (
     <section className="vce" aria-label="Editor do recorte">
+      <DestinationPanel clip={clip} kind={kind} onKind={setKind} ops={ops} />
       <div className="vce-top">
         <div>
           <div className="vc-player">
             <video {...player.bind} src={src} preload="metadata" aria-label="Vídeo do recorte" />
+            <CropFrame clip={clip} kind={kind} ops={ops} />
             <span className="vc-time" aria-hidden="true">
               {stamp(player.timeMs)} / {stamp(totalMs)}
             </span>
