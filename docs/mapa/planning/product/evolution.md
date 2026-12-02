@@ -5,7 +5,7 @@ feature: evolution
 summary: Harness evolution program core docs, phase plans, master index and architecture folder.
 paths: [docs/harness-evolution/README.md, docs/harness-evolution/*.en.md, docs/harness-evolution/00-index.md, docs/harness-evolution/01-architecture/**, docs/PLAN-*.md]
 keywords: [evolution, roadmap, backlog, plan, epics, HAR, live intelligence, clipping]
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 # Product Evolution Program
 
@@ -23,6 +23,7 @@ updated: 2026-11-30
 | `docs/PLAN-unificacao-atividade-interface-deploy.md` | Integrated fix plan for Dashboard, Overview, Journal and Deploy: diagnosis, phases, acceptance, files, tests. |
 | `docs/harness-evolution/09-activity-interface-deploy-index.md` | Multi-agent index of those fixes: parallel waves, file ownership, dependencies, gates, handoffs, estimates. |
 | `docs/PLAN-commit-atomico.md` | Plan to slice the worktree into 21 themed commits: diagnosis, baseline, blocks, hub files, risks, checkpoints. |
+| `docs/PLAN-priorizacao-2026-12-02.md` | Prioritization plan of 2026-12-02 (Portuguese): three parallel fronts (EP-35, EP-36 governance, EP-22), worktrees, constraints and pending user decisions. |
 | `docs/harness-evolution/implementation-progress.md` | Live per-phase control: evidence, pending items and next step. |
 | `docs/harness-evolution/00-index.md` | Program master index: 15 epics (EP-00 to EP-14), dependencies and delivery backlog. |
 | `docs/harness-evolution/01-architecture/` | Current state (office focus), target architecture of the shared presentation and dependency map. |
