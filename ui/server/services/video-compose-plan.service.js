@@ -13,7 +13,7 @@ const LOUDNESS = "loudnorm=I=-16:TP=-1.5:LRA=11";
 
 /** @typedef {import("./video-timeline.service").Segment} Segment */
 /**
- * @typedef {{ segments: Segment[], sourceFrames: number, fps: number, size: { w: number, h: number }, fit: "cover" | "contain",
+ * @typedef {{ segments: Segment[], sourceFrames: number, fps: number, size: { w: number, h: number }, fit: "cover" | "contain", cropX?: number,
  *   hasAudio: boolean, captions: boolean, music: { gainDb: number } | null, loudnorm: boolean }} PlanSpec
  */
 
@@ -41,7 +41,7 @@ function buildFilter(spec) {
   const duration = seconds(outputFrames(segments) / fps);
   const frame = spec.fit === "contain"
     ? `scale=${size.w}:${size.h}:force_original_aspect_ratio=decrease,pad=${size.w}:${size.h}:(ow-iw)/2:(oh-ih)/2:color=black`
-    : `scale=${size.w}:${size.h}:force_original_aspect_ratio=increase,crop=${size.w}:${size.h}`;
+    : `scale=${size.w}:${size.h}:force_original_aspect_ratio=increase,crop=${size.w}:${size.h}${spec.cropX === undefined ? "" : `:(iw-ow)*${spec.cropX}:(ih-oh)/2`}`;
   const video = [`fps=${fps}:start_time=0`, ...(whole ? [] : [`select='${keepExpression(segments, fps)}'`]), `setpts=N/(${fps}*TB)`, SQUARE_PIXELS, frame, "setsar=1"];
   /** @type {string[]} */ const chains = [];
   chains.push(`[0:v:0]${video.join(",")}${spec.captions ? "[base]" : ",format=yuv420p[v]"}`);

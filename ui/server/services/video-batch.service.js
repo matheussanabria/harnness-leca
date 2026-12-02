@@ -17,10 +17,10 @@ const SLUG_MAX = 40;
 const BATCH_DIR = "saida/recortes";
 
 /**
- * @typedef {{ clipId: string, title: string, target: string, folder: string, status: "queued" | "running" | "done" | "error" | "cancelled",
+ * @typedef {{ clipId: string, parentId?: string, title: string, target: string, folder: string, status: "queued" | "running" | "done" | "error" | "cancelled",
  *   output: string | null, check: { status: string, report: string | null, sheet: string | null, problems: unknown[] } | null,
  *   error: string | null, code: string | null, durationMs: number | null }} BatchItem
- * @typedef {{ id: string, title: string, target: string, startMs: number, endMs: number }} BatchClip what the runner needs of an accepted clip
+ * @typedef {{ id: string, parentId?: string, title: string, target: string, startMs: number, endMs: number, cropX?: number }} BatchClip what the runner needs of one output of an accepted clip: one per destination (EP-37.03); `id` is the clip id for the first destination and `<id>-<target>` for the others, which also carry `parentId`
  * @typedef {{ schema: "video-batch@1", approvedRev: number, approvedAt: string, approvedBy: string, jobId: string | null, items: BatchItem[],
  *   snapshot?: { source: string, clips: BatchClip[] } }} BatchDoc `snapshot` is the approved list a retry runs over; it is not sent to the panel
  */
@@ -35,6 +35,18 @@ function slugify(title) {
 function folderFor(clip) {
   const slug = slugify(clip.title);
   return slug ? `${clip.id}-${slug}` : clip.id;
+}
+
+/**
+ * The outputs of an accepted clip, one per destination, in order (EP-37.03). A clip without `destinations` gives the
+ * single output it always gave. @param {import("./video-clips.service").Clip} clip @returns {BatchClip[]}
+ */
+function unitsOf(clip) {
+  const { id, title, target, startMs, endMs } = clip;
+  const list = clip.destinations ?? [{ target }];
+  return list.map((d, i) => ({
+    id: i === 0 ? id : `${id}-${d.target}`, ...(i === 0 ? {} : { parentId: id }), title, target: d.target, startMs, endMs, ...(d.cropX === undefined ? {} : { cropX: d.cropX }),
+  }));
 }
 
 /** Output folder of a clip, relative to the video folder. @param {{ id: string, title: string }} clip */
@@ -82,7 +94,7 @@ function planBatch(dir, rev) {
   if (!Number.isInteger(rev)) throw new ClipsError(400, "invalid_rev", "Informe o rev da lista aprovada.");
   const doc = readClips(dir);
   if (rev !== doc.rev) throw new ClipsError(409, "stale_clips", "A lista mudou desde que voce a abriu. Recarregue para ver a versao atual.");
-  const clips = doc.items.filter((c) => c.state === "accepted").map(({ id, title, target, startMs, endMs }) => ({ id, title, target, startMs, endMs }));
+  const clips = doc.items.filter((c) => c.state === "accepted").flatMap(unitsOf);
   if (!clips.length) throw new ClipsError(400, "no_clips", "Nenhum recorte aceito na lista. Aceite ao menos um para renderizar.");
   if (!doc.source) throw new ClipsError(400, "no_source", "A lista nao tem video de origem.");
   return { source: doc.source, clips };
@@ -97,7 +109,7 @@ function newBatch(clips, { rev, by, at, source }) {
 
 /** @param {BatchClip} clip @returns {BatchItem} */
 function queuedItem(clip) {
-  return { clipId: clip.id, title: clip.title, target: clip.target, folder: folderFor(clip), status: "queued", output: null, check: null, error: null, code: null, durationMs: null };
+  return { clipId: clip.id, ...(clip.parentId ? { parentId: clip.parentId } : {}), title: clip.title, target: clip.target, folder: folderFor(clip), status: "queued", output: null, check: null, error: null, code: null, durationMs: null };
 }
 
 /**
@@ -107,7 +119,7 @@ function queuedItem(clip) {
  */
 function clipRequest(clip, source) {
   const target = /** @type {import("./video-targets").Target} */ (targetFor(clip.target));
-  return { source, keep: [{ from: clip.startMs, to: clip.endMs }], target: clip.target, style: DEFAULT_STYLE, captions: isVertical(target.size) };
+  return { source, keep: [{ from: clip.startMs, to: clip.endMs }], target: clip.target, style: DEFAULT_STYLE, captions: isVertical(target.size), ...(clip.cropX === undefined ? {} : { cropX: clip.cropX }) };
 }
 
-module.exports = { SCHEMA, slugify, folderFor, outputDirFor, readBatch, writeBatch, patchBatch, patchItem, planBatch, newBatch, queuedItem, clipRequest };
+module.exports = { SCHEMA, slugify, folderFor, unitsOf, outputDirFor, readBatch, writeBatch, patchBatch, patchItem, planBatch, newBatch, queuedItem, clipRequest };
