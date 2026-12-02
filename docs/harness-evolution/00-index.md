@@ -410,9 +410,9 @@ Backlog: histórias ainda não detalhadas; nasce do spike da 28.10 (ver o [READM
 
 ### EP-37 Editor de recorte no card (0/4)
 - [ ] [37.01](02-epics/EP-37-editor-de-recorte-no-card/37.01-passos-de-5-e-10-segundos.md) Passos de 5 s e 10 s no ajuste de inicio e fim (implementada, aguardando aceite)
-- [ ] [37.02](02-epics/EP-37-editor-de-recorte-no-card/37.02-editor-dentro-do-card.md) Player, controles, faixas e transcricao dentro do card
-- [ ] [37.03](02-epics/EP-37-editor-de-recorte-no-card/37.03-enquadramento-e-destinos.md) Enquadramento no formato do destino, varios destinos e abas por tipo
-- [ ] [37.04](02-epics/EP-37-editor-de-recorte-no-card/37.04-controle-pelas-faixas.md) Arrastar inicio e fim nas faixas e andar a faixa de zoom
+- [ ] [37.02](02-epics/EP-37-editor-de-recorte-no-card/37.02-editor-dentro-do-card.md) Player, controles, faixas e transcricao dentro do card (implementada, aguardando aceite)
+- [ ] [37.03](02-epics/EP-37-editor-de-recorte-no-card/37.03-enquadramento-e-destinos.md) Enquadramento no formato do destino, varios destinos e abas por tipo (parcial: contrato e render prontos, interface pendente)
+- [ ] [37.04](02-epics/EP-37-editor-de-recorte-no-card/37.04-controle-pelas-faixas.md) Arrastar inicio e fim nas faixas e andar a faixa de zoom (implementada, aguardando aceite)
 
 ## Trabalho disponível agora
 
