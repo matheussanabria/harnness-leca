@@ -13,6 +13,7 @@ const { readReactions } = require("./video-reactions.service");
 const { callEngine } = require("./video-suggest-call.service");
 const { buildChunks, buildPrompt, parseAnswer } = require("./video-suggest-prompt.service");
 const { selectClips } = require("./video-suggest-select.service");
+const { loadTitleExamples } = require("./video-suggest-titles.service");
 const { readClips, saveClips, MAX_ITEMS, MAX_TITLE } = require("./video-clips.service");
 
 const seam = { callEngine, readReactions };
@@ -45,7 +46,7 @@ function writeSuggestions(dir, request, clips) {
     const added = clips.slice(0, Math.max(0, MAX_ITEMS - kept.length)).map((c) => ({
       id: freshId(taken), origin: /** @type {"suggested"} */ ("suggested"), state: /** @type {"pending"} */ ("pending"),
       startMs: c.startMs, endMs: c.endMs, target: request.target, title: (c.title || c.hook || "Sugestao").slice(0, MAX_TITLE),
-      suggestion: { ...(c.title ? { title: c.title.slice(0, MAX_TITLE) } : {}), hook: c.hook, reason: c.reason, score: c.score, engine: request.engine, model: request.model, proposedStartMs: c.startMs, proposedEndMs: c.endMs },
+      suggestion: { ...(c.title ? { title: c.title.slice(0, MAX_TITLE) } : {}), hook: c.hook, reason: c.reason, score: c.score, engine: request.engine, model: request.model, proposedStartMs: c.startMs, proposedEndMs: c.endMs, ...(c.titleCheck ? { titleCheck: c.titleCheck } : {}) },
     }));
     try {
       saveClips(dir, { ...current, source: current.source ?? request.source, items: [...kept, ...added] }, { durationMs: request.durationMs });
@@ -62,6 +63,7 @@ async function runSuggestJob(job, ctx) {
   const { dir, request } = job.spec;
   const { words } = readWords(dir);
   const chunks = buildChunks(words, await markersOf(dir), request.durationMs);
+  const titleExamples = loadTitleExamples();
   /** @type {import("./video-suggest-select.service").Candidate[]} */ const found = [];
   let failed = 0;
   /** @type {any} */ let lastError = null;
@@ -69,7 +71,7 @@ async function runSuggestJob(job, ctx) {
     if (ctx.signal.aborted) throw new Error("aborted");
     ctx.onProgress({ step: `trecho ${i + 1} de ${chunks.length}`, percent: Math.min(98, Math.round((i / chunks.length) * 100)) });
     try {
-      const answer = await seam.callEngine({ engine: request.engine, model: request.model, prompt: buildPrompt(chunk) }, { signal: ctx.signal });
+      const answer = await seam.callEngine({ engine: request.engine, model: request.model, prompt: buildPrompt(chunk, { titleExamples }) }, { signal: ctx.signal });
       found.push(...parseAnswer(answer.text, chunk));
     } catch (err) {
       const code = /** @type {any} */ (err)?.code;
