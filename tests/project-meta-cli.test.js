@@ -91,7 +91,9 @@ test('CP-18: the seed table holds the accepted decisions and only taxonomy categ
   assert.ok(Object.keys(SEED.categories).every((c) => known.includes(c)), 'every category is in the taxonomy');
   const all = [...Object.values(SEED.categories).flat(), ...SEED.withoutCategory];
   assert.equal(new Set(all).size, all.length, 'no project listed twice');
-  for (const left of ['afiliacao-digital', 'ai-fluency-course', '_pessoal']) assert.ok(!all.includes(left), `${left} is not in the validated table`);
+  assert.equal(where['afiliacao-digital'], 'negocios', 'user decision 2026-12-02');
+  assert.equal(where['ai-fluency-course'], 'pessoal', 'user decision 2026-12-02');
+  assert.ok(!all.includes('_pessoal'), '_pessoal is reserved and never classified');
 });
 
 test('CP-18: a table with an unknown category or a repeated project is refused before anything is written', () => {
