@@ -5,8 +5,8 @@
 export const SORT_FIELDS = ["lastChatAt", "slug", "chatCount", "pendingReviews"];
 export const VIEWS = ["cards", "table"];
 export const NO_CATEGORY = "none"; // category filter value that selects projects without a category
-const MAX_TAG_LENGTH = 24;
-const MAX_TAGS = 8;
+export const MAX_TAG_LENGTH = 24;
+export const MAX_TAGS = 8;
 const MAX_QUERY = 200;
 const DEFAULT_RECENT = 3;
 const NO_CATEGORY_LABEL = "Sem categoria";

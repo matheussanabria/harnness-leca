@@ -21,7 +21,7 @@ const LIST = [
   p("minha-rotina", { category: "pessoal", tags: ["rotina"], chatCount: 6, lastChatAt: "2026-11-03T12:00:00Z" }),
   p("<img src=x onerror=alert(1)>", { category: "trabalho", tags: ["<b>x</b>"] }),
 ];
-const SPEC_FILES = ["ui/public/projetos.html", "ui/public/js/projetos.js", "ui/public/js/projetos-view.js", "ui/public/js/projetos-filters.js", "ui/public/js/projetos-data.js", "ui/public/css/projetos.css"];
+const SPEC_FILES = ["ui/public/projetos.html", "ui/public/js/projetos.js", "ui/public/js/projetos-view.js", "ui/public/js/projetos-filters.js", "ui/public/js/projetos-data.js", "ui/public/js/projetos-classify.js", "ui/public/js/projetos-classify-view.js", "ui/public/js/projetos-classify-ui.js", "ui/public/css/projetos.css"];
 
 const ctx = shellBrowser(test);
 
@@ -72,7 +72,7 @@ test("CP-02: table with aria-sort, three tags, the +N pill and escaped data", as
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
 });
 
-test("CP-03: cards carry the same data, Abrir and the disabled menu", async () => {
+test("CP-03: cards carry the same data, Abrir and the working menu", async () => {
   const { renderCards } = await load("projetos-view.js");
   const html = renderCards({ projects: LIST, taxonomy: TAXONOMY, activeSlug: "" });
   assert.equal((html.match(/class="pj-card"/g) || []).length, 3);
@@ -80,8 +80,8 @@ test("CP-03: cards carry the same data, Abrir and the disabled menu", async () =
   assert.match(html, /fa-user[^>]*><\/i> Pessoal/, "category has icon and text");
   assert.match(html, /14 conversas · último chat 12\/11\/2026/);
   assert.match(html, /aria-label="Mais ações de meu-gtd"/);
-  assert.equal((html.match(/class="pj-menu__item" disabled aria-disabled="true"/g) || []).length, 9, "3 actions per card, all disabled");
-  assert.match(html, /Editar categoria e tags[\s\S]*em breve/);
+  assert.equal((html.match(/class="pj-menu__item" data-menu="/g) || []).length, 9, "3 enabled actions per card (EP-22.06)");
+  assert.ok(!/em breve|pj-menu__item"[^>]*disabled/.test(html), "no disabled stub is left");
   assert.ok(!html.includes("<img src=x"));
 });
 
