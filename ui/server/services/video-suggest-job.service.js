@@ -13,6 +13,7 @@ const { readReactions } = require("./video-reactions.service");
 const { callEngine } = require("./video-suggest-call.service");
 const { buildChunks, buildPrompt, parseAnswer } = require("./video-suggest-prompt.service");
 const { selectClips } = require("./video-suggest-select.service");
+const { groupByEntity } = require("./video-suggest-entities.service");
 const { loadTitleExamples } = require("./video-suggest-titles.service");
 const { readClips, saveClips, MAX_ITEMS, MAX_TITLE } = require("./video-clips.service");
 
@@ -46,7 +47,7 @@ function writeSuggestions(dir, request, clips) {
     const added = clips.slice(0, Math.max(0, MAX_ITEMS - kept.length)).map((c) => ({
       id: freshId(taken), origin: /** @type {"suggested"} */ ("suggested"), state: /** @type {"pending"} */ ("pending"),
       startMs: c.startMs, endMs: c.endMs, target: request.target, title: (c.title || c.hook || "Sugestao").slice(0, MAX_TITLE),
-      suggestion: { ...(c.title ? { title: c.title.slice(0, MAX_TITLE) } : {}), hook: c.hook, reason: c.reason, score: c.score, engine: request.engine, model: request.model, proposedStartMs: c.startMs, proposedEndMs: c.endMs, ...(c.titleCheck ? { titleCheck: c.titleCheck } : {}), ...(c.pulledBackMs ? { pulledBackMs: c.pulledBackMs } : {}) },
+      suggestion: { ...(c.title ? { title: c.title.slice(0, MAX_TITLE) } : {}), hook: c.hook, reason: c.reason, score: c.score, engine: request.engine, model: request.model, proposedStartMs: c.startMs, proposedEndMs: c.endMs, ...(c.titleCheck ? { titleCheck: c.titleCheck } : {}), ...(c.pulledBackMs ? { pulledBackMs: c.pulledBackMs } : {}), ...(c.entities?.length ? { entities: c.entities } : {}) },
     }));
     try {
       saveClips(dir, { ...current, source: current.source ?? request.source, items: [...kept, ...added] }, { durationMs: request.durationMs });
@@ -80,7 +81,7 @@ async function runSuggestJob(job, ctx) {
     }
   }
   if (chunks.length && failed === chunks.length) throw lastError;
-  const { clips, leftOut } = selectClips(found, { durationMs: request.durationMs, words, count: request.count });
+  const { clips, leftOut } = selectClips(groupByEntity(found), { durationMs: request.durationMs, words, count: request.count });
   const kept = writeSuggestions(dir, request, clips);
   ctx.onProgress({ step: `trecho ${chunks.length} de ${chunks.length}`, percent: 99 });
   return { kept, leftOut };

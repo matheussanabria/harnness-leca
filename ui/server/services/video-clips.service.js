@@ -19,7 +19,7 @@ const ORIGINS = ["manual", "suggested"];
 const STATES = ["pending", "accepted"];
 const DOC_KEYS = ["schema", "source", "rev", "items"];
 const ITEM_KEYS = ["id", "origin", "state", "startMs", "endMs", "target", "title", "suggestion"];
-const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model", "proposedStartMs", "proposedEndMs", "titleCheck", "pulledBackMs"];
+const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model", "proposedStartMs", "proposedEndMs", "titleCheck", "pulledBackMs", "entities"];
 
 class ClipsError extends Error {
   /** @param {number} status @param {string} code @param {string} message */
@@ -33,7 +33,7 @@ class ClipsError extends Error {
 /** @param {string} message */
 const invalid = (message) => new ClipsError(400, "invalid_clip", message);
 
-/** @typedef {{ title?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number, titleCheck?: "ok" | "revisar", pulledBackMs?: number }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
+/** @typedef {{ title?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number, titleCheck?: "ok" | "revisar", pulledBackMs?: number, entities?: { name: string, type: string }[] }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
 /** @typedef {{ id: string, origin: "manual" | "suggested", state: "pending" | "accepted", startMs: number, endMs: number, target: string, title: string, suggestion?: Suggestion }} Clip */
 /** @typedef {{ schema: "video-clips@1", source: string | null, rev: number, items: Clip[] }} ClipsDoc */
 
@@ -49,6 +49,20 @@ function noUnknownKeys(obj, allowed, what) {
   if (extra !== undefined) throw invalid(`${what}: campo desconhecido '${extra.slice(0, 40)}'.`);
 }
 
+const ENTITY_TYPES = ["pessoa", "regiao", "simbolo", "conceito"];
+
+/** Entities of a suggestion (EP-35.02): up to 6, each a name and a type. @param {unknown} value @param {string} label */
+function checkEntities(value, label) {
+  if (!Array.isArray(value) || value.length > 6) throw invalid(`${label}: sugestao.entities precisa ser uma lista de ate 6 itens.`);
+  return value.map((e) => {
+    if (!isObject(e)) throw invalid(`${label}: cada entidade precisa ser um objeto.`);
+    noUnknownKeys(e, ["name", "type"], `${label}, entidade`);
+    if (typeof e.name !== "string" || !e.name.trim() || e.name.length > 60) throw invalid(`${label}: entities.name precisa ser texto de 1 a 60 caracteres.`);
+    if (!ENTITY_TYPES.includes(e.type)) throw invalid(`${label}: entities.type precisa ser pessoa, regiao, simbolo ou conceito.`);
+    return { name: e.name, type: e.type };
+  });
+}
+
 /** Optional `suggestion` of a clip (EP-28.03). @param {unknown} value @param {string} label @returns {Suggestion} */
 function checkSuggestion(value, label) {
   if (!isObject(value)) throw invalid(`${label}: a sugestao precisa ser um objeto.`);
@@ -61,6 +75,7 @@ function checkSuggestion(value, label) {
   /** @type {Suggestion} */
   const out = { hook: text("hook", 300), reason: text("reason", 600), score: value.score, engine: text("engine", 40), model: text("model", 80) };
   if (value.title !== undefined) out.title = text("title", MAX_TITLE);
+  if (value.entities !== undefined) out.entities = checkEntities(value.entities, label);
   if (value.pulledBackMs !== undefined) {
     if (!Number.isInteger(value.pulledBackMs) || value.pulledBackMs <= 0) throw invalid(`${label}: sugestao.pulledBackMs precisa ser milissegundos inteiros maiores que zero.`);
     out.pulledBackMs = value.pulledBackMs;
