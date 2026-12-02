@@ -14,7 +14,7 @@ Started on 2026-12-02 in parallel with the merge of EP-35.05, at the user's requ
 | Start (start) | done | | this file | |
 | Story (story) | done | | the story above | |
 | BDD (bdd) | done | | `02-bdd.feature` | CP-01 to CP-03, all automatic |
-| Prototype (prototype) | skipped | No new visual element: the flag is data only | | The panel does not show the flag yet; a badge needs its own prototype |
+| Prototype (prototype) | done | Opened on 2026-12-02 for the panel badge (`Conferir titulo`) and the pull back of EP-35.03 | `03-prototype.html` | Awaiting the person approval; the panel does not show the flag until then |
 | Modeling (modeling) | skipped | Small pure functions over an existing contract | | |
 | Development (dev) | done | | `ui/server/services/video-suggest-titles.service.js`, `global/video-title-examples.json` | |
 | Tests (tests) | done | | `tests/video-suggest-titles.test.js` | 6 new pass; full suite 3777 pass, 2 fail under load (menu CP-06, browser-interactive CP-04) and both pass alone |

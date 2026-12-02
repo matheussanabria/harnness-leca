@@ -19,7 +19,7 @@ const ORIGINS = ["manual", "suggested"];
 const STATES = ["pending", "accepted"];
 const DOC_KEYS = ["schema", "source", "rev", "items"];
 const ITEM_KEYS = ["id", "origin", "state", "startMs", "endMs", "target", "title", "suggestion"];
-const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model", "proposedStartMs", "proposedEndMs", "titleCheck"];
+const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model", "proposedStartMs", "proposedEndMs", "titleCheck", "pulledBackMs"];
 
 class ClipsError extends Error {
   /** @param {number} status @param {string} code @param {string} message */
@@ -33,7 +33,7 @@ class ClipsError extends Error {
 /** @param {string} message */
 const invalid = (message) => new ClipsError(400, "invalid_clip", message);
 
-/** @typedef {{ title?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number, titleCheck?: "ok" | "revisar" }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
+/** @typedef {{ title?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number, titleCheck?: "ok" | "revisar", pulledBackMs?: number }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
 /** @typedef {{ id: string, origin: "manual" | "suggested", state: "pending" | "accepted", startMs: number, endMs: number, target: string, title: string, suggestion?: Suggestion }} Clip */
 /** @typedef {{ schema: "video-clips@1", source: string | null, rev: number, items: Clip[] }} ClipsDoc */
 
@@ -61,6 +61,10 @@ function checkSuggestion(value, label) {
   /** @type {Suggestion} */
   const out = { hook: text("hook", 300), reason: text("reason", 600), score: value.score, engine: text("engine", 40), model: text("model", 80) };
   if (value.title !== undefined) out.title = text("title", MAX_TITLE);
+  if (value.pulledBackMs !== undefined) {
+    if (!Number.isInteger(value.pulledBackMs) || value.pulledBackMs <= 0) throw invalid(`${label}: sugestao.pulledBackMs precisa ser milissegundos inteiros maiores que zero.`);
+    out.pulledBackMs = value.pulledBackMs;
+  }
   if (value.titleCheck !== undefined) {
     if (value.titleCheck !== "ok" && value.titleCheck !== "revisar") throw invalid(`${label}: sugestao.titleCheck precisa ser ok ou revisar.`);
     out.titleCheck = value.titleCheck;
@@ -128,7 +132,8 @@ function keepProposals(items, stored) {
   return items.map((item) => {
     const old = stored.find((c) => c.id === item.id)?.suggestion;
     if (!old || old.proposedStartMs === undefined || !item.suggestion) return item;
-    return { ...item, suggestion: { ...item.suggestion, proposedStartMs: old.proposedStartMs, proposedEndMs: old.proposedEndMs } };
+    const { pulledBackMs: _drop, ...rest } = item.suggestion;
+    return { ...item, suggestion: { ...rest, proposedStartMs: old.proposedStartMs, proposedEndMs: old.proposedEndMs, ...(old.pulledBackMs ? { pulledBackMs: old.pulledBackMs } : {}) } };
   });
 }
 
