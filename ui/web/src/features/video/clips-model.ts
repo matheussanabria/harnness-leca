@@ -15,6 +15,18 @@ export interface Suggestion {
   score: number;
   engine: string;
   model: string;
+  /** Names the speech cites (EP-35.02). */
+  entities?: Entity[];
+  /** Series of a dense moment (EP-35.01): the parts and the horizontal clip share `seriesId`. */
+  seriesId?: string;
+  part?: number;
+  parts?: number;
+  partsLeftOut?: number;
+}
+
+export interface Entity {
+  name: string;
+  type: "pessoa" | "regiao" | "simbolo" | "conceito";
 }
 
 /** One output of a clip (EP-37.03): the destination and, for a vertical one, where the 9:16 frame sits (0 left to 1 right). */
