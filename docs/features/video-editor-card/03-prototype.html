@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Editor de recorte no card (EP-37)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Same tokens as the approved prototype of EP-28.03. Prototype only: demo data, no video, nothing is sent anywhere. */
+:root{--bg:#1f1e1d;--panel:#262624;--soft:#30302e;--line:#3a3937;--text:#f0eee6;--mute:#9a978e;--accent:#d97757;--ok:#6fbf8b;--warn:#e0b050;--on-accent:#1f1e1d}
+:root[data-theme="light"]{--bg:#faf9f5;--panel:#fff;--soft:#f0eee6;--line:#e3e0d5;--text:#1f1e1d;--mute:#6f6c63;--accent:#a94f31;--ok:#256b41;--warn:#7a5a0b;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 10px;min-height:34px}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.demo{background:var(--soft);border-bottom:2px dashed var(--warn);padding:10px 16px;font-size:13px}
+.demo strong{color:var(--warn);text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.page{padding:20px 28px;max-width:1180px}
+h1{font-size:20px;margin:0 0 4px}.mute{color:var(--mute)}
+.legend{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
+.legend ol{margin:6px 0 0;padding-left:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.badge{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--accent);color:var(--accent)}
+.row{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.row{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.tab{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:6px 10px}
+.tab[aria-selected=true]{border-color:var(--accent);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border-radius:999px;min-height:30px;font-size:13px;padding:2px 12px}
+.chip[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.warn{color:var(--warn);font-size:12px}
+.frame{position:relative;aspect-ratio:16/9;background:#0e0e0d;border-radius:10px;overflow:hidden;user-select:none;touch-action:none}
+.frame .scene{position:absolute;inset:0;display:flex;justify-content:space-around;align-items:flex-end;padding:0 8%}
+.frame .scene i{display:block;width:16%;height:62%;border-radius:40% 40% 8% 8%;background:#3b3a36}
+.frame .scene i:nth-child(2){height:74%;background:#4a4640}
+.crop{position:absolute;top:0;bottom:0;border:2px solid var(--accent);box-shadow:0 0 0 999px #000a;cursor:ew-resize}
+.crop span{position:absolute;left:6px;top:6px;font-size:12px;background:#000b;color:#f0eee6;padding:1px 6px;border-radius:6px}
+.tm{position:absolute;right:8px;bottom:6px;background:#000b;color:#f0eee6;padding:1px 8px;border-radius:6px;font-variant-numeric:tabular-nums;z-index:2}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.nudges{display:flex;flex-wrap:wrap;gap:14px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0;padding:4px 8px 8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+legend{font-size:12px;color:var(--mute);padding:0 4px}
+fieldset button{min-height:30px;padding:2px 8px;font-size:13px}
+.strip{position:relative;height:56px;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden;touch-action:none}
+.strip .bars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:1px;padding:0 1px}
+.strip .bars b{flex:1;background:var(--accent);opacity:.75}
+.strip .reg{position:absolute;top:0;bottom:0;background:#6fbf8b44;border:1px solid var(--ok)}
+.strip .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--text)}
+.strip .win{position:absolute;top:0;bottom:0;border:2px solid var(--text);border-radius:4px;background:#ffffff14}
+.handle{position:absolute;top:0;bottom:0;width:14px;margin-left:-7px;cursor:ew-resize;z-index:3;background:var(--ok);opacity:.9;border-radius:4px;min-height:0;padding:0;border:0}
+.handle:focus-visible{outline:2px solid var(--text)}
+#zoom{cursor:grab}
+.pan{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.tr{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;line-height:2}
+.tr .w{cursor:pointer;padding:1px 2px;border-radius:4px}
+.tr .w.in{background:#6fbf8b33;border-bottom:1px solid var(--ok)}
+.tr .w.now{background:var(--accent);color:var(--on-accent)}
+.tr .t{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 4px;margin-right:4px}
+h2{font-size:14px;margin:0 0 4px}
+.sum{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="demo"><strong>Protótipo</strong> Sem vídeo real: tudo funciona com dados de exemplo e nada é enviado. Tema:
+  <button type="button" id="theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> Alternar claro/escuro</button></div>
+<main class="page">
+<h1>Editor de recorte dentro do card</h1>
+<p class="mute">Card "Recorte 8" aberto. Experimente cada pedido:</p>
+<div class="legend"><ol>
+  <li><b>Passos maiores:</b> −10, −5, −1, +1, +5 e +10 s em Início e Fim.</li>
+  <li><b>Tudo no card:</b> vídeo, controles, faixas e transcrição do recorte, num só lugar.</li>
+  <li><b>Formato do destino:</b> abas Vertical e Horizontal, vários destinos por corte, e a moldura sobre o quadro (arraste para enquadrar).</li>
+  <li><b>Pelas faixas:</b> arraste as alças verdes, arraste ou use a roda sobre a faixa de zoom, botões de avançar e centralizar, setas no teclado nas alças.</li>
+</ol></div>
+
+<section class="card" aria-label="Recorte 8">
+  <div class="head"><span class="badge">Sugerido, aceito</span><b>Recorte 8</b><span id="span" class="mute"></span><b id="dur"></b>
+    <button type="button" style="margin-left:auto"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i> Fechar editor</button></div>
+  <label>Título<br><input id="title" style="width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);min-height:34px" value="Números complexos: a matemática maluca que a natureza usa"></label>
+
+  <div class="row">
+    <div>
+      <div role="tablist" class="tabs" aria-label="Tipo de recorte">
+        <button class="tab" role="tab" id="tab-v" aria-selected="true" data-kind="v"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> Vertical</button>
+        <button class="tab" role="tab" id="tab-h" aria-selected="false" data-kind="h"><i class="fa-solid fa-tv" aria-hidden="true"></i> Horizontal</button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Destinos do tipo"></div>
+      <div id="limits" class="warn" role="status"></div>
+      <div class="frame" id="frame" aria-label="Quadro do vídeo com a moldura do destino">
+        <div class="scene" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="crop" id="crop"><span id="cropLabel"></span></div>
+        <span class="tm" id="tm"></span>
+      </div>
+      <div class="ctl">
+        <button type="button" id="play" class="primary"><i class="fa-solid fa-play" aria-hidden="true"></i> Tocar recorte</button>
+        <button type="button" data-seek="-5"><i class="fa-solid fa-backward" aria-hidden="true"></i> 5 s</button>
+        <button type="button" data-seek="5">5 s <i class="fa-solid fa-forward" aria-hidden="true"></i></button>
+        <label class="mute">Velocidade <select id="speed"><option>0,75x</option><option selected>1x</option><option>1,5x</option><option>2x</option></select></label>
+      </div>
+    </div>
+    <div>
+      <h2><i class="fa-regular fa-closed-captioning" aria-hidden="true"></i> Transcrição do trecho</h2>
+      <div class="tr" id="tr" tabindex="0" aria-label="Transcrição do recorte; clique numa palavra para ir até ela"></div>
+    </div>
+  </div>
+
+  <div class="nudges" id="nudges"></div>
+
+  <div>
+    <h2>Faixa geral <span class="mute" style="font-weight:400">(clique para mover a janela de zoom)</span></h2>
+    <div class="strip" id="overview" aria-label="Faixa geral do vídeo"></div>
+    <div class="pan">
+      <button type="button" id="back"><i class="fa-solid fa-angles-left" aria-hidden="true"></i> Voltar meia janela</button>
+      <button type="button" id="fwd">Avançar meia janela <i class="fa-solid fa-angles-right" aria-hidden="true"></i></button>
+      <button type="button" id="center"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Centralizar no recorte</button>
+      <span class="mute" id="winTxt"></span>
+    </div>
+    <div class="strip" id="zoom" aria-label="Faixa de zoom: arraste as alças ou a faixa"></div>
+    <div class="mute" style="font-size:12px;margin-top:4px">Arraste uma alça verde para mudar início ou fim. Arraste o fundo, use a roda do mouse ou os botões para andar a faixa.</div>
+  </div>
+
+  <div class="sum" id="sum" role="status"></div>
+  <div class="head"><button type="button" class="primary"><i class="fa-solid fa-check" aria-hidden="true"></i> Salvar recorte</button>
+    <button type="button"><i class="fa-solid fa-trash" aria-hidden="true"></i> Remover</button></div>
+</section>
+</main>
+<script>
+const TOTAL = 6820, WIN = 120, MIN_LEN = 1;
+const TARGETS = { reels: ["Reels", "v", 15, 180], tiktok: ["TikTok", "v", 15, 60], shorts: ["Shorts", "v", 15, 180], youtube: ["YouTube", "h", 300, 900] };
+const st = { start: 3342.1, end: 3443.0, pos: 3342.1, win: 3322, kind: "v", sel: new Set(["reels"]), cropX: .35, timer: null };
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = (t) => { const s = Math.floor(t); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")},${Math.round((t % 1) * 10)}`; };
+const bar = (i) => 30 + Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1 * 70;
+
+// Fake transcript: one word every 0.55 s, from before the start to after the end.
+const phrase = "por algum motivo a gente desenvolve essa matemática totalmente abstrata uma louca do mundo das ideias e eu vou ver um fenômeno físico cara e eu vou descobrir que a melhor ferramenta é que descreve exatamente o que está rolando ali na capoeira é a mesma coisa que os números complexos fazem na natureza quando tudo parece não ter sentido a matemática responde".split(" ");
+const words = []; for (let t = 3318, i = 0; t < 3470; t += .55, i++) words.push({ t: +t.toFixed(2), w: phrase[i % phrase.length] });
+
+function setEdge(edge, v, snap) {
+  v = clamp(v, 0, TOTAL);
+  if (snap) v = words.reduce((b, x) => Math.abs(x.t - v) < Math.abs(b - v) ? x.t : b, words[0].t);
+  if (edge === "start") st.start = Math.min(v, st.end - MIN_LEN); else st.end = Math.max(v, st.start + MIN_LEN);
+  st.pos = clamp(st.pos, st.start, st.end); render();
+}
+function renderNudges() {
+  const steps = [-10, -5, -1, 1, 5, 10];
+  $("nudges").innerHTML = [["start", "Início"], ["end", "Fim"]].map(([e, n]) => `<fieldset><legend>${n}</legend>${steps.map((s) =>
+    `<button type="button" data-e="${e}" data-s="${s}" aria-label="${n} ${Math.abs(s)} ${Math.abs(s) === 1 ? "segundo" : "segundos"} ${s < 0 ? "antes" : "depois"}">${s < 0 ? "−" : "+"}${Math.abs(s)} s</button>`).join("")}
+    <button type="button" data-e="${e}" data-snap="1" aria-label="Encaixar ${n.toLowerCase()} na palavra"><i class="fa-solid fa-magnet" aria-hidden="true"></i> Palavra</button></fieldset>`).join("");
+}
+function renderStrip(el, from, len, big) {
+  const n = big ? 80 : 60, x = (t) => (t - from) / len * 100;
+  let h = `<div class="bars">${Array.from({ length: n }, (_, i) => `<b style="height:${bar(Math.floor(from / (len / n)) + i)}%"></b>`).join("")}</div>`;
+  const a = clamp(x(st.start), 0, 100), b = clamp(x(st.end), 0, 100);
+  if (b > a) h += `<div class="reg" style="left:${a}%;width:${b - a}%"></div>`;
+  if (!big) h += `<div class="win" style="left:${x(st.win)}%;width:${WIN / len * 100}%"></div>`;
+  const p = x(st.pos); if (p >= 0 && p <= 100) h += `<div class="ph" style="left:${p}%"></div>`;
+  if (big) for (const [e, v, nm] of [["start", st.start, "Início"], ["end", st.end, "Fim"]]) { const l = x(v); if (l >= 0 && l <= 100) h += `<button type="button" class="handle" data-edge="${e}" style="left:${l}%" role="slider" aria-label="${nm} do recorte" aria-valuemin="0" aria-valuemax="${TOTAL}" aria-valuenow="${v.toFixed(1)}" aria-valuetext="${fmt(v)}"></button>`; }
+  el.innerHTML = h;
+}
+function renderCrop() {
+  const vertical = st.kind === "v", f = $("frame").getBoundingClientRect(), w = vertical ? 31.64 : 100;
+  const left = vertical ? st.cropX * (100 - w) : 0;
+  Object.assign($("crop").style, { left: left + "%", width: w + "%", cursor: vertical ? "ew-resize" : "default" });
+  $("cropLabel").textContent = vertical ? `9:16 · enquadramento ${Math.round(st.cropX * 100)}%` : "16:9 · quadro inteiro";
+}
+function renderChips() {
+  $("chips").innerHTML = Object.entries(TARGETS).filter(([, t]) => t[1] === st.kind).map(([id, t]) =>
+    `<button type="button" class="chip" data-t="${id}" aria-pressed="${st.sel.has(id)}">${st.sel.has(id) ? '<i class="fa-solid fa-check" aria-hidden="true"></i> ' : ""}${t[0]} <span class="mute">${t[2] >= 60 ? t[2] / 60 + " min" : t[2] + " s"} a ${t[3] >= 60 ? t[3] / 60 + " min" : t[3] + " s"}</span></button>`).join("");
+  const d = st.end - st.start, bad = [...st.sel].filter((id) => TARGETS[id][1] === st.kind && (d < TARGETS[id][2] || d > TARGETS[id][3])).map((id) => `${TARGETS[id][0]}: ${d < TARGETS[id][2] ? "abaixo" : "acima"} do limite`);
+  $("limits").innerHTML = bad.length ? `<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ${bad.join("; ")} (permitido, mas confira).` : "";
+}
+function render() {
+  const d = st.end - st.start;
+  $("span").textContent = `${fmt(st.start)} – ${fmt(st.end)} ·`; $("dur").textContent = d.toFixed(1).replace(".", ",") + " s";
+  $("tm").textContent = `${fmt(st.pos)} / ${fmt(TOTAL)}`;
+  $("winTxt").textContent = `Janela: 2 min · ${fmt(st.win)} a ${fmt(st.win + WIN)}`;
+  renderStrip($("overview"), 0, TOTAL, false); renderStrip($("zoom"), st.win, WIN, true);
+  $("tr").innerHTML = words.filter((x) => x.t >= st.start - 6 && x.t <= st.end + 6).map((x, i, a) => `${i % 12 === 0 ? `<span class="t">${fmt(x.t).slice(0, -2)}</span>` : ""}<span class="w${x.t >= st.start && x.t <= st.end ? " in" : ""}${Math.abs(x.t - st.pos) < .28 ? " now" : ""}" data-t="${x.t}">${x.w}</span>`).join(" ");
+  renderChips(); renderCrop();
+  const kinds = [...st.sel].map((id) => `${TARGETS[id][0]} (${TARGETS[id][1] === "v" ? "9:16, enquadramento " + Math.round(st.cropX * 100) + "%" : "16:9"})`);
+  $("sum").innerHTML = `<i class="fa-solid fa-film" aria-hidden="true"></i> Vai gerar ${st.sel.size} arquivo${st.sel.size === 1 ? "" : "s"}: ${kinds.join(", ") || "nenhum destino marcado"}.`;
+}
+// Nudges, snap and seek
+$("nudges").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const edge = b.dataset.e;
+  if (b.dataset.snap) setEdge(edge, st[edge], true); else setEdge(edge, st[edge] + Number(b.dataset.s)); });
+document.querySelectorAll("[data-seek]").forEach((b) => b.addEventListener("click", () => { st.pos = clamp(st.pos + Number(b.dataset.seek), st.start, st.end); render(); }));
+$("tr").addEventListener("click", (e) => { const w = e.target.closest(".w"); if (w) { st.pos = Number(w.dataset.t); render(); } });
+// Tabs and destinations
+document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { st.kind = b.dataset.kind; document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", String(x === b))); render(); }));
+$("chips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const id = b.dataset.t; st.sel.has(id) ? st.sel.delete(id) : st.sel.add(id); render(); });
+// Crop drag
+$("crop").addEventListener("pointerdown", (e) => { if (st.kind !== "v") return; const f = $("frame").getBoundingClientRect(), range = f.width * (1 - .3164); $("crop").setPointerCapture(e.pointerId);
+  const x0 = e.clientX, c0 = st.cropX; const mv = (m) => { st.cropX = clamp(c0 + (m.clientX - x0) / range, 0, 1); renderCrop(); render(); };
+  const up = () => { $("crop").removeEventListener("pointermove", mv); $("crop").removeEventListener("pointerup", up); }; $("crop").addEventListener("pointermove", mv); $("crop").addEventListener("pointerup", up); });
+// Zoom strip: handles, pan by drag, wheel, buttons, keyboard
+const zoom = $("zoom");
+zoom.addEventListener("pointerdown", (e) => { const h = e.target.closest(".handle"); const r = zoom.getBoundingClientRect(); zoom.setPointerCapture(e.pointerId);
+  const t0 = (e.clientX - r.left) / r.width * WIN, w0 = st.win, x0 = e.clientX;
+  const mv = (m) => { if (h) setEdge(h.dataset.edge, st.win + (m.clientX - r.left) / r.width * WIN); else { st.win = clamp(w0 - (m.clientX - x0) / r.width * WIN, 0, TOTAL - WIN); render(); } };
+  const up = (u) => { zoom.removeEventListener("pointermove", mv); zoom.removeEventListener("pointerup", up); if (h) setEdge(h.dataset.edge, st[h.dataset.edge], true); };
+  zoom.addEventListener("pointermove", mv); zoom.addEventListener("pointerup", up); });
+zoom.addEventListener("wheel", (e) => { e.preventDefault(); st.win = clamp(st.win + Math.sign(e.deltaY) * 10, 0, TOTAL - WIN); render(); }, { passive: false });
+zoom.addEventListener("keydown", (e) => { const h = e.target.closest(".handle"); if (!h || !/Arrow(Left|Right)/.test(e.key)) return; e.preventDefault();
+  setEdge(h.dataset.edge, st[h.dataset.edge] + (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 10 : 1)); zoom.querySelector(`[data-edge="${h.dataset.edge}"]`)?.focus(); });
+$("back").addEventListener("click", () => { st.win = clamp(st.win - WIN / 2, 0, TOTAL - WIN); render(); });
+$("fwd").addEventListener("click", () => { st.win = clamp(st.win + WIN / 2, 0, TOTAL - WIN); render(); });
+$("center").addEventListener("click", () => { st.win = clamp((st.start + st.end) / 2 - WIN / 2, 0, TOTAL - WIN); render(); });
+$("overview").addEventListener("click", (e) => { const r = $("overview").getBoundingClientRect(); st.win = clamp((e.clientX - r.left) / r.width * TOTAL - WIN / 2, 0, TOTAL - WIN); render(); });
+// Play (simulated)
+$("play").addEventListener("click", () => { if (st.timer) { clearInterval(st.timer); st.timer = null; $("play").innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i> Tocar recorte'; return; }
+  if (st.pos >= st.end - .2) st.pos = st.start; $("play").innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i> Pausar';
+  st.timer = setInterval(() => { st.pos += .2 * parseFloat($("speed").value.replace(",", ".")); if (st.pos >= st.end) { st.pos = st.end; $("play").click(); } render(); }, 200); });
+$("theme").addEventListener("click", () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "light" ? "dark" : "light"; });
+renderNudges(); render();
+</script>
+</body>
+</html>

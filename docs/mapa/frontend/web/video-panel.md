@@ -3,7 +3,7 @@ domain: frontend
 module: web
 feature: video-panel
 summary: Video editor screen at /video: island, endpoints, prototype and end-to-end run (EP-27.11).
-paths: [docs/features/video-importacao/**, docs/features/video-marcacao/**, ui/web/src/islands/video/*, ui/web/src/features/video/*.ts, ui/public/video.html, scripts/e2e-video.js, tests/video-panel-model.test.js, tests/video-clips-model.test.js, tests/video-batch-model.test.js, tests/video-suggest-model.test.js, docs/features/video-painel/**, docs/features/video-sugestao/**]
+paths: [docs/features/video-importacao/**, docs/features/video-marcacao/**, ui/web/src/islands/video/*, ui/web/src/features/video/*.ts, ui/public/video.html, scripts/e2e-video.js, tests/video-panel-model.test.js, tests/video-clips-model.test.js, tests/video-batch-model.test.js, tests/video-suggest-model.test.js, docs/features/video-editor-card/**, docs/features/video-painel/**, docs/features/video-sugestao/**]
 keywords: [sugestao, suggest, reacoes, motores, clips, recortes, marcacao, timeline, video, panel, painel, prototype, editor, recording script, EP-27]
 updated: 2026-11-30
 ---
