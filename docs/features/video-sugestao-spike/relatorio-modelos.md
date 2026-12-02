@@ -75,3 +75,17 @@ The free models tie on this criterion but took about 3 to 7 times longer, and th
 ## How to rerun the score
 `node tools/video-spike/build-review-modelos.js --score <avaliacao-spike-modelos.json>`; the answers of 2026-12-01 are
 kept locally as `trabalho/spike-sugestao/modelos/avaliacao.json`.
+
+## Round 2026-12-02 (live os-socios-genios, speech-heavy, grades 1 to 5)
+Six merged windows graded blind by one reviewer (4, 4, 5, 5, 4, 3; mean 4.17). Per model, after opening chave.json
+(a window counts for every model that suggested it; 3 windows per model):
+
+| Model | Windows | Grades | Mean |
+|---|---|---|---|
+| opencode/mimo-v2.6-flash-free | 3 | 4, 5, 5 | 4.67 |
+| opencode/deepseek-v4.1-flash-free | 3 | 4, 5, 3 | 4.00 |
+| claude:haiku (default of EP-28.03) | 3 | 4, 4, 3 | 3.67 |
+| openrouter/nvidia-nemotron-3-ultra | 0 | no window | n/a |
+
+Reading: the sample is too small to change the default; the free models are not worse here, but they were slower and
+their providers may keep the text. The reviewer's notes became EP-35.
