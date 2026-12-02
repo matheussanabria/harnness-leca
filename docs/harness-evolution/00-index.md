@@ -7,7 +7,7 @@ atualizado: 2026-10-21
 
 Documento mestre do programa de evolução. Cada entrega aceita tem um documento próprio em `02-epics/`, para que um agente receba só a história que vai implementar e as dependências dela.
 
-> Snapshot verificado em 2026-11-23, total revisto em 2026-12-02 com EP-35 (5) e EP-36 (6): 161/257 entregas concluídas (EP-25 planejado em 2026-11-23, 13 entregas novas; EP-28 planejado em 2026-11-28 com 6 entregas e ampliado em 2026-11-30 para 10 (para 11 com a 28.11 e para 12 com a 28.12), 25.01 implementada aguardando aceite) (EP-24 aceito em 2026-11-21; 17.01 e 23.01 a 23.04 aceitas em 2026-11-22; 17.02 e 23.05 a 23.07 aceitas em 2026-11-23, com as conferências manuais como pendências nas histórias; EP-23 encerrado). Estão planejadas as 11 restantes do EP-17, a 20.01 do EP-20, as 11 restantes do EP-21 (a 21.03 já implementada) e as 6 do EP-22. Para evitar divergência entre agentes, este arquivo define o backlog, [progress.md](05-progress/progress.md) define o status aceito e [multi-agent-sync.md](05-progress/multi-agent-sync.md) registra a coordenação das frentes.
+> Snapshot verificado em 2026-11-23, total revisto em 2026-12-02 com EP-35 (5) e EP-36 (6): 162/257 entregas concluídas (EP-25 planejado em 2026-11-23, 13 entregas novas; EP-28 planejado em 2026-11-28 com 6 entregas e ampliado em 2026-11-30 para 10 (para 11 com a 28.11 e para 12 com a 28.12), 25.01 implementada aguardando aceite) (EP-24 aceito em 2026-11-21; 17.01 e 23.01 a 23.04 aceitas em 2026-11-22; 17.02 e 23.05 a 23.07 aceitas em 2026-11-23, com as conferências manuais como pendências nas histórias; EP-23 encerrado). Estão planejadas as 11 restantes do EP-17, a 20.01 do EP-20, as 11 restantes do EP-21 (a 21.03 já implementada) e as 6 do EP-22. Para evitar divergência entre agentes, este arquivo define o backlog, [progress.md](05-progress/progress.md) define o status aceito e [multi-agent-sync.md](05-progress/multi-agent-sync.md) registra a coordenação das frentes.
 
 > Revisão de 2026-10-24: "concluído" significa contrato aceito (API, módulo e testes). Vários épicos têm entregas sem tela ou sem fiação no cliente; o detalhe verificado está em [epic-gaps](05-progress/epic-gaps.md). Os épicos abaixo marcados com "UI pendente" não devem ser tratados como utilizáveis pelo usuário.
 
@@ -58,7 +58,7 @@ Uma caixa só pode ser marcada com aceite e evidência registrados na história.
 | [EP-33](02-epics/EP-33-agentes-persistentes/README.md) | Agentes persistentes: avaliar um domínio de agentes com memória, estado, fila e rotinas próprias, no estilo do OpenBot | P2 | Avaliado em 2026-11-30 com 18 agentes do OpenBot: 7 exigem agente persistente; escopo reduzido, piloto Radar de Atualidades | 0/7 |
 | [EP-34](02-epics/EP-34-sinais-de-audiencia/README.md) | Sinais de audiência para escolher recortes de lives (backlog, sem histórias detalhadas) | P2 | Backlog; depois do MVP do EP-28 | 0/0 |
 | [EP-35](02-epics/EP-35-qualidade-dos-recortes/README.md) | Qualidade dos recortes: cortes em série, por entidade, início com premissa, título gancho e ajuste da pessoa como sinal (critérios aceitos em 2026-12-02, vindos da revisão da 28.12) | P1 | Planejado; depende do EP-28 | 0/5 |
-| [EP-36](02-epics/EP-36-governanca-repositorio/README.md) | Governança e rastreabilidade do repositório Harness: Scrum espelha o índice, catálogo único de regras, contrato de camadas, rastreio, mapa em camadas e gate (planejado em 2026-12-02) | P0 | Em andamento; 36.01 em implementação | 0/6 |
+| [EP-36](02-epics/EP-36-governanca-repositorio/README.md) | Governança e rastreabilidade do repositório Harness: Scrum espelha o índice, catálogo único de regras, contrato de camadas, rastreio, mapa em camadas e gate (planejado em 2026-12-02) | P0 | Em andamento; 36.01 concluída em 2026-12-02 | 1/6 |
 
 ## 2. Dependências
 
@@ -74,7 +74,7 @@ flowchart TD
     MOD --> OPS["EP-09 a EP-12 Operação, qualidade e protótipos"]
 ```
 
-## 3. Backlog (161/257)
+## 3. Backlog (162/257)
 
 Títulos ainda não detalhados de EP-02 a EP-11 permanecem provisórios até a criação e o aceite do documento da história. EP-12 detalha as 32 histórias do motor multiframework. `HAR-xxx` indica o item equivalente do [backlog da Fase 0](08-prioritized-backlog.md).
 
@@ -399,8 +399,8 @@ Backlog: histórias ainda não detalhadas; nasce do spike da 28.10 (ver o [READM
 - [ ] [35.04](02-epics/EP-35-qualidade-dos-recortes/35.04-titulo-gancho.md) Titulo gancho junto com cada corte
 - [ ] [35.05](02-epics/EP-35-qualidade-dos-recortes/35.05-ajuste-da-pessoa-como-sinal.md) O ajuste que a pessoa faz no corte vira medida e exemplo (implementada, aguardando aceite)
 
-### EP-36 Governança e rastreabilidade do repositório Harness (0/6)
-- [ ] [36.01](02-epics/EP-36-governanca-repositorio/36.01-scrum-espelha-indice.md) O quadro do Scrum espelha o índice de épicos
+### EP-36 Governança e rastreabilidade do repositório Harness (1/6)
+- [x] [36.01](02-epics/EP-36-governanca-repositorio/36.01-scrum-espelha-indice.md) O quadro do Scrum espelha o índice de épicos
 - [ ] [36.02](02-epics/EP-36-governanca-repositorio/36.02-catalogo-unico-de-regras.md) Catálogo único de regras do repositório
 - [ ] [36.03](02-epics/EP-36-governanca-repositorio/36.03-contrato-de-camadas.md) Contrato de agentes, skills e workflows e regra de sobrescrita
 - [ ] [36.04](02-epics/EP-36-governanca-repositorio/36.04-rastreio-do-harness.md) Configuração de rastreio do Harness e adapter node:test
@@ -414,7 +414,7 @@ Os três chats usam o motor OpenCode; o que os distingue é a **frente**, e é e
 1. **opencode/qualidade:** 09.02 (event log, projeções e recuperação SSE) em andamento; 09.04 e 09.05 detalhadas em documentação; 11.05 (regressão automatizada) e a dívida de tipos. Destrava o restante do EP-09.
 2. **opencode/deploy:** EP-10 encerrado (5/5): pipelines, saude por ambiente, linha do tempo com logs, acoes autorizadas e paridade com o escritorio; proxima frente: EP-11 (11.04 e 11.05) ou apoio ao EP-09.
 3. **opencode/jira:** integração com o Jira (snapshot, consulta e sincronização com o quadro).
-4. EP-03, EP-06, EP-08, EP-09, EP-13 e EP-14 encerrados (9/9, 5/5, 8/8, 6/6, 9/9 e 12/12); EP-11 encerrado (5/5); EP-24 encerrado (6/6); 161/257 global (EP-23 encerrado (7/7); EP-17 em andamento; EP-20 e EP-22 planejados; EP-21 em andamento, 21.01 e 21.02 aceitas). Cada chat commita apenas os arquivos da própria frente, por caminho.
+4. EP-03, EP-06, EP-08, EP-09, EP-13 e EP-14 encerrados (9/9, 5/5, 8/8, 6/6, 9/9 e 12/12); EP-11 encerrado (5/5); EP-24 encerrado (6/6); 162/257 global (EP-23 encerrado (7/7); EP-17 em andamento; EP-20 e EP-22 planejados; EP-21 em andamento, 21.01 e 21.02 aceitas). Cada chat commita apenas os arquivos da própria frente, por caminho.
 5. A próxima história de EP-09/EP-10/EP-11 deve ser criada e aceita a partir do template antes da implementação.
 6. Código parcial já existente em EP-02, EP-04, EP-05 e EP-06 deve ser reconciliado com os critérios da respectiva história antes de alterar qualquer contador.
 7. A divisão completa e os handoffs obrigatórios estão no [painel de coordenação](05-progress/multi-agent-sync.md).
