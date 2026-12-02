@@ -62,8 +62,12 @@ function buildChunks(words, markers, durationMs) {
   return chunks;
 }
 
-/** @param {Chunk} chunk @returns {string} */
-function buildPrompt(chunk) {
+/**
+ * @param {Chunk} chunk
+ * @param {{ examples?: { proposed: [number, number], approved: [number, number] }[] }} [options] adjustments the person made before (EP-35.05), in seconds; times only
+ * @returns {string}
+ */
+function buildPrompt(chunk, { examples = [] } = {}) {
   return [
     "Voce e editor de cortes virais (YouTube Shorts, Reels, TikTok) de uma live em portugues do Brasil.",
     "A live pode ter pouca fala e muita acao visual. Abaixo ha um trecho com frases transcritas \"[segundo] frase\" e marcadores de reacao de audio \"[REACAO forte, segundo N ...]\" (picos subitos de volume, possivelmente gritos, risadas ou explosoes; o texto desses momentos pode estar ausente porque o filtro de voz descarta gritos).",
@@ -81,6 +85,7 @@ function buildPrompt(chunk) {
     "Devolva no maximo 4 momentos, so os melhores, e use {\"momentos\":[]} se nada servir. Nao invente o que nao esta nos dados.",
     "Responda SOMENTE com JSON, sem texto extra:",
     "{\"momentos\":[{\"inicio\":<segundo>,\"fim\":<segundo>,\"titulo\":\"<titulo curto do corte>\",\"gancho\":\"<frase de abertura ou acao dos 3 primeiros segundos>\",\"por_que_viraliza\":\"<uma ou duas frases>\",\"nota\":<1-10>}]}",
+    ...(examples.length ? ["", `Ajustes que a pessoa fez em cortes anteriores (segundos, proposto -> aprovado): ${examples.map((e) => `${e.proposed[0]}-${e.proposed[1]} -> ${e.approved[0]}-${e.approved[1]}`).join("; ")}. Use como pista de preferencia, sem copiar os tempos.`] : []),
     "",
     "Dados:",
     chunk.lines,
