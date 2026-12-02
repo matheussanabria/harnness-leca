@@ -7,6 +7,8 @@
  * (`tools/video-spike/sugestao-viral.js`, rubric R2-C) with the length raised to 3 minutes and a title added.
  */
 
+const { titleRuleLines, checkTitle } = require("./video-suggest-titles.service");
+
 const CHUNK_MS = 10 * 60 * 1000;
 const LINE_GAP_MS = 1200; // a pause this long ends a line
 const LINE_MAX_CHARS = 160;
@@ -15,7 +17,7 @@ const SENTENCE_END = /[.!?]$/;
 /** @typedef {{ startMs: number, endMs: number, text: string }} Word */
 /** @typedef {{ atMs: number, strength: string, kind: string }} Marker */
 /** @typedef {{ startMs: number, endMs: number, lines: string, markers: number }} Chunk */
-/** @typedef {{ startMs: number, endMs: number, title: string, hook: string, reason: string, score: number }} Candidate */
+/** @typedef {{ startMs: number, endMs: number, title: string, hook: string, reason: string, score: number, titleCheck?: "ok" | "revisar" }} Candidate */
 
 /** @param {number} s seconds @returns {string} hh:mm:ss */
 const hms = (s) => `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -64,10 +66,10 @@ function buildChunks(words, markers, durationMs) {
 
 /**
  * @param {Chunk} chunk
- * @param {{ examples?: { proposed: [number, number], approved: [number, number] }[] }} [options] adjustments the person made before (EP-35.05), in seconds; times only
+ * @param {{ examples?: { proposed: [number, number], approved: [number, number] }[], titleExamples?: string[] }} [options] `examples`: adjustments the person made before (EP-35.05), in seconds, times only; `titleExamples`: titles the person approves (EP-35.04)
  * @returns {string}
  */
-function buildPrompt(chunk, { examples = [] } = {}) {
+function buildPrompt(chunk, { examples = [], titleExamples = [] } = {}) {
   return [
     "Voce e editor de cortes virais (YouTube Shorts, Reels, TikTok) de uma live em portugues do Brasil.",
     "A live pode ter pouca fala e muita acao visual. Abaixo ha um trecho com frases transcritas \"[segundo] frase\" e marcadores de reacao de audio \"[REACAO forte, segundo N ...]\" (picos subitos de volume, possivelmente gritos, risadas ou explosoes; o texto desses momentos pode estar ausente porque o filtro de voz descarta gritos).",
@@ -82,9 +84,10 @@ function buildPrompt(chunk, { examples = [] } = {}) {
     "6. Duracao de 20 segundos a 3 minutos; use o tempo que a historia pedir para o contexto nao ser cortado. O inicio deve ser ANTES da reacao, para dar contexto.",
     "",
     "Nota de 1 a 10, calibrada: 1-3 = fraco ou sem contexto (a maioria dos trechos); 4-5 = tem um criterio; 6-7 = tem tres ou quatro criterios; 8-10 = SOMENTE se TODOS os criterios forem atendidos. Seja severo: um pico de volume sozinho nao e um corte. Se os dados nao bastam para julgar uma historia, de nota baixa e diga isso.",
+    ...titleRuleLines(titleExamples),
     "Devolva no maximo 4 momentos, so os melhores, e use {\"momentos\":[]} se nada servir. Nao invente o que nao esta nos dados.",
     "Responda SOMENTE com JSON, sem texto extra:",
-    "{\"momentos\":[{\"inicio\":<segundo>,\"fim\":<segundo>,\"titulo\":\"<titulo curto do corte>\",\"gancho\":\"<frase de abertura ou acao dos 3 primeiros segundos>\",\"por_que_viraliza\":\"<uma ou duas frases>\",\"nota\":<1-10>}]}",
+    "{\"momentos\":[{\"inicio\":<segundo>,\"fim\":<segundo>,\"titulo\":\"<titulo gancho, ate 80 caracteres>\",\"gancho\":\"<frase de abertura ou acao dos 3 primeiros segundos>\",\"por_que_viraliza\":\"<uma ou duas frases>\",\"nota\":<1-10>}]}",
     ...(examples.length ? ["", `Ajustes que a pessoa fez em cortes anteriores (segundos, proposto -> aprovado): ${examples.map((e) => `${e.proposed[0]}-${e.proposed[1]} -> ${e.approved[0]}-${e.approved[1]}`).join("; ")}. Use como pista de preferencia, sem copiar os tempos.`] : []),
     "",
     "Dados:",
@@ -97,7 +100,7 @@ const clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, m
 
 /**
  * Candidates from the model's answer; anything that is not valid JSON or does not start inside the chunk is ignored.
- * @param {string} text @param {{ startMs: number, endMs: number }} chunk @returns {Candidate[]}
+ * @param {string} text @param {{ startMs: number, endMs: number, lines?: string }} chunk @returns {Candidate[]}
  */
 function parseAnswer(text, chunk) {
   const a = text.indexOf("{"), b = text.lastIndexOf("}");
@@ -108,7 +111,8 @@ function parseAnswer(text, chunk) {
   for (const m of Array.isArray(data?.momentos) ? data.momentos : []) {
     const startMs = Math.round(Number(m?.inicio) * 1000), endMs = Math.round(Number(m?.fim) * 1000), score = Number(m?.nota);
     if (![startMs, endMs, score].every(Number.isFinite) || endMs <= startMs || startMs < chunk.startMs - 5000 || startMs > chunk.endMs) continue;
-    out.push({ startMs: Math.max(0, startMs), endMs, score: Math.min(10, Math.max(0, score)), title: clean(m.titulo, 80), hook: clean(m.gancho, 200), reason: clean(m.por_que_viraliza, 400) });
+    const title = clean(m.titulo, 80);
+    out.push({ startMs: Math.max(0, startMs), endMs, score: Math.min(10, Math.max(0, score)), title, hook: clean(m.gancho, 200), reason: clean(m.por_que_viraliza, 400), ...(typeof chunk.lines === "string" && title ? { titleCheck: checkTitle(title, chunk.lines) } : {}) });
   }
   return out;
 }

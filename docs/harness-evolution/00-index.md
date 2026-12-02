@@ -396,7 +396,7 @@ Backlog: histórias ainda não detalhadas; nasce do spike da 28.10 (ver o [READM
 - [ ] [35.01](02-epics/EP-35-qualidade-dos-recortes/35.01-cortes-em-serie.md) Cortes em serie: varios verticais e um horizontal de um trecho denso
 - [ ] [35.02](02-epics/EP-35-qualidade-dos-recortes/35.02-corte-por-entidade.md) Cortar por entidade: nomes, regioes e simbolos
 - [ ] [35.03](02-epics/EP-35-qualidade-dos-recortes/35.03-inicio-com-premissa.md) Inicio do corte recua para incluir a pergunta ou a premissa
-- [ ] [35.04](02-epics/EP-35-qualidade-dos-recortes/35.04-titulo-gancho.md) Titulo gancho junto com cada corte
+- [ ] [35.04](02-epics/EP-35-qualidade-dos-recortes/35.04-titulo-gancho.md) Titulo gancho junto com cada corte (implementada, aguardando aceite)
 - [ ] [35.05](02-epics/EP-35-qualidade-dos-recortes/35.05-ajuste-da-pessoa-como-sinal.md) O ajuste que a pessoa faz no corte vira medida e exemplo (implementada, aguardando aceite)
 
 ### EP-36 Governança e rastreabilidade do repositório Harness (0/6)
