@@ -15,7 +15,7 @@ tags: [harness-evolution, epico, video, recortes, qualidade]
 Fazer o sugeridor da [EP-28.03](../EP-28-recortes-de-videos-longos/28.03-sugestao-de-trechos.md) entregar cortes que a pessoa publicaria: series de verticais a partir de um trecho denso, cortes guiados por entidades, inicio que carrega a premissa e um titulo gancho junto com cada corte.
 
 ## Por que existe
-Na revisao cega da [EP-28.12](../EP-28-recortes-de-videos-longos/28.12-spike-outros-modelos.md) (2026-12-02), a pessoa deu nota de 1 a 5 a 6 trechos e anotou o que faltava. A soma e 25, media geral 4,17: trechos 3 e 4 com 5, trecho 6 com 3. A media por modelo depende do `chave.json`, ainda nao aberto. As notas apontam quatro melhorias de arquitetura, aceitas pela pessoa como criterios deste epico.
+Na revisao cega da [EP-28.12](../EP-28-recortes-de-videos-longos/28.12-spike-outros-modelos.md) (2026-12-02), a pessoa deu nota de 1 a 5 a 6 trechos e anotou o que faltava. A soma e 25, media geral 4,17: trechos 3 e 4 com 5, trecho 6 com 3. Por modelo (chave aberta em 2026-12-02; so 3 trechos por modelo e um trecho repetido conta para cada modelo que o sugeriu): mimo-v2.6-flash 4,67; deepseek-v4.1-flash 4,00; Claude Haiku 3,67 (o padrao da 28.03); nemotron sem trecho. Amostra pequena demais para trocar o modelo padrao. As notas apontam quatro melhorias de arquitetura, aceitas pela pessoa como criterios deste epico. A quinta (35.05) nasce da pergunta de 2026-12-02 sobre a tela de revisao nao editar a duracao, que o painel edita.
 
 | Trecho | Nota | Anotacao que originou criterio |
 |---|---|---|
@@ -36,11 +36,15 @@ Os quatro criterios abaixo foram aceitos e viram este epico, separado da EP-28 p
 | [35.02](35.02-corte-por-entidade.md) | Cortar por entidade: nomes, regioes e simbolos | P1 | EP-28.03 |
 | [35.03](35.03-inicio-com-premissa.md) | Inicio do corte recua para incluir a pergunta ou a premissa | P1 | EP-28.03 |
 | [35.04](35.04-titulo-gancho.md) | Titulo gancho junto com cada corte | P2 | EP-28.03 |
+| [35.05](35.05-ajuste-da-pessoa-como-sinal.md) | O ajuste que a pessoa faz no corte vira medida e exemplo | P1 | EP-28.03, EP-28.04 |
 
-Ordem sugerida: 35.03 e 35.04 (mexem so no pedido e na validacao), depois 35.02 e por ultimo 35.01 (aproveita o resultado das duas).
+Ordem sugerida: 35.05 primeiro (cria a medida para comparar as demais), 35.04 e 35.03 (mexem so no pedido e na validacao), depois 35.02 e por ultimo 35.01 (aproveita o resultado das duas).
 
 ## Fora do epico
 Sinais de audiencia ([EP-34](../EP-34-sinais-de-audiencia/README.md)), troca do modelo padrao (decidida na 28.12) e publicacao automatica.
+
+## Achado no codigo (2026-12-02)
+O teto de 3 min (`MAX_MS` em `video-suggest-select.service.js`) encurta o trecho 1, de cerca de 7 min; a 35.01 precisa tratar isso. O titulo ja existe no pedido, entao a 35.04 e criterio e exemplos, nao campo novo.
 
 ## Criterio de pronto do epico
 Numa nova rodada tendo os 6 trechos como referencia, a pessoa avalia de novo e a media geral sobe de 4,17, sem trecho abaixo de 4. Revisao cega, um avaliador.

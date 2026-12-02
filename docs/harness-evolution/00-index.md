@@ -57,7 +57,7 @@ Uma caixa só pode ser marcada com aceite e evidência registrados na história.
 | [EP-32](02-epics/EP-32-accounting-intelligence/README.md) | Accounting Intelligence: primeiro produto sobre o Browser Runtime (clientes, adaptadores, workflow contábil de consulta) | P2 | Backlog; 32.00 (levantamento com a contadora) pode começar antes | 0/5 |
 | [EP-33](02-epics/EP-33-agentes-persistentes/README.md) | Agentes persistentes: avaliar um domínio de agentes com memória, estado, fila e rotinas próprias, no estilo do OpenBot | P2 | Avaliado em 2026-11-30 com 18 agentes do OpenBot: 7 exigem agente persistente; escopo reduzido, piloto Radar de Atualidades | 0/7 |
 | [EP-34](02-epics/EP-34-sinais-de-audiencia/README.md) | Sinais de audiência para escolher recortes de lives (backlog, sem histórias detalhadas) | P2 | Backlog; depois do MVP do EP-28 | 0/0 |
-| [EP-35](02-epics/EP-35-qualidade-dos-recortes/README.md) | Qualidade dos recortes: cortes em série, por entidade, início com premissa e título gancho (critérios aceitos em 2026-12-02, vindos da revisão da 28.12) | P1 | Planejado; depende do EP-28 | 0/4 |
+| [EP-35](02-epics/EP-35-qualidade-dos-recortes/README.md) | Qualidade dos recortes: cortes em série, por entidade, início com premissa, título gancho e ajuste da pessoa como sinal (critérios aceitos em 2026-12-02, vindos da revisão da 28.12) | P1 | Planejado; depende do EP-28 | 0/5 |
 
 ## 2. Dependências
 
@@ -391,11 +391,12 @@ Planejado: histórias 33.01 a 33.07 listadas, piloto Radar de Atualidades (ver o
 ### EP-34 Sinais de audiência para recortes (0/0)
 Backlog: histórias ainda não detalhadas; nasce do spike da 28.10 (ver o [README do épico](02-epics/EP-34-sinais-de-audiencia/README.md)).
 
-### EP-35 Qualidade dos recortes (0/4)
+### EP-35 Qualidade dos recortes (0/5)
 - [ ] [35.01](02-epics/EP-35-qualidade-dos-recortes/35.01-cortes-em-serie.md) Cortes em serie: varios verticais e um horizontal de um trecho denso
 - [ ] [35.02](02-epics/EP-35-qualidade-dos-recortes/35.02-corte-por-entidade.md) Cortar por entidade: nomes, regioes e simbolos
 - [ ] [35.03](02-epics/EP-35-qualidade-dos-recortes/35.03-inicio-com-premissa.md) Inicio do corte recua para incluir a pergunta ou a premissa
 - [ ] [35.04](02-epics/EP-35-qualidade-dos-recortes/35.04-titulo-gancho.md) Titulo gancho junto com cada corte
+- [ ] [35.05](02-epics/EP-35-qualidade-dos-recortes/35.05-ajuste-da-pessoa-como-sinal.md) O ajuste que a pessoa faz no corte vira medida e exemplo
 
 ## Trabalho disponível agora
 
