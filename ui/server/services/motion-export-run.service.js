@@ -66,7 +66,7 @@ async function runExport(spec) {
     screen = await openScreen(browser, { url: spec.renderUrl, width: viewport.width, height: viewport.height, scale: spec.scale });
     /** @type {string[]} */ const warnings = [];
     if (spec.lint) { // EP-30.17 F3b: a video with an error the viewer would see (contrast, text out of the frame, hidden text) is not encoded
-      const report = await lintRenderedVideo(screen, spec.lint);
+      const report = await lintRenderedVideo(screen, { ...spec.lint, check }); // a cancel stops it between scenes
       if (report.errors.length) throw new DomLintError(report.errors);
       warnings.push(...report.warnings.map((w) => `${w.code} ${w.path}: ${w.message}`));
     }

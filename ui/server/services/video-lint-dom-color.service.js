@@ -30,11 +30,12 @@ function over(top, under) {
 
 /**
  * The colour a text sits on: the layers behind it, nearest first, composited until one is opaque.
- * @param {string[]} chain background colours of the element and its ancestors, nearest first @returns {Rgba | null} null when none is opaque
+ * @param {string[]} chain background colours of the element and its ancestors, nearest first @returns {Rgba | null} null when none is opaque, or a picture comes first (the marker "image")
  */
 function effectiveBackground(chain) {
   /** @type {Rgba | null} */ let acc = null;
   for (const css of chain) {
+    if (css === "image") return null; // a gradient or picture of a block lies here: the colour behind the text is not known
     const c = parseColor(css);
     if (!c || c.a <= 0) continue;
     acc = acc ? over(acc, c) : c; // the nearer layer is on top of the farther ones

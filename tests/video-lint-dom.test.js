@@ -164,3 +164,48 @@ test("the export refuses a video with a lint error before it encodes anything, a
   );
   assert.equal(fs.existsSync(outFile), false, "no file written");
 });
+
+// --- backgrounds the colour cannot be read from (review of F3b): none of these is an error the viewer would see -----------
+test("L8: a gradient card, a transparent-filled text, a pointer-events: none card and a card faded to zero do not block the export", async (t) => {
+  if (!(await hasBrowser())) return t.skip("no Chrome or Edge available");
+  const light = `${T}top:350px;color:#fff;`;
+  const card = (/** @type {string} */ style) => `<div style="position:absolute;left:60px;top:300px;width:900px;height:200px;${style}"></div>`;
+  const cases = {
+    gradient_card: `${card("background:linear-gradient(90deg,#111,#334);")}<div data-pid="s0b0" style="${light}">Texto claro no cartao</div>`,
+    gradient_text: `<div data-pid="s0b0" style="${T}top:350px;background:linear-gradient(90deg,#c00,#06c);-webkit-background-clip:text;background-clip:text;color:transparent;">Texto com gradiente</div>`,
+    pointer_events_none: `${card("background:#000;pointer-events:none;")}<div data-pid="s0b0" style="${light}">Texto no cartao</div>`,
+    card_faded_to_zero: `${card("background:#000;opacity:0;")}<div data-pid="s0b0" style="${T}top:350px;color:#000;">Preto no creme</div>`,
+    translucent_dark_card: `${card("background:rgba(0,0,0,.7);")}<div data-pid="s0b0" style="${light}">Texto no vidro escuro</div>`,
+  };
+  const { browser } = await require("../tools/atelier-pilot/lib/browser").launchBrowser();
+  try {
+    for (const [name, body] of Object.entries(cases)) {
+      const id = `lint-edge-${name}`.replace(/_/g, "-");
+      const dir = path.join(fixture.dir, "design", "prototypes", id);
+      fs.mkdirSync(path.join(dir, "screens"), { recursive: true });
+      fs.writeFileSync(path.join(dir, "proto.json"), JSON.stringify({ schema: 1, id, screens: [{ id: "video", file: "screens/video.html" }] }));
+      fs.writeFileSync(path.join(dir, "screens", "video.html"), `<div data-pid="vroot" style="position:relative;width:1080px;height:1920px;overflow:hidden;"><div data-pid="sc0" style="position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#efe6d8;color:#1c1b1a;">${body}</div></div>`);
+      fs.writeFileSync(path.join(dir, "screens", "video.motion.json"), JSON.stringify({ schema: "motion@1", duration: 300, fps: 30, size: SIZE, tracks: [] }));
+      const screen = await openScreen(browser, { url: `http://127.0.0.1:${port}/api/project/${fixture.slug}/design/prototypes/${id}/render/video`, width: 1080, height: 1920, scale: 1 });
+      const report = await lintRenderedVideo(screen, { scenes: [{ id: "a", start: 0, dur: 300 }], size: SIZE, step: 150 });
+      await screen.close();
+      assert.deepEqual(report.errors, [], name);
+    }
+  } finally { await browser.close(); }
+});
+
+test("colour maths: a picture or gradient before an opaque layer makes the background unknown, and a transparent text colour is not judged", () => {
+  assert.equal(effectiveBackground(["rgba(0, 0, 0, 0)", "image", "rgb(239, 230, 216)"]), null);
+  assert.deepEqual(effectiveBackground(["rgb(10, 10, 10)", "image"]), { r: 10, g: 10, b: 10, a: 1 }, "an opaque layer in front of the picture decides");
+  const out = lintDom(sample([snap(500, [text({ color: "rgba(0, 0, 0, 0)" }), ...good().slice(1)], [el({ painted: true, w: 800, h: 700, x: 100, y: 300 })])]));
+  assert.deepEqual(out.errors, []);
+});
+
+test("a cancelled export stops the sampling between scenes, it does not wait for the whole video", async () => {
+  const { collectVideoDom } = require("../ui/server/services/video-lint-dom-collect.service");
+  let reads = 0;
+  const screen = { measure: async () => { reads += 1; return null; } };
+  let scenes = 0;
+  await assert.rejects(collectVideoDom(screen, { size: SIZE, scenes: [{ id: "a", start: 0, dur: 300 }, { id: "b", start: 300, dur: 300 }, { id: "c", start: 600, dur: 300 }], check: () => { if (scenes++ === 1) throw new Error("cancelled"); } }), /cancelled/);
+  assert.equal(reads, 3, "only the first scene (3 samples) was read");
+});

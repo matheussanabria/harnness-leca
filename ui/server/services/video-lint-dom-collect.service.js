@@ -20,7 +20,11 @@ function snapshotScene(at) {
   /** @type {any} */ (window).__harnessMotion.seek(at.ms);
   const root = document.querySelector(`[data-pid="sc${index}"]`);
   if (!root) return null;
-  const R = root.getBoundingClientRect();
+  // elementsFromPoint skips what has pointer-events: none (a card behind a text may have it): allow it while reading
+  const hitStyle = document.createElement("style");
+  hitStyle.textContent = "* { pointer-events: auto !important; }";
+  document.head.appendChild(hitStyle);
+  const R =root.getBoundingClientRect();
   const blockOf = (/** @type {Element | null} */ el) => {
     const hit = el && el.closest(`[data-pid^="s${index}b"]`);
     const m = hit ? /^s\d+b(\d+)/.exec(/** @type {string} */ (hit.getAttribute("data-pid"))) : null;
@@ -47,7 +51,20 @@ function snapshotScene(at) {
     const stack = document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2);
     const own = stack.indexOf(el);
     const behind = own >= 0 ? stack.slice(own) : []; // its own background included
-    for (const under of behind) bg.push(getComputedStyle(under).backgroundColor);
+    for (const under of behind) {
+      const us = getComputedStyle(under);
+      const drawn = us.backgroundImage !== "none" || ["IMG", "CANVAS", "VIDEO"].includes(under.tagName);
+      const alpha = /^rgba?\(([^)]+)\)$/.exec(us.backgroundColor);
+      const parts = alpha ? alpha[1].split(/[\s,/]+/).filter(Boolean) : [];
+      const a0 = parts.length > 3 ? Number(parts[3]) : 1;
+      const ur = under.getBoundingClientRect();
+      if (drawn && us.webkitBackgroundClip !== "text" && a0 < 1 && ur.width * ur.height < R.width * R.height * 0.9) { bg.push("image"); continue; } // a gradient or picture smaller than the scene (a card): its colour is not known; the art that spans the scene is not a backdrop
+      if (alpha && a0 > 0) { // a layer is as opaque as its own and its ancestors' opacity let it be
+        let fade = 1;
+        for (let a = /** @type {Element | null} */ (under); a; a = a.parentElement) { fade *= Number(getComputedStyle(a).opacity); if (a === root) break; }
+        bg.push(fade < 0.999 ? `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, ${a0 * fade})` : us.backgroundColor);
+      } else bg.push(us.backgroundColor);
+    }
     for (let a = /** @type {Element | null} */ (el); a; a = a.parentElement) {
       const s = getComputedStyle(a);
       op *= Number(s.opacity);
@@ -77,13 +94,14 @@ function snapshotScene(at) {
     for (let a = /** @type {Element | null} */ (el); a; a = a.parentElement) { op *= Number(getComputedStyle(a).opacity); if (a === root) break; }
     els.push({ b: block ? block.b : -1, pid: el.getAttribute("data-pid"), rx: r1(rect.left - pr.left), ry: r1(rect.top - pr.top), w: r1(rect.width), h: r1(rect.height), x: r1(rect.left - R.left), y: r1(rect.top - R.top), own: Number(cs.opacity), op: r1(op * 100) / 100, clip: cs.clipPath, painted });
   }
+  hitStyle.remove();
   return { texts, els };
 }
 
 /**
  * Samples every scene of a video: one snapshot each `step` ms from the scene start to its end.
  * @param {{ measure: (fn: Function, arg: unknown) => Promise<any> }} screen from openScreen
- * @param {{ scenes: { id: string, start: number, dur: number }[], size: { w: number, h: number }, step?: number }} spec
+ * @param {{ scenes: { id: string, start: number, dur: number }[], size: { w: number, h: number }, step?: number, check?: () => void }} spec check: throws when the export was cancelled, called before each scene
  * @returns {Promise<{ size: { w: number, h: number }, scenes: { path: string, id: string, dur: number, snaps: { t: number, texts: any[], els: any[] }[] }[] }>}
  */
 async function collectVideoDom(screen, spec) {
@@ -91,6 +109,7 @@ async function collectVideoDom(screen, spec) {
   const scenes = [];
   for (let i = 0; i < spec.scenes.length; i += 1) {
     const s = spec.scenes[i];
+    if (spec.check) spec.check();
     /** @type {{ t: number, texts: any[], els: any[] }[]} */ const snaps = [];
     for (let t = 0; t < s.dur; t += step) {
       const snap = await screen.measure(snapshotScene, { index: i, ms: s.start + t });

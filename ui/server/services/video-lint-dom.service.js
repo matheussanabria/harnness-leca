@@ -78,7 +78,7 @@ function contrastIssues(path, texts) {
   for (const x of texts.filter(shown)) {
     const color = parseColor(x.color);
     const bg = effectiveBackground(x.bg);
-    if (!color || !bg) continue;
+    if (!color || !bg || color.a === 0) continue; // a transparent colour is a text filled by a background-clip, which the DOM cannot tell
     const fg = { ...color, a: color.a * Math.min(1, x.op) }; // a dim label is blended with what is behind it
     const ratio = contrast(fg, bg);
     const large = x.fs >= LARGE_PX;
