@@ -131,7 +131,7 @@ test("approved @2: a caption that is not an approved screen text is refused; edi
   proposeScript(fixture.dir, id, "T", LINES_V2);
   approveScript(fixture.dir, id, { by: "teste" });
   const script = readScript(fixture.dir, id);
-  assert.match(approvalProblem(script, sceneDoc(["texto inventado", "Comenta máquina"])) || "", /'abertura' difere dos textos aprovados \("1 vídeo por dia"\)/);
+  assert.match(approvalProblem(script, sceneDoc(["texto inventado", "Comenta máquina"])) || "", /'abertura' difere dos textos aprovados\. Aprovados: "1 vídeo por dia"\. Tentado: "texto inventado"\./);
   assert.match(approvalProblem(script, { scenes: [{ id: "outra" }, { id: "fim" }] }) || "", /exatamente os ids/);
   const edited = { ...script, lines: [{ ...script.lines[0], narration: "Narração trocada à mão." }, script.lines[1]] };
   assert.match(approvalProblem(edited, sceneDoc(["1 vídeo por dia", "Comenta máquina"])) || "", /alterado depois da aprovação/);
