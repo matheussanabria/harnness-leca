@@ -236,3 +236,30 @@ Funcionalidade: Sincronia palavra a palavra
     Dado Piper e Kokoro ausentes
     Quando o doctor roda
     Entao mostra os dois como opcionais, com a dica de instalacao, e nao falha
+
+# Historia: EP-30.18 (F4b, musica no MP4 com ducking, fades e licenca)
+Funcionalidade: Musica da pessoa no video
+
+  @auto
+  Cenario: CP-37 Musica sem licenca e recusada com o caminho do campo
+    Dado uma musica sem licence no pedido de exportacao
+    Quando valida
+    Entao recusa com music.licence e nenhuma musica entra no mix
+
+  @auto
+  Cenario: CP-38 O ducking cai dentro das janelas de fala do timing@1
+    Dado voz com timing@1 e uma musica da pasta de musica
+    Quando mixa
+    Entao a musica fica abaixo pela profundidade pedida so dentro das janelas de fala, com ataque e soltura
+
+  @manual
+  Cenario: CP-39 O benchmark de 20 s com musica segue o alvo medido
+    Dado o benchmark exportado com voz e uma trilha sintetica
+    Quando mede
+    Entao nao ha silencio acima de 0,8 s, o fade final e de 1 s e o loudness fica em -16 LUFS
+
+  @auto
+  Cenario: CP-40 Nenhum arquivo de musica fica no repositorio
+    Dado a exportacao com musica
+    Quando o repositorio e inspecionado
+    Entao a pasta de musica fica fora dele, e caminhos absolutos nao aparecem no mix nem nos erros

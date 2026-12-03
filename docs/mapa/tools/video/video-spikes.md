@@ -21,6 +21,9 @@ Measurement only: nothing here is product code and nothing is wired into `packag
 | `tools/video-spike/sugestao-audio.js` | EP-28.10 loudness (dBFS) per second read directly from the 16 kHz mono WAV PCM. |
 | `tools/video-spike/sugestao-llm.js` | EP-28.10 modes B and C: shared 10-minute chunking, prompt, JSON parsing and merge. |
 | `tools/video-spike/sugestao-procmem.js` | EP-28.10 samples the memory of ollama processes every second with tasklist. |
+| `tools/video-spike/f4b-render.js` | EP-30.18 demo: 20 s benchmark with default voice, effects and a generated music track through the product export path; refuses an output folder inside the repository. |
+| `tools/video-spike/f4b-stems.js` | EP-30.18 splits the mix into voice-and-effects and music parts and measures them with the product loudness meter. |
+| `tools/video-spike/f4b-measure.js` | EP-30.18 measures the demo MP4 with ffmpeg: LUFS, true peak, longest silence, final fade steps, voice minus music inside speech windows. |
 | `tools/video-spike/run-rules.js` | EP-28.10 runs and times modes A and A+, writes modo-rules*.json. |
 | `tools/video-spike/run-ollama.js` | EP-28.10 mode B: local Ollama (qwen3.5:4b, think off), time, memory and tokens. |
 | `tools/video-spike/run-claude.js` | EP-28.10 mode C: Claude CLI haiku from a scratch folder, text only, time and reported usage. |
