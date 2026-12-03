@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Protótipo F3: vídeo de benchmark (1080x1920)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@500;800&family=JetBrains+Mono:wght@500;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Template layer of the F3 prototype. Tokens come from the editorial profile (bg-a / bg-b / bg-c). */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1C1B1A}
+.stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+.scene{position:absolute;inset:0;overflow:hidden}
+.cam{position:absolute;inset:0;transform-origin:50% 42%}
+.abs{position:absolute}
+.serif{font-family:'Fraunces',serif;font-weight:700}
+.ital{font-style:italic}
+.sans{font-family:'Inter',sans-serif;font-weight:800}
+.body{font-family:'Inter',sans-serif;font-weight:500}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:500}
+.win{position:absolute;left:72px;width:936px;overflow:hidden;white-space:nowrap}
+.win>span,.w{display:inline-block;will-change:transform}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+.dots{position:absolute;inset:-80px;background-image:radial-gradient(currentColor 2.2px,transparent 2.6px);background-size:54px 54px}
+.bg-a{background:#1C1B1A;color:#F3ECE0}
+.bg-b{background:#EFE6D8;color:#1C1B1A}
+.bg-c{background:#B84626;color:#FFF6EA}
+.type{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:top}
+.cursor{position:absolute;left:0;top:0;font-size:110px;color:#1C1B1A;text-shadow:0 0 3px #F3ECE0,0 0 3px #F3ECE0,0 0 3px #F3ECE0,0 6px 18px rgba(0,0,0,.35)}
+.card{position:absolute;background:#1C1B1A;color:#F3ECE0;border-radius:40px;box-shadow:0 40px 80px rgba(28,27,26,.28)}
+</style>
+</head>
+<body>
+<div class="stage">
+
+<!-- S1 gancho: hook / template kinetic-question (lead, sub, focal-number, focal-key) -->
+<section class="scene bg-a" data-pid="s1">
+ <div class="cam" data-pid="s1-cam">
+  <div class="dots" style="color:rgba(243,236,224,.07)"></div>
+  <div class="blob" data-pid="s1-blob1" style="left:-260px;top:980px;width:820px;height:820px;background:rgba(240,138,93,.38)"></div>
+  <div class="blob" data-pid="s1-blob2" style="left:640px;top:120px;width:620px;height:620px;background:rgba(184,70,38,.42)"></div>
+  <svg class="abs" style="left:190px;top:590px" width="700" height="700" viewBox="0 0 700 700" fill="none" stroke="rgba(243,236,224,.10)" stroke-width="2">
+   <circle cx="350" cy="350" r="330"/><circle cx="350" cy="350" r="300" stroke-dasharray="4 14"/>
+  </svg>
+  <div class="abs sans" style="left:72px;top:236px;width:936px;font-size:118px;line-height:1.08;letter-spacing:-.02em">
+   <span class="w" data-pid="s1-w1">Quanto</span> <span class="w" data-pid="s1-w2">tempo</span><br>
+   <span class="w" data-pid="s1-w3">você</span> <span class="w" data-pid="s1-w4" style="color:#F08A5D">gasta</span>
+  </div>
+  <div class="win body" style="top:508px;height:86px;font-size:66px;line-height:86px"><span data-pid="s1-sub">para editar um vídeo de</span></div>
+  <svg class="abs" style="left:290px;top:640px" width="500" height="500" viewBox="0 0 500 500" fill="none">
+   <g transform="rotate(-90 250 250)">
+    <circle cx="250" cy="250" r="232" stroke="rgba(243,236,224,.14)" stroke-width="16"/>
+    <circle data-pid="s1-arc" cx="250" cy="250" r="232" pathLength="1" stroke="#F08A5D" stroke-width="16" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+   </g>
+  </svg>
+  <div class="abs" data-pid="s1-head" style="left:290px;top:640px;width:500px;height:500px">
+   <div style="position:absolute;left:228px;top:-4px;width:44px;height:44px;border-radius:50%;background:#F3ECE0;box-shadow:0 0 0 10px rgba(240,138,93,.35)"></div>
+  </div>
+  <div class="abs serif" data-pid="s1-num" style="left:290px;top:640px;width:500px;height:500px;display:flex;align-items:center;justify-content:center;font-size:260px;line-height:1;letter-spacing:-.04em">20</div>
+  <div class="abs serif ital" data-pid="s1-key" style="left:0;top:1168px;width:1080px;text-align:center;font-size:136px;line-height:1.1;color:#F3ECE0">segundos?</div>
+  <svg class="abs" style="left:250px;top:1318px" width="580" height="70" viewBox="0 0 580 70" fill="none">
+   <path data-pid="s1-uline" d="M12 46 C 160 14, 380 10, 568 34" pathLength="1" stroke="#F08A5D" stroke-width="14" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+  </svg>
+ </div>
+</section>
+
+<!-- S2 pedido: demo / template prompt-demo (lead x2, focal-key, card, typed x2, button, cursor) -->
+<section class="scene bg-b" data-pid="s2">
+ <div class="cam" data-pid="s2-cam">
+  <div class="abs" style="inset:0;background:repeating-linear-gradient(-35deg,rgba(166,61,31,.06) 0 2px,transparent 2px 46px)"></div>
+  <div class="blob" data-pid="s2-blob1" style="left:520px;top:-180px;width:760px;height:760px;background:rgba(240,138,93,.45)"></div>
+  <div class="blob" data-pid="s2-blob2" style="left:-300px;top:1220px;width:900px;height:900px;background:rgba(184,70,38,.28)"></div>
+  <div class="win sans" style="top:236px;height:112px;font-size:96px;line-height:112px;letter-spacing:-.02em"><span data-pid="s2-l1">Com o Harness,</span></div>
+  <div class="win sans" style="top:348px;height:112px;font-size:96px;line-height:112px;letter-spacing:-.02em"><span data-pid="s2-l2">basta pedir em</span></div>
+  <div class="abs serif ital" data-pid="s2-key" style="left:64px;top:462px;font-size:168px;line-height:1.1;white-space:nowrap;color:#A63D1F;transform-origin:20% 60%">uma frase.</div>
+  <svg class="abs" style="left:300px;top:678px" width="660" height="70" viewBox="0 0 660 70" fill="none">
+   <path data-pid="s2-uline" d="M10 40 C 200 12, 430 14, 650 30" pathLength="1" stroke="#1C1B1A" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+  </svg>
+  <div class="card" data-pid="s2-card" style="left:72px;top:800px;width:936px;height:400px">
+   <div class="mono" style="position:absolute;left:56px;top:44px;font-size:44px;color:rgba(243,236,224,.62)"><i class="fa-solid fa-wand-magic-sparkles" style="color:#F08A5D"></i>&nbsp; Atelier · novo vídeo</div>
+   <div class="mono" style="position:absolute;left:56px;top:138px;font-size:64px;line-height:84px">
+    <span class="type" data-pid="s2-t1" style="width:0ch">cria um vídeo de</span><br>
+    <span class="type" data-pid="s2-t2" style="width:0ch;color:#F08A5D">20 segundos</span>
+   </div>
+   <div class="abs" data-pid="s2-ripple" style="left:776px;top:240px;width:120px;height:120px;border-radius:50%;border:6px solid #F08A5D;opacity:0"></div>
+   <div class="abs" data-pid="s2-btn" style="left:776px;top:240px;width:120px;height:120px;border-radius:50%;background:#F08A5D;color:#1C1B1A;display:flex;align-items:center;justify-content:center;font-size:56px"><i class="fa-solid fa-arrow-up"></i></div>
+  </div>
+  <div class="cursor" data-pid="s2-cur"><i class="fa-solid fa-hand-pointer"></i></div>
+ </div>
+</section>
+
+<!-- S3 roteiro: quantify / template counter-bar (lead x3, focal-counter, bar, labels, strip) -->
+<section class="scene bg-c" data-pid="s3" style="clip-path:inset(100% 0% 0% 0%)">
+ <div class="cam" data-pid="s3-cam">
+  <div class="abs" data-pid="s3-grid" style="inset:0;background-image:linear-gradient(rgba(255,246,234,.11) 2px,transparent 2px),linear-gradient(90deg,rgba(255,246,234,.11) 2px,transparent 2px);background-size:90px 90px"></div>
+  <div class="blob" data-pid="s3-blob1" style="left:420px;top:380px;width:900px;height:900px;background:rgba(28,27,26,.30)"></div>
+  <div class="win sans" style="top:236px;height:100px;font-size:86px;line-height:100px;letter-spacing:-.02em"><span data-pid="s3-l1">O agente escreve</span></div>
+  <div class="win sans" style="top:336px;height:100px;font-size:86px;line-height:100px;letter-spacing:-.02em"><span data-pid="s3-l2">o roteiro e monta</span></div>
+  <div class="win sans" style="top:436px;height:100px;font-size:86px;line-height:100px;letter-spacing:-.02em"><span data-pid="s3-l3">tudo em</span></div>
+  <div class="abs" data-pid="s3-count" style="left:72px;top:540px;width:936px;height:250px;overflow:hidden;transform-origin:0% 50%">
+   <div class="serif" data-pid="s3-strip" style="font-size:224px;line-height:250px;letter-spacing:-.03em">
+    <div>4 h</div><div>3 h</div><div>2 h</div><div>1 h</div><div>30 min</div><div>10 min</div><div style="color:#1C1B1A">2 min</div>
+   </div>
+  </div>
+  <div class="abs" style="left:72px;top:820px;width:936px;height:56px;border-radius:28px;background:rgba(255,246,234,.22)"></div>
+  <div class="abs" data-pid="s3-bar" style="left:72px;top:820px;width:936px;height:56px;border-radius:28px;background:#FFF6EA"></div>
+  <div class="abs body" data-pid="s3-lab1" style="left:72px;top:904px;font-size:56px;line-height:72px">na mão: 4 h</div>
+  <svg class="abs" style="left:60px;top:924px" width="340" height="40" viewBox="0 0 340 40" fill="none">
+   <path data-pid="s3-strike" d="M6 26 L 334 14" pathLength="1" stroke="#1C1B1A" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+  </svg>
+  <div class="abs sans" data-pid="s3-lab2" style="right:72px;top:904px;font-size:56px;line-height:72px">no Harness: 2 min</div>
+  <div class="abs" style="left:72px;top:1030px;width:936px;height:290px;display:flex;gap:24px">
+   <div style="flex:1;border:4px solid rgba(255,246,234,.45);border-radius:24px"></div><div style="flex:1;border:4px solid rgba(255,246,234,.45);border-radius:24px"></div><div style="flex:1;border:4px solid rgba(255,246,234,.45);border-radius:24px"></div><div style="flex:1;border:4px solid rgba(255,246,234,.45);border-radius:24px"></div><div style="flex:1;border:4px solid rgba(255,246,234,.45);border-radius:24px"></div>
+  </div>
+  <div class="abs mono" data-pid="s3-fill" style="left:72px;top:1030px;width:936px;height:290px;display:flex;gap:24px;font-size:48px;color:#B84626;clip-path:inset(0% 100% 0% 0%)">
+   <div style="flex:1;background:#FFF6EA;border-radius:24px;padding:22px">01<div style="margin-top:110px;height:16px;border-radius:8px;background:rgba(184,70,38,.35)"></div><div style="margin-top:14px;height:16px;width:60%;border-radius:8px;background:rgba(184,70,38,.35)"></div></div>
+   <div style="flex:1;background:#FFF6EA;border-radius:24px;padding:22px">02<div style="margin-top:110px;height:16px;border-radius:8px;background:rgba(184,70,38,.35)"></div><div style="margin-top:14px;height:16px;width:70%;border-radius:8px;background:rgba(184,70,38,.35)"></div></div>
+   <div style="flex:1;background:#FFF6EA;border-radius:24px;padding:22px">03<div style="margin-top:110px;height:16px;border-radius:8px;background:rgba(184,70,38,.35)"></div><div style="margin-top:14px;height:16px;width:50%;border-radius:8px;background:rgba(184,70,38,.35)"></div></div>
+   <div style="flex:1;background:#FFF6EA;border-radius:24px;padding:22px">04<div style="margin-top:110px;height:16px;border-radius:8px;background:rgba(184,70,38,.35)"></div><div style="margin-top:14px;height:16px;width:80%;border-radius:8px;background:rgba(184,70,38,.35)"></div></div>
+   <div style="flex:1;background:#1C1B1A;color:#F08A5D;border-radius:24px;padding:22px">05<div style="margin-top:110px;height:16px;border-radius:8px;background:rgba(240,138,93,.45)"></div><div style="margin-top:14px;height:16px;width:55%;border-radius:8px;background:rgba(240,138,93,.45)"></div></div>
+  </div>
+  <div class="abs mono" data-pid="s3-chip" style="left:72px;top:1352px;height:84px;padding:0 34px;border-radius:42px;background:#1C1B1A;color:#FFF6EA;font-size:46px;line-height:84px"><i class="fa-solid fa-check" style="color:#F08A5D"></i>&nbsp; 5 cenas prontas</div>
+ </div>
+</section>
+
+<!-- S4 aprovação: demo / template approve-card (lead words, focal-key, card, toggle, stamp, export bar) -->
+<section class="scene bg-b" data-pid="s4" style="opacity:0">
+ <div class="cam" data-pid="s4-cam">
+  <div class="dots" style="color:rgba(166,61,31,.12)"></div>
+  <div class="blob" data-pid="s4-blob1" style="left:-240px;top:520px;width:760px;height:760px;background:rgba(240,138,93,.40)"></div>
+  <div class="blob" data-pid="s4-blob2" style="left:600px;top:1180px;width:700px;height:700px;background:rgba(184,70,38,.30)"></div>
+  <svg class="abs" style="left:560px;top:120px" width="640" height="640" viewBox="0 0 640 640" fill="none" stroke="rgba(166,61,31,.22)" stroke-width="3"><circle cx="320" cy="320" r="300"/><circle cx="320" cy="320" r="240" stroke-dasharray="6 16"/></svg>
+  <div class="abs sans" style="left:72px;top:236px;font-size:100px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap"><span class="w" data-pid="s4-w1">Você</span> <span class="w" data-pid="s4-w2">aprova</span> <span class="w" data-pid="s4-w3">com</span></div>
+  <div class="abs serif ital" data-pid="s4-key" style="left:64px;top:352px;font-size:170px;line-height:1.1;white-space:nowrap;color:#1C1B1A;transform-origin:30% 60%">um toque.</div>
+  <div class="card" data-pid="s4-card" style="left:120px;top:600px;width:840px;height:540px">
+   <div class="mono" style="position:absolute;left:52px;top:44px;font-size:44px;color:rgba(243,236,224,.68)">roteiro · 5 cenas · 20 s</div>
+   <div class="mono" style="position:absolute;left:52px;top:124px;width:736px;font-size:44px;line-height:56px;color:#F08A5D">
+    <div style="display:flex;gap:24px;align-items:center">01<i style="flex:0 0 520px;height:20px;border-radius:10px;background:rgba(243,236,224,.22)"></i></div>
+    <div style="display:flex;gap:24px;align-items:center">02<i style="flex:0 0 430px;height:20px;border-radius:10px;background:rgba(243,236,224,.22)"></i></div>
+    <div style="display:flex;gap:24px;align-items:center">03<i style="flex:0 0 560px;height:20px;border-radius:10px;background:rgba(243,236,224,.22)"></i></div>
+    <div style="display:flex;gap:24px;align-items:center">04<i style="flex:0 0 380px;height:20px;border-radius:10px;background:rgba(243,236,224,.22)"></i></div>
+   </div>
+   <div style="position:absolute;left:52px;right:52px;top:380px;border-top:3px solid rgba(243,236,224,.14)"></div>
+   <div class="sans" style="position:absolute;left:52px;top:416px;font-size:64px;line-height:90px">Aprovar</div>
+   <div class="abs" data-pid="s4-tog" style="left:588px;top:406px;width:200px;height:110px;border-radius:55px;background:#4A4642">
+    <div data-pid="s4-knob" style="position:absolute;left:12px;top:12px;width:86px;height:86px;border-radius:50%;background:#F3ECE0;box-shadow:0 6px 16px rgba(0,0,0,.35)"></div>
+   </div>
+  </div>
+  <div class="abs sans" data-pid="s4-stamp" style="left:470px;top:790px;padding:6px 30px;border:8px solid #A63D1F;border-radius:18px;background:#EFE6D8;color:#A63D1F;font-size:64px;line-height:86px;letter-spacing:.06em;transform:rotate(-10deg)">APROVADO</div>
+  <div class="abs sans" data-pid="s4-exp" style="left:72px;top:1196px;font-size:62px;line-height:80px"><i class="fa-solid fa-mobile-screen-button" style="color:#A63D1F"></i>&nbsp; exporta para o celular</div>
+  <div class="abs" style="left:72px;top:1302px;width:936px;height:30px;border-radius:15px;background:rgba(28,27,26,.14)"></div>
+  <div class="abs" data-pid="s4-prog" style="left:72px;top:1302px;width:0;height:30px;border-radius:15px;background:#A63D1F"></div>
+  <div class="abs mono" data-pid="s4-meta" style="left:72px;top:1352px;font-size:44px;line-height:60px;color:#1C1B1A">MP4 · 1080×1920 · 30 fps</div>
+  <div class="cursor" data-pid="s4-cur"><i class="fa-solid fa-hand-pointer"></i></div>
+ </div>
+</section>
+
+<!-- S5 chamada: cta / template comment-cta (lead, field with typed keyword, reward chip) -->
+<section class="scene bg-a" data-pid="s5" style="opacity:0">
+ <div class="cam" data-pid="s5-cam">
+  <div class="dots" style="color:rgba(243,236,224,.07)"></div>
+  <svg class="abs" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920" stroke="rgba(243,236,224,.07)" stroke-width="2">
+   <path d="M540 690 L-200 -100 M540 690 L300 -200 M540 690 L800 -200 M540 690 L1300 -100 M540 690 L1400 900 M540 690 L1300 1900 M540 690 L700 2100 M540 690 L100 2100 M540 690 L-300 1700 M540 690 L-300 800"/>
+  </svg>
+  <div class="blob" data-pid="s5-blob1" style="left:140px;top:380px;width:800px;height:620px;background:rgba(240,138,93,.40)"></div>
+  <div class="blob" data-pid="s5-blob2" style="left:-200px;top:1300px;width:700px;height:700px;background:rgba(184,70,38,.40)"></div>
+  <div class="abs serif" data-pid="s5-lead" style="left:72px;top:290px;font-size:156px;line-height:1.1">Comente</div>
+  <div class="abs" data-pid="s5-pill" style="left:72px;top:520px;width:936px;height:300px;border-radius:150px;background:#2A2724;border:6px solid rgba(243,236,224,.28)">
+   <i class="fa-regular fa-comment" style="position:absolute;left:70px;top:104px;font-size:80px;color:rgba(243,236,224,.55)"></i>
+   <div class="mono" style="position:absolute;left:190px;top:60px;font-size:150px;line-height:168px;font-weight:800;color:#F08A5D">
+    <span class="type" data-pid="s5-word" style="width:0ch">HARNESS</span><span data-pid="s5-caret" style="display:inline-block;width:10px;height:150px;margin:9px 0 0 6px;background:#F3ECE0;vertical-align:top"></span>
+   </div>
+  </div>
+  <div class="abs body" data-pid="s5-sub" style="left:72px;top:872px;font-size:66px;line-height:86px">e receba</div>
+  <div class="abs sans" data-pid="s5-chip" style="left:72px;top:978px;height:140px;padding:0 56px;border-radius:70px;background:#F08A5D;color:#1C1B1A;font-size:80px;line-height:140px;transform-origin:20% 50%">o passo a passo&nbsp; <i class="fa-solid fa-arrow-right"></i></div>
+ </div>
+</section>
+
+<div class="abs" data-pid="fx-flash" style="inset:0;background:#F08A5D;opacity:0"></div>
+</div>
+</body>
+</html>

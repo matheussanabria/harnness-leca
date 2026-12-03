@@ -3,9 +3,9 @@ domain: tools
 module: video
 feature: video-spikes
 summary: EP-27.00 throwaway scripts that measure recorded-video editing (transcription, alpha captions, cut) and their report.
-paths: [tools/video-spike/**, docs/features/edicao-video-spikes/**, docs/features/video-sugestao-spike/**]
-keywords: [video, spike, clips, ollama, suggestion, EP-28, ffmpeg, faster-whisper, mediabunny, captions, alpha, EP-27]
-updated: 2026-11-30
+paths: [tools/video-spike/**, docs/features/edicao-video-spikes/**, docs/features/video-sugestao-spike/**, docs/features/video-do-zero/motion-2/prototipo/**]
+keywords: [video, spike, prototype, motion-2, recipes, EP-30.17, clips, ollama, suggestion, EP-28, ffmpeg, faster-whisper, mediabunny, captions, alpha, EP-27]
+updated: 2026-12-03
 ---
 # Recorded-video spikes (EP-27.00)
 
@@ -46,6 +46,10 @@ Measurement only: nothing here is product code and nothing is wired into `packag
 | `tools/video-spike/sugestao-modelos-frames-prompt.js` | EP-28.12 frames arm rules: window ranking, vision prompt and answer parser. |
 | `tools/video-spike/build-review-modelos.js` | EP-28.12 blind review page of all models and, with `--score`, grades per model. |
 | `tools/video-spike/sugestao-notas-html.js` | EP-28.12 follow-up: blind review page with a grade from 1 to 5 per clip. |
+| `tools/video-spike/proto-f3-recipes.js` | EP-30.17 hand-written Motion 2.0 recipes (pop-overshoot, mask-up, count-up, draw-line...) that append motion@1 keys; the 3 easing curves. |
+| `tools/video-spike/proto-f3-timeline.js` | EP-30.17 the 20 s benchmark timeline in 5 scenes and 4 transitions, built only from the recipes. |
+| `tools/video-spike/proto-f3-render.js` | EP-30.17 validates and writes the timeline, exports MP4 and one PNG per scene with the production export services, runs freezedetect. |
+| `docs/features/video-do-zero/motion-2/prototipo/` | EP-30.17 visual prototype for owner approval: screen HTML, motion JSON, MP4, PNGs and README (spec of F3: intents, templates, recipes, numbers). |
 | `docs/features/edicao-video-spikes/relatorio.md` | Numbers, limits of the measurement and the recommendation that closes EP-27.01. |
 | `docs/features/video-sugestao-spike/` | EP-28.10 dossier: plan and report comparing rules, local Ollama and a cheap external model to suggest clips. |
 | `docs/features/video-sugestao-spike/relatorio.md` | EP-28.10 report: two rounds, numbers, limits and the recommendation (manual marking first; text-only suggestion not the main path). |
