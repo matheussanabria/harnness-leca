@@ -33,4 +33,4 @@ Contract: `docs/features/video-do-zero/motion-2/motion-2-contracts.md` section 3
 | `tests/video-scenes-upgrade.test.js` | CP-01: byte-identical motion@1 for the first video; store keeps @1 on disk. |
 | `tests/helpers/benchmark-v2.js` | The 20 s benchmark: video-script@2 lines and video-scenes@2 document. |
 | `tools/video-spike/f3a-render.js` | Demo through the agent tools, store and export: PNGs, MP4, metrics. |
-| `docs/features/video-do-zero/motion-2/f3a/` | Demo output and README (pt-BR). |
+| `docs/features/video-do-zero/motion-2/f3a/` | Demo output (PNGs, MP4, JSON) and README (metrics, gaps against the prototype, lint warnings). |

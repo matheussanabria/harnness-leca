@@ -1,0 +1,305 @@
+{
+  "schema": "video-scenes@2",
+  "title": "Vídeo de 20 segundos com o Harness",
+  "format": "9:16",
+  "fps": 30,
+  "style": "editorial",
+  "script_hash": "c5ab7e7b8532",
+  "scenes": [
+    {
+      "id": "abertura",
+      "dur": 3500,
+      "intent": "hook",
+      "layout": "kinetic-question",
+      "background": "bg-a",
+      "blocks": [
+        {
+          "type": "headline",
+          "role": "secondary",
+          "slot": "lead",
+          "screen": 0,
+          "props": {
+            "accentWords": [
+              "gasta"
+            ]
+          }
+        },
+        {
+          "type": "label-line",
+          "role": "secondary",
+          "slot": "sub",
+          "screen": 1
+        },
+        {
+          "type": "timer-ring",
+          "role": "focal",
+          "slot": "focus",
+          "screen": 2
+        },
+        {
+          "type": "key-phrase",
+          "role": "secondary",
+          "slot": "key",
+          "screen": 3,
+          "props": {
+            "underline": true,
+            "highlight": true
+          }
+        }
+      ],
+      "motion": {
+        "primary": "pop-overshoot",
+        "secondary": [
+          "stagger-up",
+          "mask-up",
+          "tracking-in"
+        ],
+        "hold": "camera-drift"
+      }
+    },
+    {
+      "id": "pedido",
+      "dur": 3000,
+      "intent": "demo",
+      "layout": "prompt-demo",
+      "background": "bg-b",
+      "transition_in": "flash-cut",
+      "blocks": [
+        {
+          "type": "headline",
+          "role": "secondary",
+          "slot": "lead",
+          "screen": 0
+        },
+        {
+          "type": "key-phrase",
+          "role": "focal",
+          "slot": "key",
+          "screen": 1,
+          "props": {
+            "underline": true
+          }
+        },
+        {
+          "type": "prompt-card",
+          "role": "secondary",
+          "slot": "card",
+          "screen": 2,
+          "props": {
+            "header": "Atelier · novo vídeo"
+          }
+        }
+      ],
+      "motion": {
+        "primary": "pop-overshoot",
+        "secondary": "mask-up"
+      }
+    },
+    {
+      "id": "roteiro",
+      "dur": 5500,
+      "intent": "quantify",
+      "layout": "counter-bar",
+      "background": "bg-c",
+      "transition_in": "scroll",
+      "blocks": [
+        {
+          "type": "headline",
+          "role": "secondary",
+          "slot": "lead",
+          "screen": 0
+        },
+        {
+          "type": "counter",
+          "role": "focal",
+          "slot": "focus",
+          "screen": 1,
+          "props": {
+            "from": "4 h",
+            "steps": [
+              "3 h",
+              "2 h",
+              "1 h",
+              "30 min",
+              "10 min"
+            ]
+          }
+        },
+        {
+          "type": "bar",
+          "role": "secondary",
+          "slot": "bar",
+          "props": {
+            "from": 1,
+            "to": 0.07,
+            "sync": "count",
+            "endTone": "accent"
+          }
+        },
+        {
+          "type": "label-line",
+          "role": "secondary",
+          "slot": "compare-left",
+          "screen": 2,
+          "props": {
+            "strike": true
+          }
+        },
+        {
+          "type": "scene-cards",
+          "role": "secondary",
+          "slot": "strip",
+          "props": {
+            "count": 5
+          }
+        },
+        {
+          "type": "label-line",
+          "role": "secondary",
+          "slot": "compare-right",
+          "screen": 3,
+          "props": {
+            "font": "sans",
+            "after": "count"
+          }
+        },
+        {
+          "type": "pill",
+          "role": "label",
+          "slot": "label",
+          "props": {
+            "text": "5 cenas prontas",
+            "icon": "check",
+            "after": "fill"
+          }
+        }
+      ],
+      "motion": {
+        "primary": "count-up",
+        "secondary": "mask-up"
+      }
+    },
+    {
+      "id": "aprovacao",
+      "dur": 4500,
+      "intent": "demo",
+      "layout": "approve-card",
+      "background": "bg-b",
+      "transition_in": "whip-pan",
+      "blocks": [
+        {
+          "type": "headline",
+          "role": "secondary",
+          "slot": "lead",
+          "screen": 0
+        },
+        {
+          "type": "key-phrase",
+          "role": "focal",
+          "slot": "key",
+          "screen": 1,
+          "props": {
+            "highlight": true
+          }
+        },
+        {
+          "type": "toggle-card",
+          "role": "secondary",
+          "slot": "card",
+          "props": {
+            "header": "roteiro · 5 cenas · 20 s",
+            "rows": 4,
+            "label": "Aprovar",
+            "stamp": "APROVADO"
+          }
+        },
+        {
+          "type": "label-line",
+          "role": "secondary",
+          "slot": "caption",
+          "screen": 2,
+          "props": {
+            "font": "sans",
+            "icon": "mobile-screen-button",
+            "after": "impact"
+          }
+        },
+        {
+          "type": "bar",
+          "role": "secondary",
+          "slot": "bar",
+          "props": {
+            "from": 0,
+            "to": 1,
+            "size": "thin",
+            "tone": "accent"
+          }
+        },
+        {
+          "type": "label-line",
+          "role": "label",
+          "slot": "meta",
+          "props": {
+            "text": "MP4 · 1080×1920 · 30 fps",
+            "font": "mono"
+          }
+        }
+      ],
+      "motion": {
+        "primary": "fade-up",
+        "secondary": "stagger-up"
+      }
+    },
+    {
+      "id": "chamada",
+      "dur": 3500,
+      "intent": "cta",
+      "layout": "comment-cta",
+      "background": "bg-a",
+      "transition_in": "punch-zoom",
+      "blocks": [
+        {
+          "type": "headline",
+          "role": "secondary",
+          "slot": "lead",
+          "screen": 0,
+          "props": {
+            "style": "serif",
+            "glow": true
+          }
+        },
+        {
+          "type": "comment-field",
+          "role": "focal",
+          "slot": "focus",
+          "screen": 1
+        },
+        {
+          "type": "label-line",
+          "role": "secondary",
+          "slot": "sub",
+          "screen": 2,
+          "props": {
+            "after": "impact"
+          }
+        },
+        {
+          "type": "pill",
+          "role": "secondary",
+          "slot": "reward",
+          "screen": 3,
+          "props": {
+            "icon": "arrow-right",
+            "iconAfter": true,
+            "tone": "accent",
+            "font": "sans"
+          }
+        }
+      ],
+      "motion": {
+        "primary": "pop-overshoot",
+        "hold": "camera-drift"
+      }
+    }
+  ]
+}
