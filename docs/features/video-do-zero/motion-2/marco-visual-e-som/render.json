@@ -1,0 +1,141 @@
+{
+  "exportSeconds": 361,
+  "frames": 813,
+  "bytes": 9432051,
+  "width": 1080,
+  "height": 1920,
+  "warnings": [],
+  "audio": {
+    "codec": "aac",
+    "lufs": -16.094623048757228,
+    "truePeakDb": -2.550000033096533
+  },
+  "voice": "sapi:Microsoft Maria Desktop",
+  "gapMs": 300,
+  "sceneStartsMs": [
+    0,
+    5200,
+    11500,
+    18800,
+    23600
+  ],
+  "durationMs": 27100,
+  "scenes": [
+    {
+      "id": "abertura",
+      "text": "Quanto tempo você gasta para editar um vídeo de vinte segundos?",
+      "fileMs": 5758,
+      "speechStartMs": 220,
+      "speechEndMs": 4860,
+      "benchmarkDurMs": 3500,
+      "durMs": 5200
+    },
+    {
+      "id": "pedido",
+      "text": "Com o Rárnes, basta pedir em uma frase: cria um vídeo de vinte segundos.",
+      "fileMs": 6887,
+      "speechStartMs": 210,
+      "speechEndMs": 5980,
+      "benchmarkDurMs": 3000,
+      "durMs": 6300
+    },
+    {
+      "id": "roteiro",
+      "text": "O agente escreve o roteiro e monta tudo em dois minutos, e não em quatro horas como na mão.",
+      "fileMs": 7841,
+      "speechStartMs": 110,
+      "speechEndMs": 6960,
+      "benchmarkDurMs": 5500,
+      "durMs": 7300
+    },
+    {
+      "id": "aprovacao",
+      "text": "Você aprova com um toque e o vídeo exporta para o celular.",
+      "fileMs": 5398,
+      "speechStartMs": 150,
+      "speechEndMs": 4500,
+      "benchmarkDurMs": 4500,
+      "durMs": 4800
+    },
+    {
+      "id": "chamada",
+      "text": "Comente Rárnes e receba o passo a passo.",
+      "fileMs": 3946,
+      "speechStartMs": 210,
+      "speechEndMs": 3090,
+      "benchmarkDurMs": 3500,
+      "durMs": 3500
+    }
+  ],
+  "sfx": [
+    {
+      "id": "abertura",
+      "cues": [
+        {
+          "at": "focal-in",
+          "name": "pop"
+        }
+      ]
+    },
+    {
+      "id": "pedido",
+      "cues": [
+        {
+          "at": 0,
+          "name": "whoosh"
+        },
+        {
+          "at": "focal-in",
+          "name": "click"
+        },
+        {
+          "at": 1000,
+          "name": "typing"
+        }
+      ]
+    },
+    {
+      "id": "roteiro",
+      "cues": [
+        {
+          "at": 0,
+          "name": "whoosh"
+        },
+        {
+          "at": "focal-in",
+          "name": "pop"
+        }
+      ]
+    },
+    {
+      "id": "aprovacao",
+      "cues": [
+        {
+          "at": 0,
+          "name": "whoosh"
+        },
+        {
+          "at": 1980,
+          "name": "click"
+        },
+        {
+          "at": 2220,
+          "name": "stamp"
+        }
+      ]
+    },
+    {
+      "id": "chamada",
+      "cues": [
+        {
+          "at": 0,
+          "name": "whoosh"
+        },
+        {
+          "at": "focal-in",
+          "name": "pop"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "file": "marco.mp4",
+  "bytes": 9432051,
+  "video": {
+    "codec": "h264",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "durationS": 27.1,
+    "frames": 813
+  },
+  "audio": {
+    "codec": "aac",
+    "sampleRate": 48000,
+    "channels": 1,
+    "durationS": 27.114667
+  },
+  "containerDurationS": 27.114667,
+  "loudness": {
+    "integratedLufs": -16.2,
+    "truePeakDbtp": -2,
+    "loudnessRangeLu": 2.3,
+    "plannedByMix": {
+      "codec": "aac",
+      "lufs": -16.094623048757228,
+      "truePeakDb": -2.550000033096533
+    }
+  },
+  "silenceGapsOver350msBelowMinus45dB": [
+    {
+      "fromS": 26.72,
+      "toS": 27.11
+    }
+  ],
+  "freezedetect": {
+    "spans": 0,
+    "frozenS": 0
+  },
+  "scenes": [
+    {
+      "id": "abertura",
+      "startS": 0,
+      "durS": 5.2,
+      "voiceEndS": 4.86,
+      "marginMs": 340
+    },
+    {
+      "id": "pedido",
+      "startS": 5.2,
+      "durS": 6.3,
+      "voiceEndS": 11.18,
+      "marginMs": 320
+    },
+    {
+      "id": "roteiro",
+      "startS": 11.5,
+      "durS": 7.3,
+      "voiceEndS": 18.46,
+      "marginMs": 340
+    },
+    {
+      "id": "aprovacao",
+      "startS": 18.8,
+      "durS": 4.8,
+      "voiceEndS": 23.3,
+      "marginMs": 300
+    },
+    {
+      "id": "chamada",
+      "startS": 23.6,
+      "durS": 3.5,
+      "voiceEndS": 26.69,
+      "marginMs": 410
+    }
+  ],
+  "frames": [
+    {
+      "file": "01-abertura.png",
+      "atS": 4.16
+    },
+    {
+      "file": "02-pedido.png",
+      "atS": 10.24
+    },
+    {
+      "file": "03-roteiro.png",
+      "atS": 17.34
+    },
+    {
+      "file": "04-aprovacao.png",
+      "atS": 22.64
+    },
+    {
+      "file": "05-chamada.png",
+      "atS": 26.4
+    }
+  ],
+  "voice": "sapi:Microsoft Maria Desktop",
+  "exportSeconds": 361,
+  "warnings": []
+}
