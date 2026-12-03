@@ -3,7 +3,7 @@ domain: tools
 module: video
 feature: video-spikes
 summary: EP-27.00 throwaway scripts that measure recorded-video editing (transcription, alpha captions, cut) and their report.
-paths: [tools/video-spike/**, docs/features/edicao-video-spikes/**, docs/features/video-sugestao-spike/**, docs/features/video-do-zero/motion-2/prototipo/**]
+paths: [tools/video-spike/**, docs/features/edicao-video-spikes/**, docs/features/video-sugestao-spike/**, docs/features/video-do-zero/motion-2/prototipo/**, docs/features/video-do-zero/motion-2/marco-visual-e-som/**]
 keywords: [video, spike, prototype, motion-2, recipes, EP-30.17, clips, ollama, suggestion, EP-28, ffmpeg, faster-whisper, mediabunny, captions, alpha, EP-27]
 updated: 2026-12-03
 ---
@@ -49,6 +49,8 @@ Measurement only: nothing here is product code and nothing is wired into `packag
 | `tools/video-spike/proto-f3-recipes.js` | EP-30.17 hand-written Motion 2.0 recipes (pop-overshoot, mask-up, count-up, draw-line...) that append motion@1 keys; the 3 easing curves. |
 | `tools/video-spike/proto-f3-timeline.js` | EP-30.17 the 20 s benchmark timeline in 5 scenes and 4 transitions, built only from the recipes. |
 | `tools/video-spike/proto-f3-render.js` | EP-30.17 validates and writes the timeline, exports MP4 and one PNG per scene with the production export services, runs freezedetect. |
+| `tools/video-spike/marco-render.js` | Milestone render: the benchmark @2 with SAPI voice and scene effects through the real audio path; marco.mp4 and render.json. |
+| `tools/video-spike/marco-measure.js` | Measures that MP4 (ffprobe, LUFS, true peak, silences, one frame per scene) into metrics.json. |
 | `tools/video-spike/f3a-render.js` | EP-30.17 F3a demo: the benchmark as video-scenes@2 through tools, store and export; PNGs, MP4, metrics. |
 | `docs/features/video-do-zero/motion-2/prototipo/` | EP-30.17 visual prototype for owner approval: screen HTML, motion JSON, MP4, PNGs and README (spec of F3: intents, templates, recipes, numbers). |
 | `docs/features/edicao-video-spikes/relatorio.md` | Numbers, limits of the measurement and the recommendation that closes EP-27.01. |
