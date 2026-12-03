@@ -63,12 +63,15 @@ function audioSourceOf(projectDir, protoId, screenId) {
 
 /**
  * What the DOM lint needs (EP-30.17 F3b): the scenes with their start and duration. Only a video-scenes@2 video has it; any
- * other screen is exported as before, without the lint.
+ * other screen is exported as before, without the lint. A stored @2 document that no longer compiles is an error, never a skipped lint.
  * @param {string} projectDir @param {string} protoId @param {string} screenId @param {any} motion the stored timeline
  */
 function lintSpecOf(projectDir, protoId, screenId, motion) {
   const stored = screenId === VIDEO_SCREEN ? readVideoScenes(projectDir, protoId) : null;
   const stats = stored ? compiledStatsOf(projectDir, protoId, stored.doc) : undefined;
+  if (stored && !stats && /** @type {any} */ (stored.doc).schema === "video-scenes@2") { // fail closed: no lint is not the same as a clean lint
+    throw new MotionError(422, "scenes_not_compilable", "The stored video-scenes@2 document no longer compiles (for example, its script changed), so the export cannot be checked by the DOM lint. Write the scenes again and export again.");
+  }
   if (!stored || !stats || !motion.size) return undefined;
   let start = 0;
   return { size: motion.size, scenes: /** @type {any} */ (stored.doc).scenes.map((/** @type {any} */ s, /** @type {number} */ i) => { const scene = { id: s.id, start, dur: stats.durs[i] }; start += stats.durs[i]; return scene; }) };
