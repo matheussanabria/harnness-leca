@@ -53,3 +53,25 @@ test("audioSourceOf of a @1 video has no entries and the cues in ms still work",
     fixture.cleanup();
   }
 });
+
+test("a scene without dur gets its reading time in the mix scenes, and the lint spec lists the scenes with start and duration", () => {
+  const fixture = createProjectFixture();
+  fixture.activate();
+  try {
+    const { lintSpecOf } = require("../ui/server/controllers/motion-export.controller");
+    const ctx = { projectDir: fixture.dir, protoId: "nodur", author: "agent" };
+    initPrototype(fixture.dir, "nodur", "Nodur");
+    executeVideoTool("video_scenes_propose", { title: "Vídeo", lines: BENCHMARK_LINES }, ctx);
+    approveFromReply(fixture.dir, "nodur", "aprovo");
+    const doc = benchmarkScenes(readScript(fixture.dir, "nodur").hash);
+    delete doc.scenes[4].dur; // 8 words: 3600 ms of reading time
+    assert.equal(executeVideoTool("video_scenes_write", { doc }, ctx).ok, true);
+    const source = /** @type {any} */ (audioSourceOf(fixture.dir, "nodur", "video"));
+    assert.deepEqual(source.scenes.scenes.map((/** @type {any} */ s) => s.dur), [3500, 3000, 5500, 4500, 3600]);
+    const spec = /** @type {any} */ (lintSpecOf(fixture.dir, "nodur", "video", { size: { w: 1080, h: 1920 } }));
+    assert.deepEqual(spec.scenes.map((/** @type {any} */ s) => [s.id, s.start, s.dur]), [["abertura", 0, 3500], ["pedido", 3500, 3000], ["roteiro", 6500, 5500], ["aprovacao", 12000, 4500], ["chamada", 16500, 3600]]);
+    assert.equal(lintSpecOf(fixture.dir, "nodur", "home", { size: { w: 1080, h: 1920 } }), undefined);
+  } finally {
+    fixture.cleanup();
+  }
+});

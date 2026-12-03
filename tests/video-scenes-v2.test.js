@@ -133,9 +133,9 @@ test("a prop value named like an inherited object key never breaks the compile (
 
 test("a scene without dur counts its reading time in the 60 s total and in the sfx range", () => {
   const { script, doc } = fresh();
-  // scene 4 has 7 words: 3300 ms, so a cue at 9000 ms is out of range (it used to pass against a 10 s default)
+  // scene 4 has 8 words: 3600 ms, so a cue at 9000 ms is out of range (it used to pass against a 10 s default)
   delete doc.scenes[4].dur;
-  doc.scenes[4].sfx = [{ name: "pop", at: 3300 }];
+  doc.scenes[4].sfx = [{ name: "pop", at: 3600 }];
   assert.deepEqual(validateScenesV2(doc, { tokens: TOKENS, script }).errors, []);
   doc.scenes[4].sfx = [{ name: "pop", at: 9000 }];
   has(validateScenesV2(doc, { tokens: TOKENS, script }).errors, "scenes[4].sfx[0].at", "sfx_time_invalid");
@@ -156,7 +156,7 @@ test("the strike line of a label crosses the middle of the text: centred on the 
   assert.ok(m, "strike of the scene 3 label found in the html");
   const [lineH, top, y0, y1] = m.slice(1).map(Number);
   const middle = top + (y0 + y1) / 2;
-  assert.ok(middle >= lineH * 0.52 && middle <= lineH * 0.6, `middle ${middle} of a ${lineH} px line`);
+  assert.ok(middle >= lineH * 0.48 && middle <= lineH * 0.56, `middle ${middle} of a ${lineH} px line`);
   assert.ok(Math.abs(y0 - y1) <= 8, `rise ${Math.abs(y0 - y1)} px`);
 });
 

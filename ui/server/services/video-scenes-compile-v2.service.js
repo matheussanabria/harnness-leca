@@ -129,7 +129,7 @@ function compileScenesV2(doc, opts = {}) {
   const check = validateMotion(motion, { pids: [...extractPids(html)] });
   if (!check.ok) return { ok: false, warnings, errors: check.errors.map((e) => ({ path: `motion.${e.path}`, code: e.code, message: e.message })) };
   const usage = Object.fromEntries([...tl.usage].map(([r, set]) => [r, set.size]));
-  return { ok: true, errors: [], warnings: [...warnings, ...check.warnings], html, motion, stats: { scenes: d.scenes.length, tracks: tracks.length, bytes, duration: t0, perScene, entries, recipes: usage } };
+  return { ok: true, errors: [], warnings: [...warnings, ...check.warnings], html, motion, stats: { scenes: d.scenes.length, tracks: tracks.length, bytes, duration: t0, perScene, durs, entries, recipes: usage } };
 }
 
 module.exports = { compileScenesV2, durationOf };

@@ -7,7 +7,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { getProjects, send, postOk, readJsonBody } = require("../config");
 const { readMotion, MotionError } = require("../services/motion-store.service");
-const { readVideoScenes, entriesOfVideoScenes, SCREEN: VIDEO_SCREEN } = require("../services/video-scenes-store.service");
+const { readVideoScenes, compiledStatsOf, SCREEN: VIDEO_SCREEN } = require("../services/video-scenes-store.service");
 const { voiceFromStore } = require("../services/video-audio-mix-plan.service");
 const { getPrototypesBaseDir } = require("../services/prototype-storage.service");
 const { createExportQueue, cleanupExports } = require("../services/motion-export-queue.service");
@@ -55,8 +55,23 @@ function exportOptions(body, doc) {
 function audioSourceOf(projectDir, protoId, screenId) {
   const stored = screenId === VIDEO_SCREEN ? readVideoScenes(projectDir, protoId) : null;
   if (!stored) throw new MotionError(400, "audio_unavailable", "Audio is only available for a video made from scenes.");
-  const entries = entriesOfVideoScenes(projectDir, protoId, stored.doc); // the block anchors of the cues (focal-in, secondary-in:<n>)
-  return { scenes: stored.doc, voice: voiceFromStore(path.join(getPrototypesBaseDir(projectDir), protoId), stored.doc), ...(entries ? { entries } : {}) };
+  const stats = compiledStatsOf(projectDir, protoId, stored.doc); // block anchors of the cues (focal-in, secondary-in:<n>) and the real durations
+  const doc = /** @type {any} */ (stored.doc);
+  const scenes = stats ? { ...doc, scenes: doc.scenes.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, dur: stats.durs[i] })) } : doc; // a scene without dur has its reading time
+  return { scenes, voice: voiceFromStore(path.join(getPrototypesBaseDir(projectDir), protoId), stored.doc), ...(stats ? { entries: stats.entries } : {}) };
+}
+
+/**
+ * What the DOM lint needs (EP-30.17 F3b): the scenes with their start and duration. Only a video-scenes@2 video has it; any
+ * other screen is exported as before, without the lint.
+ * @param {string} projectDir @param {string} protoId @param {string} screenId @param {any} motion the stored timeline
+ */
+function lintSpecOf(projectDir, protoId, screenId, motion) {
+  const stored = screenId === VIDEO_SCREEN ? readVideoScenes(projectDir, protoId) : null;
+  const stats = stored ? compiledStatsOf(projectDir, protoId, stored.doc) : undefined;
+  if (!stored || !stats || !motion.size) return undefined;
+  let start = 0;
+  return { size: motion.size, scenes: /** @type {any} */ (stored.doc).scenes.map((/** @type {any} */ s, /** @type {number} */ i) => { const scene = { id: s.id, start, dur: stats.durs[i] }; start += stats.durs[i]; return scene; }) };
 }
 
 /** POST .../prototypes/:protoId/motion/:screenId/export  body { format, fps?, scale?, audio? } */
@@ -76,9 +91,10 @@ async function apiMotionExportCreate({ req, res, params: [slug, protoId, screenI
     const enc = encodeURIComponent;
     // runSpec goes in with the job: enqueue may start it right away.
     const { audio, ...exportSpec } = opts;
+    const lint = lintSpecOf(projectDir, protoId, screenId, doc);
     const runSpec = {
       renderUrl: `${base}/api/project/${enc(slug)}/design/prototypes/${enc(protoId)}/render/${enc(screenId)}`,
-      port, doc, ...exportSpec, ...(audio ? { audio: audioSourceOf(projectDir, protoId, screenId) } : {}), outFile: path.join(outDir, `${protoId}-${screenId}-${crypto.randomBytes(4).toString("hex")}.${EXTENSIONS[opts.format]}`),
+      port, doc, ...exportSpec, ...(lint ? { lint } : {}), ...(audio ? { audio: audioSourceOf(projectDir, protoId, screenId) } : {}), outFile: path.join(outDir, `${protoId}-${screenId}-${crypto.randomBytes(4).toString("hex")}.${EXTENSIONS[opts.format]}`),
     };
     const job = queue.enqueue(/** @type {any} */ ({ slug, protoId, screen: screenId, ...exportSpec, runSpec }));
     return send(res, 202, { ok: true, job: view(job) });
@@ -146,4 +162,4 @@ async function probeFormats() {
   }
 }
 
-module.exports = { apiMotionExportCreate, apiMotionExportStatus, apiMotionExportCancel, apiMotionExportFile, apiMotionExportFormats, exportOptions, audioSourceOf, queue };
+module.exports = { apiMotionExportCreate, apiMotionExportStatus, apiMotionExportCancel, apiMotionExportFile, apiMotionExportFormats, exportOptions, audioSourceOf, lintSpecOf, queue };
