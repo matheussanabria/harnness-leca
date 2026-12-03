@@ -97,3 +97,33 @@ test("motion-schema: extractPids reads data-pid values from screen HTML", () => 
   assert.deepEqual([...extractPids('<div data-pid="p-1"><span data-pid="p-2">x</span></div>')], ["p-1", "p-2"]);
   assert.equal(extractPids("").size, 0);
 });
+
+test("ADR-018 amendment: linear() and steps() easings are valid, malformed ones are not", () => {
+  for (const ok of ["linear(0, 0.5 25%, 1)", "linear(0, 1.15 60%, 1)", "linear(0, 0.25 10% 20%, 1)", "steps(4)", "steps(4, jump-end)", "steps(2, jump-none)", "steps(1, start)"]) assert.equal(isValidEase(ok), true, ok);
+  const many = `linear(${Array.from({ length: 65 }, (_, i) => i / 64).join(", ")})`;
+  for (const bad of ["linear()", "linear(0)", "linear(0, 1 120%)", "linear(a, b)", "linear(0, 1", many, "steps(0)", "steps(101)", "steps(1, jump-none)", "steps(3, jump-sideways)", "steps(x)", "steps(4"]) assert.equal(isValidEase(bad), false, bad);
+  const d = doc();
+  d.tracks[0].keys[1].ease = "steps(5, jump-end)";
+  assert.deepEqual(codes(validateMotion(d)), []);
+  d.tracks[0].keys[1].ease = "linear(0, nope)";
+  assert.deepEqual(codes(validateMotion(d)), ["invalid_ease"]);
+});
+
+test("ADR-018 amendment: the new properties are allowed with a value rule each", () => {
+  const d = doc();
+  d.tracks[0].keys[1].props = { "letter-spacing": "0.04em", "text-shadow": "0 4px 12px #00000066", "mask-position": "0% 100%", "background-position": "50% 0px", filter: "blur(4px)" };
+  assert.deepEqual(validateMotion(d), { ok: true, errors: [], warnings: [] });
+  for (const [prop, value] of [["letter-spacing", 2], ["letter-spacing", "wide"], ["text-shadow", "0 0 4px url(x)"], ["text-shadow", "0 0 4px red; color: blue"], ["mask-position", "calc(1px + 2px)"], ["background-position", "<b>"]]) {
+    const bad = doc();
+    bad.tracks[0].keys[1].props = { [prop]: value };
+    assert.deepEqual(codes(validateMotion(bad)).length > 0, true, `${prop}: ${value}`);
+  }
+});
+
+test("ADR-018 amendment: a motion@1 document written before the amendment stays valid", () => {
+  const old = { schema: "motion@1", duration: 3000, fps: 30, loop: false, size: { w: 1080, h: 1920 }, tracks: [
+    { target: "a", keys: [{ t: 0, props: { opacity: 0, transform: "translateY(24px)" } }, { t: 400, props: { opacity: 1, transform: "translateY(0px)" }, ease: "cubic-bezier(0.2, 0.9, 0.3, 1)" }, { t: 900, props: { opacity: 1 }, ease: "step-end" }] },
+    { target: "b", keys: [{ t: 0, props: { filter: "blur(8px)", "clip-path": "inset(0 100% 0 0)", width: "0ch" } }, { t: 500, props: { filter: "blur(0px)", "clip-path": "inset(0 0% 0 0)", width: "9ch" }, ease: "ease-in-out" }] },
+  ] };
+  assert.deepEqual(validateMotion(old, { pids: ["a", "b"] }), { ok: true, errors: [], warnings: [] });
+});

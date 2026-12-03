@@ -8,12 +8,22 @@
 const { validateScenes } = require("./video-scenes-schema.service");
 const { getProfile, tokensOf, fontsCssUrl } = require("./video-style-profiles.service");
 const { renderBlock, BlockError } = require("./video-blocks");
+const { lintStructure } = require("./video-lint-structure.service");
 const { validateMotion, extractPids, MAX_TRACKS } = require("./motion-schema.service");
 
 const FRAMES = { "9:16": { w: 1080, h: 1920 }, "1:1": { w: 1080, h: 1080 }, "16:9": { w: 1920, h: 1080 } };
 const MAX_MOTION_BYTES = 64 * 1024; // motion store cap (motion-store.service.js)
 
 /** @typedef {{ path: string, code: string, message: string }} Issue */
+
+/** The block that carries a scene: first in this list wins (the one with the strongest motion and most text). */
+const FOCAL_ORDER = ["cta-comment", "prompt-typewriter", "kinetic-caption", "chip", "step-number"];
+
+/** @param {{ type: string }[]} blocks @returns {number} index of the focal block of a scene */
+function focalIndex(blocks) {
+  const rank = blocks.map((b) => { const r = FOCAL_ORDER.indexOf(b.type); return r < 0 ? FOCAL_ORDER.length : r; });
+  return rank.indexOf(Math.min(...rank));
+}
 
 /**
  * Scene visibility: a hard cut. Each scene is shown from its start to its end and hidden otherwise, with step-end
@@ -46,6 +56,7 @@ function compileScenes(doc, opts = {}) {
   /** @type {object[]} */ const tracks = [];
   /** @type {string[]} */ const sceneHtml = [];
   /** @type {number[]} */ const perScene = [];
+  /** @type {any[]} */ const lintScenes = [];
   /** @type {number[]} */ const needs = []; // ms each scene needs for its blocks to finish (EP-30.08 uses it to size scenes)
   let t0 = 0;
 
@@ -57,9 +68,15 @@ function compileScenes(doc, opts = {}) {
     const vis = visibilityTrack(i, d.scenes.length, start, end);
     if (vis) tracks.push(vis);
     let need = 0;
+    const focal = focalIndex(scene.blocks);
+    const next = d.scenes[i + 1];
+    const exit = Boolean(next) && next.transition_in !== "cut"; // a cut at the end of the scene is the event: no exit then
+    const lint = { path: `scenes[${i}]`, dur: scene.dur, blocks: /** @type {any[]} */ ([]) };
+    lintScenes.push(lint);
     const blocks = scene.blocks.map((/** @type {any} */ block, j) => {
       try {
-        const out = renderBlock(block, { profile, background: scene.background, t0: start, dur: scene.dur, prefix: `s${i}b${j}`, size });
+        const out = renderBlock(block, { profile, background: scene.background, t0: start, dur: scene.dur, prefix: `s${i}b${j}`, size, role: j === focal ? "focal" : "secondary", exit });
+        lint.blocks.push({ type: block.type, role: j === focal ? "focal" : "secondary", boxes: out.boxes });
         if (!out.fits) warnings.push({ path: `scenes[${i}].blocks[${j}]`, code: "block_does_not_fit", message: `block "${block.type}" needs ${out.minDuration} ms to finish, the scene has ${scene.dur} ms` });
         need = Math.max(need, out.minDuration);
         tracks.push(...out.tracks);
@@ -76,6 +93,10 @@ function compileScenes(doc, opts = {}) {
     t0 = end;
   });
   if (errors.length) return { ok: false, errors, warnings };
+
+  const lint = lintStructure({ profile, size, scenes: lintScenes });
+  warnings.push(...lint.warnings);
+  if (lint.errors.length) return { ok: false, errors: lint.errors, warnings };
 
   if (tracks.length > MAX_TRACKS) {
     let running = 0;

@@ -11,17 +11,17 @@
  *   t0, dur     start and length of the scene on the video timeline, in ms
  *   prefix      unique data-pid prefix of the block, chosen by the compiler (for example "s1b0")
  *   size        frame size in px (motion@1 `size`)
+ *   role        "focal" or "secondary" (default secondary): the strongest element of the scene and its hold amplitude
+ *   exit        false when the scene ends in a cut or is the last one: the block then skips its short exit (EP-30.15)
  */
+
+const { px, slotName, slotRect, fontPx, textBox, place } = require("./layout");
+const { presenceTrack } = require("./presence");
 
 const MAX_TEXT = 120;
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const PID_RE = /^[a-z][a-z0-9-]{0,23}$/;
 const GENERIC = { display: "serif", body: "sans-serif", mono: "monospace" };
-const SLOTS = {
-  top: { from: 0.08, to: 0.3, align: "flex-start" },
-  center: { from: 0.3, to: 0.7, align: "center" },
-  bottom: { from: 0.7, to: 0.88, align: "flex-end" },
-};
 
 class BlockError extends Error {
   /** @param {string} path @param {string} code @param {string} message */
@@ -43,9 +43,6 @@ function checkCtx(ctx) {
     && typeof ctx.prefix === "string" && PID_RE.test(ctx.prefix) && ctx.size && ctx.size.w > 0 && ctx.size.h > 0;
   if (!ok) throw new BlockError("ctx", "ctx_invalid", "block context needs profile, background token, t0, dur, prefix and size");
 }
-
-/** @param {any} ctx @param {number} base px at 1080 wide @returns {number} */
-const px = (ctx, base) => Math.round((base * ctx.size.w) / 1080);
 
 /** @param {any} ctx @returns {{ color: string, text: string, accent: string }} colours of the scene background */
 function sceneColors(ctx) {
@@ -84,19 +81,32 @@ function track(target, keys) {
 }
 
 /**
- * Places a block inside a vertical slot without touching the animated element's own transform.
+ * Places a block inside a vertical slot of the safe box without touching the animated element's own transform.
+ * `data-role` tells the structural lint which element is the focal one of the scene (ctx.role).
  * @param {any} ctx @param {unknown} slot @param {string} fallback @param {string} inner
  */
 function inSlot(ctx, slot, fallback, inner) {
-  const name = typeof slot === "string" && slot in SLOTS ? slot : fallback;
-  const { from, to, align } = /** @type {{ from: number, to: number, align: string }} */ (/** @type {any} */ (SLOTS)[name]);
-  const { w, h } = ctx.size;
-  const safe = ctx.profile.safeArea;
-  const left = Math.round(w * safe.left);
-  const width = Math.round(w * (1 - safe.left - safe.right));
-  const top = Math.round(h * Math.max(from, safe.top));
-  const bottom = Math.round(h * Math.min(to, 1 - safe.bottom));
-  return `<div data-pid="${ctx.prefix}" style="position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${bottom - top}px;display:flex;flex-direction:column;justify-content:${align};align-items:center;">${inner}</div>`;
+  const r = slotRect(ctx, slotName(slot, fallback));
+  const role = ctx.role === "focal" ? "focal" : "secondary";
+  return `<div data-pid="${ctx.prefix}" data-role="${role}" style="position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;display:flex;flex-direction:column;justify-content:${r.align};align-items:center;">${inner}</div>`;
+}
+
+/** @param {any} ctx @param {unknown} slot @param {string} fallback @returns {number} width of the slot in px of the frame */
+const slotWidth = (ctx, slot, fallback) => slotRect(ctx, slotName(slot, fallback)).width;
+
+/**
+ * Final step of a block: slot html, the block tracks plus its presence track (hold and exit) and the estimated boxes.
+ * @param {any} ctx @param {Record<string, any>} props @param {string} fallback default slot
+ * @param {string} inner @param {{ tracks: object[], items: ReturnType<typeof textBox>[], minDuration: number, pad?: number }} o
+ */
+function compose(ctx, props, fallback, inner, o) {
+  const name = slotName(props.slot, fallback);
+  return {
+    html: inSlot(ctx, props.slot, fallback, inner),
+    tracks: [...o.tracks, presenceTrack(ctx, name)],
+    boxes: place(ctx, name, o.items, o.pad || 0),
+    minDuration: o.minDuration,
+  };
 }
 
 /** @param {Record<string, any>} props @param {string} name @param {number} [max] @returns {string} */
@@ -122,4 +132,4 @@ function textList(props, name, maxItems, maxLen) {
   return v.map((x) => x.trim());
 }
 
-module.exports = { BlockError, esc, checkCtx, px, sceneColors, cardColors, font, at, track, inSlot, reqText, optText, textList, MAX_TEXT };
+module.exports = { BlockError, esc, checkCtx, px, sceneColors, cardColors, font, at, track, inSlot, compose, slotWidth, fontPx, textBox, reqText, optText, textList, MAX_TEXT };

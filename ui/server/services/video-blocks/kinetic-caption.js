@@ -3,9 +3,10 @@
 /**
  * kinetic-caption: a short phrase whose words enter one by one (EP-30.03).
  * props: text, accentWords (list), wordTimes (optional list of ms inside the scene, one per word, from EP-30.08),
- *        slot (top | center | bottom, default bottom).
+ *        slot (top | center | bottom, default bottom, inside the safe box).
+ * The size is the medium level of the profile, never below the caption floor (EP-30.15).
  */
-const { BlockError, esc, px, sceneColors, font, at, track, inSlot, reqText, textList } = require("./common");
+const { BlockError, esc, px, sceneColors, font, at, track, compose, slotWidth, fontPx, textBox, reqText, textList } = require("./common");
 
 const IN_MS = 220;
 
@@ -27,19 +28,19 @@ function render(props, ctx) {
   const accent = new Set(textList(props, "accentWords", 8, 40).map(norm));
   const starts = wordStarts(ctx, words.length, props.wordTimes);
   const c = sceneColors(ctx);
-  const size = px(ctx, ctx.profile.textScale.medium);
+  const size = fontPx(ctx, ctx.profile.textScale.medium, "caption");
   const rise = px(ctx, 18);
   const spans = words.map((w, i) => {
     const hot = accent.has(norm(w));
     return `<span data-pid="${ctx.prefix}-w${i}" style="display:inline-block;color:${hot ? c.accent : c.text};font-weight:${hot ? 700 : 600};">${esc(w)}</span>`;
   });
-  const html = inSlot(ctx, props.slot, "bottom",
-    `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0 ${px(ctx, 16)}px;font-family:${font(ctx, "display")};font-size:${size}px;line-height:1.18;text-align:center;overflow-wrap:anywhere;">${spans.join("")}</div>`);
+  const inner = `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0 ${px(ctx, 16)}px;font-family:${font(ctx, "display")};font-size:${size}px;line-height:1.18;text-align:center;overflow-wrap:anywhere;">${spans.join("")}</div>`;
   const tracks = words.map((_, i) => track(`${ctx.prefix}-w${i}`, [
     { t: at(ctx, starts[i]), props: { opacity: 0, transform: `translateY(${rise}px)` } },
     { t: at(ctx, starts[i] + IN_MS), props: { opacity: 1, transform: "translateY(0px)" }, ease: "ease-out" },
   ]));
-  return { html, tracks, minDuration: starts[starts.length - 1] + IN_MS + 200 };
+  const box = textBox(ctx, { pid: ctx.prefix, text, size, kind: "caption", family: "display", width: slotWidth(ctx, props.slot, "bottom"), lh: 1.18 });
+  return compose(ctx, props, "bottom", inner, { tracks, items: [box], minDuration: starts[starts.length - 1] + IN_MS + 200 });
 }
 
 module.exports = { render };

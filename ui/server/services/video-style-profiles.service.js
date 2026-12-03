@@ -17,6 +17,7 @@ const ID_RE = /^[a-z][a-z0-9-]{0,23}$/;
 /** Open-licence (SIL OFL) families the export can load from the font CDN it already allows. Keep this list short and reviewed. */
 const OPEN_FONTS = new Set(["Fraunces", "Inter", "JetBrains Mono", "DM Serif Display", "Space Grotesk", "Archivo", "IBM Plex Mono", "Playfair Display", "Montserrat"]);
 const FONT_ROLES = ["display", "body", "mono"];
+const { checkFloor, checkSafeArea } = require("./video-style-layout.service");
 const SCALE_LEVELS = ["small", "medium", "large"];
 
 /** @typedef {{ path: string, code: string, message: string }} Issue */
@@ -89,12 +90,7 @@ function checkLayout(errors, scale, safe) {
   if (!sizes.every((n) => Number.isInteger(n) && n >= 16 && n <= 400) || !(sizes[0] < sizes[1] && sizes[1] < sizes[2])) {
     errors.push({ path: "textScale", code: "scale_invalid", message: "textScale small < medium < large, integers from 16 to 400 (px at 1080 wide)" });
   }
-  const a = /** @type {Record<string, any>} */ (isObject(safe) ? safe : {});
-  for (const side of ["top", "bottom", "left", "right"]) {
-    if (typeof a[side] !== "number" || !(a[side] >= 0 && a[side] <= 0.25)) {
-      errors.push({ path: `safeArea.${side}`, code: "safe_area_invalid", message: "safe area side must be a fraction from 0 to 0.25" });
-    }
-  }
+  checkSafeArea(errors, safe);
 }
 
 /** @param {unknown} profile @returns {{ ok: boolean, errors: Issue[] }} */
@@ -114,6 +110,7 @@ function validateProfile(profile) {
   }
   checkFonts(errors, p.fonts);
   checkLayout(errors, p.textScale, p.safeArea);
+  checkFloor(errors, p.type, p.textScale);
   return { ok: errors.length === 0, errors };
 }
 
