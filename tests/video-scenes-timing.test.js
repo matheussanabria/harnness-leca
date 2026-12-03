@@ -136,9 +136,9 @@ test("syncAndSave stores the timed video, recompiles it, and refuses when there 
 
 test("the voice adapter refuses other systems and bad text without running anything", async () => {
   let ran = false;
-  const voice = createVoice({ platform: "linux", run: /** @type {any} */ (() => { ran = true; }) });
+  const voice = createVoice({ engine: "sapi", platform: "linux", run: /** @type {any} */ (() => { ran = true; }) });
   await assert.rejects(voice.speak("oi", "x.wav"), (e) => /** @type {any} */ (e).code === "voice_unavailable");
-  const win = createVoice({ platform: "win32", run: /** @type {any} */ (() => { ran = true; }) });
+  const win = createVoice({ engine: "sapi", platform: "win32", run: /** @type {any} */ (() => { ran = true; }) });
   await assert.rejects(win.speak("", "x.wav"), (e) => /** @type {any} */ (e).code === "text_invalid");
   await assert.rejects(win.speak("a".repeat(601), "x.wav"), (e) => /** @type {any} */ (e).code === "text_invalid");
   assert.equal(ran, false);

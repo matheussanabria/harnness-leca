@@ -1,68 +1,68 @@
 {
-  "exportSeconds": 361,
-  "frames": 813,
-  "bytes": 9432051,
+  "exportSeconds": 225,
+  "frames": 642,
+  "bytes": 8175609,
   "width": 1080,
   "height": 1920,
   "warnings": [],
   "audio": {
     "codec": "aac",
-    "lufs": -16.094623048757228,
-    "truePeakDb": -2.550000033096533
+    "lufs": -16.017513063575432,
+    "truePeakDb": -2.549637270885679
   },
-  "voice": "sapi:Microsoft Maria Desktop",
+  "voice": "piper:faber-medium",
   "gapMs": 300,
   "sceneStartsMs": [
     0,
-    5200,
-    11500,
-    18800,
-    23600
+    3500,
+    7900,
+    13400,
+    17900
   ],
-  "durationMs": 27100,
+  "durationMs": 21400,
   "scenes": [
     {
       "id": "abertura",
       "text": "Quanto tempo você gasta para editar um vídeo de vinte segundos?",
-      "fileMs": 5758,
-      "speechStartMs": 220,
-      "speechEndMs": 4860,
+      "fileMs": 3228,
+      "speechStartMs": 240,
+      "speechEndMs": 2890,
       "benchmarkDurMs": 3500,
-      "durMs": 5200
+      "durMs": 3500
     },
     {
       "id": "pedido",
       "text": "Com o Rárnes, basta pedir em uma frase: cria um vídeo de vinte segundos.",
-      "fileMs": 6887,
-      "speechStartMs": 210,
-      "speechEndMs": 5980,
+      "fileMs": 4365,
+      "speechStartMs": 260,
+      "speechEndMs": 4030,
       "benchmarkDurMs": 3000,
-      "durMs": 6300
+      "durMs": 4400
     },
     {
       "id": "roteiro",
       "text": "O agente escreve o roteiro e monta tudo em dois minutos, e não em quatro horas como na mão.",
-      "fileMs": 7841,
-      "speechStartMs": 110,
-      "speechEndMs": 6960,
+      "fileMs": 5155,
+      "speechStartMs": 300,
+      "speechEndMs": 4860,
       "benchmarkDurMs": 5500,
-      "durMs": 7300
+      "durMs": 5500
     },
     {
       "id": "aprovacao",
       "text": "Você aprova com um toque e o vídeo exporta para o celular.",
-      "fileMs": 5398,
-      "speechStartMs": 150,
-      "speechEndMs": 4500,
+      "fileMs": 3146,
+      "speechStartMs": 260,
+      "speechEndMs": 2820,
       "benchmarkDurMs": 4500,
-      "durMs": 4800
+      "durMs": 4500
     },
     {
       "id": "chamada",
       "text": "Comente Rárnes e receba o passo a passo.",
-      "fileMs": 3946,
-      "speechStartMs": 210,
-      "speechEndMs": 3090,
+      "fileMs": 2543,
+      "speechStartMs": 260,
+      "speechEndMs": 2240,
       "benchmarkDurMs": 3500,
       "durMs": 3500
     }

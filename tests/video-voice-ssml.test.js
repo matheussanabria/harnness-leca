@@ -25,7 +25,7 @@ test("buildSsml: one sentence element each, a break between sentences, text esca
 test("the SSML voice asks System.Speech for SpeakSsml and sends SSML; the plain voice is unchanged", async () => {
   /** @type {any[]} */ const calls = [];
   const run = /** @type {any} */ ((/** @type {string} */ _bin, /** @type {string[]} */ args, /** @type {any} */ opts, /** @type {() => void} */ cb) => { calls.push({ args, env: opts.env }); cb(); });
-  const plain = createVoice({ platform: "win32", run });
+  const plain = createVoice({ engine: "sapi", platform: "win32", run });
   const ssml = createVoice({ platform: "win32", run, ssml: true });
   assert.equal(plain.id, "sapi:Microsoft Maria Desktop");
   assert.equal(ssml.id, "sapi:Microsoft Maria Desktop+ssml", "another cache key: an SSML wave is not reused for plain text");

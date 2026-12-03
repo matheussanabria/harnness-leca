@@ -1,6 +1,6 @@
 # Local voices spike (EP-30.19)
 
-Status: measurements and licences done; the blind listening ranking by the user is pending (decision D8). The default voice stays SAPI (Maria). No voice service outside this machine was used.
+Status: measurements and licences done; the blind listening ranking by the user is pending (decision D8). At the time of the spike the default voice was SAPI (Maria); since the follow-up of 2026-12-03 the default is Piper `faber-medium`, with SAPI as fallback. No voice service outside this machine was used.
 
 ## Method
 
