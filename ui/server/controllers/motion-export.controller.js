@@ -7,7 +7,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { getProjects, send, postOk, readJsonBody } = require("../config");
 const { readMotion, MotionError } = require("../services/motion-store.service");
-const { readVideoScenes, SCREEN: VIDEO_SCREEN } = require("../services/video-scenes-store.service");
+const { readVideoScenes, entriesOfVideoScenes, SCREEN: VIDEO_SCREEN } = require("../services/video-scenes-store.service");
 const { voiceFromStore } = require("../services/video-audio-mix-plan.service");
 const { getPrototypesBaseDir } = require("../services/prototype-storage.service");
 const { createExportQueue, cleanupExports } = require("../services/motion-export-queue.service");
@@ -55,7 +55,8 @@ function exportOptions(body, doc) {
 function audioSourceOf(projectDir, protoId, screenId) {
   const stored = screenId === VIDEO_SCREEN ? readVideoScenes(projectDir, protoId) : null;
   if (!stored) throw new MotionError(400, "audio_unavailable", "Audio is only available for a video made from scenes.");
-  return { scenes: stored.doc, voice: voiceFromStore(path.join(getPrototypesBaseDir(projectDir), protoId), stored.doc) };
+  const entries = entriesOfVideoScenes(projectDir, protoId, stored.doc); // the block anchors of the cues (focal-in, secondary-in:<n>)
+  return { scenes: stored.doc, voice: voiceFromStore(path.join(getPrototypesBaseDir(projectDir), protoId), stored.doc), ...(entries ? { entries } : {}) };
 }
 
 /** POST .../prototypes/:protoId/motion/:screenId/export  body { format, fps?, scale?, audio? } */

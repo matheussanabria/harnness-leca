@@ -68,6 +68,17 @@ function compileAny(projectDir, protoId, doc) {
   return compileScenesV2(doc, { script });
 }
 
+/**
+ * When each block of every scene enters (the compiler's `entries`), which the sound cue anchors (focal-in, secondary-in:<n>)
+ * need to be placed. Only a video-scenes@2 source has anchors; a @1 source, or one that does not compile, gives undefined.
+ * @param {string} projectDir @param {string} protoId @param {any} doc @returns {any[] | undefined}
+ */
+function entriesOfVideoScenes(projectDir, protoId, doc) {
+  if (!doc || doc.schema !== "video-scenes@2") return undefined;
+  const out = compileAny(projectDir, protoId, doc);
+  return out.ok && out.stats ? /** @type {any} */ (out.stats).entries : undefined;
+}
+
 /** A freshly created prototype starts with a placeholder home screen; the video has only its own screen. @param {string} protoDir */
 function dropPlaceholderHome(protoDir) {
   const file = path.join(protoDir, "proto.json");
@@ -108,4 +119,4 @@ function saveVideoScenes(projectDir, protoId, doc, options = {}) {
   return { rev: revOf(text), version: saved.version, warnings: out.warnings, stats: /** @type {object} */ (out.stats) };
 }
 
-module.exports = { saveVideoScenes, readVideoScenes, readVideoScenesV2, VideoScenesError, SCREEN, SOURCE };
+module.exports = { saveVideoScenes, readVideoScenes, readVideoScenesV2, entriesOfVideoScenes, VideoScenesError, SCREEN, SOURCE };
