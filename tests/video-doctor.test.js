@@ -78,6 +78,22 @@ test("CP-04: a missing item shows how to fix it and an optional one does not fai
   assert.match(formatChecks(checks), /AUSENTE .*ffmpeg/);
 });
 
+test("CP-36: missing voice engines are listed as optional and do not fail the doctor", WIN_ONLY, () => {
+  const required = ["C:/Program Files/Google/Chrome/Application/chrome.exe", `${LINKS}/ffmpeg.exe`, `${LINKS}/ffprobe.exe`, "C:/Users/x/AppData/Local/harness-tools/whisper-venv/Scripts/python.exe"];
+  const run = () => ({ ok: true, output: "1.2.1" });
+  const without = runChecks({ deps: machine(required, { PATH: "" }), run });
+  for (const id of ["piper", "kokoro"]) {
+    const c = without.find((x) => x.id === id);
+    assert.deepEqual([c?.required, c?.ok], [false, false]);
+    assert.match(String(c?.hint), /HARNESS_VOICE_PY/);
+  }
+  assert.equal(allRequiredOk(without), true);
+  assert.match(formatChecks(without), /opcional Piper/);
+  const tools = "C:/Users/x/AppData/Local/harness-tools";
+  const withPiper = runChecks({ deps: machine([...required, `${tools}/voice-venv/Scripts/python.exe`, `${tools}/voices/piper/pt_BR-faber-medium.onnx`], { PATH: "" }), run });
+  assert.equal(withPiper.find((x) => x.id === "piper")?.ok, true);
+});
+
 test("CP-05: folders with space and accent are created on demand and never wiped", () => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), "vídeo teste "));
   try {
@@ -130,7 +146,7 @@ test("CP-08: a broken transcription environment points to the av package", WIN_O
 test("CP-09: the command line prints JSON and an exit code that matches the required items", () => {
   const r = spawnSync(process.execPath, [path.join(ROOT, "tools", "video-doctor.js"), "--json"], { encoding: "utf8", windowsHide: true });
   const report = JSON.parse(r.stdout);
-  assert.deepEqual(report.checks.map((/** @type {{ id: string }} */ c) => c.id), ["browser", "ffmpeg", "ffprobe", "ytdlp", "whisper"]);
+  assert.deepEqual(report.checks.map((/** @type {{ id: string }} */ c) => c.id), ["browser", "ffmpeg", "ffprobe", "ytdlp", "whisper", "piper", "kokoro"]);
   assert.equal(r.status, report.ok ? 0 : 1);
   assert.equal(report.ok, report.checks.filter((/** @type {{ required: boolean }} */ c) => c.required).every((/** @type {{ ok: boolean }} */ c) => c.ok));
 });

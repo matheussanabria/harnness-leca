@@ -1,6 +1,6 @@
 // @ts-check
 "use strict";
-// EP-30.19: the voice adapter with pluggable engines. SAPI stays as it was; Piper and Kokoro report `voice_unavailable`
+// EP-30.19: the voice adapter with pluggable engines. Piper faber-medium is the default with SAPI as fallback; Piper and Kokoro report `voice_unavailable`
 // when the Python environment or a model is missing. The real-engine test is skipped where Piper is not installed.
 const test = require("node:test");
 const assert = require("node:assert");
@@ -13,10 +13,27 @@ const { availability, pythonPath, modelsDir } = require("../ui/server/services/v
 /** @param {string[]} present files that exist */
 const fakeEnv = (present, env = {}) => ({ env: { LOCALAPPDATA: "C:\L", ...env }, platform: "win32", home: "C:\H", exists: (/** @type {string} */ p) => present.includes(p) });
 
-test("CP-01 sapi keeps its id and the default engine is sapi", () => {
-  assert.strictEqual(createVoice().id, `sapi:${SAPI_VOICE}`);
+test("CP-01 without any extra engine the default voice is sapi, with the same cache key", () => {
+  const v = createVoice({ env: fakeEnv([]) });
+  assert.strictEqual(v.id, `sapi:${SAPI_VOICE}`);
+  assert.strictEqual(v.fellBackFrom, "piper:faber-medium");
   assert.strictEqual(createVoice({ engine: "sapi" }).id, `sapi:${SAPI_VOICE}`);
   assert.strictEqual(createVoice({ ssml: true }).id, `sapi:${SAPI_VOICE}+ssml`);
+});
+
+test("CP-34: with Piper and ffmpeg installed the default voice is piper faber-medium", () => {
+  const e = fakeEnv([]);
+  const env = fakeEnv([pythonPath(e), path.join(modelsDir(e), "piper", "pt_BR-faber-medium.onnx")]);
+  assert.strictEqual(createVoice({ env, ffmpeg: "ffmpeg" }).id, "piper:faber-medium");
+  assert.strictEqual(createVoice({ env, ffmpeg: "ffmpeg", ssml: true }).id, `sapi:${SAPI_VOICE}+ssml`);
+});
+
+test("CP-35: without ffmpeg the default voice is sapi, with the reason", () => {
+  const e = fakeEnv([]);
+  const env = fakeEnv([pythonPath(e), path.join(modelsDir(e), "piper", "pt_BR-faber-medium.onnx")]);
+  const v = createVoice({ env, ffmpeg: null });
+  assert.strictEqual(v.id, `sapi:${SAPI_VOICE}`);
+  assert.match(String(v.fallbackReason), /ffmpeg/);
 });
 
 test("the cache key changes with engine and voice", () => {

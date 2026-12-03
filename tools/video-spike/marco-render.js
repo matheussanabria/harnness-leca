@@ -70,7 +70,7 @@ async function main() {
     const doc = benchmarkScenes(script.hash);
     const protoDir = path.join(getPrototypesBaseDir(fixture.dir), PROTO);
 
-    // 1. the voice of each scene: the narration of the approved line, read by the local SAPI voice and cached with its timing@1
+    // 1. the voice of each scene: the narration of the approved line, read by the default local voice and cached with its timing@1
     const voice = createVoice();
     const audioDir = path.join(protoDir, AUDIO_DIR);
     fs.mkdirSync(audioDir, { recursive: true });
