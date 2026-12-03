@@ -140,7 +140,7 @@ function captionProblem(script, doc) {
     const line = script.lines[i];
     if (!block || !line) continue;
     if (normText(block.props && block.props.text) !== normText(line.text)) {
-      return `A fala da cena '${scene.id}' difere do texto aprovado ("${line.text}"). Use o texto aprovado ou proponha um novo roteiro.`;
+      return `A fala da cena '${scene.id}' difere do texto aprovado. Aprovado: "${line.text}". Tentado: "${normText(block.props && block.props.text)}". Use o texto aprovado ou proponha um novo roteiro.`;
     }
   }
   return null;
@@ -161,7 +161,7 @@ function captionProblemV2(script, doc) {
     const shown = normText(block.props && block.props.text);
     if (!line.screen.some((/** @type {any} */ s) => normText(s.text) === shown)) {
       const approved = line.screen.map((/** @type {any} */ s) => `"${s.text}"`).join(", ") || "nenhum";
-      return `O texto de tela da cena '${scene.id}' difere dos textos aprovados (${approved}). Use um deles ou proponha um novo roteiro.`;
+      return `O texto de tela da cena '${scene.id}' difere dos textos aprovados. Aprovados: ${approved}. Tentado: "${shown}". Use um deles ou proponha um novo roteiro.`;
     }
   }
   return null;

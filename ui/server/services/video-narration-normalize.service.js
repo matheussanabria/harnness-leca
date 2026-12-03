@@ -170,4 +170,15 @@ function pronounceForSpeech(text) {
   }).join(" ");
 }
 
-module.exports = { normalizeNarration, remapSpan, pronounceForSpeech };
+/**
+ * The spoken form of a written narration: numbers and symbols written out, pronunciation applied. Pure and deterministic,
+ * so it is derived from the narration instead of being approved (EP-30.16 polish).
+ * @param {string} narration the narration as written @returns {{ spoken: string, map: { start: number, count: number }[] }}
+ * `map[k]` is where written word k went in the spoken words (first index and how many words it became).
+ */
+function spokenForm(narration) {
+  const norm = normalizeNarration(narration);
+  return { spoken: pronounceForSpeech(norm.text), map: norm.map };
+}
+
+module.exports = { normalizeNarration, remapSpan, pronounceForSpeech, spokenForm };

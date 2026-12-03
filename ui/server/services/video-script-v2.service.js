@@ -9,7 +9,7 @@
  */
 const crypto = require("crypto");
 const { plainTextProblem } = require("./video-scenes-schema.service");
-const { normalizeNarration, remapSpan } = require("./video-narration-normalize.service");
+const { spokenForm } = require("./video-narration-normalize.service");
 
 const INTENTS = Object.freeze(["hook", "reveal", "enumerate", "contrast", "quantify", "emphasize", "transition-section", "demo", "cta"]);
 const ROLES = Object.freeze(["focal", "secondary", "label", "background"]);
@@ -43,7 +43,8 @@ function hashLinesV2(lines) {
 }
 
 /**
- * Validates one proposed line, normalizes the narration for speech (before the hash) and moves the spans with it.
+ * Validates one proposed line. The narration stays as written (what the person approves and the hash covers); the spoken
+ * form is derived from it into `spoken`, and the spans stay over the written words.
  * @param {any} line @param {number} i position in the script, for the error path @returns {object} the clean line
  */
 function validateLineV2(line, i) {
@@ -59,9 +60,9 @@ function validateLineV2(line, i) {
   const screen = line.screen === undefined ? [] : line.screen;
   if (!Array.isArray(screen) || screen.length > MAX_SCREEN_ITEMS) throw new LineError("line_screen_invalid", `${at}.screen must be a list of at most ${MAX_SCREEN_ITEMS} texts`);
   const raw = clean(line.narration);
-  const norm = normalizeNarration(raw);
-  if (!norm.text) throw new LineError("line_narration_invalid", `${at}.narration: must have words`);
-  if (norm.text.length > MAX_NARRATION) throw new LineError("line_narration_invalid", `${at}.narration: has ${norm.text.length} characters once numbers are written out; the limit is ${MAX_NARRATION}`);
+  const { spoken } = spokenForm(raw);
+  if (!spoken) throw new LineError("line_narration_invalid", `${at}.narration: must have words`);
+  if (spoken.length > MAX_NARRATION) throw new LineError("line_narration_invalid", `${at}.narration: has ${spoken.length} characters once numbers are written out; the limit is ${MAX_NARRATION}`);
   const words = wordCount(raw);
   const cleanScreen = screen.map((/** @type {any} */ s, k) => {
     const sp = `${at}.screen[${k}]`;
@@ -73,9 +74,9 @@ function validateLineV2(line, i) {
     }
     const role = s.role === undefined || s.role === null ? "secondary" : s.role;
     if (!ROLES.includes(role)) throw new LineError("screen_role_invalid", `${sp}.role must be one of: ${ROLES.join(", ")}`);
-    return { text: clean(s.text), span: remapSpan(norm.map, /** @type {[number, number]} */ (span)), role };
+    return { text: clean(s.text), span: [span[0], span[1]], role };
   });
-  return { id: line.id, intent: line.intent ?? null, narration: norm.text, screen: cleanScreen, direction: line.direction ? clean(line.direction) : "" };
+  return { id: line.id, intent: line.intent ?? null, narration: raw, spoken, screen: cleanScreen, direction: line.direction ? clean(line.direction) : "" };
 }
 
 /**
@@ -94,12 +95,16 @@ function validateLinesV2(lines) {
 
 /**
  * Reads a stored script as video-script@2. A @1 script becomes narration = text, one screen text over all the words,
- * intent null; the stored file and its hash are not touched. A @2 script is returned as is.
+ * intent null; the stored file and its hash are not touched. A @2 script gets `spoken` recomputed from each narration
+ * (a pure function of it, so a stored or hand-edited `spoken` never wins; files without it read the same).
  * @param {any} script the stored script or null @returns {any} the @2 view, with `source` set to the stored schema, or null
  */
 function toV2(script) {
   if (!script) return null;
-  if (script.schema === "video-script@2") return { ...script, source: "video-script@2" };
+  if (script.schema === "video-script@2") {
+    const lines = (script.lines || []).map((/** @type {any} */ l) => ({ ...l, spoken: spokenForm(String(l.narration ?? "")).spoken }));
+    return { ...script, lines, source: "video-script@2" };
+  }
   const lines = (script.lines || []).map((/** @type {any} */ l) => {
     const text = clean(l.text);
     const n = wordCount(text);

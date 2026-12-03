@@ -56,11 +56,28 @@ test("CP-03: direction is outside the hash; narration, screen and intent change 
   assert.equal(hashLinesV2([one()]), base, "deterministic");
 });
 
-test("RF3: numbers in the narration are written out before the hash, and the spans follow", () => {
+test("RF3: the narration stays as written, spoken is derived from it and the spans stay over the written words", () => {
   const l = one({ narration: "Em 2026 foram 60% a mais.", screen: [{ text: "60%", span: [3, 3] }, { text: "a mais", span: [4, 5] }] });
-  assert.equal(l.narration, "Em dois mil e vinte e seis foram sessenta por cento a mais.");
-  assert.deepEqual(l.screen.map((/** @type {any} */ s) => s.span), [[8, 10], [11, 12]]);
-  assert.equal(l.narration.split(" ").slice(8, 11).join(" "), "sessenta por cento");
+  assert.equal(l.narration, "Em 2026 foram 60% a mais.");
+  assert.equal(l.spoken, "Em dois mil e vinte e seis foram sessenta por cento a mais.");
+  assert.deepEqual(l.screen.map((/** @type {any} */ s) => s.span), [[3, 3], [4, 5]]);
+});
+
+test("RF3b: the hash covers the written narration only; spoken is recomputed on read, never trusted", () => {
+  const l = one({ narration: "Em 2026 foram 60% a mais.", screen: [] });
+  assert.equal(hashLinesV2([l]), hashLinesV2([{ ...l, spoken: "outra coisa" }]));
+  const fromFile = toV2({ schema: "video-script@2", lines: [{ ...l, spoken: "adulterado" }] });
+  assert.equal(fromFile.lines[0].spoken, l.spoken);
+  const old = toV2({ schema: "video-script@2", lines: [{ id: "a", narration: "Oi, tudo bem.", screen: [] }] });
+  assert.equal(old.lines[0].spoken, "Oi, tudo bem.", "a stored file without spoken reads the same");
+});
+
+test("RF3c: the approval question shows the written narration, not the spoken form", () => {
+  const id = newProto();
+  const out = executeVideoTool("video_scenes_propose", { title: "T", lines: [{ id: "a", narration: "Em 2026 foram 60% a mais.", screen: [] }] }, { projectDir: fixture.dir, protoId: id });
+  const ctx = String(/** @type {any} */ (out.result).context);
+  assert.match(ctx, /Em 2026 foram 60% a mais\./);
+  assert.doesNotMatch(ctx, /sessenta/);
 });
 
 test("CP-04: a video-script@1 is read as @2 and the stored file is not rewritten", () => {
@@ -114,7 +131,7 @@ test("approved @2: a caption that is not an approved screen text is refused; edi
   proposeScript(fixture.dir, id, "T", LINES_V2);
   approveScript(fixture.dir, id, { by: "teste" });
   const script = readScript(fixture.dir, id);
-  assert.match(approvalProblem(script, sceneDoc(["texto inventado", "Comenta máquina"])) || "", /'abertura' difere dos textos aprovados \("1 vídeo por dia"\)/);
+  assert.match(approvalProblem(script, sceneDoc(["texto inventado", "Comenta máquina"])) || "", /'abertura' difere dos textos aprovados\. Aprovados: "1 vídeo por dia"\. Tentado: "texto inventado"\./);
   assert.match(approvalProblem(script, { scenes: [{ id: "outra" }, { id: "fim" }] }) || "", /exatamente os ids/);
   const edited = { ...script, lines: [{ ...script.lines[0], narration: "Narração trocada à mão." }, script.lines[1]] };
   assert.match(approvalProblem(edited, sceneDoc(["1 vídeo por dia", "Comenta máquina"])) || "", /alterado depois da aprovação/);
@@ -139,4 +156,11 @@ test("RF5: the agent instruction carries the narration rules and the review chec
   assert.match(VIDEO_RULES, /por extenso/);
   assert.match(VIDEO_RULES, /sem fragmento/);
   assert.match(VIDEO_RULES, /hook, reveal, enumerate, contrast, quantify, emphasize, transition-section, demo, cta/);
+});
+
+test("RF3d: the caption span moves from written words to spoken words for the timing", () => {
+  const { spanOfCaption, narrationOf } = require("../ui/server/services/video-scenes-timing-v2.service");
+  const l = one({ narration: "Em 2026 foram 60% a mais.", screen: [{ text: "60%", span: [3, 3] }] });
+  assert.deepEqual(spanOfCaption(l, "60%"), [8, 10]);
+  assert.equal(narrationOf({ blocks: [] }, l).text, l.spoken);
 });

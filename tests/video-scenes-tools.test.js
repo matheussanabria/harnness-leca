@@ -217,6 +217,7 @@ test("approval binds the spoken caption: write with different text is refused, w
   const bad = await run("video_scenes_write", { doc: other }, id);
   assert.equal(bad.ok, false);
   assert.match(bad.error, /abertura/);
+  assert.match(bad.error, /Aprovado: "um video por dia pra voce postar". Tentado: "outro texto"/);
   const spaced = sampleScenes();
   /** @type {any} */ (spaced.scenes[0]).blocks[0].props.text = "  um video  por dia\n pra voce postar ";
   assert.equal((await run("video_scenes_write", { doc: spaced }, id)).ok, true);

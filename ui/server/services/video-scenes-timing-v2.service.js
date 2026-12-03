@@ -6,7 +6,7 @@
  * The scene keeps its kinetic-caption block (or none): the block only shows text, and the script says what is spoken.
  */
 const fs = require("fs");
-const { pronounceForSpeech } = require("./video-narration-normalize.service");
+const { spokenForm, remapSpan } = require("./video-narration-normalize.service");
 const { captionWordTimes, spanWindow } = require("./video-caption-span.service");
 const { recordTiming, wavDurationMs } = require("./video-timing-store.service");
 
@@ -21,20 +21,24 @@ function lineFor(script, sceneId) {
 
 /**
  * @param {any} scene @param {any} line a video-script@2 line
- * @returns {{ block: any | null, text: string, line: any }} the text the voice reads (the approved narration, with the spoken-only pronunciation) and the caption block, if any
+ * @returns {{ block: any | null, text: string, line: any }} the text the voice reads (the spoken form derived from the approved narration) and the caption block, if any
  */
 function narrationOf(scene, line) {
   const block = (scene.blocks || []).find((/** @type {any} */ b) => b && b.type === "kinetic-caption" && b.props && typeof b.props.text === "string") || null;
-  return { block, text: pronounceForSpeech(line.narration), line };
+  return { block, text: spokenForm(line.narration).spoken, line };
 }
 
-/** @param {any} line @param {string} captionText @returns {[number, number]} the span of the screen text the caption shows, else of the first one, else all words */
+/**
+ * @param {any} line @param {string} captionText
+ * @returns {[number, number]} the span of the screen text the caption shows, else of the first one, else all words,
+ * moved from written-word indices to spoken-word indices (the timed words are the spoken ones)
+ */
 function spanOfCaption(line, captionText) {
   const shown = flat(captionText);
   const hit = (line.screen || []).find((/** @type {any} */ s) => flat(s.text) === shown) || (line.screen || [])[0];
-  if (hit) return hit.span;
-  const n = line.narration.split(/\s+/).filter(Boolean).length;
-  return [0, Math.max(0, n - 1)];
+  const written = line.narration.split(/\s+/).filter(Boolean).length;
+  const span = hit ? hit.span : [0, Math.max(0, written - 1)];
+  return remapSpan(spokenForm(line.narration).map, span);
 }
 
 /**
