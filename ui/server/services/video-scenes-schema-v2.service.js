@@ -142,7 +142,7 @@ function validateScenesV2(doc, opts = {}) {
   const head = validateScenes({ ...d, schema: "video-scenes@1", scenes: [{ id: "x", dur: MIN_SCENE_MS, background: "x", blocks: [{ type: "chip" }] }] });
   errors.push(...head.errors.filter((e) => ["title", "format", "fps", "style"].includes(e.path)));
   if (typeof d.script_hash !== "string" || !HASH_RE.test(d.script_hash)) add(errors, "script_hash", "script_hash_invalid", "script_hash is the 12-character hash of the approved script");
-  else if (opts.script && opts.script.hash !== d.script_hash) add(errors, "script_hash", "script_hash_mismatch", "script_hash differs from the approved script; write the scenes from the script the person approved");
+  else if (opts.script && opts.script.hash !== d.script_hash) add(errors, "script_hash", "script_hash_mismatch", `script_hash differs from the approved script; use "${opts.script.hash}" and write the scenes from the script the person approved`);
   const tokens = opts.tokens ? new Set(opts.tokens) : null;
   let total = 0;
   if (!Array.isArray(d.scenes) || d.scenes.length < 1 || d.scenes.length > MAX_SCENES) add(errors, "scenes", "scenes_invalid", `scenes must be a list of 1 to ${MAX_SCENES}`);

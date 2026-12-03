@@ -1,26 +1,29 @@
 // @ts-check
 "use strict";
 /**
- * Atelier agent tools for videos made from scenes (ADR-023, EP-30.05). The agent edits data (video-scenes@1), never
- * HTML or animation code. A script is proposed first and written only after a person approves it; validation errors
+ * Atelier agent tools for videos made from scenes (ADR-023, EP-30.05). The agent edits data (video-scenes@2, EP-30.17; a
+ * video-scenes@1 document is still accepted), never HTML or animation code. A script is proposed first and written only after a person approves it; validation errors
  * go back to the model as the tool result so it can fix and resend.
  */
 const { saveVideoScenes, readVideoScenes, VideoScenesError } = require("./video-scenes-store.service");
 const { proposeScript, readScript, approvalProblem, ScriptError } = require("./video-script.service");
-const { BLOCK_TYPES } = require("./video-scenes-schema.service");
+const { VIDEO_RULES_V2 } = require("./video-scenes-rules-v2.service");
+const { BLOCK_TYPES_V2 } = require("./video-blocks");
 
 const MAX_REPORTED_ERRORS = 8;
 const PATCHABLE = ["dur", "background", "blocks", "transition_in", "sfx"];
+const PATCHABLE_V2 = [...PATCHABLE, "layout", "motion"]; // intent stays the approved one; a new idea needs a new script
 
-/** Short rules for prompts (tag-based engines and the proto context). */
-const VIDEO_RULES = `Vídeo do zero (cenas): um vídeo é JSON video-scenes@1 {"schema":"video-scenes@1","title":"...","format":"9:16","fps":30,"style":"editorial","scenes":[{"id":"abertura","dur":3000,"background":"bg-a","blocks":[{"type":"kinetic-caption","props":{"text":"...","accentWords":["..."]}}]}]}. Você escreve DADOS, nunca HTML.
-Regras de estilo: uma ideia por cena; 1 a 4 palavras por batida; cena de 2 a 6 s (dur em ms, de 1000 a 10000, soma até 60000); a última cena é a chamada final (cta-comment). Fundos: bg-a (escuro), bg-b (creme), bg-c (terracota). Blocos: ${[...BLOCK_TYPES].join(", ")}. Texto puro de até 120 caracteres, sem marcação nem link. Ideia própria sobre o tema da pessoa: nunca copie fala ou roteiro de terceiros.
+/** Short rules for prompts (tag-based engines and the proto context). The scenes part comes from the registries (rules-v2). */
+const VIDEO_RULES = `Vídeo do zero (cenas): um vídeo é um roteiro aprovado pela pessoa mais um documento de cenas. Você escreve DADOS, nunca HTML.
+Regras de estilo: uma ideia por cena; 1 a 4 palavras por batida; cena de 2 a 6 s (soma até 60000 ms); a última cena é a chamada final (intent cta). Fundos: bg-a (escuro), bg-b (creme), bg-c (terracota). Texto puro de até 120 caracteres, sem marcação nem link. Ideia própria sobre o tema da pessoa: nunca copie fala ou roteiro de terceiros.
 Fluxo: 1) proponha o roteiro e PARE para a pessoa aprovar; 2) só depois de aprovado, grave as cenas com os MESMOS ids do roteiro, na mesma ordem.
 - Roteiro: <tool name="video_scenes_propose">{"title":"...","lines":[{"id":"abertura","intent":"hook","narration":"Você pode publicar um vídeo por dia sem editor.","screen":[{"text":"1 vídeo por dia","span":[3,6],"role":"focal"}],"direction":"número grande"},{"id":"fim","intent":"cta","narration":"Comente máquina que eu te mando o passo a passo.","screen":[{"text":"Comenta máquina","span":[0,1]}]}]}</tool>
 Narração e texto de tela são campos separados. narration: o que a voz lê, em português do Brasil gramatical e completo, com acentos, até 300 caracteres, escrita normal (pode usar "60%"; o sistema escreve por extenso só para a voz), sem telegrama. screen[].text: o que aparece escrito, até 60 caracteres, pode ser fragmento. span [i,j]: a primeira e a última palavra da narração como escrita (contadas de 0) que o texto de tela acompanha. intent, um de: hook, reveal, enumerate, contrast, quantify, emphasize, transition-section, demo, cta. direction: nota livre, não é falada nem desenhada.
 Revisão antes de propor (faça, sem mostrar): 1) gramática pt-BR (concordância, regência, crase, colocação pronominal brasileira); 2) acentos e cedilhas em todas as palavras; 3) a narração é a forma escrita que a pessoa aprova; a forma falada (números, siglas) é derivada pelo sistema; 4) cada narração é frase completa, sem fragmento nem lista solta, com vírgula onde a voz respira; 5) cada span aponta para as palavras certas. Corrija e só então proponha.
 O texto de tela das cenas gravadas deve ser um dos aprovados em screen[].
-- Cenas (depois de aprovado): <tool name="video_scenes_write">{"doc":{...video-scenes@1...}}</tool>
+- Cenas (depois de aprovado): <tool name="video_scenes_write">{"doc":{...video-scenes@2...}}</tool>
+${VIDEO_RULES_V2}
 - Ajustar uma cena: <tool name="video_scenes_patch">{"scene":"abertura","changes":{"dur":4000,"blocks":[...]}}</tool>`;
 
 const LINE_PROPS = {
@@ -47,13 +50,13 @@ const VIDEO_TOOL_DEFINITIONS = [
   },
   {
     name: "video_scenes_write",
-    description: "Grava o documento video-scenes@1 inteiro e o compila em tela e timeline. Só funciona com o roteiro aprovado, e as cenas têm de ter os ids do roteiro, na mesma ordem.",
-    parameters: { type: "object", properties: { doc: { type: "object", description: `video-scenes@1 completo. Blocos: ${[...BLOCK_TYPES].join(", ")}.` } }, required: ["doc"] },
+    description: "Grava o documento video-scenes@2 inteiro (intenção, layout, papéis, receitas) e o compila em tela e timeline. Só funciona com o roteiro aprovado, com script_hash igual ao dele e as cenas com os ids do roteiro, na mesma ordem. Um erro lista cada campo com o caminho: corrija e reenvie.",
+    parameters: { type: "object", properties: { doc: { type: "object", description: `video-scenes@2 completo: schema, title, format 9:16, fps, style, script_hash, scenes[{id, intent, layout, background, blocks[{type, role, slot, screen, props}], motion, transition_in, sfx}]. Blocos: ${BLOCK_TYPES_V2.join(", ")}.` } }, required: ["doc"] },
   },
   {
     name: "video_scenes_patch",
-    description: "Altera uma cena do vídeo já gravado (dur, background, blocks, transition_in ou sfx). Não cria nem remove cenas.",
-    parameters: { type: "object", properties: { scene: { type: "string", description: "id da cena" }, changes: { type: "object", description: `Campos a trocar: ${PATCHABLE.join(", ")}` } }, required: ["scene", "changes"] },
+    description: `Altera uma cena do vídeo já gravado (${PATCHABLE_V2.join(", ")}). Não cria nem remove cenas, e o texto de tela continua o do roteiro aprovado.`,
+    parameters: { type: "object", properties: { scene: { type: "string", description: "id da cena" }, changes: { type: "object", description: `Campos a trocar: ${PATCHABLE_V2.join(", ")}` } }, required: ["scene", "changes"] },
   },
 ];
 
@@ -102,9 +105,10 @@ function executeVideoTool(name, args, ctx) {
       const current = readVideoScenes(projectDir, protoId);
       if (!current) return { ok: false, error: "Ainda não há vídeo gravado. Use video_scenes_write primeiro." };
       const changes = args?.changes && typeof args.changes === "object" ? args.changes : null;
-      const bad = changes ? Object.keys(changes).filter((k) => !PATCHABLE.includes(k)) : ["changes"];
-      if (!changes || bad.length) return { ok: false, error: `changes deve ter só estes campos: ${PATCHABLE.join(", ")}.` };
       const doc = /** @type {any} */ (structuredClone(current.doc));
+      const allowed = doc.schema === "video-scenes@2" ? PATCHABLE_V2 : PATCHABLE;
+      const bad = changes ? Object.keys(changes).filter((k) => !allowed.includes(k)) : ["changes"];
+      if (!changes || bad.length) return { ok: false, error: `changes deve ter só estes campos: ${allowed.join(", ")}.` };
       const scene = doc.scenes.find((/** @type {any} */ s) => s.id === args?.scene);
       if (!scene) return { ok: false, error: `Não existe a cena '${args?.scene}'. Ids: ${doc.scenes.map((/** @type {any} */ s) => s.id).join(", ")}.` };
       Object.assign(scene, changes);
