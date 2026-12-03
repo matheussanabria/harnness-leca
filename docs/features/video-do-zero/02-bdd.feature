@@ -218,3 +218,21 @@ Funcionalidade: Sincronia palavra a palavra
     Dado uma fala muito curta numa cena com texto digitado
     Quando a sincronia roda
     Entao a cena cresce ate os blocos terminarem e o compilador nao avisa que nao cabem
+
+  @auto
+  Cenario: CP-34 Voz padrao e a faber-medium
+    Dado Piper, o modelo faber-medium e o ffmpeg instalados
+    Quando uma voz e criada sem escolher motor
+    Entao a narracao usa piper faber-medium, e com SSML continua no SAPI
+
+  @auto
+  Cenario: CP-35 Sem o que a voz padrao precisa, cai no SAPI
+    Dado que falta o ffmpeg, o ambiente Python ou o modelo
+    Quando uma voz e criada sem escolher motor
+    Entao usa o SAPI e informa o motivo
+
+  @auto
+  Cenario: CP-36 O doctor mostra as vozes como opcionais
+    Dado Piper e Kokoro ausentes
+    Quando o doctor roda
+    Entao mostra os dois como opcionais, com a dica de instalacao, e nao falha

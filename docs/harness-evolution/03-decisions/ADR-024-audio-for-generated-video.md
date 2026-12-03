@@ -44,3 +44,11 @@ Effects: five effects (click, pop, whoosh, typing, stamp) made by synthesis in 4
 
 ## Open
 - The person listens to `voz-local-maria.mp3` and the five `fx-*.mp3` and says whether the quality is enough to go on, or asks for a recorded voice or a service (which opens a new story).
+
+## Amendment 2026-12-03: blind listening and engine choice (EP-30.19)
+- **Evaluator:** one person, the repository owner. The story asked for 3 to 5; the person accepted one for now.
+- **Blind test:** samples C, E, G (first round), then F and I, were discarded. Order of the rest: 1 `piper:faber-medium`, 2 `piper:jeff-medium`, 3 `kokoro:pm_alex`, 4 `kokoro:pm_santa`. Pronunciation of "Rárnes" accepted.
+- **Scores:** the person answered "3 to 4 for all", with no separate score per engine. C and G (SAPI) had been discarded.
+- **Choice:** `faber-medium` for the MVP. It is the default voice, with SAPI as fallback when the engine, the model or ffmpeg is missing.
+- **Use (D6):** the repository will be open source; content made with it, such as Instagram reels, has commercial use. So a voice must allow commercial use of its audio. `faber-medium`: own dataset CC0, fine-tuned from a base listed as CC BY 4.0; Piper and espeak-ng are GPL-3.0 and run from a separate venv, not distributed with the repository. Not legal advice.
+- **Open:** word alignment error p50/p95 (CP-04). `doctor` lists Piper and Kokoro as optional (CP-02).
