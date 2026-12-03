@@ -3,6 +3,8 @@
 /**
  * Registry of the animated blocks (EP-30.03). `renderBlock` is what the scene compiler (EP-30.04) calls.
  * BLOCK_TYPES must match the list the scene validator accepts (video-scenes-schema.service.js).
+ * BLOCKS_V2 are the blocks of video-scenes@2 (EP-30.17): laid out by a template slot and moved by recipes
+ * (contract in v2-common.js); the @2 validator and compiler read them from here.
  */
 const { BlockError, checkCtx } = require("./common");
 
@@ -14,6 +16,24 @@ const BLOCKS = {
   "cta-comment": require("./cta-comment"),
 };
 const BLOCK_TYPES = Object.keys(BLOCKS);
+
+const BLOCKS_V2 = Object.freeze({
+  headline: require("./headline"),
+  "key-phrase": require("./key-phrase"),
+  "label-line": require("./label-line"),
+  "timer-ring": require("./timer-ring"),
+  counter: require("./counter"),
+  bar: require("./bar"),
+  "scene-cards": require("./scene-cards"),
+  pill: require("./pill"),
+  "prompt-card": require("./prompt-card"),
+  "toggle-card": require("./toggle-card"),
+  "comment-field": require("./comment-field"),
+});
+const BLOCK_TYPES_V2 = Object.keys(BLOCKS_V2);
+
+/** @param {string} type @returns {any | null} the v2 block module, or null */
+const blockV2 = (type) => (Object.prototype.hasOwnProperty.call(BLOCKS_V2, type) ? /** @type {any} */ (BLOCKS_V2)[type] : null);
 
 /**
  * @param {{ type: string, props?: Record<string, unknown> }} block
@@ -30,4 +50,4 @@ function renderBlock(block, ctx) {
   return { html: out.html, tracks: out.tracks, boxes: out.boxes, minDuration: out.minDuration, trackCount: out.tracks.length, fits: ctx.dur >= out.minDuration };
 }
 
-module.exports = { renderBlock, BLOCK_TYPES, BlockError };
+module.exports = { renderBlock, BLOCK_TYPES, BlockError, BLOCKS_V2, BLOCK_TYPES_V2, blockV2 };
