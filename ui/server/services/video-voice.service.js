@@ -5,9 +5,11 @@
  * can change per system. Only Windows (System.Speech, "Microsoft Maria Desktop", pt-BR) is implemented; other systems
  * fail with `voice_unavailable`. Nothing leaves the machine. The text travels in an environment variable, never inside
  * the script, so it cannot be run as a command. Audio is 16 kHz mono 16-bit, the format the local transcriber reads.
+ * Optional Piper and Kokoro voices (EP-30.19) live in video-voice-engines/ and are chosen with `createVoice({ engine, voice })`.
  */
 const { execFile } = require("child_process");
 const { buildSsml } = require("./video-voice-ssml.service");
+const { createPythonVoice, availability, VOICES, DEFAULT_VOICE } = require("./video-voice-engines/python-engine");
 
 const SAPI_VOICE = "Microsoft Maria Desktop";
 const MAX_CHARS = 600;
@@ -35,11 +37,24 @@ const SCRIPT = scriptWith("$s.Speak($env:HARNESS_TTS_TEXT)");
 const SCRIPT_SSML = scriptWith("$s.SpeakSsml($env:HARNESS_TTS_TEXT)");
 
 /**
- * @typedef {{ id: string, speak: (text: string, outFile: string) => Promise<void> }} Voice
- * @param {{ platform?: string, run?: typeof execFile, ssml?: boolean, breakMs?: number }} [deps] ssml: read the text as SSML with a pause between sentences (off by default, so the plain voice and its cache keys do not change)
+ * @typedef {{ id: string, speak: (text: string, outFile: string) => Promise<void>, fellBackFrom?: string, fallbackReason?: string }} Voice
+ * @param {{ platform?: string, run?: typeof execFile, ssml?: boolean, breakMs?: number, engine?: "sapi" | "piper" | "kokoro", voice?: string, env?: any, ffmpeg?: string | null, fallback?: boolean }} [deps]
+ * ssml: read the text as SSML with a pause between sentences (off by default, so the plain voice and its cache keys do not change).
+ * fallback: when the chosen Python voice is not installed, return the SAPI voice (with `fellBackFrom` and `fallbackReason`) instead of one that fails; false keeps the strict behaviour.
+ * engine: "sapi" (default) or the optional Python voices "piper" / "kokoro" (id `piper:<voice>`, so the cache key changes with the voice).
  * @returns {Voice}
  */
 function createVoice(deps = {}) {
+  if (deps.engine && deps.engine !== "sapi") {
+    const engine = /** @type {"piper" | "kokoro"} */ (deps.engine);
+    if (!VOICES[engine]) throw new VoiceError("voice_unavailable", `Unknown voice engine "${deps.engine}".`);
+    const voice = deps.voice || DEFAULT_VOICE[engine];
+    if (!VOICES[engine].includes(voice)) throw new VoiceError("voice_unavailable", `Unknown ${engine} voice "${voice}".`);
+    const ready = availability(engine, voice, deps.env);
+    // Environment or model missing: use SAPI (its id is the cache key, so cached audio stays honest) unless fallback is off.
+    if (!ready.ok && deps.fallback !== false) return { ...createVoice({ ...deps, engine: "sapi" }), fellBackFrom: `${engine}:${voice}`, fallbackReason: ready.problem };
+    return createPythonVoice({ engine, voice, env: deps.env, run: deps.run, ffmpeg: deps.ffmpeg }, (code, message) => new VoiceError(code, message));
+  }
   const platform = deps.platform || process.platform;
   const run = deps.run || execFile;
   const ssml = deps.ssml === true;
@@ -58,4 +73,4 @@ function createVoice(deps = {}) {
   };
 }
 
-module.exports = { createVoice, VoiceError, SAPI_VOICE };
+module.exports = { createVoice, VoiceError, SAPI_VOICE, availability };
