@@ -45,3 +45,10 @@ The video is 27.1 s, not 20 s. Voice clips start at their scene start, so none i
 - No word timings: the local transcriber is not installed here, so `word:<i>` anchors are not placed and cues use block anchors or ms.
 - The cue anchors need the compiler's `entries`; the export controller (`audioSourceOf`) does not pass them yet, so through the UI only cues in ms are placed.
 - Effect times are placed by the block anchors and the first key of the card tracks, not by ear.
+
+## Status after F3b (code changes, this MP4 is not re-rendered)
+
+- The approval card header is now derived from the final scene durations (`retitleApproval`, used by `marco-render.js`): a re-render says "roteiro · 5 cenas · 27 s". The committed `marco.mp4` still shows the old "20 s".
+- The strike of "na mão: 4 h" is centred on the x-height of the text and nearly flat (see `../f3b/03-roteiro.png`); `marco.mp4` still has the old one.
+- `audioSourceOf` now passes the compiler entries, so a UI export places the `focal-in` and `secondary-in:<n>` cues too.
+- "The local transcriber is not installed here" was wrong. The product finds it (`resolveWhisper` in `tools/lib/video/binaries.js`: `HARNESS_WHISPER_CMD`, else `%LOCALAPPDATA%harness-toolswhisper-venvScriptspython.exe` plus an `import faster_whisper` probe) and on this machine it resolves to faster-whisper 1.2.1, with the tiny, base and small models cached. `marco-render.js` never called it: it records each timing with `words: []` and `aligner: "none"`, so no word times existed. Wiring it in (`createLocalTranscriber`) is an open item.

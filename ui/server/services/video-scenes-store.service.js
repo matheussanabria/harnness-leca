@@ -68,6 +68,18 @@ function compileAny(projectDir, protoId, doc) {
   return compileScenesV2(doc, { script });
 }
 
+/**
+ * What the compiler knows about a video-scenes@2 source and the export needs: `entries` (when each block of every scene
+ * enters, which the sound cue anchors need) and `durs` (the duration of every scene, also of one without `dur`).
+ * A @1 source, or one that does not compile, gives undefined.
+ * @param {string} projectDir @param {string} protoId @param {any} doc @returns {{ entries: any[], durs: number[] } | undefined}
+ */
+function compiledStatsOf(projectDir, protoId, doc) {
+  if (!doc || doc.schema !== "video-scenes@2") return undefined;
+  const out = compileAny(projectDir, protoId, doc);
+  return out.ok && out.stats ? { entries: /** @type {any} */ (out.stats).entries, durs: /** @type {any} */ (out.stats).durs } : undefined;
+}
+
 /** A freshly created prototype starts with a placeholder home screen; the video has only its own screen. @param {string} protoDir */
 function dropPlaceholderHome(protoDir) {
   const file = path.join(protoDir, "proto.json");
@@ -108,4 +120,4 @@ function saveVideoScenes(projectDir, protoId, doc, options = {}) {
   return { rev: revOf(text), version: saved.version, warnings: out.warnings, stats: /** @type {object} */ (out.stats) };
 }
 
-module.exports = { saveVideoScenes, readVideoScenes, readVideoScenesV2, VideoScenesError, SCREEN, SOURCE };
+module.exports = { saveVideoScenes, readVideoScenes, readVideoScenesV2, compiledStatsOf, VideoScenesError, SCREEN, SOURCE };

@@ -3,10 +3,11 @@
 // texts come from the approved script, one focal per scene, recipes and transitions from closed lists, the grammar.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { benchmark } = require("./helpers/benchmark-v2");
+const { benchmark, retitleApproval } = require("./helpers/benchmark-v2");
 const { validateScenesV2 } = require("../ui/server/services/video-scenes-schema-v2.service");
 const { compileScenesV2 } = require("../ui/server/services/video-scenes-compile-v2.service");
 const { validateMotion, extractPids } = require("../ui/server/services/motion-schema.service");
+const { validateLinesV2, hashLinesV2 } = require("../ui/server/services/video-script-v2.service");
 
 const TOKENS = ["bg-a", "bg-b", "bg-c"];
 const fresh = () => benchmark();
@@ -128,4 +129,42 @@ test("a prop value named like an inherited object key never breaks the compile (
     const out = compileScenesV2(doc, { script });
     assert.equal(out.ok, true, `font ${font}: ${JSON.stringify(out.errors)}`);
   }
+});
+
+test("a scene without dur counts its reading time in the 60 s total and in the sfx range", () => {
+  const { script, doc } = fresh();
+  // scene 4 has 8 words: 3600 ms, so a cue at 9000 ms is out of range (it used to pass against a 10 s default)
+  delete doc.scenes[4].dur;
+  doc.scenes[4].sfx = [{ name: "pop", at: 3600 }];
+  assert.deepEqual(validateScenesV2(doc, { tokens: TOKENS, script }).errors, []);
+  doc.scenes[4].sfx = [{ name: "pop", at: 9000 }];
+  has(validateScenesV2(doc, { tokens: TOKENS, script }).errors, "scenes[4].sfx[0].at", "sfx_time_invalid");
+  // seven long narrations without dur: 7 x 10 s is above the 60 s limit, and the error says so
+  const words = Array.from({ length: 30 }, (_, i) => `palavra${"abcdefghij"[i % 10]}`).join(" ");
+  const lines = validateLinesV2(Array.from({ length: 7 }, (_, i) => ({ id: `cena-${i}`, intent: "demo", narration: words, screen: [{ text: "Texto", span: [0, 0], role: "focal" }] })));
+  const long = { schema: "video-script@2", title: "Longo", state: "approved", hash: hashLinesV2(lines), lines };
+  const scenes = lines.map((/** @type {any} */ l) => ({ id: l.id, intent: "demo", layout: "headline-center", background: "bg-a", blocks: [{ type: "headline", role: "focal", slot: "lead", screen: 0 }] }));
+  const out = validateScenesV2({ ...doc, script_hash: long.hash, scenes }, { tokens: TOKENS, script: long });
+  has(out.errors, "scenes", "total_too_long");
+  assert.equal(out.totalDuration, 70000);
+});
+
+test("the strike line of a label crosses the middle of the text: centred on the x-height and nearly flat", () => {
+  const { script, doc } = fresh();
+  const html = /** @type {string} */ (compileScenesV2(doc, { script }).html);
+  const m = /<div data-pid="s2b3-t"[^>]*line-height:(\d+)px;[^>]*>[^<]*na m[^<]*<\/div><svg style="[^"]*top:(-?\d+)px;"[^>]*><path data-pid="s2b3-x" d="M6 (\d+) L \d+ (\d+)"/.exec(html);
+  assert.ok(m, "strike of the scene 3 label found in the html");
+  const [lineH, top, y0, y1] = m.slice(1).map(Number);
+  const middle = top + (y0 + y1) / 2;
+  assert.ok(middle >= lineH * 0.48 && middle <= lineH * 0.56, `middle ${middle} of a ${lineH} px line`);
+  assert.ok(Math.abs(y0 - y1) <= 8, `rise ${Math.abs(y0 - y1)} px`);
+});
+
+test("the approval card header follows the final scene durations after a re-timing", () => {
+  const { script, doc } = fresh();
+  assert.match(JSON.stringify(doc), /roteiro · 5 cenas · 20 s/);
+  doc.scenes[1].dur = 6300; doc.scenes[2].dur = 7300; doc.scenes[0].dur = 5200; doc.scenes[3].dur = 4800; doc.scenes[4].dur = 3500;
+  retitleApproval(doc);
+  assert.match(JSON.stringify(doc), /roteiro · 5 cenas · 27 s/);
+  assert.equal(compileScenesV2(doc, { script }).ok, true);
 });

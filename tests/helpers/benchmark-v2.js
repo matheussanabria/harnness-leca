@@ -70,6 +70,17 @@ function benchmarkScenes(scriptHash) {
   };
 }
 
+/**
+ * The approval card says how many scenes and seconds the video has; after a re-timing (the narration needs more than 20 s)
+ * it is derived from the scenes, not left at the benchmark numbers. Header label: up to 24 characters.
+ * @param {any} doc a benchmark document with its final durations @returns {any} the same document
+ */
+function retitleApproval(doc) {
+  const card = doc.scenes.flatMap((/** @type {any} */ s) => s.blocks).find((/** @type {any} */ b) => b.type === "toggle-card");
+  if (card) card.props.header = `roteiro · ${doc.scenes.length} cenas · ${Math.round(doc.scenes.reduce((/** @type {number} */ n, /** @type {any} */ s) => n + s.dur, 0) / 1000)} s`;
+  return doc;
+}
+
 /** @returns {{ script: any, doc: any }} the approved-script view (as read by toV2) and its scenes, without I/O */
 function benchmark() {
   const lines = validateLinesV2(BENCHMARK_LINES);
@@ -77,4 +88,4 @@ function benchmark() {
   return { script, doc: benchmarkScenes(script.hash) };
 }
 
-module.exports = { BENCHMARK_LINES, benchmarkScenes, benchmark };
+module.exports = { BENCHMARK_LINES, benchmarkScenes, benchmark, retitleApproval };

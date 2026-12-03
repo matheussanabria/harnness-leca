@@ -13,7 +13,7 @@
 const fs = require("fs");
 const path = require("path");
 const { createProjectFixture } = require("../../tests/helpers/project-fixture");
-const { BENCHMARK_LINES, benchmarkScenes } = require("../../tests/helpers/benchmark-v2");
+const { BENCHMARK_LINES, benchmarkScenes, retitleApproval } = require("../../tests/helpers/benchmark-v2");
 
 const OUT = path.resolve(__dirname, "..", "..", "docs", "features", "video-do-zero", "motion-2", "marco-visual-e-som");
 const PROTO = "marco-visual-e-som";
@@ -90,7 +90,8 @@ async function main() {
       scene.dur = dur;
     }
 
-    // 2. cues placed on the timeline of the re-timed scenes
+    // 2. cues placed on the timeline of the re-timed scenes; the approval card states the real length
+    retitleApproval(doc);
     const starts = doc.scenes.reduce((/** @type {number[]} */ a, /** @type {any} */ s, i) => (a.push(i ? a[i - 1] + doc.scenes[i - 1].dur : 0), a), []);
     const first = compileScenesV2(doc, { script: v2 });
     if (!first.ok) throw new Error(JSON.stringify(first.errors));

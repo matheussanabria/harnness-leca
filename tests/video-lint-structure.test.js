@@ -91,3 +91,12 @@ test("CP-05: the lint is pure and the compiled document is identical when compil
   assert.deepEqual(a, lint([scene([focal([box({ y: 100 })])])]));
   assert.equal(JSON.stringify(compileScenes(FIRST_VIDEO)), JSON.stringify(compileScenes(structuredClone(FIRST_VIDEO))));
 });
+
+test("L5: decorative blocks without text (bar, cards) are not counted as blocks of the scene", () => {
+  const deco = Array.from({ length: 4 }, (_, i) => ({ type: "bar", role: "secondary", boxes: [] }));
+  const texts = Array.from({ length: 3 }, (_, i) => second([box({ pid: `s0b${i + 1}`, y: 300 + i * 200, h: 100 })]));
+  assert.ok(!codes(lint([scene([focal([box()]), ...texts, ...deco])]).warnings).includes("scene_dense"), "4 text blocks plus 4 decorative ones: still within the guide");
+  const five = Array.from({ length: 4 }, (_, i) => second([box({ pid: `s0b${i + 1}`, y: 300 + i * 150, h: 100 })]));
+  const dense = lint([scene([focal([box()]), ...five, ...deco])]).warnings.find((w) => w.code === "scene_dense");
+  assert.ok(dense && /5 blocks with text/.test(dense.message), JSON.stringify(dense));
+});

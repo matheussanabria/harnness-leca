@@ -22,7 +22,15 @@ const cut = (text) => (text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT - 1)}.
 function blockLabel(block) {
   const props = block && block.props ? block.props : {};
   const text = props.text || props.title || props.keyword || props.number || "";
-  return text ? `${block.type}("${cut(String(text))}")` : String(block && block.type);
+  if (text) return `${block.type}("${cut(String(text))}")`;
+  return block && Number.isInteger(block.screen) ? `${block.type}[${block.role || ""} tela ${block.screen}]` : String(block && block.type);
+}
+
+/** @param {any} l a script line @returns {string} id, intent, narration and the screen texts with the index a block uses (screen: i) */
+function lineLabel(l) {
+  if (l.narration === undefined) return `- ${l.id}: ${cut(l.text)}`;
+  const screen = Array.isArray(l.screen) && l.screen.length ? ` | tela: ${l.screen.map((/** @type {any} */ s, i) => `${i}="${cut(s.text)}"`).join(", ")}` : "";
+  return `- ${l.id}${l.intent ? ` (${l.intent})` : ""}: ${cut(l.narration)}${screen}`;
 }
 
 /** @param {string} protoDir absolute path of the prototype @returns {string} */
@@ -33,13 +41,13 @@ function buildVideoContext(protoDir) {
   const out = ["## Vídeo (cenas)"];
   if (script) {
     const state = script.state === "approved" ? "APROVADO pela pessoa" : "AGUARDANDO aprovação da pessoa (não grave cenas)";
-    out.push(`Roteiro "${script.title}": ${state}.`);
-    if (!video) for (const l of script.lines.slice(0, MAX_LINES)) out.push(`- ${l.id}: ${cut(l.narration === undefined ? l.text : l.narration)}`);
+    out.push(`Roteiro "${script.title}": ${state}.${script.state === "approved" && script.hash ? ` script_hash: ${script.hash}.` : ""}`);
+    if (!video) for (const l of script.lines.slice(0, MAX_LINES)) out.push(lineLabel(l));
   }
   if (video && Array.isArray(video.scenes)) {
     const total = video.scenes.reduce((n, /** @type {any} */ s) => n + (s.dur || 0), 0);
     out.push(`Vídeo gravado: ${video.scenes.length} cenas, ${Math.round(total / 100) / 10} s, formato ${video.format}, estilo ${video.style}.`);
-    for (const s of video.scenes.slice(0, MAX_LINES)) out.push(`- ${s.id} (${s.dur} ms, ${s.background}): ${s.blocks.map(blockLabel).join(" + ")}`);
+    for (const s of video.scenes.slice(0, MAX_LINES)) out.push(`- ${s.id} (${s.dur === undefined ? "dur automática" : `${s.dur} ms`}, ${s.background}${s.layout ? `, ${s.layout}` : ""}): ${s.blocks.map(blockLabel).join(" + ")}`);
   }
   return out.join("\n");
 }

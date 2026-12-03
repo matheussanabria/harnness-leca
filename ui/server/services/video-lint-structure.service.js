@@ -9,7 +9,7 @@
  *   L2 font size at or above the type floor of its kind    (error)   font_below_floor
  *   L3 every text box inside the safe box, 8 px tolerance  (error)   text_in_safe_area
  *   L4 text boxes of one scene do not overlap              (warning) text_overlap
- *   L5 at most 4 blocks per scene                          (warning) scene_dense
+ *   L5 at most 4 blocks that carry text per scene          (warning) scene_dense (a bar, cards or a line are decoration)
  *   L6 the same block recipe in 3 scenes in a row          (warning) recipe_repeated
  *   L7 scene long enough to read: max(1200, 400 + 330 per word) ms (warning) scene_too_short_to_read
  */
@@ -72,8 +72,9 @@ function lintStructure({ profile, size, scenes }) {
         }
       }
     }
-    if (scene.blocks.length > MAX_BLOCKS) {
-      warnings.push({ path: scene.path, code: "scene_dense", message: `${scene.blocks.length} blocks in one scene, the guide is ${MAX_BLOCKS} (one idea per scene)` });
+    const texty = scene.blocks.filter((b) => b.boxes.some((x) => x.text.trim() !== "")).length;
+    if (texty > MAX_BLOCKS) {
+      warnings.push({ path: scene.path, code: "scene_dense", message: `${texty} blocks with text in one scene, the guide is ${MAX_BLOCKS} (one idea per scene; blocks without text are not counted)` });
     }
     const need = Math.max(1200, 400 + 330 * readableWords(scene));
     if (scene.dur < need) {

@@ -13,6 +13,7 @@ const { blockV2 } = require("./video-blocks");
 const { getLayout, layoutNames, LEGACY_LAYOUT, TEMPLATE_FORMATS } = require("./video-layouts");
 const { LEGACY, TRANSITIONS, HOLDS, EXITS, isEntry, primaryNames } = require("./video-recipes");
 const { MOMENTS } = require("./video-recipes/grammar");
+const { durationOf } = require("./video-scenes-duration.service");
 
 const SCHEMA = "video-scenes@2";
 const MAX_SCENES = 40;
@@ -103,7 +104,7 @@ function checkSfx(errors, sfx, dur, at) {
 
 /** @param {Issue[]} errors @param {any} s @param {string} at @param {{ tokens: Set<string> | null, line: any, format: string }} o */
 function checkScene(errors, s, at, o) {
-  const dur = s.dur === undefined ? MAX_SCENE_MS : s.dur;
+  const dur = durationOf(s, o.line); // a scene without dur: the reading time of its line, as the compiler uses
   if (s.dur !== undefined && !(Number.isInteger(s.dur) && s.dur >= MIN_SCENE_MS && s.dur <= MAX_SCENE_MS)) add(errors, `${at}.dur`, "scene_dur_invalid", `dur, when given, is an integer from ${MIN_SCENE_MS} to ${MAX_SCENE_MS} ms`);
   if (typeof s.background !== "string" || !TOKEN_RE.test(s.background)) add(errors, `${at}.background`, "background_invalid", "background must be a style token name");
   else if (o.tokens && !o.tokens.has(s.background)) add(errors, `${at}.background`, "background_unknown", `style token "${s.background}" does not exist in the profile`);
@@ -141,7 +142,7 @@ function validateScenesV2(doc, opts = {}) {
   const head = validateScenes({ ...d, schema: "video-scenes@1", scenes: [{ id: "x", dur: MIN_SCENE_MS, background: "x", blocks: [{ type: "chip" }] }] });
   errors.push(...head.errors.filter((e) => ["title", "format", "fps", "style"].includes(e.path)));
   if (typeof d.script_hash !== "string" || !HASH_RE.test(d.script_hash)) add(errors, "script_hash", "script_hash_invalid", "script_hash is the 12-character hash of the approved script");
-  else if (opts.script && opts.script.hash !== d.script_hash) add(errors, "script_hash", "script_hash_mismatch", "script_hash differs from the approved script; write the scenes from the script the person approved");
+  else if (opts.script && opts.script.hash !== d.script_hash) add(errors, "script_hash", "script_hash_mismatch", `script_hash differs from the approved script; use "${opts.script.hash}" and write the scenes from the script the person approved`);
   const tokens = opts.tokens ? new Set(opts.tokens) : null;
   let total = 0;
   if (!Array.isArray(d.scenes) || d.scenes.length < 1 || d.scenes.length > MAX_SCENES) add(errors, "scenes", "scenes_invalid", `scenes must be a list of 1 to ${MAX_SCENES}`);
@@ -156,7 +157,7 @@ function validateScenesV2(doc, opts = {}) {
       else seen.add(s.id);
       const line = opts.script ? (opts.script.lines || []).find((/** @type {any} */ l) => l.id === s.id) || null : null;
       if (opts.script && !line) add(errors, `${at}.id`, "scene_not_in_script", `the approved script has no line "${s.id}"`);
-      if (Number.isInteger(s.dur)) total += s.dur;
+      total += durationOf(s, line);
       if (isLegacy(s)) {
         if (s.layout !== LEGACY_LAYOUT) add(errors, `${at}.layout`, "layout_invalid", `a legacy scene uses layout "${LEGACY_LAYOUT}"`);
         legacy.push({ i, scene: downgrade(s) });
