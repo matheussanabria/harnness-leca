@@ -1,0 +1,16 @@
+{
+  "id": "editorial",
+  "name": "Editorial",
+  "backgrounds": {
+    "bg-a": { "color": "#1C1B1A", "text": "#F3ECE0", "accent": "#F08A5D" },
+    "bg-b": { "color": "#EFE6D8", "text": "#1C1B1A", "accent": "#A63D1F" },
+    "bg-c": { "color": "#B84626", "text": "#FFF6EA", "accent": "#1C1B1A" }
+  },
+  "fonts": {
+    "display": { "family": "Fraunces", "weights": [600, 700] },
+    "body": { "family": "Inter", "weights": [500, 800] },
+    "mono": { "family": "JetBrains Mono", "weights": [500] }
+  },
+  "textScale": { "small": 34, "medium": 58, "large": 112 },
+  "safeArea": { "top": 0.08, "bottom": 0.12, "left": 0.07, "right": 0.07 }
+}
