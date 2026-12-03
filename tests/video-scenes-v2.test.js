@@ -120,3 +120,12 @@ test("a video over the track budget fails naming the first scene that passes it"
   assert.ok(err, JSON.stringify(out.errors));
   assert.match(/** @type {any} */ (err).message, /scene \d+ \("roteiro-\d+"\) is the first to pass it/);
 });
+
+test("a prop value named like an inherited object key never breaks the compile (font __proto__ and constructor)", () => {
+  for (const font of ["__proto__", "constructor", "toString"]) {
+    const { script, doc } = fresh();
+    doc.scenes[2].blocks[5].props.font = font;
+    const out = compileScenesV2(doc, { script });
+    assert.equal(out.ok, true, `font ${font}: ${JSON.stringify(out.errors)}`);
+  }
+});

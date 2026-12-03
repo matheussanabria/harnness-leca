@@ -14,7 +14,7 @@ const MASKED = new Set(["mask-up", "mask-side"]);
 
 /** @param {any} input */
 function shape(input) {
-  const face = /** @type {"body" | "sans" | "mono"} */ (/** @type {Record<string, string>} */ (FACE)[input.props.font] || "body");
+  const face = /** @type {"body" | "sans" | "mono"} */ (Object.prototype.hasOwnProperty.call(FACE, input.props.font) ? /** @type {Record<string, string>} */ (FACE)[input.props.font] : "body");
   const ic = iconProp(input.props);
   const range = (input.slot && input.slot.size) || [56, 64];
   const extra = ic ? 1.6 : 0; // icon plus gap, in em
