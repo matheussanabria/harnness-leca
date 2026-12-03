@@ -13,6 +13,7 @@ const { blockV2 } = require("./video-blocks");
 const { getLayout, layoutNames, LEGACY_LAYOUT, TEMPLATE_FORMATS } = require("./video-layouts");
 const { LEGACY, TRANSITIONS, HOLDS, EXITS, isEntry, primaryNames } = require("./video-recipes");
 const { MOMENTS } = require("./video-recipes/grammar");
+const { durationOf } = require("./video-scenes-duration.service");
 
 const SCHEMA = "video-scenes@2";
 const MAX_SCENES = 40;
@@ -103,7 +104,7 @@ function checkSfx(errors, sfx, dur, at) {
 
 /** @param {Issue[]} errors @param {any} s @param {string} at @param {{ tokens: Set<string> | null, line: any, format: string }} o */
 function checkScene(errors, s, at, o) {
-  const dur = s.dur === undefined ? MAX_SCENE_MS : s.dur;
+  const dur = durationOf(s, o.line); // a scene without dur: the reading time of its line, as the compiler uses
   if (s.dur !== undefined && !(Number.isInteger(s.dur) && s.dur >= MIN_SCENE_MS && s.dur <= MAX_SCENE_MS)) add(errors, `${at}.dur`, "scene_dur_invalid", `dur, when given, is an integer from ${MIN_SCENE_MS} to ${MAX_SCENE_MS} ms`);
   if (typeof s.background !== "string" || !TOKEN_RE.test(s.background)) add(errors, `${at}.background`, "background_invalid", "background must be a style token name");
   else if (o.tokens && !o.tokens.has(s.background)) add(errors, `${at}.background`, "background_unknown", `style token "${s.background}" does not exist in the profile`);
@@ -156,7 +157,7 @@ function validateScenesV2(doc, opts = {}) {
       else seen.add(s.id);
       const line = opts.script ? (opts.script.lines || []).find((/** @type {any} */ l) => l.id === s.id) || null : null;
       if (opts.script && !line) add(errors, `${at}.id`, "scene_not_in_script", `the approved script has no line "${s.id}"`);
-      if (Number.isInteger(s.dur)) total += s.dur;
+      total += durationOf(s, line);
       if (isLegacy(s)) {
         if (s.layout !== LEGACY_LAYOUT) add(errors, `${at}.layout`, "layout_invalid", `a legacy scene uses layout "${LEGACY_LAYOUT}"`);
         legacy.push({ i, scene: downgrade(s) });

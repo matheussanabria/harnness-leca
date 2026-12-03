@@ -15,18 +15,10 @@ const { FRAMES, visibilityTrack, MAX_MOTION_BYTES } = require("./video-scenes-co
 const { createTimeline } = require("./video-recipes/timeline");
 const { rootTrack, flashTrack, OVERLAP } = require("./video-recipes/scene");
 const { composeScene } = require("./video-scenes-scene-v2.service");
+const { durationOf } = require("./video-scenes-duration.service");
 
 /** @typedef {{ path: string, code: string, message: string }} Issue */
 const REPEAT_RUN = 3;
-const DEFAULT_WORD_MS = 330;
-
-/** @param {any} scene @param {any} line @returns {number} the scene duration: dur, or reading time of its line when absent */
-function durationOf(scene, line) {
-  if (Number.isInteger(scene.dur)) return scene.dur;
-  const words = line ? String(line.narration || "").split(/\s+/).filter(Boolean).length : 6;
-  return Math.min(10000, Math.max(2000, Math.ceil((900 + words * DEFAULT_WORD_MS) / 100) * 100));
-}
-
 /**
  * Legacy scene: the @1 block rendering, unchanged (same prefix, role, exit and visibility track).
  * @param {any} scene @param {number} i @param {any} doc @param {any} profile @param {{ w: number, h: number }} size @param {number} start @param {number} dur
