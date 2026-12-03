@@ -45,3 +45,4 @@ Decision: `docs/harness-evolution/03-decisions/ADR-023-video-from-scenes.md`. Ep
 | `tests/video-scenes-player.test.js` | CP-18 and CP-19 in a real browser with the motion runtime (skipped without Chrome or Edge). |
 | `tests/helpers/video-scenes-sample.js` | Six-scene sample document shared by the EP-30 tests. |
 | `docs/features/video-do-zero/` | Dossier of the feature: BDD scenarios and status. |
+| `docs/features/video-do-zero/motion-2/` | Harness Motion 2.0 proposal (planning, pt-BR): audit, architecture, contracts, motion design, voice and audio, implementation plan, quality benchmark. |
