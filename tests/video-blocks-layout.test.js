@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { renderBlock } = require("../ui/server/services/video-blocks");
 const { getProfile, fontsCssUrl } = require("../ui/server/services/video-style-profiles.service");
+const { safeBox } = require("../ui/server/services/video-style-layout.service");
 
 const profile = getProfile("editorial");
 const SIZE = { w: 1080, h: 1920 };
@@ -28,7 +29,7 @@ test("CP-14: the longest text of each block stays inside the safe area (real bro
   try { session = await launchBrowser(); } catch (e) { return t.skip(`no browser: ${String(/** @type {Error} */ (e).message).split("\n")[0]}`); }
   try {
     const page = await session.browser.newPage({ viewport: { width: SIZE.w, height: SIZE.h } });
-    const safe = { x0: SIZE.w * profile.safeArea.left, x1: SIZE.w * (1 - profile.safeArea.right), y0: SIZE.h * profile.safeArea.top, y1: SIZE.h * (1 - profile.safeArea.bottom) };
+    const safe = safeBox(profile, SIZE); // EP-30.15: x 64..1016, y 220..1440 in 1080x1920
     for (const [i, block] of WORST.entries()) {
       const bg = profile.backgrounds["bg-b"];
       const out = renderBlock(block, { profile, background: "bg-b", t0: 0, dur: 6000, prefix: `s1b${i}`, size: SIZE });

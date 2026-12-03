@@ -53,9 +53,11 @@ test("CP-11: the same block and props give identical output, and the pids carry 
 test("CP-12: a caption of 5 words in 2000 ms starts each word at an equal multiple of the scene length", () => {
   const c = ctx({ t0: 1000, dur: 2000 });
   const out = renderBlock({ type: "kinetic-caption", props: { text: "um dois tres quatro cinco" } }, c);
-  assert.deepEqual(out.tracks.map((t) => t.keys[0].t - c.t0), [0, 400, 800, 1200, 1600]);
+  // Word tracks only: since EP-30.15 each block also has one presence track (hold and exit) on its slot wrapper.
+  const wordStarts = (/** @type {{ tracks: any[] }} */ o) => o.tracks.filter((t) => /-w\d+$/.test(t.target)).map((t) => t.keys[0].t - c.t0);
+  assert.deepEqual(wordStarts(out), [0, 400, 800, 1200, 1600]);
   const timed = renderBlock({ type: "kinetic-caption", props: { text: "a b c", wordTimes: [100, 500, 900] } }, c);
-  assert.deepEqual(timed.tracks.map((t) => t.keys[0].t - c.t0), [100, 500, 900]);
+  assert.deepEqual(wordStarts(timed), [100, 500, 900]);
   assert.throws(() => renderBlock({ type: "kinetic-caption", props: { text: "a b c", wordTimes: [100, 50, 900] } }, c), BlockError);
   assert.throws(() => renderBlock({ type: "kinetic-caption", props: { text: "a b c", wordTimes: [100, 500] } }, c), BlockError);
 });
