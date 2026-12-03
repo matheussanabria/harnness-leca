@@ -64,6 +64,6 @@ Approved as decision D3 of Motion 2.0. The change is additive: every motion@1 do
   - `letter-spacing`: `normal` or a length with a unit (`px`, `em`, `rem`); a bare number is rejected because CSS ignores it.
   - `mask-position`, `background-position`: keywords, numbers, `%` and `px` only, up to 60 characters.
   - `text-shadow`: offsets, blur and a colour only (letters, digits, `.%#(),` and spaces), up to 200 characters.
-- **Size budget.** The 64 KB limit and the 200 track limit do not change. The new tracks (a hold and an exit per block) count against both. Bytes are measured on the stored text; the compiler reports the size it would store.
+- **Size budget.** The 64 KB limit and the 200 track limit do not change. The new tracks (one hold and exit track per block) count against both. The limit is still measured on the stored text (2-space indentation). Measuring without indentation is deferred: the first video (8 scenes, 35 s) compiles to 75 tracks and about 37 KB, well under the cap. If a video needs it, measure `JSON.stringify(doc)` in `motion-store.service.js` and in the compiler together.
 - **Out of scope.** No stateful spring, no new target kinds. `MAX_BYTES` is not raised by this amendment.
 - **Compatibility.** The runtime passes `ease` and property values to the Web Animations API unchanged, so `linear()` and `steps()` need no runtime change in Chromium, which is what the export uses.

@@ -16,10 +16,10 @@ Decision: `docs/harness-evolution/03-decisions/ADR-023-video-from-scenes.md`. Ep
 | `ui/server/services/video-scenes-schema.service.js` | Pure `video-scenes@1` validator: header (format, fps, style), 1 to 40 scenes of 1000 to 10000 ms, total up to 60000 ms, closed list of block types, plain-text props, sfx cues, optional style-token check; errors as `{ path, code, message }`. |
 | `tests/video-scenes-schema.test.js` | CP-01 to CP-05 of EP-30.01 plus limits, header, props, sfx and token cases. |
 | `ui/server/services/video-style-profiles.service.js` | Style profile (EP-30.02): validates 3 background tokens (colour, text, accent as 6-digit hex), WCAG contrast (text 4.5, accent 3), open-licence font list, text scale and safe area; `tokensOf` feeds the scene validator; `fontsCssUrl` builds the font URL; `getProfile` and `listProfiles` read the presets. |
-| `ui/server/services/video-style-presets/editorial.json` | The first preset: dark, cream and terracotta backgrounds; Fraunces, Inter and JetBrains Mono. |
+| `ui/server/services/video-style-presets/editorial.json` | The first preset: dark, cream and terracotta backgrounds; Fraunces, Inter, JetBrains Mono; type floor and Reels safe area (EP-30.15). |
 | `tests/video-style-profiles.test.js` | CP-06 to CP-09 of EP-30.02 plus contrast, hex injection, tokens, scale and safe-area cases. |
-| `ui/server/services/video-blocks/common.js` | Block helpers: HTML escape, context check, px scaling, colours and fonts from the profile, slot placement without touching the animated transform, track builder, `BlockError`. |
-| `ui/server/services/video-blocks/index.js` | `renderBlock(block, ctx)` returns `{ html, tracks, minDuration, trackCount, fits }`; `BLOCK_TYPES` matches the scene validator. |
+| `ui/server/services/video-blocks/common.js` | Block helpers: HTML escape, context check, colours and fonts from the profile, slot wrapper (`data-role`) and `compose` (EP-30.15: see video-scenes-layout.md), track builder, `BlockError`. |
+| `ui/server/services/video-blocks/index.js` | `renderBlock(block, ctx)` returns `{ html, tracks, boxes, minDuration, trackCount, fits }`; `BLOCK_TYPES` matches the scene validator. |
 | `ui/server/services/video-blocks/{kinetic-caption,step-number,chip,prompt-typewriter,cta-comment}.js` | One pure block each (EP-30.03): word-by-word caption, numeral with label, skill chip, mono prompt typed by `width` steps with tags, comment-field call to action. |
 | `tests/video-blocks.test.js` | CP-10 to CP-13: motion validator, determinism, word starts, escaping, typing steps, fits, bad input. |
 | `tests/video-blocks-layout.test.js` | CP-14: worst-case text of every block inside the safe area in a real browser (skipped without Chrome or Edge). |
