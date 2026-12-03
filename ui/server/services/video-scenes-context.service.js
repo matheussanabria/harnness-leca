@@ -34,7 +34,7 @@ function buildVideoContext(protoDir) {
   if (script) {
     const state = script.state === "approved" ? "APROVADO pela pessoa" : "AGUARDANDO aprovação da pessoa (não grave cenas)";
     out.push(`Roteiro "${script.title}": ${state}.`);
-    if (!video) for (const l of script.lines.slice(0, MAX_LINES)) out.push(`- ${l.id}: ${cut(l.text)}`);
+    if (!video) for (const l of script.lines.slice(0, MAX_LINES)) out.push(`- ${l.id}: ${cut(l.narration === undefined ? l.text : l.narration)}`);
   }
   if (video && Array.isArray(video.scenes)) {
     const total = video.scenes.reduce((n, /** @type {any} */ s) => n + (s.dur || 0), 0);

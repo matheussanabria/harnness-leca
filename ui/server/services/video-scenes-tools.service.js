@@ -16,9 +16,21 @@ const PATCHABLE = ["dur", "background", "blocks", "transition_in", "sfx"];
 const VIDEO_RULES = `Vídeo do zero (cenas): um vídeo é JSON video-scenes@1 {"schema":"video-scenes@1","title":"...","format":"9:16","fps":30,"style":"editorial","scenes":[{"id":"abertura","dur":3000,"background":"bg-a","blocks":[{"type":"kinetic-caption","props":{"text":"...","accentWords":["..."]}}]}]}. Você escreve DADOS, nunca HTML.
 Regras de estilo: uma ideia por cena; 1 a 4 palavras por batida; cena de 2 a 6 s (dur em ms, de 1000 a 10000, soma até 60000); a última cena é a chamada final (cta-comment). Fundos: bg-a (escuro), bg-b (creme), bg-c (terracota). Blocos: ${[...BLOCK_TYPES].join(", ")}. Texto puro de até 120 caracteres, sem marcação nem link. Ideia própria sobre o tema da pessoa: nunca copie fala ou roteiro de terceiros.
 Fluxo: 1) proponha o roteiro e PARE para a pessoa aprovar; 2) só depois de aprovado, grave as cenas com os MESMOS ids do roteiro, na mesma ordem.
-- Roteiro: <tool name="video_scenes_propose">{"title":"...","lines":[{"id":"abertura","text":"1 vídeo por dia"},{"id":"fim","text":"Comenta máquina"}]}</tool>
+- Roteiro: <tool name="video_scenes_propose">{"title":"...","lines":[{"id":"abertura","intent":"hook","narration":"Você pode publicar um vídeo por dia sem editor.","screen":[{"text":"1 vídeo por dia","span":[3,6],"role":"focal"}],"direction":"número grande"},{"id":"fim","intent":"cta","narration":"Comente máquina que eu te mando o passo a passo.","screen":[{"text":"Comenta máquina","span":[0,1]}]}]}</tool>
+Narração e texto de tela são campos separados. narration: o que a voz lê, em português do Brasil gramatical e completo, com acentos, até 300 caracteres, números escritos como se fala ("sessenta por cento"), sem telegrama. screen[].text: o que aparece escrito, até 60 caracteres, pode ser fragmento. span [i,j]: a primeira e a última palavra da narração (contadas de 0) que o texto de tela acompanha. intent, um de: hook, reveal, enumerate, contrast, quantify, emphasize, transition-section, demo, cta. direction: nota livre, não é falada nem desenhada.
+Revisão antes de propor (faça, sem mostrar): 1) gramática pt-BR (concordância, regência, crase, colocação pronominal brasileira); 2) acentos e cedilhas em todas as palavras; 3) números, siglas e símbolos por extenso, como se falam; 4) cada narração é frase completa, sem fragmento nem lista solta, com vírgula onde a voz respira; 5) cada span aponta para as palavras certas. Corrija e só então proponha.
+O texto de tela das cenas gravadas deve ser um dos aprovados em screen[].
 - Cenas (depois de aprovado): <tool name="video_scenes_write">{"doc":{...video-scenes@1...}}</tool>
 - Ajustar uma cena: <tool name="video_scenes_patch">{"scene":"abertura","changes":{"dur":4000,"blocks":[...]}}</tool>`;
+
+const LINE_PROPS = {
+  id: { type: "string", description: "id da cena: minúsculas, números e hífen" },
+  text: { type: "string", description: "formato antigo (video-script@1): o que a cena diz e mostra, até 120 caracteres. Prefira narration e screen" },
+  narration: { type: "string", description: "o que a voz lê: frase completa em português do Brasil, com acentos, até 300 caracteres" },
+  screen: { type: "array", description: "textos de tela, até 60 caracteres cada", items: { type: "object", properties: { text: { type: "string" }, span: { type: "array", items: { type: "integer" }, description: "[i, j]: primeira e última palavra da narração, de 0" }, role: { type: "string", description: "focal, secondary, label ou background" } }, required: ["text"] } },
+  intent: { type: "string", description: "hook, reveal, enumerate, contrast, quantify, emphasize, transition-section, demo ou cta" },
+  direction: { type: "string", description: "nota livre até 200 caracteres; não é falada nem desenhada" },
+};
 
 const VIDEO_TOOL_DEFINITIONS = [
   {
@@ -28,7 +40,7 @@ const VIDEO_TOOL_DEFINITIONS = [
       type: "object",
       properties: {
         title: { type: "string", description: "Título do vídeo, texto puro até 120 caracteres" },
-        lines: { type: "array", description: "Roteiro: uma linha por cena, na ordem do vídeo", items: { type: "object", properties: { id: { type: "string", description: "id da cena: minúsculas, números e hífen" }, text: { type: "string", description: "o que a cena diz, até 120 caracteres" } }, required: ["id", "text"] } },
+        lines: { type: "array", description: "Roteiro: uma linha por cena, na ordem do vídeo", items: { type: "object", properties: LINE_PROPS, required: ["id"] } },
       },
       required: ["title", "lines"],
     },
@@ -76,7 +88,7 @@ function executeVideoTool(name, args, ctx) {
   try {
     if (name === "video_scenes_propose") {
       const script = proposeScript(projectDir, protoId, args?.title, args?.lines);
-      const list = script.lines.map((/** @type {any} */ l, i) => `${i + 1}. ${l.id}: ${l.text}`).join("\n");
+      const list = script.lines.map((/** @type {any} */ l, i) => `${i + 1}. ${l.id}: ${l.narration === undefined ? l.text : `${l.narration}${l.screen.length ? ` [na tela: ${l.screen.map((/** @type {any} */ s) => s.text).join(" | ")}]` : ""}`}`).join("\n");
       return { ok: true, yieldsControl: true, result: { type: "question", question: `Roteiro "${script.title}" (${script.lines.length} cenas). Aprova? Responda "aprovo", ou diga o que ajustar.`, options: ["Aprovo", "Quero ajustar"], context: list } };
     }
     if (name === "video_scenes_write") {
