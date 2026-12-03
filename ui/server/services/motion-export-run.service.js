@@ -46,10 +46,10 @@ function outputSize(doc, scale) {
 /**
  * @param {{
  *   renderUrl: string, port: number, doc: any, format: "mp4" | "webm" | "gif", fps: number, scale: number,
- *   outFile: string, lint?: { scenes: { id: string, start: number, dur: number }[], size: { w: number, h: number } }, audio?: { scenes: any, voice?: Record<string, { wav: string }>, mix?: any, entries?: any[] }, onProgress?: (frame: number, total: number) => void, signal?: AbortSignal,
+ *   outFile: string, lint?: { scenes: { id: string, start: number, dur: number }[], size: { w: number, h: number } }, audio?: { scenes: any, voice?: Record<string, { wav: string }>, mix?: any, entries?: any[], music?: any, speech?: any }, onProgress?: (frame: number, total: number) => void, signal?: AbortSignal,
  *   launch?: () => Promise<{ browser: import("playwright-core").Browser }>
  * }} spec
- * @returns {Promise<{ file: string, bytes: number, frames: number, width: number, height: number, mime: string, format: string, warnings: string[], audio?: { codec: string | null, lufs: number | null, truePeakDb: number } }>}
+ * @returns {Promise<{ file: string, bytes: number, frames: number, width: number, height: number, mime: string, format: string, warnings: string[], audio?: { codec: string | null, lufs: number | null, truePeakDb: number, music?: { file: string, licence: string } } }>}
  */
 async function runExport(spec) {
   const launch = spec.launch || require("../../../tools/atelier-pilot/lib/browser").launchBrowser;
@@ -96,7 +96,7 @@ async function runExport(spec) {
     const tmp = `${outFile}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, bytes);
     fs.renameSync(tmp, outFile);
-    const audio = mix ? { codec, lufs: mix.lufs, truePeakDb: mix.truePeakDb } : undefined;
+    const audio = mix ? { codec, lufs: mix.lufs, truePeakDb: mix.truePeakDb, ...(mix.music ? { music: mix.music } : {}) } : undefined;
     return { file: outFile, bytes: bytes.length, frames: times.length, width, height, mime: MIME[format], format, warnings, audio };
   } catch (err) {
     if (encoder) await encoder.cancel();

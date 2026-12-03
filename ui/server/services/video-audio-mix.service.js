@@ -12,6 +12,7 @@ const fs = require("fs");
 const { renderEffect } = require("./video-sfx.service");
 const { measureLoudness } = require("./video-loudness.service");
 const { parseWav, resample, fade, limit } = require("./video-audio-pcm.service");
+const { renderMusicTrack } = require("./video-music-track.service");
 
 const LOOKAHEAD_MS = 5;
 const END_FADE_MS = 120;
@@ -77,16 +78,22 @@ function normalise(bus, loudness, rate) {
 
 /**
  * @param {ReturnType<typeof import("./video-audio-mix-plan.service").buildMixPlan>} plan
- * @returns {{ pcm: Float32Array, rate: number, durationMs: number, lufs: number | null, truePeakDb: number, gainDb: number, silent: boolean, warnings: string[] }}
+ * @returns {{ pcm: Float32Array, rate: number, durationMs: number, lufs: number | null, truePeakDb: number, gainDb: number, silent: boolean, warnings: string[], music?: { file: string, licence: string } }}
  *   mono PCM exactly as long as the video; `silent` when there is nothing to hear (the caller flags it)
  */
 function renderMix(plan) {
   /** @type {string[]} */ const warnings = [...plan.warnings];
   const bus = sumClips(plan, warnings);
+  /** @type {{ file: string, licence: string } | undefined} */ let music;
+  if (plan.music) { // EP-30.18: the bed is set against the voice and effects, so it is rendered after them; the record has the name and the licence only
+    const bed = renderMusicTrack(plan.music, plan.rate, bus.length, bus);
+    for (let i = 0; i < bed.length; i += 1) bus[i] += bed[i];
+    music = { file: plan.music.file, licence: plan.music.licence };
+  }
   fade(bus, 0, Math.round((END_FADE_MS * plan.rate) / 1000));
   const n = normalise(bus, plan.loudness, plan.rate);
   if (n.silent) warnings.push("The mix is silent.");
-  return { ...n, rate: plan.rate, durationMs: plan.durationMs, warnings };
+  return { ...n, rate: plan.rate, durationMs: plan.durationMs, warnings, ...(music ? { music } : {}) };
 }
 
 module.exports = { renderMix };

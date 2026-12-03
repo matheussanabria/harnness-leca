@@ -37,11 +37,11 @@ function chooseAudio(format, video, audio) {
 
 /**
  * Plans and renders the mix before any frame is captured, so a missing sound source fails in a second, not after the video.
- * @param {{ scenes: any, voice?: Record<string, { wav: string }>, mix?: any, entries?: any[] }} audio @param {number} frames @param {number} fps
+ * @param {{ scenes: any, voice?: Record<string, { wav: string }>, mix?: any, entries?: any[], music?: any, speech?: any }} audio @param {number} frames @param {number} fps
  * @returns {ReturnType<typeof renderMix>}
  */
 function prepareMix(audio, frames, fps) {
-  const plan = buildMixPlan({ doc: audio.scenes, voice: audio.voice, mix: audio.mix, entries: audio.entries, durationMs: (frames * 1000) / fps });
+  const plan = buildMixPlan({ doc: audio.scenes, voice: audio.voice, mix: audio.mix, entries: audio.entries, music: audio.music, speech: audio.speech, durationMs: (frames * 1000) / fps });
   const mix = renderMix(plan);
   if (mix.silent) throw new AudioExportError("audio_empty", "Audio was requested but the video has no voice and no sound effect to play.");
   return mix;

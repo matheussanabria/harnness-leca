@@ -4,13 +4,21 @@
  * Mix plan of a generated video (EP-30.09, contract audio-mix@1 in motion-2-contracts.md section 7): which sound plays
  * when. Scene start offsets are the running sum of the scene durations (the compiler lays scenes one after the other,
  * with hard cuts), the voice of a scene starts with the scene and a `sfx` cue plays at scene start + t. The plan is plain
- * data and ordered, so the same scenes always give the same plan. Music is not part of this story (EP-30.18).
+ * data and ordered, so the same scenes always give the same plan. Music (EP-30.18) is optional: a validated track and the
+ * speech windows give `plan.music`; without it the plan has no `music` key at all and the mix is what it was.
  */
 const fs = require("fs");
 const path = require("path");
 const { hasEffect } = require("./video-sfx.service");
 const { readTiming, timingFile } = require("./video-timing-store.service");
 const { cueOf } = require("./video-audio-cues.service");
+
+/** The music of the plan: the validated track and where the voice speaks (absolute ms). The file path stays out of the printable plan. @param {any} music @param {{ fromMs: number, toMs: number }[]} windows */
+function musicOf(music, windows) {
+  const out = { ...music, windows };
+  Object.defineProperty(out, "abs", { value: music.abs, enumerable: false });
+  return out;
+}
 
 const RATE = 48000;
 const DEFAULT_MIX = Object.freeze({
@@ -53,19 +61,21 @@ function voiceFromStore(protoDir, doc) {
 }
 
 /**
- * @param {{ doc: any, voice?: Record<string, { wav: string }>, mix?: any, durationMs?: number, entries?: ({ focal: number, secondary: number[] } | undefined)[] }} input
- *   doc: video-scenes@1; voice: sceneId to the WAV spoken in it; mix: optional audio-mix@1; durationMs: video length (default: the scenes); entries: when the blocks of each scene enter (compile stats.entries), to place the @2 cue anchors
+ * @param {{ doc: any, voice?: Record<string, { wav: string }>, mix?: any, durationMs?: number, entries?: ({ focal: number, secondary: number[] } | undefined)[], music?: any, speech?: Record<string, { fromMs: number, toMs: number }[]> }} input
+ *   doc: video-scenes@1; voice: sceneId to the WAV spoken in it; mix: optional audio-mix@1; durationMs: video length (default: the scenes); entries: when the blocks of each scene enter (compile stats.entries), to place the @2 cue anchors; music: a track from validateMusic; speech: speech windows per scene, relative to its start (speechFromStore)
  * @returns {{ schema: "audio-mix@1", rate: number, durationMs: number, loudness: { targetLufs: number, truePeakDb: number }, fadeMs: number,
- *   clips: { kind: "voice" | "sfx", scene: string, startMs: number, gainDb: number, wav?: string, cue?: string }[], warnings: string[] }}
+ *   clips: { kind: "voice" | "sfx", scene: string, startMs: number, gainDb: number, wav?: string, cue?: string }[], warnings: string[], music?: any }}
  */
 function buildMixPlan(input) {
   const { loudness, gains } = settingsOf(input.mix);
   /** @type {any[]} */ const clips = [];
   /** @type {string[]} */ const warnings = [];
+  /** @type {{ fromMs: number, toMs: number }[]} */ const windows = [];
   let start = 0;
   (input.doc.scenes || []).forEach((/** @type {any} */ scene, index) => {
     const voice = input.voice && input.voice[scene.id];
     if (voice) clips.push({ kind: "voice", scene: scene.id, startMs: start, gainDb: gains.voice, wav: voice.wav });
+    if (voice && input.speech && input.speech[scene.id]) windows.push(...input.speech[scene.id].map((w) => ({ fromMs: start + w.fromMs, toMs: start + w.toMs })));
     for (const raw of Array.isArray(scene.sfx) ? scene.sfx : []) {
       const cue = cueOf(raw, input.entries && input.entries[index]);
       if (!cue.name || !hasEffect(cue.name)) { warnings.push(`Scene "${scene.id}": ${cue.warning || `the sound effect "${cue.name}" does not exist`} and was skipped.`); continue; }
@@ -75,7 +85,8 @@ function buildMixPlan(input) {
   });
   clips.sort((a, b) => a.startMs - b.startMs || KIND_ORDER[/** @type {"voice"|"sfx"} */ (a.kind)] - KIND_ORDER[/** @type {"voice"|"sfx"} */ (b.kind)]);
   if (!clips.length) warnings.push("The video has no voice and no sound effect, so there is nothing to mix.");
-  return { schema: "audio-mix@1", rate: RATE, durationMs: input.durationMs ?? start, loudness, fadeMs: FADE_MS, clips, warnings };
+  const plan = { schema: /** @type {const} */ ("audio-mix@1"), rate: RATE, durationMs: input.durationMs ?? start, loudness, fadeMs: FADE_MS, clips, warnings };
+  return input.music ? { ...plan, music: musicOf(input.music, windows) } : plan; // no music: the plan is exactly what it was
 }
 
 module.exports = { buildMixPlan, voiceFromStore, DEFAULT_MIX, RATE };
