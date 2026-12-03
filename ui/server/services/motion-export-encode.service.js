@@ -58,7 +58,11 @@ async function openEncoder(browser, { port }) {
   return {
     /** @returns {Promise<{ mp4: boolean, webm: boolean, gif: boolean }>} */
     probe: (width = 1280, height = 720) => page.evaluate(([w, h]) => /** @type {any} */ (window).__encoder.probe(w, h), [width, height]),
-    /** @param {{ format: string, width: number, height: number, fps: number }} opts */
+    /** @param {number} [rate] @returns {Promise<{ aac: boolean, opus: boolean }>} */
+    probeAudio: (rate = 48000) => page.evaluate((r) => /** @type {any} */ (window).__encoder.probeAudio(r), rate),
+    /** @param {Float32Array} samples next mono samples of the audio track, in time order */
+    audioChunk: (samples) => page.evaluate((b64) => /** @type {any} */ (window).__encoder.audioChunk(b64), Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength).toString("base64")),
+    /** @param {{ format: string, width: number, height: number, fps: number, audio?: { codec: "aac" | "opus", rate: number } }} opts */
     start: (opts) => page.evaluate((o) => /** @type {any} */ (window).__encoder.start(o), opts),
     /** @param {Buffer} png @param {number} index */
     frame: (png, index) => page.evaluate(([b64, i]) => /** @type {any} */ (window).__encoder.frame(b64, i), [png.toString("base64"), index]),

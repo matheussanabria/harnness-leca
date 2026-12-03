@@ -21,3 +21,6 @@ Decision and spike: `docs/harness-evolution/03-decisions/ADR-018-motion-timeline
 | `ui/server/controllers/motion-export.controller.js` | POST `.../motion/:screen/export`, GET/DELETE `.../motion/export/:jobId`, GET `.../file` (attachment) and GET `.../motion/export-formats` (probed once per process). |
 | `tests/motion-export-queue.test.js` | Queue rules without a browser: CP-17, CP-18 (queue), CP-19, timeout, cleanup, request options. |
 | `tests/motion-export-capture.test.js` | Real exports through the router and Chrome: CP-16 (WebM 24 frames, 1 s), MP4/GIF headers, CP-18 cancel, the HTTP API end to end. |
+| `ui/server/services/motion-export-audio.service.js` | Audio side of an export (EP-30.09, only with the `audio` option): codec and container choice (AAC in MP4, Opus in WebM, fallback with a warning), mix before the browser starts, PCM sent to the encoder in chunks. |
+| `ui/server/services/motion-export-audio-check.service.js` | Reads the exported file in Node (mediabunny) and refuses a missing or wrong-length audio track (one frame of tolerance). |
+| `tests/motion-export-audio.test.js` | EP-30.09: codec choice, `audio` option, CP-01 (tracks and length), CP-04 (no audio, same file), CP-06 (silent file refused). |
