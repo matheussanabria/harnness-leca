@@ -10,6 +10,7 @@ const { fitSize, textWidth, box } = require("../video-layouts/type");
 const { faceCss, at, esc, icon, iconProp } = require("./v2-common");
 
 const FACE = { body: "body", sans: "sans", mono: "mono" };
+const STRIKE_CENTER = 0.56;
 const MASKED = new Set(["mask-up", "mask-side"]);
 
 /** @param {any} input */
@@ -40,8 +41,9 @@ function render(input) {
   let strike = "";
   const beats = [];
   if (input.props.strike) {
-    strike = `<svg style="position:absolute;left:-12px;top:${Math.round(s.lineH * 0.28)}px;" width="${r.w + 24}" height="40" viewBox="0 0 ${r.w + 24} 40" fill="none">`
-      + `<path data-pid="${p}-x" d="M6 26 L ${Math.round(r.w * 0.95) + 18} 14" pathLength="1" stroke="${c.accent}" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg>`;
+    // centred on the x-height of the text (56% of the line box) and nearly flat, so it crosses the middle of every letter
+    strike = `<svg style="position:absolute;left:-12px;top:${Math.round(s.lineH * STRIKE_CENTER) - 20}px;" width="${r.w + 24}" height="40" viewBox="0 0 ${r.w + 24} 40" fill="none">`
+      + `<path data-pid="${p}-x" d="M6 23 L ${Math.round(r.w * 0.95) + 18} 17" pathLength="1" stroke="${c.accent}" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg>`;
     const count = input.moments && input.moments.count;
     beats.push({ at: count ? Math.max(500, count.at + count.dur + 100 - input.entryAt) : 800, recipe: "draw-line", targets: [`${p}-x`], params: { dur: 350 } });
   }
