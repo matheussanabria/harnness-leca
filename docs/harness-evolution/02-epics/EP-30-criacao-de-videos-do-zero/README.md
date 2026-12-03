@@ -11,13 +11,26 @@ tags: [harness-evolution, epico, video, motion, referencias]
 
 [Voltar ao indice](../../00-index.md)
 
-Status: **em andamento** (2026-12-03): historias 30.01 a 30.08 aceitas, marco 1 (video mudo) entregue; falta o marco 2 (30.09, com som). Planejado em 2026-12-02. As referencias foram estudadas ([relatorio](../../../../projects/harness-leca/context/ep30-visual-references.md)) e as historias 30.01 a 30.13 foram escritas. A decisao de 2026-11-28 (esperar o EP-28 e pesquisar referencias) esta cumprida; a pessoa pediu para comecar.
+Status: **em andamento** (2026-12-03): historias 30.01 a 30.08 aceitas, marco 1 (video mudo) entregue. O backlog restante foi reescrito pelo plano **Motion 2.0** (fases F0 a F7, aprovado em 2026-12-03): 30.09 a 30.19 estao planejadas, exceto a 30.14 (F0, em andamento na branch `fix/ep-30-f0-approval`) e a 30.13 (bloqueada pela EP-27.10). Planejado em 2026-12-02. As referencias foram estudadas ([relatorio](../../../../projects/harness-leca/context/ep30-visual-references.md)). A decisao de 2026-11-28 (esperar o EP-28 e pesquisar referencias) esta cumprida; a pessoa pediu para comecar.
+
+Documentos do Motion 2.0 (plano, contratos, arquitetura, auditoria, motion design, voz e audio, benchmark): `docs/features/video-do-zero/motion-2/` (hoje na branch `feat/ep-30-01-contrato-cenas`; o caminho vale apos o merge). Ponto de partida: `docs/features/video-do-zero/motion-2/motion-2-implementation-plan.md`.
 
 ## Objetivo
 Criar videos curtos que nao partem de uma gravacao, como os conteudos animados que circulam no Instagram, pedindo pelo chat: roteiro, cenas, texto animado, imagens, musica e voz, com aprovacao antes de qualquer saida. A base e o motion do Atelier ([EP-24](../EP-24-motion-design/README.md)), que ja anima telas e exporta video, e a composicao, a conferencia e a aprovacao da [EP-27](../EP-27-edicao-video-gravado/README.md).
 
 ## Decisao do usuario (2026-11-28)
 Ficou para depois do EP-28. Antes de escrever historias, **pesquisar mais conteudos no Instagram para replicar** o estilo.
+
+## Decisao do usuario (2026-12-03)
+Plano Motion 2.0 aprovado, com estas decisoes:
+- **D1:** zonas seguras do Reels comecam com topo de 220 px e base de 480 px em 1080x1920; ajustar depois de ver no celular.
+- **D2:** criar `video-scenes@2` e `video-script@2` com adaptador do `@1`; sem migracao destrutiva.
+- **D3:** emenda ao ADR-018 aprovada: easings `linear()` e `steps()`; novas propriedades `letter-spacing`, `text-shadow`, `filter`, `mask-position`, `background-position`; bytes medidos sem indentacao.
+- **D4:** musica so de arquivo da pessoa ou CC0 com licenca registrada; nunca no repositorio.
+- **D7:** voz externa paga fora do MVP.
+- Loudness -16 LUFS (alinha com o verificador da EP-27).
+- Piso de fonte 44 px.
+- **Em aberto:** D5 (motores de voz em Python numa venv isolada, so apos o teste cego), D6 (o repositorio e de uso comercial?), D8 (quem faz o teste cego).
 
 ## Plano de pesquisa de referencias
 Replicar o **estilo** (ritmo, tipo de cena, texto na tela, transicoes), nunca copiar o conteudo de outras pessoas.
@@ -28,23 +41,35 @@ Replicar o **estilo** (ritmo, tipo de cena, texto na tela, transicoes), nunca co
 4. **Resultado da pesquisa:** um relatorio de padroes (quantos formatos, o que se repete) e uma lista de blocos reaproveitaveis (titulo animado, lista, contagem, comparacao, citacao).
 
 ## Historias
-| ID | Historia | Prioridade | Depende de |
-|---|---|---|---|
-| [30.01](30.01-adr-e-contrato-de-cenas.md) | ADR-023 e contrato `video-scenes@1` | P1 | EP-24.01 |
-| [30.02](30.02-perfil-de-estilo.md) | Perfil de estilo e preset `editorial` | P1 | 30.01 |
-| [30.03](30.03-blocos-animados-lote-1.md) | Blocos animados, lote 1 (5 blocos) | P1 | 30.01, 30.02 |
-| [30.04](30.04-compilador-de-cenas.md) | Compilador: cenas para tela do Atelier e motion@1 | P1 | 30.01 a 30.03 |
-| [30.05](30.05-roteiro-para-cenas-pelo-agente.md) | Roteiro e cenas pelo agente, com aprovacao | P1 | 30.04, EP-24.04 |
-| [30.06](30.06-primeiro-video-mudo.md) | **Marco 1:** primeiro video do zero, sem som, em MP4 | P1 | 30.05, EP-24.05 |
-| [30.07](30.07-spike-de-audio.md) | Spike: voz, efeitos e musica (ADR-024) | P1 | 30.06 |
-| [30.08](30.08-sincronia-palavra-a-palavra.md) | Legenda cinetica sincronizada com a voz | P1 | 30.07, EP-27.04 |
-| [30.09](30.09-exportar-motion-com-audio.md) | **Marco 2:** exportar o motion com som | P1 | 30.07, 30.08 |
-| [30.10](30.10-blocos-animados-lote-2.md) | Blocos animados, lote 2 (6 blocos) | P2 | 30.06 |
-| [30.11](30.11-transicoes-de-camera.md) | Transicoes: whip pan, rolagem, punch zoom | P2 | 30.06 |
-| [30.12](30.12-painel-de-cenas.md) | Painel de cenas (prototipo antes do codigo) | P2 | 30.06 |
-| [30.13](30.13-perfil-de-estilo-por-referencias.md) | Perfil de estilo por referencias da pessoa | P3 | 30.06, EP-27.10 |
+| ID | Historia | Prioridade | Depende de | Fase |
+|---|---|---|---|---|
+| [30.01](30.01-adr-e-contrato-de-cenas.md) | ADR-023 e contrato `video-scenes@1` | P1 | EP-24.01 | base |
+| [30.02](30.02-perfil-de-estilo.md) | Perfil de estilo e preset `editorial` | P1 | 30.01 | base |
+| [30.03](30.03-blocos-animados-lote-1.md) | Blocos animados, lote 1 (5 blocos) | P1 | 30.01, 30.02 | base |
+| [30.04](30.04-compilador-de-cenas.md) | Compilador: cenas para tela do Atelier e motion@1 | P1 | 30.01 a 30.03 | base |
+| [30.05](30.05-roteiro-para-cenas-pelo-agente.md) | Roteiro e cenas pelo agente, com aprovacao | P1 | 30.04, EP-24.04 | base |
+| [30.06](30.06-primeiro-video-mudo.md) | **Marco 1:** primeiro video do zero, sem som, em MP4 | P1 | 30.05, EP-24.05 | base |
+| [30.07](30.07-spike-de-audio.md) | Spike: voz, efeitos e musica (ADR-024) | P1 | 30.06 | base |
+| [30.08](30.08-sincronia-palavra-a-palavra.md) | Legenda cinetica sincronizada com a voz | P1 | 30.07, EP-27.04 | base |
+| [30.14](30.14-f0-vinculo-de-aprovacao.md) | Vinculo de aprovacao: texto da cena igual ao aprovado (em andamento) | P0 | 30.05, 30.06 | F0 |
+| [30.15](30.15-f1-piso-tipografico-zonas-seguras-e-permanencia.md) | Piso tipografico, zonas seguras, permanencia e saida, lint L1-L7, emenda ADR-018 | P0 | 30.14 | F1 |
+| [30.16](30.16-f2-narracao-separada-da-legenda.md) | `video-script@2`: narracao separada, voz normalizada, legenda por span, `timing@1` | P0 | 30.14 | F2 |
+| [30.09](30.09-exportar-motion-com-audio.md) | Som no MP4 (voz e efeitos) | P0 | 30.07, 30.08, 30.16 | F4a |
+| [30.17](30.17-f3-video-scenes-v2-receitas-e-layout.md) | `video-scenes@2`, adaptador `@1`, layouts, 14 receitas, lint de DOM | P1 | 30.15, 30.16 | F3 |
+| [30.18](30.18-f4b-musica.md) | Musica com ducking, fades e licenca registrada | P1 | 30.09, 30.16 | F4b |
+| [30.19](30.19-f5-motor-de-voz-e-alinhamento.md) | Adaptador de voz, teste cego, verdade de campo (ADR-024) | P1 | 30.16 | F5 |
+| [30.10](30.10-blocos-animados-lote-2.md) | Blocos novos como receitas e templates (6 blocos) | P1 | 30.17 | F6 |
+| [30.11](30.11-transicoes-de-camera.md) | Transicoes como valores de `transition_in` no `@2` | P1 | 30.17 | F6 |
+| [30.12](30.12-painel-de-cenas.md) | Editor no Atelier: painel de cenas, rotas, overrides, audio, portoes A2 e A3 | P2 | 30.17, 30.09 | F7 |
+| [30.13](30.13-perfil-de-estilo-por-referencias.md) | Perfil de estilo por referencias da pessoa (bloqueada) | P3 | 30.06, EP-27.10 | bloqueada |
 
-Ordem: 30.01 a 30.06 levam ao primeiro video (mudo). 30.07 a 30.09 acrescentam voz e efeitos. O restante e polimento e pode andar em paralelo depois da 30.06.
+## Ordem (Motion 2.0)
+- 30.01 a 30.08: base, aceita (video mudo e voz com sincronia).
+- **Marco "melhora perceptivel":** F0 + F1 + F2 + F4a (30.14, 30.15, 30.16, 30.09), medido pelo benchmark de 20 s (B0, motor atual, contra B1, com avaliacao humana e aceite da pessoa; `motion-2-quality-benchmark.md`). Um MP4 exportado, sozinho, nao e aprovacao.
+- F1 (30.15) e F2 (30.16) andam em paralelo, em worktrees separados (blocos e perfil numa, roteiro e voz na outra), depois da F0.
+- Depois do marco: F3 (30.17) abre o `@2`; F4b (30.18) e F5 (30.19) dependem da F2/F4a; F6 (30.10, 30.11) e F7 (30.12) dependem da F3.
+- 30.13 fica bloqueada ate a EP-27.10 ter codigo.
+- Em toda fase: a suite `tests/video-*` continua verde e o compilador continua deterministico. A partir da F3, o primeiro video `@1` recompilado sai byte a byte igual.
 
 ## Decisao tecnica
 O video e uma lista de cenas (`video-scenes@1`) compilada para uma tela comum do Atelier mais um `.motion.json`. Assim o player, o historico e a exportacao do EP-24 funcionam sem mudanca. Teto herdado do ADR-018: 60 s e 200 trilhas por tela; o compilador diz qual cena estoura.
