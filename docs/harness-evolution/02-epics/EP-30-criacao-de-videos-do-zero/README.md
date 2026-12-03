@@ -21,8 +21,8 @@ Criar videos curtos que nao partem de uma gravacao, como os conteudos animados q
 ## Decisao do usuario (2026-11-28)
 Ficou para depois do EP-28. Antes de escrever historias, **pesquisar mais conteudos no Instagram para replicar** o estilo.
 
-## Decisao do usuario (2026-12-03)
-Plano Motion 2.0 aprovado, com estas decisoes:
+## Decisoes de 2026-12-03
+O plano Motion 2.0 seguiu depois que a pessoa respondeu "seguir". As decisoes abaixo (D1 a D4, D7, loudness e piso de fonte) foram **recomendacoes do agente**, adotadas sem que a pessoa comentasse cada uma:
 - **D1:** zonas seguras do Reels comecam com topo de 220 px e base de 480 px em 1080x1920; ajustar depois de ver no celular.
 - **D2:** criar `video-scenes@2` e `video-script@2` com adaptador do `@1`; sem migracao destrutiva.
 - **D3:** emenda ao ADR-018 aprovada: easings `linear()` e `steps()`; novas propriedades `letter-spacing`, `text-shadow`, `filter`, `mask-position`, `background-position`; bytes medidos sem indentacao.
@@ -31,6 +31,13 @@ Plano Motion 2.0 aprovado, com estas decisoes:
 - Loudness -16 LUFS (alinha com o verificador da EP-27).
 - Piso de fonte 44 px.
 - **Em aberto:** D5 (motores de voz em Python numa venv isolada, so apos o teste cego), D6 (o repositorio e de uso comercial?), D8 (quem faz o teste cego).
+
+O que a pessoa disse de fato:
+- Aprovou o visual do prototipo de 20 s como alvo da F3 ("e isso ai, ja melhorou muito").
+- Disse que o video da F1 parecia igual ao anterior.
+- Disse que a voz SAPI atual ficou bem mecanica.
+- "Rarnes" para Harness esta correto, pendente de validacao por audicao.
+- Voz externa (Edge/Azure) nao esta autorizada.
 
 ## Plano de pesquisa de referencias
 Replicar o **estilo** (ritmo, tipo de cena, texto na tela, transicoes), nunca copiar o conteudo de outras pessoas.
