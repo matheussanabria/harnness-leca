@@ -25,7 +25,7 @@ Ficou para depois do EP-28. Antes de escrever historias, **pesquisar mais conteu
 O plano Motion 2.0 seguiu depois que a pessoa respondeu "seguir". As decisoes abaixo (D1 a D4, D7, loudness e piso de fonte) foram **recomendacoes do agente**, adotadas sem que a pessoa comentasse cada uma:
 - **D1:** zonas seguras do Reels comecam com topo de 220 px e base de 480 px em 1080x1920; ajustar depois de ver no celular.
 - **D2:** criar `video-scenes@2` e `video-script@2` com adaptador do `@1`; sem migracao destrutiva.
-- **D3:** emenda ao ADR-018 aprovada: easings `linear()` e `steps()`; novas propriedades `letter-spacing`, `text-shadow`, `filter`, `mask-position`, `background-position`; bytes medidos sem indentacao.
+- **D3:** emenda ao ADR-018: easings `linear()` e `steps()`; novas propriedades `letter-spacing`, `text-shadow`, `filter`, `mask-position`, `background-position`; bytes medidos sem indentacao.
 - **D4:** musica so de arquivo da pessoa ou CC0 com licenca registrada; nunca no repositorio.
 - **D7:** voz externa paga fora do MVP.
 - Loudness -16 LUFS (alinha com o verificador da EP-27).
