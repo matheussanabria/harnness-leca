@@ -14,8 +14,23 @@ const MAX_VALUE_LENGTH = 200;
 const ALLOWED_PROPS = new Set([
   "opacity", "transform", "color", "background-color", "filter", "clip-path",
   "stroke-dashoffset", "width", "height", "border-radius",
+  // ADR-018 amendment (2026-12-03, EP-30.15): additive, motion@1 documents already stored stay valid.
+  "letter-spacing", "text-shadow", "mask-position", "background-position",
 ]);
 const EASE_KEYWORDS = new Set(["linear", "ease", "ease-in", "ease-out", "ease-in-out", "step-start", "step-end"]);
+// ADR-018 amendment: linear(<stop>, ...) with up to 64 stops, each a number plus up to two percentages; steps(n[, jump-*]).
+const LINEAR_STOP_RE = /^-?\d*\.?\d+(\s+-?\d*\.?\d+%){0,2}$/;
+const STEPS_RE = /^steps\(\s*(\d{1,3})\s*(?:,\s*(jump-start|jump-end|jump-none|jump-both|start|end)\s*)?\)$/;
+const MAX_LINEAR_STOPS = 64;
+// Per-property value rules of the amendment: a unit or keyword that CSS accepts, never a free-form string.
+const POSITION_RE = /^[-\d.%a-z\s]{1,60}$/i;
+const SHADOW_RE = /^[-\w.%#(),\s]{1,200}$/;
+const VALUE_RULES = /** @type {Record<string, { re: RegExp, hint: string }>} */ ({
+  "letter-spacing": { re: /^(normal|-?\d*\.?\d+(px|em|rem))$/, hint: 'a length with a unit (for example "0.04em") or "normal"' },
+  "mask-position": { re: POSITION_RE, hint: "keywords, numbers and %/px units" },
+  "background-position": { re: POSITION_RE, hint: "keywords, numbers and %/px units" },
+  "text-shadow": { re: SHADOW_RE, hint: "offsets, blur and a colour, without url()" },
+});
 const TARGET_RE = /^[\w-]{1,64}$/;
 const BEZIER_RE = /^cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)$/;
 // Values are CSS fragments, never markup, declarations or external resources.
@@ -28,11 +43,29 @@ function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+/** @param {string} text a `linear(...)` easing @returns {boolean} */
+function isValidLinear(text) {
+  if (text.length > 600 || !text.endsWith(")")) return false;
+  const stops = text.slice(7, -1).split(",").map((x) => x.trim());
+  if (stops.length < 2 || stops.length > MAX_LINEAR_STOPS) return false;
+  return stops.every((stop) => LINEAR_STOP_RE.test(stop) && stop.split(/\s+/).slice(1).every((p) => parseFloat(p) >= 0 && parseFloat(p) <= 100));
+}
+
+/** @param {string} text a `steps(...)` easing @returns {boolean} jump-none needs at least 2 steps */
+function isValidSteps(text) {
+  const m = text.match(STEPS_RE);
+  if (!m) return false;
+  const n = Number(m[1]);
+  return n >= 1 && n <= 100 && (m[2] !== "jump-none" || n >= 2);
+}
+
 /** @param {unknown} ease */
 function isValidEase(ease) {
   if (typeof ease !== "string") return false;
   const text = ease.trim();
   if (EASE_KEYWORDS.has(text)) return true;
+  if (text.startsWith("linear(")) return isValidLinear(text);
+  if (text.startsWith("steps(")) return isValidSteps(text);
   const m = text.match(BEZIER_RE);
   if (!m) return false;
   const [x1, y1, x2, y2] = m.slice(1).map(Number);
@@ -52,6 +85,13 @@ function valueProblem(value) {
   return null;
 }
 
+/** @param {string} name @param {unknown} value @returns {string | null} reason when the value breaks the rule of its property */
+function propRuleProblem(name, value) {
+  const rule = VALUE_RULES[name];
+  if (!rule) return null;
+  return typeof value === "string" && rule.re.test(value.trim()) ? null : `${name} must be ${rule.hint}`;
+}
+
 /**
  * @param {Issue[]} errors
  * @param {unknown} props
@@ -68,7 +108,8 @@ function checkProps(errors, props, at) {
       continue;
     }
     const problem = valueProblem(value);
-    if (problem) errors.push({ path: `${at}.props.${name}`, code: "invalid_value", message: problem });
+    const rule = problem || propRuleProblem(name, value);
+    if (rule) errors.push({ path: `${at}.props.${name}`, code: "invalid_value", message: rule });
   }
 }
 
@@ -103,7 +144,7 @@ function checkKeys(errors, keys, duration, at) {
     }
     const ease = /** @type {Record<string, unknown>} */ (key).ease;
     if (ease !== undefined && !isValidEase(ease)) {
-      errors.push({ path: `${kat}.ease`, code: "invalid_ease", message: "ease must be a CSS keyword or cubic-bezier(x1, y1, x2, y2) with x in [0, 1]" });
+      errors.push({ path: `${kat}.ease`, code: "invalid_ease", message: "ease must be a CSS keyword, cubic-bezier(x1, y1, x2, y2) with x in [0, 1], linear(...) or steps(n[, jump-*])" });
     }
     checkProps(errors, /** @type {Record<string, unknown>} */ (key).props, kat);
   });
