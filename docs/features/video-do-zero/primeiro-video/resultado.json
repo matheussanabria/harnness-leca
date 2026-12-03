@@ -1,0 +1,50 @@
+{
+  "exportSeconds": 140.715,
+  "frames": 1050,
+  "bytes": 533534,
+  "duration": 35,
+  "width": 1080,
+  "height": 1920,
+  "samples": [
+    {
+      "scene": "abertura",
+      "atMs": 3200,
+      "pngBytes": 28851
+    },
+    {
+      "scene": "pedido",
+      "atMs": 7200,
+      "pngBytes": 30745
+    },
+    {
+      "scene": "roteiro",
+      "atMs": 11700,
+      "pngBytes": 33647
+    },
+    {
+      "scene": "aprovacao",
+      "atMs": 15700,
+      "pngBytes": 34223
+    },
+    {
+      "scene": "cenas",
+      "atMs": 20700,
+      "pngBytes": 49580
+    },
+    {
+      "scene": "player",
+      "atMs": 25200,
+      "pngBytes": 23871
+    },
+    {
+      "scene": "exporta",
+      "atMs": 29700,
+      "pngBytes": 34386
+    },
+    {
+      "scene": "chamada",
+      "atMs": 34700,
+      "pngBytes": 42741
+    }
+  ]
+}

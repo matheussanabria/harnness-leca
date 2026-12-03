@@ -1,0 +1,1715 @@
+{
+  "schema": "motion@1",
+  "duration": 20000,
+  "fps": 30,
+  "size": {
+    "w": 1080,
+    "h": 1920
+  },
+  "tracks": [
+    {
+      "target": "s1",
+      "keys": [
+        {
+          "t": 0,
+          "props": {
+            "opacity": 1
+          }
+        },
+        {
+          "t": 3499,
+          "props": {
+            "opacity": 1
+          }
+        },
+        {
+          "t": 3500,
+          "props": {
+            "opacity": 0
+          }
+        }
+      ]
+    },
+    {
+      "target": "fx-flash",
+      "keys": [
+        {
+          "t": 3380,
+          "props": {
+            "opacity": 0
+          }
+        },
+        {
+          "t": 3490,
+          "props": {
+            "opacity": 1
+          },
+          "ease": "cubic-bezier(.7,0,.84,0)"
+        },
+        {
+          "t": 3660,
+          "props": {
+            "opacity": 0
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s2",
+      "keys": [
+        {
+          "t": 3499,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(0px)"
+          }
+        },
+        {
+          "t": 3500,
+          "props": {
+            "opacity": 1
+          }
+        },
+        {
+          "t": 6500,
+          "props": {
+            "transform": "translateY(0px)"
+          }
+        },
+        {
+          "t": 6950,
+          "props": {
+            "transform": "translateY(-260px)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 6951,
+          "props": {
+            "opacity": 0
+          }
+        }
+      ]
+    },
+    {
+      "target": "s3",
+      "keys": [
+        {
+          "t": 6499,
+          "props": {
+            "opacity": 0,
+            "clip-path": "inset(100% 0% 0% 0%)",
+            "transform": "translateX(0px)",
+            "filter": "blur(0px)"
+          }
+        },
+        {
+          "t": 6500,
+          "props": {
+            "opacity": 1
+          }
+        },
+        {
+          "t": 6950,
+          "props": {
+            "clip-path": "inset(0% 0% 0% 0%)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 11850,
+          "props": {
+            "transform": "translateX(0px)",
+            "filter": "blur(0px)"
+          }
+        },
+        {
+          "t": 12150,
+          "props": {
+            "transform": "translateX(-1080px)",
+            "filter": "blur(28px)"
+          },
+          "ease": "cubic-bezier(.7,0,.84,0)"
+        },
+        {
+          "t": 12151,
+          "props": {
+            "opacity": 0
+          }
+        }
+      ]
+    },
+    {
+      "target": "s4",
+      "keys": [
+        {
+          "t": 11999,
+          "props": {
+            "opacity": 0,
+            "transform": "translateX(1080px) scale(1)",
+            "filter": "blur(28px)"
+          }
+        },
+        {
+          "t": 12000,
+          "props": {
+            "opacity": 1
+          }
+        },
+        {
+          "t": 12400,
+          "props": {
+            "transform": "translateX(0px) scale(1)",
+            "filter": "blur(0px)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 16300,
+          "props": {
+            "opacity": 1,
+            "transform": "translateX(0px) scale(1)",
+            "filter": "blur(0px)"
+          }
+        },
+        {
+          "t": 16560,
+          "props": {
+            "opacity": 0,
+            "transform": "translateX(0px) scale(1.7)",
+            "filter": "blur(24px)"
+          },
+          "ease": "cubic-bezier(.7,0,.84,0)"
+        }
+      ]
+    },
+    {
+      "target": "s5",
+      "keys": [
+        {
+          "t": 16400,
+          "props": {
+            "opacity": 0,
+            "transform": "scale(0.72)",
+            "filter": "blur(20px)"
+          }
+        },
+        {
+          "t": 16800,
+          "props": {
+            "opacity": 1,
+            "transform": "scale(1)",
+            "filter": "blur(0px)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s1-cam",
+      "keys": [
+        {
+          "t": 0,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "linear"
+        },
+        {
+          "t": 3500,
+          "props": {
+            "transform": "translateY(-24px) scale(1.06)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s1-blob1",
+      "keys": [
+        {
+          "t": 0,
+          "props": {
+            "transform": "translate(0px, 0px) scale(1)"
+          }
+        },
+        {
+          "t": 3500,
+          "props": {
+            "transform": "translate(160px, -120px) scale(1.2)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s1-blob2",
+      "keys": [
+        {
+          "t": 0,
+          "props": {
+            "transform": "translate(0px, 0px) scale(1)"
+          }
+        },
+        {
+          "t": 3500,
+          "props": {
+            "transform": "translate(-140px, 90px) scale(1.1)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s1-w1",
+      "keys": [
+        {
+          "t": 120,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(90px) scale(0.92)"
+          }
+        },
+        {
+          "t": 640,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s1-w2",
+      "keys": [
+        {
+          "t": 210,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(90px) scale(0.92)"
+          }
+        },
+        {
+          "t": 730,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s1-w3",
+      "keys": [
+        {
+          "t": 300,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(90px) scale(0.92)"
+          }
+        },
+        {
+          "t": 820,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s1-w4",
+      "keys": [
+        {
+          "t": 390,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(90px) scale(0.92)"
+          }
+        },
+        {
+          "t": 910,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s1-sub",
+      "keys": [
+        {
+          "t": 560,
+          "props": {
+            "transform": "translateY(115%) scale(1)"
+          }
+        },
+        {
+          "t": 1180,
+          "props": {
+            "transform": "translateY(0%) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s1-arc",
+      "keys": [
+        {
+          "t": 700,
+          "props": {
+            "stroke-dashoffset": 1
+          }
+        },
+        {
+          "t": 3450,
+          "props": {
+            "stroke-dashoffset": 0
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s1-head",
+      "keys": [
+        {
+          "t": 600,
+          "props": {
+            "opacity": 0,
+            "transform": "rotate(0deg)"
+          }
+        },
+        {
+          "t": 700,
+          "props": {
+            "opacity": 1
+          }
+        },
+        {
+          "t": 3450,
+          "props": {
+            "transform": "rotate(360deg)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s1-num",
+      "keys": [
+        {
+          "t": 900,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(0px) scale(0.3)"
+          }
+        },
+        {
+          "t": 1460,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.34,1.56,.64,1)"
+        },
+        {
+          "t": 2300,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          }
+        },
+        {
+          "t": 2489,
+          "props": {
+            "transform": "translateY(0px) scale(1.1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 2720,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s1-key",
+      "keys": [
+        {
+          "t": 1300,
+          "props": {
+            "opacity": 0,
+            "letter-spacing": "0.3em"
+          }
+        },
+        {
+          "t": 2000,
+          "props": {
+            "opacity": 1,
+            "letter-spacing": "0em"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 2050,
+          "props": {
+            "color": "#F3ECE0"
+          }
+        },
+        {
+          "t": 2310,
+          "props": {
+            "color": "#F08A5D"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s1-uline",
+      "keys": [
+        {
+          "t": 2100,
+          "props": {
+            "stroke-dashoffset": 1
+          }
+        },
+        {
+          "t": 2550,
+          "props": {
+            "stroke-dashoffset": 0
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s2-cam",
+      "keys": [
+        {
+          "t": 3500,
+          "props": {
+            "transform": "translateY(40px) scale(1.12)"
+          },
+          "ease": "linear"
+        },
+        {
+          "t": 4300,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 6500,
+          "props": {
+            "transform": "translateY(-10px) scale(1.03)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s2-blob1",
+      "keys": [
+        {
+          "t": 3500,
+          "props": {
+            "transform": "translate(0px, 0px) scale(1)"
+          }
+        },
+        {
+          "t": 6950,
+          "props": {
+            "transform": "translate(-160px, 120px) scale(1.15)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s2-blob2",
+      "keys": [
+        {
+          "t": 3500,
+          "props": {
+            "transform": "translate(0px, 0px) scale(1)"
+          }
+        },
+        {
+          "t": 6950,
+          "props": {
+            "transform": "translate(180px, -140px) scale(1.1)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s2-l1",
+      "keys": [
+        {
+          "t": 3600,
+          "props": {
+            "transform": "translateY(115%) scale(1)"
+          }
+        },
+        {
+          "t": 4220,
+          "props": {
+            "transform": "translateY(0%) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s2-l2",
+      "keys": [
+        {
+          "t": 3700,
+          "props": {
+            "transform": "translateY(115%) scale(1)"
+          }
+        },
+        {
+          "t": 4320,
+          "props": {
+            "transform": "translateY(0%) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s2-key",
+      "keys": [
+        {
+          "t": 3880,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(40px) scale(0.5)"
+          }
+        },
+        {
+          "t": 4440,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.34,1.56,.64,1)"
+        },
+        {
+          "t": 5880,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          }
+        },
+        {
+          "t": 6069,
+          "props": {
+            "transform": "translateY(0px) scale(1.08)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 6300,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s2-uline",
+      "keys": [
+        {
+          "t": 4380,
+          "props": {
+            "stroke-dashoffset": 1
+          }
+        },
+        {
+          "t": 4840,
+          "props": {
+            "stroke-dashoffset": 0
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s2-card",
+      "keys": [
+        {
+          "t": 4100,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(140px) scale(1)"
+          }
+        },
+        {
+          "t": 4660,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s2-t1",
+      "keys": [
+        {
+          "t": 4500,
+          "props": {
+            "width": "0ch"
+          }
+        },
+        {
+          "t": 5172,
+          "props": {
+            "width": "16ch"
+          },
+          "ease": "steps(16, end)"
+        }
+      ]
+    },
+    {
+      "target": "s2-t2",
+      "keys": [
+        {
+          "t": 5220,
+          "props": {
+            "width": "0ch"
+          }
+        },
+        {
+          "t": 5682,
+          "props": {
+            "width": "11ch"
+          },
+          "ease": "steps(11, end)"
+        }
+      ]
+    },
+    {
+      "target": "s2-cur",
+      "keys": [
+        {
+          "t": 5150,
+          "props": {
+            "opacity": 0,
+            "transform": "translate(682px, 1594px) scale(1)"
+          }
+        },
+        {
+          "t": 5270,
+          "props": {
+            "opacity": 1
+          }
+        },
+        {
+          "t": 5710,
+          "props": {
+            "transform": "translate(870px, 1094px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 5820,
+          "props": {
+            "transform": "translate(870px, 1094px) scale(0.82)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 6010,
+          "props": {
+            "transform": "translate(870px, 1094px) scale(1)"
+          },
+          "ease": "cubic-bezier(.34,1.56,.64,1)"
+        },
+        {
+          "t": 6610,
+          "props": {
+            "opacity": 0,
+            "transform": "translate(960px, 1234px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s2-btn",
+      "keys": [
+        {
+          "t": 5720,
+          "props": {
+            "transform": "scale(1)"
+          }
+        },
+        {
+          "t": 5830,
+          "props": {
+            "transform": "scale(0.86)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 6050,
+          "props": {
+            "transform": "scale(1)"
+          },
+          "ease": "cubic-bezier(.34,1.56,.64,1)"
+        }
+      ]
+    },
+    {
+      "target": "s2-ripple",
+      "keys": [
+        {
+          "t": 5800,
+          "props": {
+            "opacity": 0.9,
+            "transform": "scale(1)"
+          }
+        },
+        {
+          "t": 6450,
+          "props": {
+            "opacity": 0,
+            "transform": "scale(2.6)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s3-cam",
+      "keys": [
+        {
+          "t": 6500,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "linear"
+        },
+        {
+          "t": 9350,
+          "props": {
+            "transform": "translateY(0px) scale(1.03)"
+          },
+          "ease": "linear"
+        },
+        {
+          "t": 9560,
+          "props": {
+            "transform": "translateY(0px) scale(1.1)"
+          },
+          "ease": "cubic-bezier(.34,1.56,.64,1)"
+        },
+        {
+          "t": 10050,
+          "props": {
+            "transform": "translateY(0px) scale(1.06)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 12150,
+          "props": {
+            "transform": "translateY(-20px) scale(1.09)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s3-grid",
+      "keys": [
+        {
+          "t": 6500,
+          "props": {
+            "background-position": "0px 0px"
+          }
+        },
+        {
+          "t": 12150,
+          "props": {
+            "background-position": "0px -270px"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s3-blob1",
+      "keys": [
+        {
+          "t": 6500,
+          "props": {
+            "transform": "translate(0px, 0px) scale(1)"
+          }
+        },
+        {
+          "t": 12150,
+          "props": {
+            "transform": "translate(-220px, 160px) scale(1.2)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s3-l1",
+      "keys": [
+        {
+          "t": 6750,
+          "props": {
+            "transform": "translateY(115%) scale(1)"
+          }
+        },
+        {
+          "t": 7370,
+          "props": {
+            "transform": "translateY(0%) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s3-l2",
+      "keys": [
+        {
+          "t": 6840,
+          "props": {
+            "transform": "translateY(115%) scale(1)"
+          }
+        },
+        {
+          "t": 7460,
+          "props": {
+            "transform": "translateY(0%) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s3-l3",
+      "keys": [
+        {
+          "t": 6930,
+          "props": {
+            "transform": "translateY(115%) scale(1)"
+          }
+        },
+        {
+          "t": 7550,
+          "props": {
+            "transform": "translateY(0%) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s3-count",
+      "keys": [
+        {
+          "t": 7050,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(0px) scale(0.7)"
+          }
+        },
+        {
+          "t": 7550,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.34,1.56,.64,1)"
+        },
+        {
+          "t": 9350,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          }
+        },
+        {
+          "t": 9539,
+          "props": {
+            "transform": "translateY(0px) scale(1.08)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 9770,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s3-strip",
+      "keys": [
+        {
+          "t": 7350,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          }
+        },
+        {
+          "t": 9350,
+          "props": {
+            "transform": "translateY(-1500px) scale(1)"
+          },
+          "ease": "linear(0, 0 4.0%, 0.1667 7.0%, 0.1667 11.7%, 0.3333 14.7%, 0.3333 25.8%, 0.5 28.8%, 0.5 44.0%, 0.6667 47.0%, 0.6667 65.5%, 0.8333 68.5%, 0.8333 90.0%, 1 93.0%, 1)"
+        }
+      ]
+    },
+    {
+      "target": "s3-bar",
+      "keys": [
+        {
+          "t": 7000,
+          "props": {
+            "width": 0
+          }
+        },
+        {
+          "t": 7350,
+          "props": {
+            "width": 936
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 9350,
+          "props": {
+            "width": 64,
+            "background-color": "#FFF6EA"
+          },
+          "ease": "linear(0, 0 4.0%, 0.1667 7.0%, 0.1667 11.7%, 0.3333 14.7%, 0.3333 25.8%, 0.5 28.8%, 0.5 44.0%, 0.6667 47.0%, 0.6667 65.5%, 0.8333 68.5%, 0.8333 90.0%, 1 93.0%, 1)"
+        },
+        {
+          "t": 9600,
+          "props": {
+            "background-color": "#1C1B1A"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s3-lab1",
+      "keys": [
+        {
+          "t": 7150,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(48px) scale(1)"
+          }
+        },
+        {
+          "t": 7600,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s3-strike",
+      "keys": [
+        {
+          "t": 9450,
+          "props": {
+            "stroke-dashoffset": 1
+          }
+        },
+        {
+          "t": 9800,
+          "props": {
+            "stroke-dashoffset": 0
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s3-lab2",
+      "keys": [
+        {
+          "t": 9650,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(48px) scale(1)"
+          }
+        },
+        {
+          "t": 10100,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s3-fill",
+      "keys": [
+        {
+          "t": 9800,
+          "props": {
+            "clip-path": "inset(0% 100% 0% 0%)"
+          }
+        },
+        {
+          "t": 11200,
+          "props": {
+            "clip-path": "inset(0% 0% 0% 0%)"
+          },
+          "ease": "steps(5, end)"
+        }
+      ]
+    },
+    {
+      "target": "s3-chip",
+      "keys": [
+        {
+          "t": 11250,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(0px) scale(0.6)"
+          }
+        },
+        {
+          "t": 11700,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.34,1.56,.64,1)"
+        }
+      ]
+    },
+    {
+      "target": "s4-cam",
+      "keys": [
+        {
+          "t": 12000,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "linear"
+        },
+        {
+          "t": 16300,
+          "props": {
+            "transform": "translateY(-20px) scale(1.05)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s4-blob1",
+      "keys": [
+        {
+          "t": 12000,
+          "props": {
+            "transform": "translate(0px, 0px) scale(1)"
+          }
+        },
+        {
+          "t": 16560,
+          "props": {
+            "transform": "translate(200px, -120px) scale(1.2)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s4-blob2",
+      "keys": [
+        {
+          "t": 12000,
+          "props": {
+            "transform": "translate(0px, 0px) scale(1)"
+          }
+        },
+        {
+          "t": 16560,
+          "props": {
+            "transform": "translate(-180px, -160px) scale(1.15)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s4-w1",
+      "keys": [
+        {
+          "t": 12250,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(90px) scale(0.92)"
+          }
+        },
+        {
+          "t": 12770,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s4-w2",
+      "keys": [
+        {
+          "t": 12350,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(90px) scale(0.92)"
+          }
+        },
+        {
+          "t": 12870,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s4-w3",
+      "keys": [
+        {
+          "t": 12450,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(90px) scale(0.92)"
+          }
+        },
+        {
+          "t": 12970,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s4-key",
+      "keys": [
+        {
+          "t": 12450,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(60px) scale(1)"
+          }
+        },
+        {
+          "t": 12950,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 13780,
+          "props": {
+            "color": "#1C1B1A",
+            "transform": "translateY(0px) scale(1)"
+          }
+        },
+        {
+          "t": 13969,
+          "props": {
+            "transform": "translateY(0px) scale(1.08)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 14040,
+          "props": {
+            "color": "#A63D1F"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 14200,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s4-card",
+      "keys": [
+        {
+          "t": 12600,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(160px) scale(1)"
+          }
+        },
+        {
+          "t": 13160,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s4-cur",
+      "keys": [
+        {
+          "t": 13100,
+          "props": {
+            "opacity": 0,
+            "transform": "translate(822px, 1654px) scale(1)"
+          }
+        },
+        {
+          "t": 13220,
+          "props": {
+            "opacity": 1
+          }
+        },
+        {
+          "t": 13660,
+          "props": {
+            "transform": "translate(770px, 1055px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 13770,
+          "props": {
+            "transform": "translate(770px, 1055px) scale(0.82)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 13960,
+          "props": {
+            "transform": "translate(770px, 1055px) scale(1)"
+          },
+          "ease": "cubic-bezier(.34,1.56,.64,1)"
+        },
+        {
+          "t": 14560,
+          "props": {
+            "opacity": 0,
+            "transform": "translate(860px, 1195px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s4-knob",
+      "keys": [
+        {
+          "t": 13740,
+          "props": {
+            "transform": "translateX(0px)"
+          }
+        },
+        {
+          "t": 14060,
+          "props": {
+            "transform": "translateX(90px)"
+          },
+          "ease": "cubic-bezier(.34,1.56,.64,1)"
+        }
+      ]
+    },
+    {
+      "target": "s4-tog",
+      "keys": [
+        {
+          "t": 13740,
+          "props": {
+            "background-color": "#4A4642"
+          }
+        },
+        {
+          "t": 13960,
+          "props": {
+            "background-color": "#F08A5D"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s4-stamp",
+      "keys": [
+        {
+          "t": 13980,
+          "props": {
+            "opacity": 0,
+            "transform": "rotate(-10deg) scale(2.4)"
+          }
+        },
+        {
+          "t": 14360,
+          "props": {
+            "opacity": 1,
+            "transform": "rotate(-10deg) scale(1)"
+          },
+          "ease": "cubic-bezier(.34,1.56,.64,1)"
+        }
+      ]
+    },
+    {
+      "target": "s4-exp",
+      "keys": [
+        {
+          "t": 14350,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(48px) scale(1)"
+          }
+        },
+        {
+          "t": 14800,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s4-prog",
+      "keys": [
+        {
+          "t": 14550,
+          "props": {
+            "width": 0
+          }
+        },
+        {
+          "t": 16200,
+          "props": {
+            "width": 936
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s4-meta",
+      "keys": [
+        {
+          "t": 14750,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(30px) scale(1)"
+          }
+        },
+        {
+          "t": 15150,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s5-cam",
+      "keys": [
+        {
+          "t": 16500,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "linear"
+        },
+        {
+          "t": 20000,
+          "props": {
+            "transform": "translateY(-30px) scale(1.07)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s5-blob1",
+      "keys": [
+        {
+          "t": 16500,
+          "props": {
+            "transform": "translate(0px, 0px) scale(1)"
+          }
+        },
+        {
+          "t": 20000,
+          "props": {
+            "transform": "translate(60px, 80px) scale(1.25)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s5-blob2",
+      "keys": [
+        {
+          "t": 16500,
+          "props": {
+            "transform": "translate(0px, 0px) scale(1)"
+          }
+        },
+        {
+          "t": 20000,
+          "props": {
+            "transform": "translate(200px, -160px) scale(1.15)"
+          },
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "target": "s5-lead",
+      "keys": [
+        {
+          "t": 16650,
+          "props": {
+            "opacity": 0,
+            "letter-spacing": "0.25em"
+          }
+        },
+        {
+          "t": 17350,
+          "props": {
+            "opacity": 1,
+            "letter-spacing": "0em"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 17400,
+          "props": {
+            "text-shadow": "0 0 0px rgba(240,138,93,0)"
+          }
+        },
+        {
+          "t": 18000,
+          "props": {
+            "text-shadow": "0 0 56px rgba(240,138,93,.9)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s5-pill",
+      "keys": [
+        {
+          "t": 16850,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(0px) scale(0.8)"
+          }
+        },
+        {
+          "t": 17370,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.34,1.56,.64,1)"
+        },
+        {
+          "t": 17950,
+          "props": {
+            "filter": "drop-shadow(0px 0px 0px rgba(240,138,93,0))"
+          }
+        },
+        {
+          "t": 18450,
+          "props": {
+            "filter": "drop-shadow(0px 0px 44px rgba(240,138,93,.75))"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 19200,
+          "props": {
+            "filter": "drop-shadow(0px 0px 18px rgba(240,138,93,.35))"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 19950,
+          "props": {
+            "filter": "drop-shadow(0px 0px 44px rgba(240,138,93,.75))"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s5-word",
+      "keys": [
+        {
+          "t": 17350,
+          "props": {
+            "width": "0ch"
+          }
+        },
+        {
+          "t": 17945,
+          "props": {
+            "width": "7ch"
+          },
+          "ease": "steps(7, end)"
+        }
+      ]
+    },
+    {
+      "target": "s5-caret",
+      "keys": [
+        {
+          "t": 17950,
+          "props": {
+            "opacity": 1
+          },
+          "ease": "step-end"
+        },
+        {
+          "t": 18400,
+          "props": {
+            "opacity": 0
+          },
+          "ease": "step-end"
+        },
+        {
+          "t": 18850,
+          "props": {
+            "opacity": 1
+          },
+          "ease": "step-end"
+        },
+        {
+          "t": 19300,
+          "props": {
+            "opacity": 0
+          },
+          "ease": "step-end"
+        },
+        {
+          "t": 19750,
+          "props": {
+            "opacity": 1
+          },
+          "ease": "step-end"
+        }
+      ]
+    },
+    {
+      "target": "s5-sub",
+      "keys": [
+        {
+          "t": 18250,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(48px) scale(1)"
+          }
+        },
+        {
+          "t": 18700,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    },
+    {
+      "target": "s5-chip",
+      "keys": [
+        {
+          "t": 18450,
+          "props": {
+            "opacity": 0,
+            "transform": "translateY(0px) scale(0.5)"
+          }
+        },
+        {
+          "t": 19010,
+          "props": {
+            "opacity": 1,
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.34,1.56,.64,1)"
+        },
+        {
+          "t": 19350,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          }
+        },
+        {
+          "t": 19539,
+          "props": {
+            "transform": "translateY(0px) scale(1.07)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        },
+        {
+          "t": 19770,
+          "props": {
+            "transform": "translateY(0px) scale(1)"
+          },
+          "ease": "cubic-bezier(.16,1,.3,1)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "tracks": 73,
+  "keys": 204,
+  "storedBytes": 37039,
+  "duration": 20000,
+  "warnings": [
+    "scenes[0]: 3500 ms is below the 4030 ms a person needs to read 11 words",
+    "scenes[1]: 3000 ms is below the 5020 ms a person needs to read 14 words",
+    "scenes[2]: 7 blocks in one scene, the guide is 4 (one idea per scene)",
+    "scenes[2]: 5500 ms is below the 6670 ms a person needs to read 19 words",
+    "scenes[3]: 6 blocks in one scene, the guide is 4 (one idea per scene)"
+  ],
+  "mp4": {
+    "frames": 600,
+    "bytes": 7667869,
+    "width": 1080,
+    "height": 1920,
+    "exportSeconds": 256
+  },
+  "freezedetect": {
+    "spans": 0,
+    "frozenS": 0,
+    "frozenPct": 0,
+    "longestS": 0
+  }
+}

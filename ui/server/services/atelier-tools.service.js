@@ -8,6 +8,7 @@ const { validateScreenHtml } = require("./atelier-screen-guards.service");
 const { writeScratchFile } = require("./atelier-scratchpad.service");
 const { createVersionSnapshot } = require("./prototype-version.service");
 const { MOTION_TOOL_DEFINITIONS, executeMotionTool, isMotionTool } = require("./motion-tools.service");
+const { VIDEO_TOOL_DEFINITIONS, executeVideoTool, isVideoTool } = require("./video-scenes-tools.service");
 
 /**
  * Schemas canônicos das ferramentas do Ateliê (as de motion, EP-24.04, vêm de motion-tools.service).
@@ -100,7 +101,7 @@ const BASE_TOOL_DEFINITIONS = [
     },
   },
 ];
-const ATELIER_TOOL_DEFINITIONS = [...BASE_TOOL_DEFINITIONS, ...MOTION_TOOL_DEFINITIONS];
+const ATELIER_TOOL_DEFINITIONS = [...BASE_TOOL_DEFINITIONS, ...MOTION_TOOL_DEFINITIONS, ...VIDEO_TOOL_DEFINITIONS];
 
 /**
  * Converte schemas para o formato FunctionDeclarations da API Gemini do Google AI Studio.
@@ -179,6 +180,10 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
         if (!screenId || typeof screenId !== "string" || !/^[a-zA-Z0-9_\-]+$/.test(screenId)) {
           return { ok: false, error: `screenId inválido: "${screenId}". Use apenas letras, números e traços.` };
         }
+        // EP-30.17: the screen of a video made from scenes is compiled from the script the person approved; HTML written here would skip that approval
+        if (screenId === "video" && ["data/video-scenes.json", "data/video-script.json"].some((f) => deps.fs.existsSync(deps.path.join(protoDir, f)))) {
+          return { ok: false, error: "A tela \"video\" deste protótipo é compilada das cenas e do roteiro aprovado. Para mudar o vídeo use video_scenes_write ou video_scenes_patch; HTML não é aceito aqui." };
+        }
         const guardError = validateScreenHtml(htmlContent);
         if (guardError) return { ok: false, error: guardError };
         const sanitized = sanitizeHtmlFragment(htmlContent || "");
@@ -243,6 +248,7 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
 
       default:
         if (isMotionTool(toolName)) return executeMotionTool(toolName, args, { projectDir, protoId });
+        if (isVideoTool(toolName)) return executeVideoTool(toolName, args, { projectDir, protoId, author: ctx.author }); // EP-30.05
         return { ok: false, error: `Ferramenta desconhecida: "${toolName}".` };
     }
   } catch (err) {
