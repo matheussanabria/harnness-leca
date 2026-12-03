@@ -15,7 +15,7 @@ const { parseWav, resample, fade, limit } = require("./video-audio-pcm.service")
 
 const LOOKAHEAD_MS = 5;
 const END_FADE_MS = 120;
-const TP_MARGIN_DB = 0.5; // the encoder (AAC) can overshoot a little: aim this far below the requested true peak
+const TP_MARGIN_DB = 1.5; // AAC overshoots the samples it is given (measured: 0.7 dB on the first video): aim this far below the requested true peak
 const MAX_ROUNDS = 8;
 const LUFS_TOLERANCE = 0.1;
 
@@ -58,7 +58,8 @@ function normalise(bus, loudness, rate) {
   const first = measureLoudness(bus).lufs;
   if (first === null) return { pcm: bus, lufs: null, truePeakDb: measureLoudness(bus).truePeakDb, gainDb: 0, silent: true };
   const look = Math.round((LOOKAHEAD_MS * rate) / 1000);
-  let ceilingDb = loudness.truePeakDb - TP_MARGIN_DB;
+  const goalDb = loudness.truePeakDb - TP_MARGIN_DB;
+  let ceilingDb = goalDb - 0.2;
   let gainDb = loudness.targetLufs - first;
   let out = bus;
   let m = { lufs: /** @type {number | null} */ (first), truePeakDb: 0 };
@@ -66,7 +67,7 @@ function normalise(bus, loudness, rate) {
     out = limit(bus.map((v) => v * db(gainDb)), db(ceilingDb), look);
     m = measureLoudness(out);
     const lufsOff = loudness.targetLufs - /** @type {number} */ (m.lufs);
-    const tpOver = m.truePeakDb - (loudness.truePeakDb - 0.05);
+    const tpOver = m.truePeakDb - goalDb;
     if (tpOver > 0) ceilingDb -= tpOver + 0.05; // the limiter lets inter-sample peaks through: lower the ceiling
     if (Math.abs(lufsOff) > LUFS_TOLERANCE) gainDb += lufsOff; // the limiter took some level: add it back
     if (tpOver <= 0 && Math.abs(lufsOff) <= LUFS_TOLERANCE) break;
