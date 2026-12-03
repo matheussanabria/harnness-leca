@@ -30,7 +30,8 @@ O plano Motion 2.0 seguiu depois que a pessoa respondeu "seguir". As decisoes ab
 - **D7:** voz externa paga fora do MVP.
 - Loudness -16 LUFS (alinha com o verificador da EP-27).
 - Piso de fonte 44 px.
-- **Em aberto:** D5 (motores de voz em Python numa venv isolada, so apos o teste cego), D6 (o repositorio e de uso comercial?), D8 (quem faz o teste cego).
+- **Em aberto:** D5 (motores de voz em Python numa venv isolada, so apos o teste cego), D8 (quem faz o teste cego: em 2026-12-03 a pessoa avaliou sozinha e aceitou assim por hora).
+- **D6 respondida (2026-12-03):** o repositorio sera open source; o que for criado com ele (ex.: reel para Instagram) tem uso comercial.
 
 O que a pessoa disse de fato:
 - Aprovou o visual do prototipo de 20 s como alvo da F3 ("e isso ai, ja melhorou muito").
