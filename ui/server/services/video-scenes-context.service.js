@@ -1,0 +1,47 @@
+// @ts-check
+"use strict";
+/**
+ * Short summary of a prototype's video for the agent prompt (EP-30.05): the script state and one line per scene.
+ * Returns "" for a prototype that has neither a script nor a video, so other prototypes see no change.
+ */
+const fs = require("fs");
+const path = require("path");
+
+const MAX_LINES = 40;
+const MAX_TEXT = 60;
+
+/** @param {string} file */
+function readJson(file) {
+  try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; }
+}
+
+/** @param {string} text */
+const cut = (text) => (text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT - 1)}...` : text);
+
+/** @param {any} block @returns {string} the type and the first text prop of a block */
+function blockLabel(block) {
+  const props = block && block.props ? block.props : {};
+  const text = props.text || props.title || props.keyword || props.number || "";
+  return text ? `${block.type}("${cut(String(text))}")` : String(block && block.type);
+}
+
+/** @param {string} protoDir absolute path of the prototype @returns {string} */
+function buildVideoContext(protoDir) {
+  const script = readJson(path.join(protoDir, "data", "video-script.json"));
+  const video = readJson(path.join(protoDir, "data", "video-scenes.json"));
+  if (!script && !video) return "";
+  const out = ["## Vídeo (cenas)"];
+  if (script) {
+    const state = script.state === "approved" ? "APROVADO pela pessoa" : "AGUARDANDO aprovação da pessoa (não grave cenas)";
+    out.push(`Roteiro "${script.title}": ${state}.`);
+    if (!video) for (const l of script.lines.slice(0, MAX_LINES)) out.push(`- ${l.id}: ${cut(l.text)}`);
+  }
+  if (video && Array.isArray(video.scenes)) {
+    const total = video.scenes.reduce((n, /** @type {any} */ s) => n + (s.dur || 0), 0);
+    out.push(`Vídeo gravado: ${video.scenes.length} cenas, ${Math.round(total / 100) / 10} s, formato ${video.format}, estilo ${video.style}.`);
+    for (const s of video.scenes.slice(0, MAX_LINES)) out.push(`- ${s.id} (${s.dur} ms, ${s.background}): ${s.blocks.map(blockLabel).join(" + ")}`);
+  }
+  return out.join("\n");
+}
+
+module.exports = { buildVideoContext };

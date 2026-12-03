@@ -2,6 +2,7 @@
 // Orquestrador do Atelier Agent Loop & Tool Dispatcher (EP-15.03).
 // Coordena os turnos entre o modelo de IA e as ferramentas do Ateliê.
 const { executeAtelierTool } = require("./atelier-tools.service");
+const { approveFromReply } = require("./video-script.service");
 
 const DEFAULT_MAX_TURNS = 10;
 
@@ -50,6 +51,8 @@ function createAtelierAgentLoop({
     isRunning = true;
 
     if (userPrompt) {
+      // EP-30.05: a plain "aprovo" typed by the person approves a video script that is waiting; the model cannot.
+      approveFromReply(projectDir, protoId, userPrompt);
       // O modelo recebe o estado atual do protótipo antes do pedido; o evento mostra só o que o usuário escreveu.
       let context = "";
       try {

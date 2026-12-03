@@ -1,0 +1,121 @@
+// @ts-check
+"use strict";
+/**
+ * The script of a generated video and its human approval (ADR-023, EP-30.05).
+ * The agent proposes a script (one line per scene); only a person approves it, and the approval is bound to the
+ * hash of the lines. Scenes can be written only for an approved script, with the same ids in the same order.
+ * The approval is never a tool: it comes from a person's reply (approveFromReply) or an explicit call (approveScript).
+ */
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const { getPrototypesBaseDir } = require("./prototype-storage.service");
+const { plainTextProblem, MAX_SCENES } = require("./video-scenes-schema.service");
+
+const SCRIPT_FILE = "data/video-script.json";
+const ID_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
+/** A reply counts as approval only when it is short and says so; anything else (an adjustment, a question) does not. */
+const APPROVAL_RE = /^\s*(aprovo|aprovado|aprovar|aprovei|pode\s+(seguir|criar|gerar|fazer)|segue|manda\s+ver|isso\s+mesmo|ok|sim)\s*[.!]*\s*$/i;
+
+class ScriptError extends Error {
+  /** @param {string} code @param {string} message */
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+
+/** @param {string} projectDir @param {string} protoId */
+function scriptFile(projectDir, protoId) {
+  if (!/^[\w-]{1,80}$/.test(protoId || "")) throw new ScriptError("invalid_id", "Invalid prototype id.");
+  const protoDir = path.join(getPrototypesBaseDir(projectDir), protoId);
+  if (!fs.existsSync(protoDir)) throw new ScriptError("prototype_not_found", `Prototype '${protoId}' not found.`);
+  return path.join(protoDir, SCRIPT_FILE);
+}
+
+/** @param {{ id: string, text: string }[]} lines @returns {string} */
+const hashLines = (lines) => crypto.createHash("sha256").update(JSON.stringify(lines.map((l) => [l.id, l.text]))).digest("hex").slice(0, 12);
+
+/** @param {string} file @param {object} doc */
+function writeAtomic(file, doc) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmp, `${JSON.stringify(doc, null, 2)}\n`, "utf8");
+  fs.renameSync(tmp, file);
+}
+
+/** @param {string} projectDir @param {string} protoId @returns {any | null} the stored script, or null */
+function readScript(projectDir, protoId) {
+  try { return JSON.parse(fs.readFileSync(scriptFile(projectDir, protoId), "utf8")); } catch (err) {
+    if (err instanceof ScriptError) throw err;
+    return null;
+  }
+}
+
+/**
+ * Stores a proposed script as awaiting approval. A new proposal always replaces the previous one and drops its approval.
+ * @param {string} projectDir @param {string} protoId @param {unknown} title @param {unknown} lines
+ */
+function proposeScript(projectDir, protoId, title, lines) {
+  const t = plainTextProblem(title);
+  if (t) throw new ScriptError("title_invalid", `title: ${t.message}`);
+  if (!Array.isArray(lines) || lines.length < 1 || lines.length > MAX_SCENES) throw new ScriptError("lines_invalid", `lines must be a list of 1 to ${MAX_SCENES} scenes`);
+  const seen = new Set();
+  const clean = lines.map((l, i) => {
+    const line = /** @type {any} */ (l);
+    if (!line || typeof line.id !== "string" || !ID_RE.test(line.id)) throw new ScriptError("line_id_invalid", `lines[${i}].id must be lowercase letters, digits and dashes`);
+    if (seen.has(line.id)) throw new ScriptError("line_id_duplicate", `lines[${i}].id "${line.id}" is used twice`);
+    seen.add(line.id);
+    const p = plainTextProblem(line.text);
+    if (p) throw new ScriptError("line_text_invalid", `lines[${i}].text: ${p.message}`);
+    return { id: line.id, text: line.text.trim() };
+  });
+  const doc = { schema: "video-script@1", title: /** @type {string} */ (title).trim(), state: "awaiting_approval", hash: hashLines(clean), lines: clean };
+  writeAtomic(scriptFile(projectDir, protoId), doc);
+  return doc;
+}
+
+/**
+ * Marks the stored script as approved by a person.
+ * @param {string} projectDir @param {string} protoId @param {{ by: string, now?: () => Date }} who
+ */
+function approveScript(projectDir, protoId, { by, now = () => new Date() }) {
+  const script = readScript(projectDir, protoId);
+  if (!script) throw new ScriptError("no_script", "There is no script to approve.");
+  if (script.state !== "awaiting_approval") throw new ScriptError("not_awaiting", "The script is not waiting for approval.");
+  if (!String(by || "").trim()) throw new ScriptError("approver_required", "Say who approves.");
+  if (script.hash !== hashLines(script.lines)) throw new ScriptError("script_changed", "The script file was changed by hand; propose it again.");
+  const doc = { ...script, state: "approved", approvedBy: String(by).trim().slice(0, 80), approvedAt: now().toISOString() };
+  writeAtomic(scriptFile(projectDir, protoId), doc);
+  return doc;
+}
+
+/**
+ * Approves from what the person typed in the chat, when a script is waiting and the reply is a plain approval.
+ * @param {string} projectDir @param {string} protoId @param {string} reply @returns {boolean} true when it approved
+ */
+function approveFromReply(projectDir, protoId, reply) {
+  if (typeof reply !== "string" || !APPROVAL_RE.test(reply)) return false;
+  try {
+    approveScript(projectDir, protoId, { by: "chat" });
+    return true;
+  } catch { return false; }
+}
+
+/**
+ * Checks that a scenes document may be written: the script is approved and the scenes are exactly its lines.
+ * @param {any} script @param {any} doc @returns {string | null} the reason it may not, or null
+ */
+function approvalProblem(script, doc) {
+  if (!script) return "Ainda não há roteiro. Use video_scenes_propose e espere a pessoa aprovar.";
+  if (script.state !== "approved") return "O roteiro ainda não foi aprovado pela pessoa. Espere a resposta dela; não grave cenas antes.";
+  if (script.hash !== hashLines(script.lines)) return "O roteiro aprovado foi alterado depois da aprovação. Proponha de novo.";
+  const ids = Array.isArray(doc && doc.scenes) ? doc.scenes.map((/** @type {any} */ s) => s && s.id) : [];
+  const want = script.lines.map((/** @type {any} */ l) => l.id);
+  if (ids.length !== want.length || ids.some((id, i) => id !== want[i])) {
+    return `As cenas devem ter exatamente os ids do roteiro aprovado, na mesma ordem: ${want.join(", ")}. Para mudar a estrutura, proponha um novo roteiro.`;
+  }
+  return null;
+}
+
+module.exports = { proposeScript, approveScript, approveFromReply, readScript, approvalProblem, ScriptError, hashLines, SCRIPT_FILE };

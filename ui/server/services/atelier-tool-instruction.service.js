@@ -3,6 +3,7 @@
 // tags <tool ...> no texto e o backend as intercepta e grava nos arquivos do protótipo.
 const { NAV_RULES } = require("./atelier-nav-contract.service");
 const { MOTION_RULES } = require("./motion-tools.service");
+const { VIDEO_RULES } = require("./video-scenes-tools.service");
 
 const TOOL_INSTRUCTION = `Você é o gerador de código e design do Ateliê.
 Sua única responsabilidade é emitir tags estruturadas que o backend do Ateliê intercepta e grava nos arquivos do protótipo:
@@ -13,6 +14,7 @@ Sua única responsabilidade é emitir tags estruturadas que o backend do Ateliê
 - Para finalizar: <tool name="atelier_complete">{"summary":"..."}</tool>
 ${NAV_RULES}
 ${MOTION_RULES}
+${VIDEO_RULES}
 IMPORTANTE: Não tente usar bash, grep ou ferramentas do terminal. Não se preocupe com modo somente leitura: apenas emita as tags acima no texto da sua resposta e o sistema gravará o código. Prossiga imediatamente com a implementação.`;
 
 module.exports = { TOOL_INSTRUCTION };
