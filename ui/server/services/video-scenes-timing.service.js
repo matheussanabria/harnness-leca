@@ -12,6 +12,8 @@ const crypto = require("crypto");
 const { getPrototypesBaseDir } = require("./prototype-storage.service");
 const { compileScenes } = require("./video-scenes-compile.service");
 const { saveVideoScenes, readVideoScenes } = require("./video-scenes-store.service");
+const { readScriptV2 } = require("./video-script.service");
+const { lineFor, narrationOf, timeSceneV2 } = require("./video-scenes-timing-v2.service");
 const { alignWords, scriptWords } = require("./video-words-align.service");
 const { speechSpanMs } = require("./video-audio-onset.service");
 const { VoiceError } = require("./video-voice.service");
@@ -22,8 +24,12 @@ const MAX_GROW_ROUNDS = 8;
 const SNAP_MAX_MS = 400; // the first word is moved to the measured start of speech only when the transcriber was this close
 const AUDIO_DIR = "audio/voice"; // outside data/: the history of the prototype does not keep audio files
 
-/** @param {any} scene @returns {{ block: any, text: string } | null} the first caption of the scene, the text that is spoken */
-function captionOf(scene) {
+/**
+ * @param {any} scene @param {any} [line] the scene's line of a video-script@2: its narration is what is spoken, the caption is only shown
+ * @returns {{ block: any, text: string, line?: any } | null} the caption block of the scene and the text that is spoken
+ */
+function captionOf(scene, line) {
+  if (line) return narrationOf(scene, line);
   const block = (scene.blocks || []).find((/** @type {any} */ b) => b && b.type === "kinetic-caption" && b.props && typeof b.props.text === "string");
   return block ? { block, text: block.props.text.trim() } : null;
 }
@@ -106,7 +112,7 @@ function growToFitBlocks(doc, report) {
 /**
  * Times every captioned scene. Does not write anything.
  * @param {string} projectDir @param {string} protoId @param {any} doc video-scenes@1
- * @param {{ voice: import("./video-voice.service").Voice, transcriber: ReturnType<typeof createLocalTranscriber>, gapMs?: number }} deps
+ * @param {{ voice: import("./video-voice.service").Voice, transcriber: ReturnType<typeof createLocalTranscriber>, gapMs?: number, script?: any }} deps script: the stored script read as @2; a native video-script@2 makes the voice read its narration
  * @returns {Promise<{ ok: boolean, doc?: any, scenes: any[], totalMs: number, error?: { code: string, message: string } }>}
  */
 async function syncScenes(projectDir, protoId, doc, deps) {
@@ -115,11 +121,17 @@ async function syncScenes(projectDir, protoId, doc, deps) {
   const next = structuredClone(doc);
   /** @type {any[]} */ const report = [];
   for (const scene of next.scenes) {
-    const cap = captionOf(scene);
+    const line = lineFor(deps.script, scene.id);
+    const cap = captionOf(scene, line);
     if (!cap) { report.push({ id: scene.id, spoken: false, dur: scene.dur }); continue; }
     const sp = await speechFor({ audioDir, voice: deps.voice, transcriber: deps.transcriber, text: cap.text });
     const dur = Math.min(MAX_SCENE_MS, Math.max(MIN_SCENE_MS, Math.ceil((sp.speechMs + gap) / 100) * 100));
     scene.dur = dur;
+    if (cap.line) {
+      const t = timeSceneV2({ audioDir, scene, cap, sp, voiceId: deps.voice.id, alignerId: deps.transcriber.id, dur });
+      report.push({ id: scene.id, spoken: true, text: cap.text, hash: sp.hash, cached: sp.cached, speechMs: sp.speechMs, dur, wav: sp.wav, ...t });
+      continue;
+    }
     cap.block.props.wordTimes = sp.words.map((w) => Math.min(dur, w.startMs));
     report.push({ id: scene.id, spoken: true, text: cap.text, hash: sp.hash, cached: sp.cached, speechMs: sp.speechMs, dur, wav: sp.wav });
   }
@@ -139,7 +151,8 @@ async function syncScenes(projectDir, protoId, doc, deps) {
 async function syncAndSave(projectDir, protoId, deps, opts = {}) {
   const current = readVideoScenes(projectDir, protoId);
   if (!current) return { ok: false, scenes: [], totalMs: 0, error: { code: "no_video", message: "There is no video to time yet." } };
-  const result = await syncScenes(projectDir, protoId, current.doc, deps);
+  const script = deps.script === undefined ? readScriptV2(projectDir, protoId) : deps.script;
+  const result = await syncScenes(projectDir, protoId, current.doc, { ...deps, script });
   if (!result.ok) return result;
   const saved = saveVideoScenes(projectDir, protoId, result.doc, { rev: current.rev, author: opts.author || "agent", message: "Captions timed to the voice" });
   return { ...result, rev: saved.rev, warnings: saved.warnings };

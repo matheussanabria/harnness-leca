@@ -40,10 +40,10 @@ function add(errors, path, code, message) {
   errors.push({ path, code, message });
 }
 
-/** @param {unknown} text @returns {{ code: string, message: string } | null} why the text is not allowed, or null */
-function plainTextProblem(text) {
+/** @param {unknown} text @param {number} [max] length limit, the scene text limit unless a narration passes its own @returns {{ code: string, message: string } | null} why the text is not allowed, or null */
+function plainTextProblem(text, max = MAX_TEXT) {
   if (typeof text !== "string" || !text.trim()) return { code: "text_required", message: "text must be a non-empty string" };
-  if (text.length > MAX_TEXT) return { code: "text_too_long", message: `text is longer than ${MAX_TEXT} characters` };
+  if (text.length > max) return { code: "text_too_long", message: `text is longer than ${max} characters` };
   if (UNSAFE_TEXT_RE.test(text)) return { code: "text_unsafe", message: "text must be plain text: no markup, link or script" };
   return null;
 }

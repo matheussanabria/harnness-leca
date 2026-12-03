@@ -7,6 +7,7 @@
  * the script, so it cannot be run as a command. Audio is 16 kHz mono 16-bit, the format the local transcriber reads.
  */
 const { execFile } = require("child_process");
+const { buildSsml } = require("./video-voice-ssml.service");
 
 const SAPI_VOICE = "Microsoft Maria Desktop";
 const MAX_CHARS = 600;
@@ -20,32 +21,37 @@ class VoiceError extends Error {
   }
 }
 
-const SCRIPT = [
+/** @param {string} speakCall the System.Speech call that reads the text from the environment */
+const scriptWith = (speakCall) => [
   "Add-Type -AssemblyName System.Speech",
   "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer",
   `$s.SelectVoice('${SAPI_VOICE}')`,
   "$f = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)",
   "$s.SetOutputToWaveFile($env:HARNESS_TTS_OUT, $f)",
-  "$s.Speak($env:HARNESS_TTS_TEXT)",
+  speakCall,
   "$s.Dispose()",
 ].join("; ");
+const SCRIPT = scriptWith("$s.Speak($env:HARNESS_TTS_TEXT)");
+const SCRIPT_SSML = scriptWith("$s.SpeakSsml($env:HARNESS_TTS_TEXT)");
 
 /**
  * @typedef {{ id: string, speak: (text: string, outFile: string) => Promise<void> }} Voice
- * @param {{ platform?: string, run?: typeof execFile }} [deps]
+ * @param {{ platform?: string, run?: typeof execFile, ssml?: boolean, breakMs?: number }} [deps] ssml: read the text as SSML with a pause between sentences (off by default, so the plain voice and its cache keys do not change)
  * @returns {Voice}
  */
 function createVoice(deps = {}) {
   const platform = deps.platform || process.platform;
   const run = deps.run || execFile;
+  const ssml = deps.ssml === true;
   return {
-    id: `sapi:${SAPI_VOICE}`,
+    id: ssml ? `sapi:${SAPI_VOICE}+ssml` : `sapi:${SAPI_VOICE}`,
     speak(text, outFile) {
       if (platform !== "win32") return Promise.reject(new VoiceError("voice_unavailable", "The local voice is implemented only for Windows so far."));
       if (typeof text !== "string" || !text.trim() || text.length > MAX_CHARS) return Promise.reject(new VoiceError("text_invalid", `The spoken text must have 1 to ${MAX_CHARS} characters.`));
       return new Promise((resolve, reject) => {
-        run("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", SCRIPT],
-          { timeout: TIMEOUT_MS, windowsHide: true, env: { ...process.env, HARNESS_TTS_TEXT: text, HARNESS_TTS_OUT: outFile } },
+        const spoken = ssml ? buildSsml(text, { breakMs: deps.breakMs }) : text;
+        run("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ssml ? SCRIPT_SSML : SCRIPT],
+          { timeout: TIMEOUT_MS, windowsHide: true, env: { ...process.env, HARNESS_TTS_TEXT: spoken, HARNESS_TTS_OUT: outFile } },
           (err) => (err ? reject(new VoiceError("voice_failed", `The local voice failed: ${err.message}`)) : resolve()));
       });
     },
