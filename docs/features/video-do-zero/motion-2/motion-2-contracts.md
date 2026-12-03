@@ -103,7 +103,7 @@ Teste de compatibilidade: o primeiro vídeo `@1`, compilado pelo caminho novo co
 
 | Campo | Exemplo | Uso |
 |---|---|---|
-| `type.floorPx` | `{ "absolute": 40, "label": 44, "body": 56 }` | Piso de fonte em 1080 de largura. O lint recusa abaixo disso |
+| `type.floorPx` | `{ "absolute": 44, "body": 56, "caption": 64 }` | Piso de fonte em 1080 de largura: 44 px para qualquer texto visível, 56 px no corpo, 64 px na legenda principal. O lint recusa abaixo disso |
 | `safeArea` | `{ "top": 220, "bottom": 480, "side": 64 }` | Zonas cobertas pela interface do Reels. Valores a confirmar (decisão D1 do [motion design §6](motion-2-motion-design.md)) |
 | `easings` | até 3 curvas nomeadas | A personalidade do vídeo. As receitas referenciam por nome |
 | `layouts` | lista de templates habilitados | — |
@@ -131,7 +131,7 @@ O campo `textScale` existente continua valendo e é limitado pelo piso.
 ```json
 {
   "schema": "audio-mix@1",
-  "loudness": { "targetLufs": -14, "truePeakDb": -1 },
+  "loudness": { "targetLufs": -16, "truePeakDb": -1 },
   "tracks": [
     { "kind": "voice", "gainDb": 0 },
     { "kind": "sfx", "gainDb": -6 },

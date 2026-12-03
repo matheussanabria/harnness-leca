@@ -16,7 +16,7 @@ A ordem P0, P1 e P2 da missão foi mantida, com três mudanças justificadas:
 ### F0: Higiene e brecha de aprovação (P0)
 | Tarefa | Esforço | Executor sugerido |
 |---|---|---|
-| Fazer commit de 30.05 a 30.08 no worktree, em commits atômicos (combinar com a outra sessão) | P | sessão principal |
+| Commit de 30.05 a 30.08: feito pela outra sessão em 2026-12-03 (commits 298de60 a 1a7ae09). Só conferir (D9 resolvida) | P | sessão principal |
 | `approvalProblem` passa a comparar o texto de cada cena com o texto aprovado. `video_scenes_patch` que muda texto exige nova proposta | P | Sonnet (`software-developer`), com teste de regressão |
 | Acentos no fixture do primeiro vídeo. README CP-29 coerente com `_status.md` | P | Haiku |
 
@@ -30,7 +30,7 @@ Aceite: um teste prova que gravar uma cena com texto diferente do aprovado é re
 | Emenda ao ADR-018: `linear()`, `steps()` e novas propriedades. Bytes medidos sem indentação | M | sessão principal (decisão) e Sonnet (código) |
 | Lint estrutural L1 a L7 (foco, piso, zona segura por caixa estimada, repetição de receita) | M | Sonnet |
 
-Aceite: rodar o benchmark B0 (motor atual) e B1. O tempo parado cai de 91% para menos de 40%. A menor fonte fica em pelo menos 40 px. Nenhum texto fica na zona segura.
+Aceite: rodar o benchmark B0 (motor atual) e B1. O tempo parado cai de 91% para menos de 40%. A menor fonte fica em pelo menos 44 px. Nenhum texto fica na zona segura.
 
 ### F2: Narração separada da legenda (P0)
 | Tarefa | Esforço | Executor |
@@ -50,7 +50,7 @@ Aceite: a narração do benchmark é lida inteira e gramatical. A legenda pode s
 | Faixa de áudio no codificador, sonda de codec de áudio, opção `audio` no controller, fila e run. Sem `audio`, a saída é idêntica | G | sessão principal (caminho crítico da exportação) |
 | Conferência: recusa arquivo mudo quando o áudio foi pedido. Duração do áudio igual à do vídeo | P | Sonnet |
 
-Aceite: os CP-01 a CP-04 da 30.09, mais loudness integrado de -14 ±1 LUFS e true peak até -1 dB.
+Aceite: os CP-01 a CP-04 da 30.09, mais loudness integrado de -16 ±1 LUFS e true peak até -1 dB. O alvo é o mesmo do verificador já existente da EP-27 (`ui/server/services/video-check-rules.service.js`, `TARGET_LUFS = -16`), que aqui fica com tolerância ±1 em vez de ±2.
 
 **Marco "melhora perceptível":** F0, F1, F2 e F4a, com o benchmark B0 contra B1 avaliado por pessoas ([benchmark §4](motion-2-quality-benchmark.md)). Soma estimada: 8 a 14 dias ideais.
 
@@ -63,7 +63,7 @@ Aceite: os CP-01 a CP-04 da 30.09, mais loudness integrado de -14 ±1 LUFS e tru
 | Ferramentas do agente e prompt passam a escrever intenção e receita | M | sessão principal |
 | Lint no DOM headless (L8 a L13: contraste, sobreposição, cobertura, elementos em movimento) | M | Sonnet |
 
-Aceite: o benchmark mostra pelo menos 6 receitas distintas por vídeo e nenhuma primária repetida em 3 cenas seguidas. Nota humana de Motion e Composição de pelo menos 4.
+Aceite: o benchmark mostra movimento em 85% ou mais do tempo (parado no máximo 15%), pelo menos 6 receitas distintas por vídeo e nenhuma primária repetida em 3 cenas seguidas. Nota humana de Motion e Composição de pelo menos 4.
 
 ### F4b: Música (P1)
 Música da pessoa ou CC0 (com licença registrada em `audio-mix@1`), ducking pelos tempos de fala, fades. Esforço M, executor Sonnet. Pede a decisão D4.
@@ -131,4 +131,4 @@ Reescrever as histórias é tarefa de documentação (subagente `business-analys
 | D6 | O repositório é de uso comercial? | Define se XTTS-v2 e F5-TTS ficam fora de vez |
 | D7 | Voz externa paga | Fora do MVP. Só por história própria, com consentimento e chave no cofre |
 | D8 | Quem avalia no teste cego, e quantas pessoas | 3 a 5 pessoas, no celular |
-| D9 | Coordenação com a sessão que trabalha no worktree `ep-30-01` | Ela faz commit de 30.05 a 30.08 antes de F0 |
+| D9 | Coordenação com a sessão que trabalha no worktree `ep-30-01` | **Resolvida** (2026-12-03): a outra sessão fez commit de 30.05 a 30.08 (commits 298de60 a 1a7ae09) |

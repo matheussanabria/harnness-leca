@@ -200,7 +200,7 @@ Tela simples por cena: forma de onda (Web Audio no navegador), marcadores por pa
 
 ### 4.1 Requisitos
 
-Faixas: voz, efeitos (`sfx` por `t` da cena), música. Por faixa: volume e fade. Mix: ducking da música sob a voz, normalização de loudness (alvo sugerido -14 LUFS integrado para redes sociais, a confirmar por plataforma), pico verdadeiro <= -1 dBTP, sincronia pela linha do tempo das cenas ([schema:88-99](../../../../ui/server/services/video-scenes-schema.service.js), [timing:121-123](../../../../ui/server/services/video-scenes-timing.service.js)). Situação do conjunto: Planejado (30.09).
+Faixas: voz, efeitos (`sfx` por `t` da cena), música. Por faixa: volume e fade. Mix: ducking da música sob a voz, normalização de loudness (alvo -16 LUFS integrado ±1, o mesmo do verificador da EP-27 em `video-check-rules.service.js`), pico verdadeiro <= -1 dBTP, sincronia pela linha do tempo das cenas ([schema:88-99](../../../../ui/server/services/video-scenes-schema.service.js), [timing:121-123](../../../../ui/server/services/video-scenes-timing.service.js)). Situação do conjunto: Planejado (30.09).
 
 ### 4.2 Duas rotas
 
@@ -277,7 +277,7 @@ Cada passo é pequeno, independente e tem critério de aceite.
 | 6 | Interface `speak(text, voice) -> wav` com registro de vozes e metadados de licença | SAPI continua passando nos testes atuais; voz fantasma de teste provada | Parcialmente implementado (base em [video-voice.service.js](../../../../ui/server/services/video-voice.service.js)) |
 | 7 | Spike de vozes: SAPI, Piper pt-BR, Kokoro pt-BR; audição cega e métricas | Tabela de notas e métricas; licenças copiadas da fonte; decisão da pessoa | Recomendação nova |
 | 8 | Mix offline: voz + efeitos (`sfx`) com fades e loudness no MP4 via mediabunny | Seção 4.3, critérios de aceite; teste automatizado confere duração e presença da trilha | Planejado (30.09) |
-| 9 | Música: gerada localmente ou do usuário, com ducking | Voz 12 dB acima da música; loudness -14 LUFS ±1 | Recomendação nova |
+| 9 | Música: gerada localmente ou do usuário, com ducking | Voz 12 dB acima da música; loudness -16 LUFS ±1 | Recomendação nova |
 | 10 | Comparar alinhadores (Whisper+ordem x forced aligner permissivo) com a verdade do passo 5 | Troca só se p95 < 100 ms e a dependência for aceita | Recomendação nova |
 | 11 | Interface de correção manual de palavras | Edição persiste e sobrevive à regeração do mesmo texto | Recomendação nova |
 

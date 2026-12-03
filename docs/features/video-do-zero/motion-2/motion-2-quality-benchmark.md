@@ -120,13 +120,15 @@ Convenção: **Auto** roda sem pessoa e gera número; **Humano** é a nota de 1 
 | Entradas por cena com mais de um tipo de entrada | no mínimo 2 tipos por cena | Contar receitas por `sc*` na mesma varredura |
 | Quadros pretos ou em branco | 0 | `blackdetect` e o teste de PNG maior que 8000 bytes já existente |
 
+Baseline: o primeiro vídeo fica cerca de 91% parado (9% com movimento). Portões: abaixo de 40% parado é o gate intermediário da F1; no máximo 15% parado (85% em movimento) é o gate da F3.
+
 Nota humana (Motion), anchors na seção 3.9.
 
 ### 3.2 Composição
 
 | Métrica automática | Limiar | Como calcular |
 |---|---|---|
-| Elementos fora da área segura (8/12/7/7%) em qualquer instante | 0 | DOM sem janela: `seek(t)` a cada 250 ms, `getBoundingClientRect` de todo `[data-pid]` com texto, comparar com `safeArea` do perfil |
+| Elementos fora da área segura em qualquer instante. Limites lidos do `safeArea` do perfil (padrão da D1: topo 220 px, base 480 px, laterais 64 px em 1080x1920; os 8/12/7% anteriores eram só a proposta inicial) | 0 | DOM sem janela: `seek(t)` a cada 250 ms, `getBoundingClientRect` de todo `[data-pid]` com texto, comparar com `safeArea` do perfil |
 | Pares de caixas de texto sobrepostos | 0 | Mesma varredura, interseção de retângulos |
 | Maior faixa horizontal vazia durante a cena | no máximo 35% da altura (baseline: cerca de 26% por faixa, 3 faixas na cena 5, e mais de 85% nas cenas de uma linha) | Projeção vertical das caixas ocupadas por `seek` de fim de cena |
 | Elementos focais simultâneos | no máximo 3 por cena | Contar caixas visíveis com opacidade 1 |
@@ -241,7 +243,7 @@ Um MP4 exportado, sozinho, **não é aprovação**. Exportar prova que o arquivo
 |---|---|---|
 | Avaliador do público-alvo (criador de conteúdo de rede social) | no mínimo 3 | Não podem ter feito o motor nem o roteiro |
 | Avaliador do time | 2 | Um de produto ou design e um de engenharia, para pegar defeito técnico |
-| Total | 5 avaliadores | Cada um dá nota de 1 a 5 em cada critério, mais uma pergunta "qual você postaria" |
+| Total | 3 a 5 avaliadores (D8 em aberto) | Cada um dá nota de 1 a 5 em cada critério, mais uma pergunta "qual você postaria" |
 | Autor do motor | 0 | Não vota; só observa e anota |
 
 Ordem: cada avaliador vê X e Y duas vezes (primeiro sem som, depois com som), e só então pontua. Sem discussão antes de pontuar.
@@ -253,7 +255,7 @@ Todas as condições precisam valer:
 1. A mediana das notas do N é no mínimo 4 em **cada** um dos oito critérios.
 2. Nenhum critério tem mediana do N menor que a do B0.
 3. Nenhum critério recebe nota 2 ou menor de dois avaliadores ou mais.
-4. Pelo menos 4 dos 5 avaliadores escolhem o N em "qual você postaria".
+4. Pelo menos 80% dos avaliadores (3 a 5, D8) escolhem o N em "qual você postaria".
 5. A porta 1 (automática) passou integralmente e a porta 3 (aceite) foi registrada.
 
 Se um critério falhar, a falha vira história com o critério, a nota e o comentário literal. Não se compensa nota baixa em um critério com nota alta em outro.
@@ -328,6 +330,6 @@ Sem marcação humana não existe erro "p50 e p95 em ms". Hoje só há a energia
 | 2 | Escrever o medidor automático (DOM, `ffprobe`, `freezedetect`, `ebur128`) e rodá-lo no B0 para registrar os pisos reais | Recomendação nova |
 | 3 | Congelar a voz e produzir as marcas manuais | Recomendação nova |
 | 4 | Implementar o Motion 2.0 até o N passar a porta 1 | Planejado |
-| 5 | Teste cego com 5 avaliadores e aceite do responsável | Planejado |
+| 5 | Teste cego com 3 a 5 avaliadores (D8 em aberto) e aceite do responsável | Planejado |
 
 Pendências conhecidas que este plano não resolve: a pessoa ainda não ouviu e aprovou a voz local (o autor do spike não pôde julgar de ouvido); a reprodução do Atelier com som não foi validada; música e mixagem dependem da história 30.09.
