@@ -45,7 +45,7 @@ function outputSize(doc, scale) {
 /**
  * @param {{
  *   renderUrl: string, port: number, doc: any, format: "mp4" | "webm" | "gif", fps: number, scale: number,
- *   outFile: string, audio?: { scenes: any, voice?: Record<string, { wav: string }>, mix?: any }, onProgress?: (frame: number, total: number) => void, signal?: AbortSignal,
+ *   outFile: string, audio?: { scenes: any, voice?: Record<string, { wav: string }>, mix?: any, entries?: any[] }, onProgress?: (frame: number, total: number) => void, signal?: AbortSignal,
  *   launch?: () => Promise<{ browser: import("playwright-core").Browser }>
  * }} spec
  * @returns {Promise<{ file: string, bytes: number, frames: number, width: number, height: number, mime: string, format: string, warnings: string[], audio?: { codec: string | null, lufs: number | null, truePeakDb: number } }>}

@@ -10,6 +10,7 @@ const fs = require("fs");
 const path = require("path");
 const { hasEffect } = require("./video-sfx.service");
 const { readTiming, timingFile } = require("./video-timing-store.service");
+const { cueOf } = require("./video-audio-cues.service");
 
 const RATE = 48000;
 const DEFAULT_MIX = Object.freeze({
@@ -52,8 +53,8 @@ function voiceFromStore(protoDir, doc) {
 }
 
 /**
- * @param {{ doc: any, voice?: Record<string, { wav: string }>, mix?: any, durationMs?: number }} input
- *   doc: video-scenes@1; voice: sceneId to the WAV spoken in it; mix: optional audio-mix@1; durationMs: video length (default: the scenes)
+ * @param {{ doc: any, voice?: Record<string, { wav: string }>, mix?: any, durationMs?: number, entries?: ({ focal: number, secondary: number[] } | undefined)[] }} input
+ *   doc: video-scenes@1; voice: sceneId to the WAV spoken in it; mix: optional audio-mix@1; durationMs: video length (default: the scenes); entries: when the blocks of each scene enter (compile stats.entries), to place the @2 cue anchors
  * @returns {{ schema: "audio-mix@1", rate: number, durationMs: number, loudness: { targetLufs: number, truePeakDb: number }, fadeMs: number,
  *   clips: { kind: "voice" | "sfx", scene: string, startMs: number, gainDb: number, wav?: string, cue?: string }[], warnings: string[] }}
  */
@@ -62,15 +63,16 @@ function buildMixPlan(input) {
   /** @type {any[]} */ const clips = [];
   /** @type {string[]} */ const warnings = [];
   let start = 0;
-  for (const scene of input.doc.scenes || []) {
+  (input.doc.scenes || []).forEach((/** @type {any} */ scene, index) => {
     const voice = input.voice && input.voice[scene.id];
     if (voice) clips.push({ kind: "voice", scene: scene.id, startMs: start, gainDb: gains.voice, wav: voice.wav });
-    for (const cue of Array.isArray(scene.sfx) ? scene.sfx : []) {
-      if (!hasEffect(cue.cue)) { warnings.push(`Scene "${scene.id}": the sound effect "${cue.cue}" does not exist and was skipped.`); continue; }
-      clips.push({ kind: "sfx", scene: scene.id, startMs: start + cue.t, gainDb: gains.sfx, cue: cue.cue });
+    for (const raw of Array.isArray(scene.sfx) ? scene.sfx : []) {
+      const cue = cueOf(raw, input.entries && input.entries[index]);
+      if (!cue.name || !hasEffect(cue.name)) { warnings.push(`Scene "${scene.id}": ${cue.warning || `the sound effect "${cue.name}" does not exist`} and was skipped.`); continue; }
+      clips.push({ kind: "sfx", scene: scene.id, startMs: start + cue.t, gainDb: gains.sfx, cue: cue.name });
     }
     start += scene.dur;
-  }
+  });
   clips.sort((a, b) => a.startMs - b.startMs || KIND_ORDER[/** @type {"voice"|"sfx"} */ (a.kind)] - KIND_ORDER[/** @type {"voice"|"sfx"} */ (b.kind)]);
   if (!clips.length) warnings.push("The video has no voice and no sound effect, so there is nothing to mix.");
   return { schema: "audio-mix@1", rate: RATE, durationMs: input.durationMs ?? start, loudness, fadeMs: FADE_MS, clips, warnings };

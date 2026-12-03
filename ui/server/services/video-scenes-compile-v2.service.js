@@ -82,6 +82,7 @@ function compileScenesV2(doc, opts = {}) {
   /** @type {number[]} */ const perScene = [];
   /** @type {any[]} */ const lintScenes = [];
   /** @type {string[]} */ const primaries = [];
+  /** @type {({ focal: number, secondary: number[] } | undefined)[]} */ const entries = [];
   let t0 = 0;
   d.scenes.forEach((/** @type {any} */ scene, i) => {
     const before = tl.size();
@@ -105,7 +106,7 @@ function compileScenesV2(doc, opts = {}) {
       const out = composeScene({ scene: { ...scene, dur }, i, line, profile, size, tl, start: t0, overlap });
       errors.push(...out.errors); warnings.push(...out.warnings);
       if (out.lint) lintScenes.push(out.lint);
-      sceneHtml.push(out.html); primaries.push(out.primary);
+      sceneHtml.push(out.html); primaries.push(out.primary); entries[i] = out.entries;
     }
     perScene.push(tl.size() - before);
     t0 += dur;
@@ -136,7 +137,7 @@ function compileScenesV2(doc, opts = {}) {
   const check = validateMotion(motion, { pids: [...extractPids(html)] });
   if (!check.ok) return { ok: false, warnings, errors: check.errors.map((e) => ({ path: `motion.${e.path}`, code: e.code, message: e.message })) };
   const usage = Object.fromEntries([...tl.usage].map(([r, set]) => [r, set.size]));
-  return { ok: true, errors: [], warnings: [...warnings, ...check.warnings], html, motion, stats: { scenes: d.scenes.length, tracks: tracks.length, bytes, duration: t0, perScene, recipes: usage } };
+  return { ok: true, errors: [], warnings: [...warnings, ...check.warnings], html, motion, stats: { scenes: d.scenes.length, tracks: tracks.length, bytes, duration: t0, perScene, entries, recipes: usage } };
 }
 
 module.exports = { compileScenesV2, durationOf };

@@ -34,7 +34,7 @@ function secondaryWish(scene, motion) {
 /**
  * @param {{ scene: any, i: number, line: any, profile: any, size: { w: number, h: number }, tl: Timeline, start: number, overlap: number }} o
  *   overlap: ms the scene stays visible under the next transition
- * @returns {{ html: string, errors: Issue[], warnings: Issue[], lint: any, primary: string }}
+ * @returns {{ html: string, errors: Issue[], warnings: Issue[], lint: any, primary: string, entries?: { focal: number, secondary: number[] } }}
  */
 function composeScene(o) {
   const { scene, i, line, profile, size, tl, start } = o;
@@ -140,7 +140,9 @@ function composeScene(o) {
   const html = `<div data-pid="sc${i}" style="position:absolute;left:0;top:0;width:${size.w}px;height:${size.h}px;overflow:hidden;background:${colors.color};color:${colors.text};${i ? "opacity:0;" : ""}">`
     + `<div data-pid="sc${i}-cam" class="vs2" style="position:absolute;inset:0;transform-origin:50% 42%;">${art.html}${outs.map((x) => x.html).join("")}</div></div>`;
   const lint = { path: at, dur, blocks: outs.map((x, j) => ({ type: items[j].b.type, role: items[j].b.role === "focal" ? "focal" : "secondary", boxes: x.boxes })) };
-  return { html, errors, warnings, lint, primary: prim.name };
+  // when the blocks enter, ms from the scene start: the anchors of the sound cues (focal-in, secondary-in:<n>)
+  const entries = { focal: entryAt[focalIdx], secondary: entryAt.filter((/** @type {number} */ _, j) => j !== focalIdx) };
+  return { html, errors, warnings, lint, primary: prim.name, entries };
 }
 
 module.exports = { composeScene };

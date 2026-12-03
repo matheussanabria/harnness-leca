@@ -16,7 +16,7 @@ Contract: `docs/features/video-do-zero/motion-2/motion-2-contracts.md` section 3
 | `ui/server/services/video-scenes-schema-v2.service.js` | Pure validator: script_hash, intent, layout, role, slot, screen, motion, transition_in, sfx anchors; legacy scenes go through the @1 rules. |
 | `ui/server/services/video-scenes-upgrade.service.js` | `upgradeScenes` @1 to @2 in memory, recipe `legacy`; never rewrites the file. |
 | `ui/server/services/video-scenes-compile-v2.service.js` | Document compiler: scene roots, transitions, legacy scenes byte for byte, track budget naming the scene. |
-| `ui/server/services/video-scenes-scene-v2.service.js` | One scene: texts, recipes, layout, schedule, beats, emphasis, art, camera. |
+| `ui/server/services/video-scenes-scene-v2.service.js` | One scene: texts, recipes, layout, schedule, beats, emphasis, art, camera; returns when its blocks enter (`entries`, the sound-cue anchors). |
 | `ui/server/services/video-blocks/v2-common.js` | Contract of a v2 block; faces, icon allowlist, labels, card tone, pointer. |
 | `ui/server/services/video-blocks/headline.js` | Lead sentence: windows per line or spans per word by entry recipe. |
 | `ui/server/services/video-blocks/key-phrase.js` | Large display italic phrase, drawn underline, accent highlight. |
