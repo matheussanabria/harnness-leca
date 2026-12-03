@@ -118,4 +118,4 @@ function compileScenes(doc, opts = {}) {
   return { ok: true, errors: [], warnings: [...warnings, ...check.warnings], html, motion, stats: { scenes: d.scenes.length, tracks: tracks.length, bytes, duration: t0, needs } };
 }
 
-module.exports = { compileScenes, FRAMES };
+module.exports = { compileScenes, FRAMES, focalIndex, visibilityTrack, MAX_MOTION_BYTES };

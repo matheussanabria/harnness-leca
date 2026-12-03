@@ -49,6 +49,7 @@ Measurement only: nothing here is product code and nothing is wired into `packag
 | `tools/video-spike/proto-f3-recipes.js` | EP-30.17 hand-written Motion 2.0 recipes (pop-overshoot, mask-up, count-up, draw-line...) that append motion@1 keys; the 3 easing curves. |
 | `tools/video-spike/proto-f3-timeline.js` | EP-30.17 the 20 s benchmark timeline in 5 scenes and 4 transitions, built only from the recipes. |
 | `tools/video-spike/proto-f3-render.js` | EP-30.17 validates and writes the timeline, exports MP4 and one PNG per scene with the production export services, runs freezedetect. |
+| `tools/video-spike/f3a-render.js` | EP-30.17 F3a demo: the benchmark as video-scenes@2 through tools, store and export; PNGs, MP4, metrics. |
 | `docs/features/video-do-zero/motion-2/prototipo/` | EP-30.17 visual prototype for owner approval: screen HTML, motion JSON, MP4, PNGs and README (spec of F3: intents, templates, recipes, numbers). |
 | `docs/features/edicao-video-spikes/relatorio.md` | Numbers, limits of the measurement and the recommendation that closes EP-27.01. |
 | `docs/features/video-sugestao-spike/` | EP-28.10 dossier: plan and report comparing rules, local Ollama and a cheap external model to suggest clips. |

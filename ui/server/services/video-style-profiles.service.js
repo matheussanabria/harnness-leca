@@ -117,11 +117,20 @@ function validateProfile(profile) {
 /** @param {{ backgrounds: Record<string, unknown> }} profile @returns {string[]} tokens a scene may use as `background` */
 const tokensOf = (profile) => Object.keys(profile.backgrounds);
 
-/** Google Fonts CSS URL built only from validated, open-licence families. @param {any} profile @returns {string} */
-function fontsCssUrl(profile) {
+/**
+ * Google Fonts CSS URL built only from validated, open-licence families.
+ * @param {any} profile
+ * @param {{ italic?: boolean, weights?: Record<string, number[]> }} [opts] video-scenes@2 (EP-30.17) also loads the display
+ *   italic and extra weights (mono 800); without opts the URL is the one of video-scenes@1, unchanged
+ * @returns {string}
+ */
+function fontsCssUrl(profile, opts = {}) {
   const parts = FONT_ROLES.map((role) => {
     const { family, weights } = profile.fonts[role];
-    return `family=${family.replace(/ /g, "+")}:wght@${[...weights].sort((a, b) => a - b).join(";")}`;
+    const extra = (opts.weights && opts.weights[role]) || [];
+    const list = [...new Set([...weights, ...extra])].filter((n) => Number.isInteger(n) && n >= 100 && n <= 900).sort((a, b) => a - b);
+    if (opts.italic && role === "display") return `family=${family.replace(/ /g, "+")}:ital,wght@${[...list.map((w) => `0,${w}`), ...list.map((w) => `1,${w}`)].join(";")}`;
+    return `family=${family.replace(/ /g, "+")}:wght@${list.join(";")}`;
   });
   return `https://fonts.googleapis.com/css2?${parts.join("&")}&display=swap`;
 }

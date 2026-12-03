@@ -5,12 +5,17 @@
  * Atelier prototype next to the compiled screen `screens/video.html` and its `video.motion.json`, so the player,
  * the history and the export (EP-24) work without change. Editing the source recompiles the other two.
  * Atomic writes and the `rev` check reuse the motion store (hash of the stored text).
+ * A video-scenes@2 source (EP-30.17) is stored in the same file and compiled with the approved script; a stored @1
+ * source is never rewritten: `readVideoScenesV2` upgrades it in memory.
  */
 const fs = require("fs");
 const path = require("path");
 const { getPrototypesBaseDir, initPrototype, savePrototypeFiles } = require("./prototype-storage.service");
 const { readMotion, writeMotion, revOf } = require("./motion-store.service");
 const { compileScenes } = require("./video-scenes-compile.service");
+const { compileScenesV2 } = require("./video-scenes-compile-v2.service");
+const { upgradeScenes } = require("./video-scenes-upgrade.service");
+const { readScript, readScriptV2 } = require("./video-script.service");
 
 const SCREEN = "video";
 const SOURCE = "data/video-scenes.json";
@@ -47,6 +52,22 @@ function readVideoScenes(projectDir, protoId) {
   try { return { doc: JSON.parse(text), rev: revOf(text) }; } catch { throw new VideoScenesError(500, "corrupt_source", "Stored video source is not valid JSON."); }
 }
 
+/** @param {string} projectDir @param {string} protoId @returns {{ doc: object, rev: string } | null} the source read as video-scenes@2 (a @1 file is upgraded, not rewritten) */
+function readVideoScenesV2(projectDir, protoId) {
+  const read = readVideoScenes(projectDir, protoId);
+  if (!read) return null;
+  const script = fs.existsSync(protoDirOf(projectDir, protoId)) ? readScript(projectDir, protoId) : null;
+  return { doc: upgradeScenes(read.doc, script), rev: read.rev };
+}
+
+/** @param {string} projectDir @param {string} protoId @param {any} doc compiles by schema; @2 needs the stored script for its texts */
+function compileAny(projectDir, protoId, doc) {
+  if (!doc || doc.schema !== "video-scenes@2") return compileScenes(doc);
+  const script = fs.existsSync(protoDirOf(projectDir, protoId)) ? readScriptV2(projectDir, protoId) : null;
+  if (!script) return { ok: false, errors: [{ path: "script_hash", code: "script_missing", message: "a video-scenes@2 document needs the approved script of the prototype" }], warnings: [] };
+  return compileScenesV2(doc, { script });
+}
+
 /** A freshly created prototype starts with a placeholder home screen; the video has only its own screen. @param {string} protoDir */
 function dropPlaceholderHome(protoDir) {
   const file = path.join(protoDir, "proto.json");
@@ -65,7 +86,7 @@ function dropPlaceholderHome(protoDir) {
  */
 function saveVideoScenes(projectDir, protoId, doc, options = {}) {
   const protoDir = protoDirOf(projectDir, protoId);
-  const out = compileScenes(doc);
+  const out = compileAny(projectDir, protoId, doc);
   if (!out.ok) throw new VideoScenesError(422, "invalid_video", "The video could not be compiled.", { errors: out.errors, warnings: out.warnings });
 
   const current = readOrNull(path.join(protoDir, SOURCE));
@@ -87,4 +108,4 @@ function saveVideoScenes(projectDir, protoId, doc, options = {}) {
   return { rev: revOf(text), version: saved.version, warnings: out.warnings, stats: /** @type {object} */ (out.stats) };
 }
 
-module.exports = { saveVideoScenes, readVideoScenes, VideoScenesError, SCREEN, SOURCE };
+module.exports = { saveVideoScenes, readVideoScenes, readVideoScenesV2, VideoScenesError, SCREEN, SOURCE };
