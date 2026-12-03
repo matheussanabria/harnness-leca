@@ -41,12 +41,12 @@ function render(input) {
   const beats = [];
   if (input.props.strike) {
     strike = `<svg style="position:absolute;left:-12px;top:${Math.round(s.lineH * 0.28)}px;" width="${r.w + 24}" height="40" viewBox="0 0 ${r.w + 24} 40" fill="none">`
-      + `<path data-pid="${p}-x" d="M6 26 L ${r.w + 18} 14" pathLength="1" stroke="${c.accent}" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg>`;
+      + `<path data-pid="${p}-x" d="M6 26 L ${Math.round(r.w * 0.95) + 18} 14" pathLength="1" stroke="${c.accent}" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg>`;
     const count = input.moments && input.moments.count;
     beats.push({ at: count ? Math.max(500, count.at + count.dur + 100 - input.entryAt) : 800, recipe: "draw-line", targets: [`${p}-x`], params: { dur: 350 } });
   }
   const html = `<div data-pid="${p}" data-role="${input.role}" style="${at(r)}${clip}">`
-    + `<div data-pid="${p}-t" style="${faceCss(ctx, s.face)}font-size:${s.size}px;line-height:${s.lineH}px;white-space:nowrap;color:${c.text};">${lead}${esc(input.text)}</div>${strike}</div>`;
+    + `<div data-pid="${p}-t" style="${faceCss(ctx, s.face === "sans" ? "sans-flat" : s.face)}font-size:${s.size}px;line-height:${s.lineH}px;white-space:nowrap;text-align:${input.slot && input.slot.align === "right" ? "right" : "left"};color:${c.text};">${lead}${esc(input.text)}</div>${strike}</div>`;
   const kind = s.size >= 56 ? "body" : "label";
   return {
     html,

@@ -13,7 +13,7 @@
 
 /** @typedef {{ gap?: number, align?: "left" | "center" | "right", size?: number[], lines?: number, width?: number, row?: boolean }} Slot */
 /** @typedef {{ x: number, y: number, d: number, h?: number, tone: "warm" | "deep" | "shade", alpha: number, move: number[] }} Blob */
-/** @typedef {{ layers: string[], blobs: Blob[], rings?: { around?: string, cx?: number, cy?: number, r: number }, rays?: { around: string }, scroll?: number }} Art */
+/** @typedef {{ layers: string[], blobs: Blob[], rings?: { around?: string, dy?: number, cx?: number, cy?: number, r: number }, rays?: { around: string }, scroll?: number }} Art */
 /** @typedef {{ slots: Record<string, Slot>, art: Art, camera?: { drift: number, rise: number } }} Template */
 
 /** @type {Record<string, Template>} */
@@ -31,7 +31,7 @@ const TEMPLATES = {
         { x: -260, y: 980, d: 820, tone: "warm", alpha: 0.38, move: [160, -120, 1.2] },
         { x: 640, y: 120, d: 620, tone: "deep", alpha: 0.42, move: [-140, 90, 1.1] },
       ],
-      rings: { around: "focus", r: 330 },
+      rings: { around: "focus", r: 330, dy: 50 },
     },
     camera: { drift: 0.06, rise: -24 },
   },

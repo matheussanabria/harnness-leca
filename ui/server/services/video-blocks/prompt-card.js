@@ -6,7 +6,7 @@
  * props: header (label up to 24 characters, default "novo vídeo"), icon (allowlisted, default wand-magic-sparkles).
  */
 const { wrap, box } = require("../video-layouts/type");
-const { faceCss, at, esc, icon, iconProp, label, cardTone, pointer, tip, BlockError } = require("./v2-common");
+const { faceCss, at, esc, icon, iconProp, label, cardTone, pointer, tip, rgba, BlockError } = require("./v2-common");
 
 const PAD = 56;
 const BUTTON = 120;
@@ -36,7 +36,7 @@ function render(input) {
   const btn = { x: r.w - BUTTON - 40, y: s.h - BUTTON - 40 };
   const typed = s.lines.map((line, k) => `<span data-pid="${p}-t${k}" style="display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:top;width:0ch;${k === s.lines.length - 1 && s.lines.length > 1 ? `color:${card.accent};` : ""}">${esc(line)}</span>`).join("<br>");
   const html = `<div data-pid="${p}" data-role="${input.role}" style="${at({ ...r, h: s.h })}background:${card.color};color:${card.text};border:${card.border === "transparent" ? "0" : `4px solid ${card.border}`};border-radius:40px;box-shadow:0 40px 80px rgba(28,27,26,.28);">`
-    + `<div style="position:absolute;left:${PAD}px;top:44px;${faceCss(ctx, "mono")}font-size:44px;line-height:56px;white-space:nowrap;opacity:.62;">${icon(ic, `color:${card.accent};`)}&nbsp; ${esc(header)}</div>`
+    + `<div style="position:absolute;left:${PAD}px;top:44px;${faceCss(ctx, "mono")}font-size:44px;line-height:56px;white-space:nowrap;color:${rgba(card.text, 0.62)};">${icon(ic, `color:${card.accent};`)}&nbsp; ${esc(header)}</div>`
     + `<div style="position:absolute;left:${PAD}px;top:138px;${faceCss(ctx, "mono")}font-size:${SIZE}px;line-height:${LINE_H}px;">${typed}</div>`
     + `<div data-pid="${p}-r" style="position:absolute;left:${btn.x}px;top:${btn.y}px;width:${BUTTON}px;height:${BUTTON}px;border-radius:50%;border:6px solid ${card.accent};opacity:0;"></div>`
     + `<div data-pid="${p}-b" style="position:absolute;left:${btn.x}px;top:${btn.y}px;width:${BUTTON}px;height:${BUTTON}px;border-radius:50%;background:${card.accent};color:${card.color};display:flex;align-items:center;justify-content:center;font-size:56px;">${icon("arrow-up")}</div>`

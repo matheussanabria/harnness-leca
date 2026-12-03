@@ -38,10 +38,10 @@ function render(input) {
     + `<div style="position:absolute;left:52px;top:44px;${faceCss(ctx, "mono")}font-size:44px;line-height:56px;white-space:nowrap;color:${card.text};opacity:.68;">${esc(header)}</div>`
     + `<div style="position:absolute;left:52px;top:124px;width:${inner}px;${faceCss(ctx, "mono")}font-size:44px;color:${card.accent};">${list}</div>`
     + `<div style="position:absolute;left:52px;right:52px;top:${divider}px;border-top:3px solid ${rgba(card.text, 0.14)};"></div>`
-    + `<div style="position:absolute;left:52px;top:${divider + 36}px;${faceCss(ctx, "sans")}font-size:64px;line-height:90px;color:${card.text};">${esc(text)}</div>`
+    + `<div style="position:absolute;left:52px;top:${divider + 36}px;${faceCss(ctx, "sans-flat")}font-size:64px;line-height:90px;color:${card.text};">${esc(text)}</div>`
     + `<div data-pid="${p}-g" style="position:absolute;left:${tog.x}px;top:${tog.y}px;width:200px;height:110px;border-radius:55px;background:${off};">`
     + `<div data-pid="${p}-k" style="position:absolute;left:12px;top:12px;width:86px;height:86px;border-radius:50%;background:${card.text};box-shadow:0 6px 16px rgba(0,0,0,.35);"></div></div>`
-    + `<div data-pid="${p}-s" style="position:absolute;left:${Math.round(r.w * 0.42)}px;top:${Math.round(124 + rows * ROW_H * 0.3)}px;padding:6px 30px;border:8px solid ${light.accent};border-radius:18px;background:${light.color};color:${light.accent};${faceCss(ctx, "sans")}font-size:64px;line-height:86px;letter-spacing:.06em;white-space:nowrap;opacity:0;transform:rotate(-10deg);">${esc(stamp)}</div>`
+    + `<div data-pid="${p}-s" style="position:absolute;left:${Math.round(r.w * 0.42)}px;top:${Math.round(124 + rows * ROW_H * 0.3)}px;padding:6px 30px;border:8px solid ${light.accent};border-radius:18px;background:${light.color};color:${light.accent};${faceCss(ctx, "sans-flat")}font-size:64px;line-height:86px;letter-spacing:.06em;white-space:nowrap;opacity:0;transform:rotate(-10deg);">${esc(stamp)}</div>`
     + `${pointer(ctx, `${p}-c`)}</div>`;
   const flipAt = 500 + 640;
   const boxes = [

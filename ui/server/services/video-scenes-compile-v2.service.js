@@ -98,7 +98,7 @@ function compileScenesV2(doc, opts = {}) {
       if (i > 0 && scene.transition_in === "flash-cut") {
         const flash = flashTrack(`sc${i}-flash`, t0);
         for (const k of flash.keys) tl.key(flash.target, k.t, k.props, k.ease);
-        flashes.push(`<div data-pid="sc${i}-flash" style="position:absolute;left:0;top:0;width:${size.w}px;height:${size.h}px;background:${profile.backgrounds[scene.background].accent};opacity:0;"></div>`);
+        flashes.push(`<div data-pid="sc${i}-flash" style="position:absolute;left:0;top:0;width:${size.w}px;height:${size.h}px;background:${profile.backgrounds["bg-a"].accent};opacity:0;"></div>`);
       }
       const overlap = nextTransition ? /** @type {Record<string, number>} */ (OVERLAP)[nextTransition] : 0;
       const line = lines.find((/** @type {any} */ l) => l.id === scene.id) || null;
@@ -128,7 +128,7 @@ function compileScenesV2(doc, opts = {}) {
   const allLegacy = d.scenes.every(isLegacy);
   const fonts = allLegacy ? fontsCssUrl(profile) : fontsCssUrl(profile, { italic: true, weights: { mono: [500, 800] } });
   const html = `<link rel="stylesheet" href="${fonts}">`
-    + "<style>html,body{margin:0;padding:0}</style>"
+    + `<style>html,body{margin:0;padding:0}${allLegacy ? "" : ".vs2 *{box-sizing:border-box}"}</style>`
     + `<div data-pid="vroot" style="position:relative;width:${size.w}px;height:${size.h}px;overflow:hidden;">${sceneHtml.join("")}${flashes.join("")}</div>`;
   const motion = { schema: "motion@1", duration: t0, fps: d.fps, loop: false, size, tracks };
   const bytes = Buffer.byteLength(JSON.stringify(motion, null, 2) + "\n", "utf8");

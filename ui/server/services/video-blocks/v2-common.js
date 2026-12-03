@@ -16,6 +16,7 @@ const { rgba } = require("../video-recipes/emphasis");
 /** CSS of each face. Italic display and mono 800 are loaded by the @2 font URL (video-style-profiles fontsCssUrl). */
 const FACES = Object.freeze({
   sans: { role: "body", weight: 800, style: "normal", generic: "sans-serif", spacing: "-0.02em" },
+  "sans-flat": { role: "body", weight: 800, style: "normal", generic: "sans-serif", spacing: "0em" },
   body: { role: "body", weight: 500, style: "normal", generic: "sans-serif", spacing: "0em" },
   display: { role: "display", weight: 700, style: "normal", generic: "serif", spacing: "-0.03em" },
   italic: { role: "display", weight: 700, style: "italic", generic: "serif", spacing: "-0.01em" },

@@ -14,6 +14,16 @@ const FLOOR_KIND = Object.freeze({ label: "absolute", body: "body", caption: "ca
 /** @param {string} text @param {number} size px @param {keyof typeof EM} face @param {number} [spacing] letter-spacing in em @returns {number} estimated width in px */
 const textWidth = (text, size, face, spacing = 0) => Math.ceil(text.length * size * (EM[face] + spacing));
 
+/** Fraunces italic advance in em by glyph: an average is too rough for one line that fills the frame. @param {string} ch */
+const italicEm = (ch) => (/[ .,'!:;ijlI]/.test(ch) ? 0.3 : /[mwMW]/.test(ch) ? 0.9 : /[frt]/.test(ch) ? 0.5 : /[A-Z0-9]/.test(ch) ? 0.75 : ch === "s" ? 0.55 : 0.62);
+/** @param {string} text @param {number} size @returns {number} estimated width in px of a display italic line */
+const italicWidth = (text, size) => Math.ceil([...text].reduce((n, ch) => n + italicEm(ch), 0) * size);
+/** @param {string} text @param {number} width @param {number[]} range [min, max] @returns {number} largest italic size that fits one line */
+function fitItalic(text, width, range) {
+  for (let s = range[1]; s > range[0]; s -= 2) if (italicWidth(text, s) <= width) return s;
+  return range[0];
+}
+
 /**
  * Largest size from max down to min (step 2 px) at which the text fits on one line; min when nothing fits.
  * @param {string} text @param {keyof typeof EM} face @param {number} width @param {number[]} range [min, max]
@@ -74,4 +84,4 @@ function floored(profile, size, kind) {
  */
 const box = (pid, text, kind, size, r) => ({ pid, kind, fontPx: Math.round(size), text, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) });
 
-module.exports = { EM, textWidth, fitSize, wrap, fitLines, floored, box };
+module.exports = { EM, italicWidth, fitItalic, textWidth, fitSize, wrap, fitLines, floored, box };

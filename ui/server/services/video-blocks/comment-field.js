@@ -46,6 +46,7 @@ function render(input) {
       { at: typeEnd, recipe: "glow-pulse", targets: [p], params: { color: card.accent, period: 750 }, until: input.remaining, hold: true },
     ],
     emphasis: [p],
+    peak: 1.02, // almost as wide as the frame: a larger pulse would leave it
     impact: typeEnd,
     settle: 450,
   };

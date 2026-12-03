@@ -121,7 +121,7 @@ function composeScene(o) {
 
   const fOut = outs[focalIdx];
   const emph = emphasisTime({ focalEntry: entryAt[focalIdx], impacts, lastBeat, dur });
-  if (fOut.emphasis && RECIPES["scale-emphasis"]) write(tl, "scale-emphasis", expand("scale-emphasis", fOut.emphasis, { t: start + emph }, { peak: 1.1 }));
+  if (fOut.emphasis && RECIPES["scale-emphasis"]) write(tl, "scale-emphasis", expand("scale-emphasis", fOut.emphasis, { t: start + emph }, { peak: fOut.peak || 1.1 }));
   if (fOut.accent) write(tl, "color-highlight", expand("color-highlight", [fOut.accent.target], { t: start + emph }, fOut.accent));
 
   const end = start + dur + o.overlap;
@@ -138,7 +138,7 @@ function composeScene(o) {
     }
   }
   const html = `<div data-pid="sc${i}" style="position:absolute;left:0;top:0;width:${size.w}px;height:${size.h}px;overflow:hidden;background:${colors.color};color:${colors.text};${i ? "opacity:0;" : ""}">`
-    + `<div data-pid="sc${i}-cam" style="position:absolute;inset:0;transform-origin:50% 42%;">${art.html}${outs.map((x) => x.html).join("")}</div></div>`;
+    + `<div data-pid="sc${i}-cam" class="vs2" style="position:absolute;inset:0;transform-origin:50% 42%;">${art.html}${outs.map((x) => x.html).join("")}</div></div>`;
   const lint = { path: at, dur, blocks: outs.map((x, j) => ({ type: items[j].b.type, role: items[j].b.role === "focal" ? "focal" : "secondary", boxes: x.boxes })) };
   return { html, errors, warnings, lint, primary: prim.name };
 }

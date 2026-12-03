@@ -49,8 +49,9 @@ function renderArt(o) {
     } else if (layer === "rings" && art.rings) {
       const [cx, cy] = art.rings.around ? centre(o.slots[art.rings.around], [size.w / 2, size.h / 2]) : [art.rings.cx || 0, art.rings.cy || 0];
       const r = art.rings.r;
+      const top = Math.round(cy + (art.rings.dy || 0) - r - 20);
       const stroke = light ? rgba(c.accent, 0.22) : rgba(c.text, 0.1);
-      parts.push(`<svg style="position:absolute;left:${Math.round(cx - r - 20)}px;top:${Math.round(cy - r - 20)}px;" width="${2 * r + 40}" height="${2 * r + 40}" viewBox="0 0 ${2 * r + 40} ${2 * r + 40}" fill="none" stroke="${stroke}" stroke-width="2.5">`
+      parts.push(`<svg style="position:absolute;left:${Math.round(cx - r - 20)}px;top:${top}px;" width="${2 * r + 40}" height="${2 * r + 40}" viewBox="0 0 ${2 * r + 40} ${2 * r + 40}" fill="none" stroke="${stroke}" stroke-width="2.5">`
         + `<circle cx="${r + 20}" cy="${r + 20}" r="${r}"/><circle cx="${r + 20}" cy="${r + 20}" r="${r - 30}" stroke-dasharray="5 15"/></svg>`);
     } else if (layer === "rays" && art.rays) {
       const [cx, cy] = centre(o.slots[art.rays.around], [size.w / 2, size.h * 0.36]).map(Math.round);

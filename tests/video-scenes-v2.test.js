@@ -52,7 +52,7 @@ test("CP-02: intent, layout, slot, transition, recipes and block types come from
   has(errorsAfter((d) => { d.scenes[0].motion.secondary = ["stagger-up", "count-up"]; }), "scenes[0].motion.secondary[1]", "recipe_unknown");
   has(errorsAfter((d) => { d.scenes[0].motion.hold = "wobble"; }), "scenes[0].motion.hold", "recipe_unknown");
   has(errorsAfter((d) => { d.scenes[0].blocks[0].type = "kinetic-caption"; }), "scenes[0].blocks[0].type", "block_type_unknown");
-  has(errorsAfter((d) => { d.scenes[2].blocks[4].props.after = "lunch"; }), "scenes[2].blocks[4].props.after", "moment_unknown");
+  has(errorsAfter((d) => { d.scenes[2].blocks[5].props.after = "lunch"; }), "scenes[2].blocks[5].props.after", "moment_unknown");
   has(errorsAfter((d) => { d.format = "16:9"; }), "scenes[0].layout", "format_unsupported");
 });
 

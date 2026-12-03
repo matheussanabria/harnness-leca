@@ -45,8 +45,8 @@ function render(input) {
     beats.push({ at: rel, recipe: "bar-to", targets: [`${p}-f`], params: { from: from * W, to: Math.max(h, to * W), dur: count.dur, steps: count.steps } });
     if (end) beats.push({ at: rel + count.dur, recipe: "tint", targets: [`${p}-f`], params: { from: fill, to: end } });
   } else {
-    beats.push({ at: from > 0 ? 400 : 200, recipe: "bar-to", targets: [`${p}-f`], params: { from: from * W, to: Math.max(h, to * W), dur: 1650, linear: true } });
-    if (end) beats.push({ at: (from > 0 ? 400 : 200) + 1650, recipe: "tint", targets: [`${p}-f`], params: { from: fill, to: end } });
+    beats.push({ at: from > 0 ? 400 : 80, recipe: "bar-to", targets: [`${p}-f`], params: { from: from * W, to: Math.max(h, to * W), dur: 1650, linear: true } });
+    if (end) beats.push({ at: (from > 0 ? 400 : 80) + 1650, recipe: "tint", targets: [`${p}-f`], params: { from: fill, to: end } });
   }
   return { html, boxes: [], units: { whole: [p], lines: [p], words: [p] }, beats, settle: 120 };
 }

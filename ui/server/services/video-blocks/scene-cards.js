@@ -36,7 +36,7 @@ function render(input) {
     + `<div style="${row}">${outline}</div>`
     + `<div data-pid="${p}-f" style="${row}${faceCss(ctx, "mono")}font-size:48px;line-height:1.2;clip-path:inset(0% 100% 0% 0%);">${filled}</div></div>`;
   const count = input.moments && input.moments.count;
-  const start = count ? Math.max(400, count.at + count.dur + 450 - input.entryAt) : 400;
+  const start = count ? Math.max(400, count.at + count.dur + 250 - input.entryAt) : 400;
   const boxes = Array.from({ length: n }, (_, k) => box(`${p}-n${k}`, String(k + 1).padStart(2, "0"), "label", 48, { x: r.x + k * (cw + GAP) + 22, y: r.y + 22, w: 60, h: 58 }));
   return {
     html,

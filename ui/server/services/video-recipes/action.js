@@ -37,7 +37,8 @@ function barTo(targets, ctx, p) {
 function drawLine(targets, ctx, p = {}) {
   const dur = num(p.dur, 150, 6000, 480);
   return targets.map((target) => ({ target, keys: [
-    { t: ctx.t, props: { "stroke-dashoffset": 1 } },
+    { t: ctx.t, props: { opacity: 0, "stroke-dashoffset": 1 } }, // a round cap shows as a dot before the line starts
+    { t: ctx.t + 1, props: { opacity: 1 }, ease: "step-end" },
     { t: ctx.t + dur, props: { "stroke-dashoffset": 0 }, ease: p.linear ? "linear" : EASE.out },
   ] }));
 }

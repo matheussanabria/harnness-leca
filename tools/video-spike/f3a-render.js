@@ -84,8 +84,7 @@ async function main() {
     const started = Date.now();
     const outFile = path.join(OUT, "benchmark-f3a.mp4");
     const exp = await runExport({ renderUrl, port, doc: motion, format: "mp4", fps: 30, scale: 1, outFile });
-    const metrics = { ...stats, mp4: { frames: exp.frames, bytes: exp.bytes, width: exp.width, height: exp.height, exportSeconds: Math.round((Date.now() - started) / 1000) }, freezedetect: freeze(outFile, motion.duration), recipes: [...new Set(Object.keys(stats))] };
-    delete metrics.recipes;
+    const metrics = { ...stats, mp4: { frames: exp.frames, bytes: exp.bytes, width: exp.width, height: exp.height, exportSeconds: Math.round((Date.now() - started) / 1000) }, freezedetect: freeze(outFile, motion.duration) };
     fs.writeFileSync(path.join(OUT, "metrics.json"), JSON.stringify(metrics, null, 2) + "\n");
     console.log(JSON.stringify(metrics));
   } finally {

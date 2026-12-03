@@ -50,7 +50,8 @@ function flashTrack(target, start) {
   return { target, keys: [
     { t: start - 1, props: { opacity: 0 } },
     { t: start, props: { opacity: 1 }, ease: "step-end" },
-    { t: start + 220, props: { opacity: 0 }, ease: EASE.out },
+    { t: start + 70, props: { opacity: 1 } },
+    { t: start + 300, props: { opacity: 0 }, ease: EASE.out },
   ] };
 }
 
