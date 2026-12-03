@@ -102,6 +102,29 @@ function approveFromReply(projectDir, protoId, reply) {
   } catch { return false; }
 }
 
+/** @param {unknown} t @returns {string} text trimmed, internal whitespace collapsed */
+const normText = (t) => String(t ?? "").trim().replace(/\s+/g, " ");
+
+/**
+ * Checks that the spoken text of each scene (first kinetic-caption) equals the approved line text.
+ * A scene without a kinetic-caption (labels only) is allowed: other block texts are checked only from
+ * video-scenes@2 (docs/features/video-do-zero/motion-2/motion-2-contracts.md section 3).
+ * @param {any} script @param {any} doc @returns {string | null} the reason it differs, or null
+ */
+function captionProblem(script, doc) {
+  const scenes = Array.isArray(doc && doc.scenes) ? doc.scenes : [];
+  for (let i = 0; i < scenes.length; i++) {
+    const scene = scenes[i];
+    const block = Array.isArray(scene && scene.blocks) ? scene.blocks.find((/** @type {any} */ b) => b && b.type === "kinetic-caption") : null;
+    const line = script.lines[i];
+    if (!block || !line) continue;
+    if (normText(block.props && block.props.text) !== normText(line.text)) {
+      return `A fala da cena '${scene.id}' difere do texto aprovado ("${line.text}"). Use o texto aprovado ou proponha um novo roteiro.`;
+    }
+  }
+  return null;
+}
+
 /**
  * Checks that a scenes document may be written: the script is approved and the scenes are exactly its lines.
  * @param {any} script @param {any} doc @returns {string | null} the reason it may not, or null
@@ -115,7 +138,7 @@ function approvalProblem(script, doc) {
   if (ids.length !== want.length || ids.some((id, i) => id !== want[i])) {
     return `As cenas devem ter exatamente os ids do roteiro aprovado, na mesma ordem: ${want.join(", ")}. Para mudar a estrutura, proponha um novo roteiro.`;
   }
-  return null;
+  return captionProblem(script, doc);
 }
 
-module.exports = { proposeScript, approveScript, approveFromReply, readScript, approvalProblem, ScriptError, hashLines, SCRIPT_FILE };
+module.exports = { proposeScript, approveScript, approveFromReply, readScript, approvalProblem, captionProblem, ScriptError, hashLines, SCRIPT_FILE };

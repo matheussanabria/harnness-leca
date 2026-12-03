@@ -28,7 +28,8 @@ function newProto() {
 }
 const ctxOf = (/** @type {string} */ id) => ({ projectDir: fixture.dir, protoId: id, author: "agent" });
 const run = (/** @type {string} */ name, /** @type {any} */ args, /** @type {string} */ id) => /** @type {any} */ (executeAtelierTool(name, args, ctxOf(id)));
-const LINES = sampleScenes().scenes.map((/** @type {any} */ s) => ({ id: s.id, text: `texto de ${s.id}` }));
+const captionText = (/** @type {any} */ s) => s.blocks.find((/** @type {any} */ b) => b.type === "kinetic-caption")?.props.text;
+const LINES = sampleScenes().scenes.map((/** @type {any} */ s) => ({ id: s.id, text: captionText(s) || s.id }));
 const propose = (/** @type {string} */ id) => run("video_scenes_propose", { title: "Um video por dia", lines: LINES }, id);
 const approve = (/** @type {string} */ id) => approveScript(fixture.dir, id, { by: "teste" });
 const exists = (/** @type {string} */ dir, /** @type {string} */ rel) => fs.existsSync(path.join(dir, rel));
@@ -49,7 +50,7 @@ test("CP-21: proposing a script writes nothing but the script and asks the perso
   assert.equal(out.yieldsControl, true);
   assert.equal(out.result.type, "question");
   assert.deepEqual(out.result.options, ["Aprovo", "Quero ajustar"]);
-  assert.ok(out.result.context.includes("1. abertura: texto de abertura"));
+  assert.ok(out.result.context.includes("1. abertura: um video por dia pra voce postar"));
   assert.equal(readScript(fixture.dir, id).state, "awaiting_approval");
   assert.equal(exists(dir, "data/video-scenes.json"), false);
   assert.equal(exists(dir, "screens/video.html"), false);
@@ -205,4 +206,32 @@ test("the context summarises script state and scenes, and is empty for a plain p
   assert.match(ctx, /Vídeo gravado: 6 cenas, 26 s, formato 9:16/);
   assert.match(ctx, /- abertura \(3000 ms, bg-a\): kinetic-caption\("um video por dia pra voce postar"\)/);
   assert.ok(ctx.split("\n").length < 20);
+});
+
+test("approval binds the spoken caption: write with different text is refused, whitespace-only differences pass", async () => {
+  const { id } = newProto();
+  await propose(id);
+  approve(id);
+  const other = sampleScenes();
+  /** @type {any} */ (other.scenes[0]).blocks[0].props.text = "outro texto";
+  const bad = await run("video_scenes_write", { doc: other }, id);
+  assert.equal(bad.ok, false);
+  assert.match(bad.error, /abertura/);
+  const spaced = sampleScenes();
+  /** @type {any} */ (spaced.scenes[0]).blocks[0].props.text = "  um video  por dia\n pra voce postar ";
+  assert.equal((await run("video_scenes_write", { doc: spaced }, id)).ok, true);
+});
+
+test("patch cannot change the spoken caption, but dur still works", async () => {
+  const { id } = newProto();
+  await propose(id);
+  approve(id);
+  assert.equal((await run("video_scenes_write", { doc: sampleScenes() }, id)).ok, true);
+  const before = fs.readFileSync(path.join(fixture.dir, "design", "prototypes", id, "data/video-scenes.json"), "utf8");
+  const blocks = [{ type: "kinetic-caption", props: { text: "texto novo", accentWords: [] } }];
+  const bad = await run("video_scenes_patch", { scene: "abertura", changes: { blocks } }, id);
+  assert.equal(bad.ok, false);
+  assert.match(bad.error, /abertura/);
+  assert.equal(fs.readFileSync(path.join(fixture.dir, "design", "prototypes", id, "data/video-scenes.json"), "utf8"), before);
+  assert.equal((await run("video_scenes_patch", { scene: "abertura", changes: { dur: 4000 } }, id)).ok, true);
 });

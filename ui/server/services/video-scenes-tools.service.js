@@ -96,6 +96,9 @@ function executeVideoTool(name, args, ctx) {
       const scene = doc.scenes.find((/** @type {any} */ s) => s.id === args?.scene);
       if (!scene) return { ok: false, error: `Não existe a cena '${args?.scene}'. Ids: ${doc.scenes.map((/** @type {any} */ s) => s.id).join(", ")}.` };
       Object.assign(scene, changes);
+      const script = readScript(projectDir, protoId);
+      const problem = script ? approvalProblem(script, doc) : "Ainda não há roteiro aprovado para este vídeo.";
+      if (problem) return { ok: false, error: problem };
       const saved = saveVideoScenes(projectDir, protoId, doc, { rev: current.rev, author, message: `Scene ${scene.id} adjusted by the agent` });
       return { ok: true, result: okResult(saved, `Cena '${scene.id}' ajustada.`) };
     }
