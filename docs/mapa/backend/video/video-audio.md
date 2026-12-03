@@ -2,7 +2,7 @@
 domain: backend
 module: video
 feature: video-audio
-summary: Sound of a generated video (EP-30.09): synthesised effects, mix plan, offline mix, loudness (-16 LUFS, true peak -1 dB) and PCM helpers.
+summary: Sound of a generated video (EP-30.09): effects, mix plan, offline mix, loudness and PCM helpers.
 paths: [ui/server/services/video-sfx.service.js, ui/server/services/video-audio-*.service.js, ui/server/services/video-loudness.service.js, tests/video-sfx.test.js, tests/video-audio-mix.test.js]
 keywords: [audio, sfx, mix, loudness, lufs, true peak, voice, effects, aac, opus, ducking]
 updated: 2026-12-03
