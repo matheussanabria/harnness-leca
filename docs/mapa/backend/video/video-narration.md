@@ -2,7 +2,7 @@
 domain: backend
 module: video
 feature: video-narration
-summary: EP-30.16 (F2): video-script@2 with narration apart from screen text, pt-BR speech normalization, SSML voice, caption timing by span, timing@1 store.
+summary: EP-30.16 (F2): video-script@2, pt-BR speech normalization, SSML voice, caption span timing, timing@1.
 paths: [ui/server/services/video-script-v2.service.js, ui/server/services/video-pt-numbers.service.js, ui/server/services/video-narration-normalize.service.js, ui/server/services/video-voice-ssml.service.js, ui/server/services/video-caption-span.service.js, ui/server/services/video-timing-store.service.js, ui/server/services/video-scenes-timing-v2.service.js, tests/video-script-v2.test.js, tests/video-narration-normalize.test.js, tests/video-voice-ssml.test.js, tests/video-timing-store.test.js, docs/features/video-do-zero/motion-2/motion-2-contracts.md]
 keywords: [narration, script, video-script, intent, screen, span, normalize, numbers, pt-br, ssml, speakssml, timing, timing@1, caption, manual, voice, ep-30-16, f2]
 updated: 2026-12-03
