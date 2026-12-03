@@ -9,6 +9,7 @@ const { openScreen } = require("./motion-export-capture.service");
 const { openEncoder } = require("./motion-export-encode.service");
 const { chooseAudio, prepareMix, pushAudio, AudioExportError } = require("./motion-export-audio.service");
 const { inspectExport, checkAudioTrack } = require("./motion-export-audio-check.service");
+const { lintRenderedVideo, DomLintError } = require("./video-lint-dom-collect.service");
 
 const DEFAULT_SIZE = { w: 1280, h: 720 };
 const EXTENSIONS = { mp4: "mp4", webm: "webm", gif: "gif" };
@@ -45,7 +46,7 @@ function outputSize(doc, scale) {
 /**
  * @param {{
  *   renderUrl: string, port: number, doc: any, format: "mp4" | "webm" | "gif", fps: number, scale: number,
- *   outFile: string, audio?: { scenes: any, voice?: Record<string, { wav: string }>, mix?: any, entries?: any[] }, onProgress?: (frame: number, total: number) => void, signal?: AbortSignal,
+ *   outFile: string, lint?: { scenes: { id: string, start: number, dur: number }[], size: { w: number, h: number } }, audio?: { scenes: any, voice?: Record<string, { wav: string }>, mix?: any, entries?: any[] }, onProgress?: (frame: number, total: number) => void, signal?: AbortSignal,
  *   launch?: () => Promise<{ browser: import("playwright-core").Browser }>
  * }} spec
  * @returns {Promise<{ file: string, bytes: number, frames: number, width: number, height: number, mime: string, format: string, warnings: string[], audio?: { codec: string | null, lufs: number | null, truePeakDb: number } }>}
@@ -63,9 +64,15 @@ async function runExport(spec) {
   /** @type {any} */ let encoder = null;
   try {
     screen = await openScreen(browser, { url: spec.renderUrl, width: viewport.width, height: viewport.height, scale: spec.scale });
+    /** @type {string[]} */ const warnings = [];
+    if (spec.lint) { // EP-30.17 F3b: a video with an error the viewer would see (contrast, text out of the frame, hidden text) is not encoded
+      const report = await lintRenderedVideo(screen, spec.lint);
+      if (report.errors.length) throw new DomLintError(report.errors);
+      warnings.push(...report.warnings.map((w) => `${w.code} ${w.path}: ${w.message}`));
+    }
+    check();
     encoder = await openEncoder(browser, { port: spec.port });
     let format = spec.format;
-    /** @type {string[]} */ const warnings = [];
     /** @type {"aac" | "opus" | null} */ let codec = null;
     if (mix) {
       const pick = chooseAudio(spec.format, await encoder.probe(width, height), await encoder.probeAudio(mix.rate));
