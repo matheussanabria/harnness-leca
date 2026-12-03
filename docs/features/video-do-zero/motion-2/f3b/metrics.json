@@ -1,0 +1,91 @@
+{
+  "tracks": 73,
+  "keys": 204,
+  "storedBytes": 37039,
+  "duration": 20000,
+  "distinctRecipes": 23,
+  "recipes": [
+    "stagger-up",
+    "mask-up",
+    "pop-overshoot",
+    "draw-line",
+    "timer-head",
+    "tracking-in",
+    "color-highlight",
+    "scale-emphasis",
+    "fade-up",
+    "type-chars",
+    "cursor-click",
+    "press",
+    "ripple",
+    "count-up",
+    "bar-to",
+    "tint",
+    "fill-steps",
+    "punch-zoom",
+    "toggle-flip",
+    "stamp-drop",
+    "glow",
+    "blink",
+    "glow-pulse"
+  ],
+  "primaries": [
+    "pop-overshoot",
+    "pop-overshoot",
+    "count-up",
+    "fade-up",
+    "pop-overshoot"
+  ],
+  "compileWarnings": [
+    "scenes[0]: 3500 ms is below the 4030 ms a person needs to read 11 words",
+    "scenes[1]: 3000 ms is below the 5020 ms a person needs to read 14 words",
+    "scenes[2]: 6 blocks with text in one scene, the guide is 4 (one idea per scene; blocks without text are not counted)",
+    "scenes[2]: 5500 ms is below the 6670 ms a person needs to read 19 words",
+    "scenes[3]: 5 blocks with text in one scene, the guide is 4 (one idea per scene; blocks without text are not counted)"
+  ],
+  "domLint": {
+    "lintMs": 3645,
+    "errors": [],
+    "warnings": [
+      {
+        "path": "scenes[0]",
+        "code": "too_many_moving",
+        "message": "4 blocks move at the same time at 600 ms into the scene, the guide is 3"
+      },
+      {
+        "path": "scenes[2].blocks[1]",
+        "code": "contrast_display_low",
+        "message": "s2b1-s \"2 min\" (224 px, #1c1b1a on #893922) has contrast 2.19:1, the minimum is 3:1"
+      },
+      {
+        "path": "scenes[2]",
+        "code": "too_many_moving",
+        "message": "6 blocks move at the same time at 3100 ms into the scene, the guide is 3"
+      },
+      {
+        "path": "scenes[4]",
+        "code": "too_many_moving",
+        "message": "4 blocks move at the same time at 2200 ms into the scene, the guide is 3"
+      }
+    ]
+  },
+  "mp4": {
+    "frames": 600,
+    "bytes": 7667209,
+    "width": 1080,
+    "height": 1920,
+    "exportSeconds": 258,
+    "warnings": [
+      "too_many_moving scenes[0]: 4 blocks move at the same time at 600 ms into the scene, the guide is 3",
+      "contrast_display_low scenes[2].blocks[1]: s2b1-s \"2 min\" (224 px, #1c1b1a on #893922) has contrast 2.19:1, the minimum is 3:1",
+      "too_many_moving scenes[2]: 6 blocks move at the same time at 3100 ms into the scene, the guide is 3",
+      "too_many_moving scenes[4]: 4 blocks move at the same time at 2200 ms into the scene, the guide is 3"
+    ],
+    "freezedetect": {
+      "spans": 0,
+      "frozenS": 0,
+      "frozenPct": 0,
+      "longestS": 0
+    }
+  }
+}
