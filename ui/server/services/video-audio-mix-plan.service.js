@@ -1,0 +1,79 @@
+// @ts-check
+"use strict";
+/**
+ * Mix plan of a generated video (EP-30.09, contract audio-mix@1 in motion-2-contracts.md section 7): which sound plays
+ * when. Scene start offsets are the running sum of the scene durations (the compiler lays scenes one after the other,
+ * with hard cuts), the voice of a scene starts with the scene and a `sfx` cue plays at scene start + t. The plan is plain
+ * data and ordered, so the same scenes always give the same plan. Music is not part of this story (EP-30.18).
+ */
+const fs = require("fs");
+const path = require("path");
+const { hasEffect } = require("./video-sfx.service");
+const { readTiming, timingFile } = require("./video-timing-store.service");
+
+const RATE = 48000;
+const DEFAULT_MIX = Object.freeze({
+  loudness: { targetLufs: -16, truePeakDb: -1 },
+  tracks: [{ kind: "voice", gainDb: 0 }, { kind: "sfx", gainDb: -6 }],
+});
+const FADE_MS = 8; // short edge fades on every clip so a cut sample never clicks
+const KIND_ORDER = { voice: 0, sfx: 1 };
+
+/** @param {unknown} v @param {number} lo @param {number} hi @param {number} fallback */
+const gainOr = (v, lo, hi, fallback) => (typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi ? v : fallback);
+
+/** @param {any} mix optional audio-mix@1 override @returns {{ loudness: { targetLufs: number, truePeakDb: number }, gains: { voice: number, sfx: number } }} */
+function settingsOf(mix) {
+  const tracks = Array.isArray(mix && mix.tracks) ? mix.tracks : [];
+  const gain = (/** @type {string} */ kind, /** @type {number} */ fallback) => gainOr(tracks.find((/** @type {any} */ t) => t && t.kind === kind)?.gainDb, -60, 12, fallback);
+  return {
+    loudness: {
+      targetLufs: gainOr(mix?.loudness?.targetLufs, -30, -6, DEFAULT_MIX.loudness.targetLufs),
+      truePeakDb: gainOr(mix?.loudness?.truePeakDb, -6, 0, DEFAULT_MIX.loudness.truePeakDb),
+    },
+    gains: { voice: gain("voice", 0), sfx: gain("sfx", -6) },
+  };
+}
+
+/**
+ * The voice file of each scene from the timing@1 files kept next to the voice cache.
+ * @param {string} protoDir folder of the prototype @param {any} doc video-scenes@1
+ * @returns {Record<string, { wav: string }>}
+ */
+function voiceFromStore(protoDir, doc) {
+  /** @type {Record<string, { wav: string }>} */ const out = {};
+  const audioDir = path.join(protoDir, "audio", "voice");
+  for (const scene of doc.scenes || []) {
+    const timing = readTiming(timingFile(audioDir, scene.id));
+    const wav = timing && typeof timing.audio === "string" ? path.join(protoDir, ...timing.audio.split("/")) : "";
+    if (wav && wav.startsWith(protoDir + path.sep) && fs.existsSync(wav)) out[scene.id] = { wav };
+  }
+  return out;
+}
+
+/**
+ * @param {{ doc: any, voice?: Record<string, { wav: string }>, mix?: any, durationMs?: number }} input
+ *   doc: video-scenes@1; voice: sceneId to the WAV spoken in it; mix: optional audio-mix@1; durationMs: video length (default: the scenes)
+ * @returns {{ schema: "audio-mix@1", rate: number, durationMs: number, loudness: { targetLufs: number, truePeakDb: number }, fadeMs: number,
+ *   clips: { kind: "voice" | "sfx", scene: string, startMs: number, gainDb: number, wav?: string, cue?: string }[], warnings: string[] }}
+ */
+function buildMixPlan(input) {
+  const { loudness, gains } = settingsOf(input.mix);
+  /** @type {any[]} */ const clips = [];
+  /** @type {string[]} */ const warnings = [];
+  let start = 0;
+  for (const scene of input.doc.scenes || []) {
+    const voice = input.voice && input.voice[scene.id];
+    if (voice) clips.push({ kind: "voice", scene: scene.id, startMs: start, gainDb: gains.voice, wav: voice.wav });
+    for (const cue of Array.isArray(scene.sfx) ? scene.sfx : []) {
+      if (!hasEffect(cue.cue)) { warnings.push(`Scene "${scene.id}": the sound effect "${cue.cue}" does not exist and was skipped.`); continue; }
+      clips.push({ kind: "sfx", scene: scene.id, startMs: start + cue.t, gainDb: gains.sfx, cue: cue.cue });
+    }
+    start += scene.dur;
+  }
+  clips.sort((a, b) => a.startMs - b.startMs || KIND_ORDER[/** @type {"voice"|"sfx"} */ (a.kind)] - KIND_ORDER[/** @type {"voice"|"sfx"} */ (b.kind)]);
+  if (!clips.length) warnings.push("The video has no voice and no sound effect, so there is nothing to mix.");
+  return { schema: "audio-mix@1", rate: RATE, durationMs: input.durationMs ?? start, loudness, fadeMs: FADE_MS, clips, warnings };
+}
+
+module.exports = { buildMixPlan, voiceFromStore, DEFAULT_MIX, RATE };

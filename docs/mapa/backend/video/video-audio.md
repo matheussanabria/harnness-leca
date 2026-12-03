@@ -1,0 +1,22 @@
+---
+domain: backend
+module: video
+feature: video-audio
+summary: Sound of a generated video (EP-30.09): synthesised effects, mix plan, offline mix, loudness (-16 LUFS, true peak -1 dB) and PCM helpers.
+paths: [ui/server/services/video-sfx.service.js, ui/server/services/video-audio-*.service.js, ui/server/services/video-loudness.service.js, tests/video-sfx.test.js, tests/video-audio-mix.test.js]
+keywords: [audio, sfx, mix, loudness, lufs, true peak, voice, effects, aac, opus, ducking]
+updated: 2026-12-03
+---
+# Video audio (voice and effects in the exported MP4)
+
+Story: `docs/harness-evolution/02-epics/EP-30-criacao-de-videos-do-zero/30.09-exportar-motion-com-audio.md`. The export side (codec, encoder page, check) is in `docs/mapa/backend/motion/motion-export.md`. The mix runs in Node so it is deterministic and testable without Chrome; the page only encodes PCM.
+
+| File | Responsibility |
+|---|---|
+| `ui/server/services/video-sfx.service.js` | Five synthesised effects (click, pop, whoosh, typing, stamp), seeded noise, each peaking at -1 dB; samples or WAV. |
+| `ui/server/services/video-audio-mix-plan.service.js` | `audio-mix@1` plan from the scenes: scene start offsets, voice at scene start, `sfx[].t` relative to the scene, gains, ordered clips; `voiceFromStore` finds each scene's WAV through `timing@1`. |
+| `ui/server/services/video-audio-mix.service.js` | Renders the plan: resample, edge fades, gain, sum; scales to the target LUFS, true-peak limiter, pads or cuts to the video length. |
+| `ui/server/services/video-audio-pcm.service.js` | Pure helpers: WAV reader (mono mix-down), cubic resampler, fades, look-ahead limiter. |
+| `ui/server/services/video-loudness.service.js` | Integrated loudness (BS.1770-4 K-weighting, gating) and 4x true peak for mono 48 kHz. |
+| `tests/video-sfx.test.js` | RF2: effect names, determinism, -1 dB peak, WAV form. |
+| `tests/video-audio-mix.test.js` | Loudness reference values, limiter, plan, CP-02 (effect onset within 40 ms), CP-05 (-16 LUFS, <= -1 dB), RF5 (exact length), voice lookup. |
