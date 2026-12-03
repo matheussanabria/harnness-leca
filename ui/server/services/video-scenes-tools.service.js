@@ -50,7 +50,9 @@ const VIDEO_TOOL_DEFINITIONS = [
   },
   {
     name: "video_scenes_write",
-    description: "Grava o documento video-scenes@2 inteiro (intenção, layout, papéis, receitas) e o compila em tela e timeline. Só funciona com o roteiro aprovado, com script_hash igual ao dele e as cenas com os ids do roteiro, na mesma ordem. Um erro lista cada campo com o caminho: corrija e reenvie.",
+    description: `Grava o documento video-scenes@2 inteiro (intenção, layout, papéis, receitas) e o compila em tela e timeline. Só funciona com o roteiro aprovado, com script_hash igual ao dele e as cenas com os ids do roteiro, na mesma ordem. Um erro lista cada campo com o caminho: corrija e reenvie.
+
+${VIDEO_RULES_V2}`,
     parameters: { type: "object", properties: { doc: { type: "object", description: `video-scenes@2 completo: schema, title, format 9:16, fps, style, script_hash, scenes[{id, intent, layout, background, blocks[{type, role, slot, screen, props}], motion, transition_in, sfx}]. Blocos: ${BLOCK_TYPES_V2.join(", ")}.` } }, required: ["doc"] },
   },
   {

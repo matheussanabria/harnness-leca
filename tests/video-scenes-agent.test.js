@@ -138,3 +138,27 @@ test("a video-scenes@1 document from an older prompt is still accepted", async (
   const out = await write(id, doc);
   assert.equal(out.ok, true, out.error);
 });
+
+// --- review of F3b --------------------------------------------------------------------------------------------------------
+test("the Gemini API engine, which has no tag instruction, gets the layouts, backgrounds and recipes in the tool it writes with", () => {
+  const declared = JSON.stringify(getGeminiFunctionDeclarations().find((d) => d.name === "video_scenes_write"));
+  for (const word of ["kinetic-question", "comment-cta", "bg-c", "pop-overshoot", "punch-zoom", "focal-in", "script_hash"]) assert.ok(declared.includes(word), `${word} missing in the catalog of video_scenes_write`);
+  const opencode = JSON.stringify(getOpenCodeTools().map((t) => t.function).find((d) => d.name === "video_scenes_write"));
+  assert.ok(opencode.includes("kinetic-question"));
+});
+
+test("the agent cannot write the compiled video screen as HTML, which would skip the approved script", async () => {
+  const { id, dir, hash } = await proto();
+  const ctx = { projectDir: fixture.dir, protoId: id, author: "agent" };
+  const html = '<div data-pid="sc0">texto que ninguem aprovou</div>';
+  const before = await executeAtelierTool("atelier_write_screen", { screenId: "video", htmlContent: html }, ctx);
+  assert.equal(before.ok, false, "refused already when a script exists");
+  assert.match(/** @type {any} */ (before).error, /video_scenes_write/);
+  assert.equal((await write(id, benchmarkScenes(hash))).ok, true);
+  const compiled = fs.readFileSync(path.join(dir, "screens", "video.html"), "utf8");
+  const after = await executeAtelierTool("atelier_write_screen", { screenId: "video", htmlContent: html }, ctx);
+  assert.equal(after.ok, false);
+  assert.equal(fs.readFileSync(path.join(dir, "screens", "video.html"), "utf8"), compiled, "the compiled screen is untouched");
+  const other = await executeAtelierTool("atelier_write_screen", { screenId: "notas", htmlContent: "<p>nota</p>" }, ctx);
+  assert.equal(other.ok, true, "other screens are still written");
+});
