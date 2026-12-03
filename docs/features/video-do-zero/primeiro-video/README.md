@@ -22,6 +22,6 @@ Documento de cenas: `tests/helpers/first-video.js`. Teste: `tests/video-scenes-f
 ## Defeito achado pela conferencia
 A primeira exportacao saiu com uma faixa clara de 8 px no topo e na esquerda (margem padrao do body). Corrigido no compilador (`html,body{margin:0}`) e travado pelo teste (o quadro comeca em 0,0).
 
-## Pendente (manual, CP-29)
-Assistir o MP4 e registrar aceite ou ajustes. Ajustes viram historias novas.
-Pontos a olhar: texto pequeno para 1080 por 1920 (textScale), cenas com muito espaco vazio, sem som.
+## Aceite (manual, CP-29)
+Aceito em 2026-12-03 (ver `docs/features/video-do-zero/_status.md`): o MP4 foi assistido pela pessoa. Ajustes futuros viram historias novas.
+Pontos que foram conferidos: texto pequeno para 1080 por 1920 (textScale), cenas com muito espaco vazio, sem som.
