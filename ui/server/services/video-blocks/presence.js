@@ -8,7 +8,7 @@
 const { px } = require("./layout");
 
 const EXIT_MS = 160; // motion design 3.3: 120 to 200 ms
-const HOLD = { focal: { scale: 0.03, drift: 10 }, secondary: { scale: 0.015, drift: 5 } };
+const HOLD = { focal: { scale: 0.04, drift: 32 }, secondary: { scale: 0.02, drift: 16 } };
 const EXIT_DRIFT = 14;
 const MIN_EXIT_SCENE_MS = 800;
 

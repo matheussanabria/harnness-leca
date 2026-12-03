@@ -34,7 +34,7 @@ test("RF2: each block has a presence track on its slot wrapper, with a hold that
     assert.equal(exit.props.opacity, 0);
     assert.equal(hold.props.opacity, 1);
     const scale = (/** @type {any} */ k) => Number(/scale\(([\d.]+)\)/.exec(k.props.transform)?.[1]);
-    assert.ok(scale(hold) - scale(start) >= 0.01 && scale(hold) - scale(start) <= 0.04, `${type}: hold scale ${scale(start)} to ${scale(hold)}`);
+    assert.ok(scale(hold) - scale(start) >= 0.01 && scale(hold) - scale(start) <= 0.0401, `${type}: hold scale ${scale(start)} to ${scale(hold)}`);
     const r = validateMotion({ schema: "motion@1", duration: c.t0 + c.dur, fps: 30, loop: false, size: c.size, tracks: out.tracks }, { pids: [...extractPids(out.html)] });
     assert.deepEqual(r, { ok: true, errors: [], warnings: [] }, type);
   }
