@@ -13,8 +13,9 @@ const { validateLinesV2, wordCount, LineError } = require("./video-script-v2.ser
 const { MIN_SCENE_MS, MAX_SCENE_MS } = require("./video-scenes-schema.service");
 const { getProfile, tokensOf } = require("./video-style-profiles.service");
 const { TRANSITIONS } = require("./video-recipes");
+const { FONTS, fontProps } = require("./video-blocks/adjust");
 
-const CHANGE_KEYS = ["narration", "screen", "dur", "background", "transition_in", "moveTo"];
+const CHANGE_KEYS = ["narration", "screen", "dur", "background", "transition_in", "moveTo", "adjust"];
 
 /** @param {string} code @param {string} message @param {number} [status] */
 const refuse = (code, message, status = 422) => new VideoScenesError(status, code, message);
@@ -47,13 +48,23 @@ function readEditable(projectDir, protoId) {
     return {
       id: s.id, index: i, intent: s.intent || null, layout: s.layout || null, dur, fixedDur: s.dur === undefined ? null : s.dur,
       background: s.background, transition_in: s.transition_in || "cut", narration: line.narration,
-      words: wordCount(line.narration), screen: line.screen.map((/** @type {any} */ t) => ({ text: t.text, role: t.role, span: t.span })),
+      blocks: blocksOf(s, line), words: wordCount(line.narration), screen: line.screen.map((/** @type {any} */ t) => ({ text: t.text, role: t.role, span: t.span })),
     };
   });
   return {
     rev, title: doc.title, format: doc.format, totalMs: total, scenes,
     options: { backgrounds: profile ? [...tokensOf(profile)] : [], transitions: [...TRANSITIONS], minDur: MIN_SCENE_MS, maxDur: MAX_SCENE_MS },
   };
+}
+
+/** @param {any} scene @param {any} line @returns {object[]} the blocks the person can adjust in the preview (none for a scene that came from video-scenes@1) */
+function blocksOf(scene, line) {
+  if (scene.motion && scene.motion.primary === "legacy") return [];
+  return scene.blocks.map((/** @type {any} */ b, /** @type {number} */ index) => ({
+    index, type: b.type, slot: b.slot, role: b.role, adjust: b.adjust || {},
+    text: b.screen !== undefined ? (line.screen[b.screen] || {}).text || "" : (b.props || {}).text || "",
+    fonts: FONTS.filter((f) => fontProps(b.type, f)),
+  }));
 }
 
 /** @param {any} changes @param {number} count @param {number} screens how many screen texts the line has */
@@ -65,6 +76,12 @@ function checkChanges(changes, count, screens) {
   if (unknown) throw refuse("change_unknown", `Alteração desconhecida: ${unknown}. Permitidas: ${CHANGE_KEYS.join(", ")}.`, 400);
   if ("dur" in changes && !(Number.isInteger(changes.dur) && changes.dur >= MIN_SCENE_MS && changes.dur <= MAX_SCENE_MS)) {
     throw refuse("scene_dur_invalid", `A duração deve ser um inteiro de ${MIN_SCENE_MS} a ${MAX_SCENE_MS} ms.`);
+  }
+  if ("adjust" in changes) {
+    const a = changes.adjust;
+    if (!a || typeof a !== "object" || !Number.isInteger(a.block) || a.block < 0 || (a.set !== null && (typeof a.set !== "object" || Array.isArray(a.set)))) {
+      throw refuse("adjust_invalid", "adjust deve ser { block, set } com set objeto ou null (restaurar).", 400);
+    }
   }
   if ("moveTo" in changes && !(Number.isInteger(changes.moveTo) && changes.moveTo >= 0 && changes.moveTo < count)) throw refuse("move_invalid", `A posição deve ir de 0 a ${count - 1}.`);
   if ("screen" in changes && !(Array.isArray(changes.screen) && changes.screen.length === screens && changes.screen.every((/** @type {unknown} */ t) => typeof t === "string"))) {
@@ -109,6 +126,14 @@ function editScene(projectDir, protoId, { rev, sceneId, changes, by = "user" }) 
     if (i !== at) return s;
     const next = { ...s };
     for (const key of ["dur", "background", "transition_in"]) if (key in changes) next[key] = changes[key];
+    if ("adjust" in changes) {
+      if (!s.blocks[changes.adjust.block]) throw refuse("block_not_found", `A cena não tem o bloco ${changes.adjust.block}.`, 404);
+      next.blocks = s.blocks.map((/** @type {any} */ b, /** @type {number} */ k) => {
+        if (k !== changes.adjust.block) return b;
+        const { adjust, ...rest } = b;
+        return changes.adjust.set && Object.keys(changes.adjust.set).length ? { ...rest, adjust: changes.adjust.set } : rest;
+      });
+    }
     return next;
   });
   if ("moveTo" in changes) {
@@ -117,11 +142,12 @@ function editScene(projectDir, protoId, { rev, sceneId, changes, by = "user" }) 
     lines.splice(changes.moveTo, 0, ...lines.splice(lineAt, 1));
   }
 
-  const edited = saveEditedScript(projectDir, protoId, { ...script, lines }, { by });
+  const textual = ["narration", "screen", "moveTo"].some((k) => k in changes); // a layout-only edit leaves the approved script alone
+  const edited = textual ? saveEditedScript(projectDir, protoId, { ...script, lines }, { by }) : script;
   try {
     return saveVideoScenes(projectDir, protoId, { ...doc, script_hash: edited.hash, scenes }, { rev, author: by, message: `Cena '${sceneId}' editada` });
   } catch (err) {
-    restoreScript(projectDir, protoId, script);
+    if (textual) restoreScript(projectDir, protoId, script);
     throw err;
   }
 }
