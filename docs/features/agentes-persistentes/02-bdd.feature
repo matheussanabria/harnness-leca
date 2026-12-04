@@ -102,3 +102,35 @@ Funcionalidade: Agentes persistentes (EP-33.01, 33.04, 33.05)
     Dado o "frontend-engineer" com duas licoes pendentes
     Quando aprovo uma e recuso a outra na aba Memoria
     Entao a lista de pendentes fica vazia e o historico mostra as duas decisoes
+
+  # 33.19
+
+  @auto
+  Cenario: CP-17 busca acha o item com e sem acento
+    Dado um item com a palavra "validação"
+    Quando busco "validacao"
+    Entao o item aparece
+
+  @auto
+  Cenario: CP-18 o indice se reconstroi a partir dos arquivos
+    Dado itens indexados
+    Quando apago o banco e busco de novo
+    Entao o resultado e o mesmo
+
+  @auto
+  Cenario: CP-19 a busca nao cruza projetos
+    Dado itens do agente nos projetos A e B
+    Quando busco no projeto A
+    Entao nenhum item do projeto B aparece
+
+  @auto
+  Cenario: CP-20 alteracao por fora e vista
+    Dado um item indexado
+    Quando o arquivo e editado ou apagado por fora
+    Entao a busca seguinte reflete o arquivo
+
+  @auto
+  Cenario: CP-21 a marca essencial fica no arquivo
+    Dado um item marcado como essencial
+    Quando o indice e reconstruido
+    Entao o item continua essencial

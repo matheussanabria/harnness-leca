@@ -104,6 +104,7 @@ Ids novos substituem os 33.01 a 33.07 anteriores, que nao tinham arquivo proprio
 | 33.16 | 7 | Hipoteses com evidencias a favor e contra, reflexao sob demanda | 33.15 |
 | 33.17 | 7 | Autorrepresentacao operacional e experimentos comparados com linha de base | 33.16 |
 | 33.18 | 8 | Importar os agentes do OpenBot: piloto com 2 ou 3, depois os demais | 33.02, 33.05, 33.07 |
+| 33.19 | 2 | Indice SQLite da memoria e marca essencial (antes da 33.06) | 33.04, 33.05 |
 
 **Piloto:** Radar de Atualidades (recorrente, so leitura, baixo risco).
 
