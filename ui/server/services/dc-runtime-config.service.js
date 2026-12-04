@@ -27,6 +27,9 @@ const DC_REACT_DOM_URL = "https://unpkg.com/react-dom@18.3.1/umd/react-dom.produ
 /** Tamanho máximo de um asset embutido no protótipo (data URI). */
 const MAX_ASSET_BYTES = 512 * 1024;
 
+/** Limite maior para vídeo embutido (hero em vídeo, já otimizado). */
+const MAX_VIDEO_ASSET_BYTES = 4 * 1024 * 1024;
+
 /** @param {string} value */
 function sha256(value) {
   return crypto.createHash("sha256").update(value, "utf8").digest("hex");
@@ -73,6 +76,7 @@ module.exports = {
   DC_REACT_URL,
   DC_REACT_DOM_URL,
   MAX_ASSET_BYTES,
+  MAX_VIDEO_ASSET_BYTES,
   sha256,
   verifyVendoredRuntime,
 };
