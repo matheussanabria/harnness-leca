@@ -23,7 +23,7 @@ function serveStatic(res, p) {
   }
   // EP-25.12: clean addresses that open the SPA straight on a Canvas view (see CANVAS_PATHS in js/shared/router.js).
   // /overview, /deploy, /escritorio e /office sem .html, para o endereco ficar limpo.
-  const rel = (p === "/" || CANVAS_PAGES.includes(p)) ? "index.html" : p === "/overview" ? "overview.html" : p === "/diario" ? "diario.html" : p === "/consumo" ? "consumo.html" : p === "/projetos" ? "projetos.html" : p === "/conversas" ? "conversas.html" : p === "/funcionalidades" ? "launcher.html" : p === "/video" ? "video.html" : (p === "/catalogo" || p.startsWith("/catalogo/")) ? "catalogo.html" : p === "/deploy" ? "deploy.html" : (p === "/escritorio" || p === "/office") ? "office.html" : p.replace(/^[\/\\]+/, "");
+  const rel = (p === "/" || CANVAS_PAGES.includes(p)) ? "index.html" : p === "/overview" ? "overview.html" : p === "/diario" ? "diario.html" : p === "/consumo" ? "consumo.html" : p === "/projetos" ? "projetos.html" : p === "/conversas" ? "conversas.html" : p === "/funcionalidades" ? "launcher.html" : p === "/video" ? "video.html" : (p === "/catalogo" || p.startsWith("/catalogo/")) ? "catalogo.html" : p === "/deploy" ? "deploy.html" : p === "/agentes" ? "agentes.html" : (p === "/escritorio" || p === "/office") ? "office.html" : p.replace(/^[\/\\]+/, "");
   const file = path.resolve(PUBLIC, "." + path.sep + rel);
   const type = TYPES[path.extname(file).toLowerCase()];
   if (type && file.startsWith(PUBLIC + path.sep) && inside(PUBLIC, file)) {

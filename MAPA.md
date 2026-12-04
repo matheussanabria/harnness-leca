@@ -32,10 +32,10 @@ tests/                           node:test suites
 | `agents` | skills | 1 | 1.1 KB |
 | `backend` | artifacts, atelier, browser, canvas, chat, content, core, coverage, db, deploy, hosts, motion, orchestration, projects, prototype, screen-state, video | 57 | 162.0 KB |
 | `design` | atelier-quality, system | 5 | 18.1 KB |
-| `frontend` | canvas, chat, coverage, css, design, office, projects, studio, web, window-manager | 68 | 204.0 KB |
+| `frontend` | agents, canvas, chat, coverage, css, design, office, projects, studio, web, window-manager | 69 | 205.6 KB |
 | `intelligence` | hia, runtime | 7 | 17.5 KB |
 | `office` | hq | 5 | 13.3 KB |
-| `planning` | epics, product, projects | 9 | 21.2 KB |
+| `planning` | epics, product, projects | 9 | 21.7 KB |
 | `process` | architecture, conteudo, delivery | 3 | 4.2 KB |
 | `telemetry` | program, usage | 9 | 30.3 KB |
 | `tools` | browser-mcp, browser-spike, canvas, coverage, engines, exec-log, gates, mapa, pacote-revisao, rastreio, reporting, setup, testing, vault, video | 40 | 102.4 KB |
