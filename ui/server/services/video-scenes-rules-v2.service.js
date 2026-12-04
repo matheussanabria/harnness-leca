@@ -7,6 +7,7 @@
  */
 const { layoutNames, slotsOf } = require("./video-layouts");
 const { BLOCKS_V2 } = require("./video-blocks");
+const { ICONS } = require("./video-blocks/v2-common");
 const { RECIPES, isEntry, primaryNames, TRANSITIONS, HOLDS, EXITS } = require("./video-recipes");
 const { EFFECT_NAMES } = require("./video-sfx.service");
 const { INTENTS } = require("./video-script-v2.service");
@@ -24,6 +25,10 @@ const BLOCK_HINTS = Object.freeze({
   "prompt-card": "cartão de app onde o texto de tela é digitado (props: header até 24 caracteres)",
   "toggle-card": "cartão com chave de aprovar, sem texto de tela (props: header, rows, label, stamp)",
   "comment-field": "campo de comentário onde a palavra é digitada",
+  "icon-list": "tópicos com ícone que acendem na palavra falada (props: items, icons, at)",
+  "file-window": "janela de editor com árvore de pastas ou linhas de arquivo (props: header, items, icons, depth 0 a 3, highlight, at)",
+  "icon-flow": "nós com ícone ligados por setas (props: items, icons, dir row|column, arrows, at)",
+  "icon-badge": "símbolo do assunto (props: icon; corner true para a marca pequena no canto)",
 });
 
 /** A two-scene example; the first line of each scene is the approved script line it was written from. */
@@ -58,6 +63,8 @@ Cada cena (mesmo id e ordem do roteiro aprovado): {"id","intent","layout","backg
 - layout e seus slots: ${layouts}.
 - bloco: {"type","role","slot","screen":<índice em screen[] da linha aprovada>,"props":{...}}. role: exatamente UM bloco "focal" por cena; os outros "secondary", "label" ou "background". O texto na tela vem SEMPRE do roteiro aprovado por "screen"; props.text livre só existe em bloco de role "label" (até 24 caracteres). Blocos sem texto de tela não levam "screen".
   ${blocks}
+- ILUSTRE A FALA: toda cena precisa de pelo menos um elemento que represente o que se diz (icon-list, file-window, icon-flow, icon-badge sem corner, cartões, barra, contador, anel); cena só com texto é recusada. Use o layout illustrated em TODAS as cenas, inclusive a última (comment-field no slot list): ele centraliza e empilha esses blocos (um por slot); repita o símbolo do assunto com icon-badge corner no slot badge. Em at vai o índice (a partir de 0) da palavra da narração de cada item; 12.5 é o meio da palavra 12; itens com o mesmo valor aparecem juntos. icons só desta lista: ${Object.keys(ICONS).join(", ")}.
+- ABERTURA DE MÉTODO: se a pessoa pedir o assunto explicado por um método ou lista (5W2H, 3 passos), a primeira cena apresenta isso: a narração e o texto de tela focal dizem o assunto e o método (ex.: "O que é uma skill explicada com 5W2H"), e um icon-list mostra as partes, acesas quando o método é falado (nunca troque essa abertura por um gancho). Isso vale já no roteiro proposto.
 - Prefira 1 foco + até 3 blocos com texto; decoração (bar, scene-cards) não conta no limite.
 - motion.primary (entrada do foco), uma de: ${primaryNames().join(", ")}. Não repita a mesma primária em 3 cenas seguidas; use pelo menos 6 receitas diferentes no vídeo. motion.secondary: uma entrada (${ENTRY_NAMES.join(", ")}) ou lista. hold: ${HOLDS.join(", ")}. exit: ${EXITS.join(", ")}. Sem motion, valem os padrões da intenção.
 - transition_in (a partir da 2ª cena): ${TRANSITIONS.join(", ")}.

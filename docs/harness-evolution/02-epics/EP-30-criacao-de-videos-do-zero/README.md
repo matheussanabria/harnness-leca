@@ -68,6 +68,7 @@ Replicar o **estilo** (ritmo, tipo de cena, texto na tela, transicoes), nunca co
 | [30.18](30.18-f4b-musica.md) | Musica com ducking, fades e licenca registrada | P1 | 30.09, 30.16 | F4b |
 | [30.19](30.19-f5-motor-de-voz-e-alinhamento.md) | Adaptador de voz, teste cego, verdade de campo (ADR-024) | P1 | 30.16 | F5 |
 | [30.20](30.20-narracao-e-musica-no-app.md) | Narracao e musica no app (rotas, agente e tela de exportacao) | P0 | 30.09, 30.18, 30.19 | F5 |
+| [30.21](30.21-elementos-que-ilustram-a-fala.md) | Cenas com elementos que ilustram a fala | P0 | 30.17, 30.20 | F6 |
 | [30.10](30.10-blocos-animados-lote-2.md) | Blocos novos como receitas e templates (6 blocos) | P1 | 30.17 | F6 |
 | [30.11](30.11-transicoes-de-camera.md) | Transicoes como valores de `transition_in` no `@2` | P1 | 30.17 | F6 |
 | [30.12](30.12-painel-de-cenas.md) | Editor no Atelier: painel de cenas, rotas, overrides, audio, portoes A2 e A3 | P2 | 30.17, 30.09 | F7 |

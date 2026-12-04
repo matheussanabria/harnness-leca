@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>EP-30.21 - protótipo estático das 10 cenas</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,700&family=Inter:wght@500;800&family=JetBrains+Mono:wght@500;800&display=swap">
+<style>
+  body{margin:0;padding:24px;background:#d9d6d0;font:500 14px Inter,sans-serif;color:#1c1b1a}
+  .grid{display:grid;grid-template-columns:repeat(5,270px);gap:24px}
+  figure{margin:0} figcaption{padding:8px 2px;line-height:1.4} figcaption b{display:block}
+  .f{width:270px;height:480px;position:relative;overflow:hidden;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:42px 18px 0;box-sizing:border-box;text-align:center}
+  .a{background:#1C1B1A;color:#F3ECE0;--ac:#F08A5D} .b{background:#EFE6D8;color:#1C1B1A;--ac:#A63D1F} .c{background:#B84626;color:#FFF6EA;--ac:#1C1B1A}
+  h2{margin:0;font:700 27px/1.12 Fraunces,serif} em{color:var(--ac)}
+  .tag{font:800 12px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
+  .skill{width:74px;height:74px;border-radius:20px;border:3px solid var(--ac);display:grid;place-items:center;font-size:32px;color:var(--ac)}
+  .mini{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:9px;border-width:2px;font-size:14px}
+  .list{list-style:none;margin:0;padding:0;width:200px;text-align:left}
+  .list li{display:flex;gap:10px;align-items:center;padding:3px 0;font-weight:800}
+  .list i{width:20px;color:var(--ac);text-align:center} .list li.next{opacity:.28}
+  .win{width:100%;border-radius:10px;background:#262422;color:#F3ECE0;text-align:left;font:500 11px/1.9 'JetBrains Mono',monospace;overflow:hidden;box-shadow:0 8px 20px #0004}
+  .bar{background:#383532;padding:2px 10px;color:#aaa} .bar i{font-size:8px;margin-right:4px}
+  .tree{padding:8px 12px} .tree .d1{padding-left:16px} .tree .d2{padding-left:32px} .tree .on{background:#F08A5D33;border-radius:4px}
+  .tree i,.chip i{width:16px;color:#F08A5D}
+  .flow{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+  .node{display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;font-size:11px;font-weight:800}
+  .node i{width:48px;height:48px;border-radius:14px;border:2px solid var(--ac);display:grid;place-items:center;font-size:20px;color:var(--ac)}
+  .arr{color:var(--ac);margin-bottom:18px}
+  .col{flex-direction:column;gap:5px} .col .arr{margin:0}
+  .chip{border:2px solid var(--ac);border-radius:99px;padding:5px 12px;font:500 12px 'JetBrains Mono',monospace}
+  .meter{width:100%;text-align:left;font-size:11px;font-weight:800}
+  .meter span{display:block;height:16px;border-radius:8px;background:var(--ac);margin:4px 0 12px}
+  .cap{position:absolute;left:14px;right:14px;bottom:84px;font:800 15px Inter,sans-serif}
+</style>
+</head>
+<body>
+<h1>Cenas com elementos que ilustram a fala (estático)</h1>
+<p>Cada quadro mostra o estado final da cena. A legenda abaixo diz o que se move e em que palavra. Itens apagados ainda não foram falados.</p>
+<div class="grid">
+
+<figure><div class="f a">
+  <div class="skill"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+  <h2>O que é uma skill explicada com <em>5W2H</em></h2>
+  <ul class="list">
+    <li><i class="fa-solid fa-cube"></i>O quê</li><li><i class="fa-solid fa-bullseye"></i>Por quê</li>
+    <li><i class="fa-solid fa-users"></i>Quem</li><li><i class="fa-regular fa-clock"></i>Quando</li><li><i class="fa-solid fa-folder"></i>Onde</li>
+    <li class="next"><i class="fa-solid fa-gears"></i>Como</li>
+    <li class="next"><i class="fa-solid fa-coins"></i>Quanto</li>
+  </ul>
+</div><figcaption><b>1. Abertura</b>O símbolo da skill nasce e pulsa. Os cinco W se destacam juntos em "5W"; os dois H em "2H".</figcaption></figure>
+
+<figure><div class="f b">
+  <div class="skill mini"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+  <span class="tag">O quê?</span><h2>Pasta com <em>instruções</em></h2>
+  <div class="win"><div class="bar"><i class="fa-solid fa-circle"></i><i class="fa-solid fa-circle"></i><i class="fa-solid fa-circle"></i> editor</div>
+    <div class="tree"><div><i class="fa-solid fa-folder-open"></i> skills/</div><div class="d1"><i class="fa-solid fa-folder-open"></i> revisao-codigo/</div>
+    <div class="d2 on"><i class="fa-solid fa-file-lines"></i> SKILL.md</div><div class="d2"><i class="fa-solid fa-file-code"></i> manifest.yaml</div>
+    <div class="d2"><i class="fa-solid fa-folder"></i> references/</div></div></div>
+  <div class="flow"><div class="node"><i class="fa-solid fa-file-lines"></i>instruções</div><i class="arr fa-solid fa-arrow-right"></i><div class="node"><i class="fa-solid fa-robot"></i>IA</div></div>
+</div><figcaption><b>2. O quê</b>A janela abre em "pasta", os arquivos entram um a um, a seta liga em "ensina".</figcaption></figure>
+
+<figure><div class="f c">
+  <div class="skill mini"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+  <span class="tag">Por quê?</span><h2>Explique <em>uma vez</em></h2>
+  <div class="flow col"><div class="node"><i class="fa-solid fa-user"></i>você explica 1x</div><i class="arr fa-solid fa-arrow-down"></i>
+    <div class="node"><i class="fa-solid fa-robot"></i>IA</div><i class="arr fa-solid fa-arrow-down"></i>
+    <div class="flow"><div class="node"><i class="fa-solid fa-circle-check"></i>igual</div><div class="node"><i class="fa-solid fa-circle-check"></i>igual</div><div class="node"><i class="fa-solid fa-circle-check"></i>igual</div></div></div>
+</div><figcaption><b>3. Por quê</b>A pessoa fala uma vez; em "repete" saem três resultados iguais, um por vez.</figcaption></figure>
+
+<figure><div class="f a">
+  <div class="skill mini"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+  <span class="tag">Quem?</span><h2>O time <em>usa</em></h2>
+  <div class="flow col"><div class="node"><i class="fa-solid fa-user-pen"></i>quem domina</div><i class="arr fa-solid fa-arrow-down"></i>
+    <div class="node"><i class="fa-solid fa-wand-magic-sparkles"></i>skill</div><i class="arr fa-solid fa-arrow-down"></i>
+    <div class="flow"><div class="node"><i class="fa-solid fa-user"></i></div><div class="node"><i class="fa-solid fa-user"></i></div><div class="node"><i class="fa-solid fa-user"></i></div></div></div>
+</div><figcaption><b>4. Quem</b>O autor escreve (lápis), a skill se forma, o time aparece em "time inteiro".</figcaption></figure>
+
+<figure><div class="f b">
+  <div class="skill mini"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+  <span class="tag">Quando?</span><h2>Na <em>terceira vez</em></h2>
+  <div class="flow"><div class="node"><i class="fa-regular fa-comment"></i>1a vez</div><div class="node"><i class="fa-regular fa-comment"></i>2a vez</div><div class="node"><i class="fa-solid fa-comment"></i>3a vez</div></div>
+  <i class="arr fa-solid fa-arrow-down"></i><div class="skill"><i class="fa-solid fa-wand-magic-sparkles"></i></div><span class="tag">vira skill</span>
+</div><figcaption><b>5. Quando</b>Três balões contam até 3; o terceiro se transforma na skill.</figcaption></figure>
+
+<figure><div class="f a">
+  <div class="skill mini"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+  <span class="tag">Onde?</span><h2><em>SKILL.md</em></h2>
+  <div class="win"><div class="bar"><i class="fa-solid fa-circle"></i><i class="fa-solid fa-circle"></i><i class="fa-solid fa-circle"></i> SKILL.md</div>
+    <div class="tree"><div>---</div><div>name: revisao-codigo</div><div>description: use ao revisar</div><div>---</div><div># Como revisar</div></div></div>
+  <div class="flow"><div class="node"><i class="fa-solid fa-folder-tree"></i>no projeto</div><span>ou</span><div class="node"><i class="fa-solid fa-circle-user"></i>na sua conta</div></div>
+</div><figcaption><b>6. Onde</b>O arquivo é digitado; os dois destinos entram em "projeto" e "conta".</figcaption></figure>
+
+<figure><div class="f b">
+  <div class="skill mini"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+  <span class="tag">Como?</span><h2>Abre quando <em>combina</em></h2>
+  <div class="flow col"><div class="chip"><i class="fa-solid fa-keyboard"></i> "revise este código"</div><i class="arr fa-solid fa-arrow-down"></i>
+    <div class="node"><i class="fa-solid fa-magnifying-glass"></i>lê a descrição</div><i class="arr fa-solid fa-arrow-down"></i>
+    <div class="node"><i class="fa-solid fa-link"></i>combina</div><i class="arr fa-solid fa-arrow-down"></i>
+    <div class="node"><i class="fa-solid fa-lock-open"></i>abre a skill</div></div>
+</div><figcaption><b>7. Como</b>O pedido é digitado e o fluxo desce passo a passo com a fala.</figcaption></figure>
+
+<figure><div class="f c">
+  <div class="skill mini"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+  <span class="tag">Quanto?</span><h2>Pouco <em>contexto</em></h2>
+  <div class="meter"><i class="fa-solid fa-tag"></i> sempre: só a descrição<span style="width:12%"></span>
+    <i class="fa-solid fa-book-open"></i> ao usar: texto completo<span style="width:100%"></span></div>
+  <div class="skill"><i class="fa-solid fa-feather"></i></div>
+</div><figcaption><b>8. Quanto</b>A barra curta enche primeiro; a longa só em "quando a skill é usada".</figcaption></figure>
+
+<figure><div class="f a">
+  <div class="skill mini"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+  <span class="tag">Exemplo</span><h2>Revisão de <em>código</em></h2>
+  <div class="win"><div class="bar"><i class="fa-solid fa-code"></i> revisao.js</div><div class="tree"><div>function total(itens) {</div><div class="d1 on">return itens.reduce(...)</div><div>}</div></div></div>
+  <ul class="list"><li><i class="fa-solid fa-eye"></i>Legibilidade</li><li><i class="fa-solid fa-vial"></i>Testes</li><li><i class="fa-solid fa-triangle-exclamation"></i>Riscos</li></ul>
+</div><figcaption><b>9. Exemplo</b>Uma linha de leitura varre o código; cada item é marcado quando falado.</figcaption></figure>
+
+<figure><div class="f c">
+  <div class="skill"><i class="fa-solid fa-rotate"></i></div>
+  <h2>Qual tarefa você <em>repete?</em></h2>
+  <div class="flow"><div class="node"><i class="fa-solid fa-envelope"></i>e-mails</div><div class="node"><i class="fa-solid fa-chart-column"></i>relatórios</div><div class="node"><i class="fa-solid fa-images"></i>carrossel</div></div>
+  <div class="chip"><i class="fa-regular fa-comment"></i> Comente...</div>
+  <i class="arr fa-solid fa-hand-pointer" style="font-size:30px"></i>
+</div><figcaption><b>10. Fim</b>As tarefas giram em ciclo; o cursor toca o campo em "comentários".</figcaption></figure>
+
+</div>
+</body>
+</html>

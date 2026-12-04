@@ -99,5 +99,5 @@ test("layouts: every template stacks inside the text zone of the editorial profi
   }
   assert.deepEqual(wrap("O agente escreve o roteiro e monta tudo em", 86, "sans", 936), ["O agente escreve", "o roteiro e monta", "tudo em"]);
   assert.deepEqual(fitLines("Quanto tempo você gasta", "sans", 936, [96, 118], 2), { size: 118, lines: ["Quanto tempo", "você gasta"] });
-  assert.equal(BLOCK_TYPES_V2.length, 11);
+  assert.equal(BLOCK_TYPES_V2.length, 15);
 });

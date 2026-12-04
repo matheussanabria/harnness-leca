@@ -37,7 +37,7 @@ function snapshotScene(at) {
     const text = (node.textContent || "").replace(/\s+/g, " ").trim();
     const el = node.parentElement;
     const block = blockOf(el);
-    if (!text || !el || !block) continue;
+    if (!text || !el || !block || el.tagName === "STYLE") continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const box = range.getBoundingClientRect();
