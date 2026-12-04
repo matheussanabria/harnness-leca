@@ -14,8 +14,8 @@ Rules: `docs/harness-evolution/03-decisions/ADR-022-browser-runtime.md` (decisio
 | File | Responsibility |
 |---|---|
 | `tools/browser-mcp.js` | Stdio JSON-RPC server (initialize, ping, tools/list, tools/call) with no dependencies; `--config <engine>` prints the registration snippet. |
-| `tools/lib/browser-mcp/tools.js` | The 8 tools (`browser_start`, `browser_step`, `browser_snapshot`, `browser_status`, `browser_events`, `browser_finish`, `browser_cancel`, `browser_list`), requester from `HARNESS_BROWSER_ENGINE`/`HARNESS_BROWSER_AGENT_ID`, snapshot returned as a second text block. |
-| `tools/lib/browser-mcp/fence-results.js` | EP-31.06: fences extracted values and error messages in steps, status, list and journal before they reach the agent. |
+| `tools/lib/browser-mcp/tools.js` | The 9 tools (`browser_start`, `browser_step`, `browser_snapshot`, `browser_status`, `browser_events`, `browser_finish`, `browser_evidence`, `browser_cancel`, `browser_list`), requester from `HARNESS_BROWSER_ENGINE`/`HARNESS_BROWSER_AGENT_ID`, snapshot returned as a second text block. |
+| `tools/lib/browser-mcp/fence-results.js` | EP-31.06: fences extracted values and error messages in steps, status, list and journal before they reach the agent, and evidence text (EP-31.04). |
 | `tools/lib/browser-mcp/host-client.js` | Loopback calls to the engine host with its token; host down or token refused become `host_unavailable` / `host_token_refused`, never a throw. |
 | `tools/lib/browser-mcp/engine-config.js` | Registration snippets for Claude (`.mcp.json` / project `mcp.json`), Gemini (`settings.json`), OpenCode (`opencode.json`) and Codex (`config.toml`). |
 | `tests/browser-mcp.test.js` | CP-01, CP-07 to CP-09: tool list, invalid steps, engine configs, host down. |

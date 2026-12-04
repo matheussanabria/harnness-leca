@@ -7,6 +7,7 @@ import { projectSelection } from "./shared/project-selection.js";
 import { countActive, renderActive, renderFilters } from "./projetos-filters.js";
 import { counterText, invalidNotice, renderCards, renderSkeleton, renderState, renderTable } from "./projetos-view.js";
 import { applyMeta } from "./projetos-classify.js";
+import { openProjectCreate } from "./shared/project-create-dialog.js";
 import { mountClassify } from "./projetos-classify-ui.js";
 import { browserActive, loadProjects, openProject, persistState, restoreState } from "./projetos-data.js";
 
@@ -51,7 +52,7 @@ export function startProjetosPage(doc = document, deps = {}) {
     if (state.status === "loading") return renderSkeleton();
     if (!state.data) return renderState("error");
     if (!c.projects.length) return renderState("empty-all");
-    if (!c.visible.length) return renderState("empty-filter");
+    if (!c.visible.length) return renderState("empty-filter", state.query);
     const args = { projects: c.visible, taxonomy: c.taxonomy, activeSlug: active(c.projects) };
     return table ? renderTable({ ...args, sortField: state.sortField, sortAsc: state.sortAsc }) : renderCards(args);
   }
@@ -117,6 +118,22 @@ export function startProjetosPage(doc = document, deps = {}) {
     render();
   }
 
+  /** EP-22.07: creates, selects and shows the new project without leaving the tab. */
+  async function createNew(/** @type {string} */ name) {
+    const slug = await openProjectCreate({ name, doc });
+    if (!slug) return;
+    Object.assign(state, { query: "", category: null, tags: [], showArchived: false, message: `Projeto ${slug} criado.` });
+    try {
+      selection.configure([...(state.data?.projects || []).map((/** @type {any} */ p) => p.slug), slug]);
+      await selection.select(slug);
+      state.message = `Projeto ${slug} criado e selecionado.`;
+    } catch {
+      state.message = `Projeto ${slug} criado. Salve as alterações pendentes antes de abri-lo.`;
+    }
+    void persistState(save, state);
+    await loadList();
+  }
+
   function onFilterClick(/** @type {Event} */ event) {
     const target = el(event.target);
     const cat = target.closest("[data-cat]");
@@ -172,6 +189,8 @@ export function startProjetosPage(doc = document, deps = {}) {
       commit();
     } else if (action === "retry") void loadList();
     else if (action === "clear-filters") clearFilters();
+    else if (action === "create") void createNew("");
+    else if (action === "create-query") void createNew(state.query.trim());
   }
 
   const sheet = /** @type {HTMLDialogElement} */ (/** @type {unknown} */ ($("pjSheet")));
@@ -200,6 +219,7 @@ export function startProjetosPage(doc = document, deps = {}) {
     const view = /** @type {HTMLElement | null} */ (el(e.target).closest("[data-view]"))?.dataset.view;
     if (view) { state.view = view; commit(); }
   });
+  doc.getElementById("pjNew")?.addEventListener("click", () => void createNew(""));
   $("pjRefresh").addEventListener("click", () => void loadList());
   $("pjFiltersBtn").addEventListener("click", () => sheet.showModal());
   $("pjSheetClose").addEventListener("click", () => sheet.close());

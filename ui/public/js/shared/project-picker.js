@@ -4,6 +4,7 @@
 import { projectSelection } from "./project-selection.js";
 import { NO_SHORTCUT_SELECTOR, nextIndex, shortcutAction } from "./project-picker-keys.js";
 import { buildSections, chooseProject, fetchProjects, mergeWithOptions, reducedProjects } from "./project-picker-data.js";
+import { openProjectCreate } from "./project-create-dialog.js";
 import { renderBody, renderChips, renderPanel, renderTrigger } from "./project-picker-view.js";
 
 /**
@@ -106,6 +107,17 @@ export function mountProjectPicker(select, { fetchImpl = (url) => fetch(url), se
     refreshTrigger();
   }
 
+  /** EP-22.07: creates the missing project and switches to it. */
+  async function create() {
+    const name = state.query.trim();
+    close();
+    const slug = await openProjectCreate({ name, doc, fetchImpl: (url, init) => fetch(url, init) });
+    if (!slug) return;
+    selection.configure([...selection.projects, slug], selection.personalSlug);
+    chooseProject(select, slug, { current: "" });
+    refreshTrigger();
+  }
+
   dialog.addEventListener("input", (event) => {
     state.query = /** @type {HTMLInputElement} */ (event.target).value;
     state.activeIndex = 0;
@@ -127,6 +139,7 @@ export function mountProjectPicker(select, { fetchImpl = (url) => fetch(url), se
     }
     const action = /** @type {HTMLElement | null} */ (target.closest("[data-action]"))?.dataset.action;
     if (action === "close") close();
+    if (action === "create") void create();
     if (action === "retry") { find(".hp-input").focus(); void load(); }
     if (action === "clear") {
       state.query = "";
@@ -153,6 +166,7 @@ export function mountProjectPicker(select, { fetchImpl = (url) => fetch(url), se
       event.preventDefault();
       const current = /** @type {HTMLElement | null} */ (dialog.querySelector(`#hp-opt-${state.activeIndex}`));
       if (current) choose(current.dataset.slug || "");
+      else if (dialog.querySelector('[data-action="create"]')) void create();
     }
     return undefined;
   });

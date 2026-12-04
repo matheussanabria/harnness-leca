@@ -41,6 +41,11 @@ async function openScreen(browser, { url, width, height, scale }) {
       await page.evaluate((t) => /** @type {any} */ (window).__harnessMotion.seek(t), ms);
       return page.screenshot({ type: "png", animations: "allow", caret: "initial", ...(shotOptions?.transparent ? { omitBackground: true } : {}) });
     },
+    /**
+     * Runs `fn(arg)` in the page (the DOM lint seeks and reads rects and styles in one call, EP-30.17 F3b).
+     * @param {(arg: any) => any} fn serialised into the page: it must not use outer variables @param {unknown} [arg]
+     */
+    measure: (fn, arg) => page.evaluate(fn, arg),
     close: () => context.close().catch(() => undefined),
   };
 }

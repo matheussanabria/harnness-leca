@@ -8,9 +8,10 @@ const HIDDEN_RULE = '[data-hidden="true"] { display: none !important; }';
  * @param {string} projectDir
  * @param {string} protoDir
  * @param {object} deps
+ * @param {{ globalFallback?: boolean }} [opts] EP-15.06: with `globalFallback`, a project without its own DS files gets the global DS (tokens and components)
  * @returns {{ tokensCss: string, themeCss: string, componentsCss: string, protoCss: string, headHtml: string }}
  */
-function loadSandboxAssets(projectDir, protoDir, deps) {
+function loadSandboxAssets(projectDir, protoDir, deps, opts = {}) {
   let tokensCss = "";
   let themeCss = "";
   let componentsCss = "";
@@ -31,6 +32,13 @@ function loadSandboxAssets(projectDir, protoDir, deps) {
   const componentsFile = deps.path.join(dsDir, "components.css");
   if (deps.fs.existsSync(componentsFile)) {
     try { componentsCss = deps.fs.readFileSync(componentsFile, "utf8"); } catch {}
+  }
+
+  if (opts.globalFallback && (!tokensCss || !componentsCss)) {
+    const globalDs = deps.path.resolve(projectDir, "..", "..", "global", "design", "ds");
+    const readGlobal = (name) => { try { return deps.fs.readFileSync(deps.path.join(globalDs, name), "utf8"); } catch { return ""; } };
+    tokensCss = tokensCss || readGlobal("tokens.css");
+    componentsCss = componentsCss || readGlobal("components.css");
   }
 
   const protoCssFile = deps.path.join(protoDir, "styles", "proto.css");
@@ -77,6 +85,7 @@ function buildSandboxHeaders(nonce) {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
     "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
     "img-src 'self' data: blob:",
+    "media-src data: blob:",
     `script-src 'self' https://cdnjs.cloudflare.com 'nonce-${nonce}' 'unsafe-eval'`,
     "connect-src 'none'",
     "frame-src 'none'",

@@ -12,6 +12,7 @@ import { getEngineSession, setEngineSession, activateEngineSessions, moveEngineS
 import { isAtelierChatActive } from "./prototype-chat-bridge.js";
 import { isCanvasChatActive } from "./canvas-chat-bridge.js";
 import { chatSwapBlocked } from "./chat-origin-guard.js";
+import { buildResumeTurns } from "./chat-resume-turns.js";
 
 // Motores que podem assinar um turno e assinar o cabeçalho da conversa.
 const ASSISTANT_ENGINES = new Set(["claude", "opencode", "gemini", "codex", "ollama"]);
@@ -119,29 +120,7 @@ export async function resumeExistingChat(chatName, preferStudio = false, { silen
     const text = rawContent.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
     const parsedItems = parseChat(text);
 
-    const turns = [];
-    for (let i = 0; i < parsedItems.length; i++) {
-      const it = parsedItems[i];
-      if (it.who === "user") {
-        turns.push({ role: "user", text: it.text });
-      } else if (ASSISTANT_ENGINES.has(it.who)) {
-        let thinking = "";
-        if (i > 0 && parsedItems[i - 1].who === "internal") {
-          const thinkTool = parsedItems[i - 1].tools.find((t) => t.thinking);
-          if (thinkTool) thinking = thinkTool.input;
-        }
-        /** @type {any} */
-        const turn = { role: "assistant", engine: it.who, text: it.text, thinking, phase: "done" };
-        const next = parsedItems[i + 1];
-        const hia = next && next.who === "internal" ? next.tools.find((tool) => /^hia-/.test(tool.name)) : null;
-        if (hia) {
-          turn.hiaRoute = hia.name.replace(/^hia-/, "");
-          turn.hiaTool = hia.hint;
-          turn.tokensSaved = Number(hia.result) || 0;
-        }
-        turns.push(turn);
-      }
-    }
+    const turns = buildResumeTurns(parsedItems, ASSISTANT_ENGINES);
 
     if (!turns.length) {
       fail("A conversa selecionada não possui mensagens para retomar.");

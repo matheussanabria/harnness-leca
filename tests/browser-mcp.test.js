@@ -10,14 +10,14 @@ const { engineConfig } = require("../tools/lib/browser-mcp/engine-config");
 const MCP = path.join(__dirname, "..", "tools", "browser-mcp.js");
 const fakePool = { newContext: async () => ({ context: {}, release: async () => {} }), close: async () => {} };
 
-test("CP-01: initialize and tools/list expose the 8 browser tools", async () => {
+test("CP-01: initialize and tools/list expose the 9 browser tools", async () => {
   const c = startMcpClient({ HARNESS_ENGINE_HOST_URL: "http://127.0.0.1:9", HARNESS_ENGINE_HOST_TOKEN_FILE: "nope" });
   try {
     const init = await c.request("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } });
     assert.equal(init.result.serverInfo.name, "harness-browser");
     assert.equal(init.result.protocolVersion, "2025-06-18");
     const list = await c.request("tools/list");
-    assert.deepEqual(list.result.tools.map((t) => t.name).sort(), ["browser_cancel", "browser_events", "browser_finish", "browser_list", "browser_snapshot", "browser_start", "browser_status", "browser_step"]);
+    assert.deepEqual(list.result.tools.map((t) => t.name).sort(), ["browser_cancel", "browser_events", "browser_evidence", "browser_finish", "browser_list", "browser_snapshot", "browser_start", "browser_status", "browser_step"]);
     for (const t of list.result.tools) assert.equal(t.inputSchema.type, "object");
     assert.equal((await c.request("tools/call", { name: "nope", arguments: {} })).error.code, -32602);
     assert.equal((await c.request("unknown/method")).error.code, -32601);

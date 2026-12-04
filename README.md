@@ -64,6 +64,10 @@ Tudo roda localmente na sua máquina, com preservação total de privacidade. Th
 
 ---
 
+## Créditos de terceiros
+
+- Voz padrão da narração `faber-medium` (Piper, pt-BR): ajustada a partir da voz base Hi-Fi TTS, leitor 92, listada como [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) na [lista de uso comercial do Piper](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md). O conjunto próprio da `faber` é CC0. A voz e o Piper (GPL-3.0) são instalados à parte, não vêm neste repositório.
+
 ## 🛠️ Restauração de PC / Nova Máquina
 
 Se você restaurou seu computador ou clonou o harness em outra máquina:

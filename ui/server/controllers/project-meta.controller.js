@@ -4,6 +4,7 @@
 const netLib = require("../../../tools/lib/network");
 const { send, slugs, readJsonBody } = require("../config");
 const { overviewCached } = require("../services/project.service");
+const { ProjectCreateError, createProject } = require("../services/project-create.service");
 const { ProjectMetaError, readTaxonomy, listMeta, writeMeta } = require("../services/project-meta.service");
 
 /** Stats of one project from the overview cache; a project that cannot be read has zeroes, never breaks the list. @param {string} slug */
@@ -60,4 +61,21 @@ async function apiProjectMetaSave({ req, res, params: [slug] }) {
   }
 }
 
-module.exports = { apiProjectsList, apiProjectMetaSave };
+/** POST /api/projects (EP-22.07): loopback only. */
+async function apiProjectCreate({ req, res }) {
+  if (!netLib.isLocalhostRequest(req)) return send(res, 403, { error: "Acao restrita ao loopback.", code: "FORBIDDEN" });
+  let body;
+  try {
+    body = await readJsonBody(req);
+  } catch {
+    return send(res, 400, { error: "Corpo invalido: envie um JSON.", code: "INVALID_BODY", field: "body" });
+  }
+  try {
+    return send(res, 201, createProject(body || {}));
+  } catch (error) {
+    if (error instanceof ProjectCreateError) return sendError(res, error);
+    return send(res, 500, { error: "Falha ao criar o projeto.", code: "INTERNAL_ERROR" });
+  }
+}
+
+module.exports = { apiProjectsList, apiProjectMetaSave, apiProjectCreate };

@@ -30,15 +30,15 @@ tests/                           node:test suites
 | Domain | Modules | Files | Size |
 |---|---|---|---|
 | `agents` | skills | 1 | 1.1 KB |
-| `backend` | artifacts, atelier, browser, canvas, chat, content, core, coverage, db, deploy, hosts, motion, orchestration, projects, prototype, screen-state, video | 49 | 133.3 KB |
+| `backend` | artifacts, atelier, browser, canvas, chat, content, core, coverage, db, deploy, hosts, motion, orchestration, projects, prototype, screen-state, video | 60 | 168.9 KB |
 | `design` | atelier-quality, system | 5 | 18.1 KB |
-| `frontend` | canvas, chat, coverage, css, design, office, projects, studio, web, window-manager | 67 | 202.8 KB |
+| `frontend` | canvas, chat, coverage, css, design, office, projects, studio, web, window-manager | 71 | 206.8 KB |
 | `intelligence` | hia, runtime | 7 | 17.5 KB |
 | `office` | hq | 5 | 13.3 KB |
 | `planning` | epics, product, projects | 8 | 18.5 KB |
-| `process` | architecture, conteudo, delivery | 3 | 5.0 KB |
+| `process` | architecture, conteudo, delivery | 3 | 5.3 KB |
 | `telemetry` | program, usage | 9 | 30.3 KB |
-| `tools` | browser-mcp, browser-spike, canvas, coverage, engines, exec-log, gates, mapa, pacote-revisao, rastreio, reporting, setup, testing, vault, video | 40 | 100.5 KB |
+| `tools` | browser-mcp, browser-spike, canvas, coverage, engines, exec-log, gates, mapa, pacote-revisao, rastreio, reporting, setup, testing, vault, video | 40 | 102.5 KB |
 <!-- mapa:index:end -->
 
 ## Map file format

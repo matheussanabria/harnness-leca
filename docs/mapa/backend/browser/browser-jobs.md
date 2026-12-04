@@ -2,8 +2,8 @@
 domain: backend
 module: browser
 feature: browser-jobs
-summary: browser-job@1, queue, worker, sessions and browser limits in the engine host (EP-31.01, 31.02, 31.05, 31.06).
-paths: [ui/server/services/browser/*.js, ui/server/db/migrations/030-browser-jobs.js, ui/server/db/repos/browser-jobs.repo.js, tests/browser-job-schema.test.js, tests/browser-jobs-repo.test.js, tests/browser-worker.test.js, tests/browser-worker-queue.test.js, tests/browser-policy.test.js, tests/browser-policy-guard.test.js, tests/browser-challenge.test.js, tests/browser-fence.test.js, tests/helpers/browser-policy-harness.js, tests/helpers/browser-fixture-server.js, tests/fixtures/browser/*]
+summary: browser-job@1, queue, worker, sessions and browser limits in the engine host (EP-31.01, 31.02, 31.04, 31.05, 31.06).
+paths: [ui/server/services/browser/*.js, ui/server/db/migrations/030-browser-jobs.js, ui/server/db/repos/browser-jobs.repo.js, tests/browser-job-schema.test.js, tests/browser-jobs-repo.test.js, tests/browser-worker.test.js, tests/browser-evidence.test.js, tests/browser-worker-queue.test.js, tests/browser-policy.test.js, tests/browser-policy-guard.test.js, tests/browser-challenge.test.js, tests/browser-fence.test.js, tests/helpers/browser-policy-harness.js, tests/helpers/browser-fixture-server.js, tests/fixtures/browser/*]
 keywords: [browser, browser-job, playwright, automation, queue, fila, navegador, mcp, policy, proxy, captcha, login, ep-31]
 updated: 2026-12-01
 ---
@@ -20,6 +20,7 @@ Rules and rationale: `docs/harness-evolution/03-decisions/ADR-022-browser-runtim
 | `ui/server/services/browser/browser-launch.js` | Shared headless browser (installed Chrome, then Edge), one isolated context per job behind the filtering proxy and without service workers, idle close; `browser_unavailable` when none opens. |
 | `ui/server/services/browser/browser-session.js` | Runs steps on a page: locators by ref, role, label, text or CSS; applies the guard and the challenge checks around each step; fenced snapshots; screenshots and downloads in the job folder; `secret` stops in `requires_input` until 31.03. |
 | `ui/server/services/browser/browser-guard.js` | Loads a document only when the job allow list and the operator policy accept it, on the first request and on every redirect hop; new windows are never loaded; removes frames from outside before reading the page. |
+| `ui/server/services/browser/browser-evidence.js` | EP-31.04: when a job ends (`attachEvidence` wraps `repo.setStatus`) writes `result.json` and `events.log` (fill values redacted), registers a `browser.run` artifact (owner = project or `_geral`, source key `browser:<id>`, fails open with a journal note), lists and reads evidence (plain names only; images up to 1 MB as base64). |
 | `ui/server/services/browser/browser-policy.js` | Operator policy: Harness ports refused on every local address, private addresses only when listed, blocked domains and ports; an unreadable file refuses everything; `checkJob` refuses at creation. |
 | `ui/server/services/browser/browser-proxy.js` | Loopback proxy every context uses: applies the policy to each connection and connects to the checked address. WebRTC over UDP does not pass through it. |
 | `ui/server/services/browser/browser-challenge.js` | Stops in `requires_input` on HTTP authentication, CAPTCHA, login forms outside localhost and plain-text passwords. |

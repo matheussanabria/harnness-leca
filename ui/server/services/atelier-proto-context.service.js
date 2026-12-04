@@ -9,6 +9,8 @@ const path = require("path");
 const { NAV_RULES, navScreenLine } = require("./atelier-nav-contract.service");
 const { buildProtoMap } = require("./atelier-proto-map.service");
 const { buildMotionContext } = require("./motion-context.service");
+const { buildVideoContext } = require("./video-scenes-context.service");
+const { dsGuideFor } = require("./atelier-ds-guard.service");
 
 const MAX_SCREEN_CHARS = 7000;
 const MAX_CSS_CHARS = 9000;
@@ -49,6 +51,13 @@ function storageKeys(/** @type {string[]} */ htmls) {
  * @returns {string} bloco de texto para anteceder o pedido; vazio se o protótipo ainda não tem nada
  */
 function buildProtoContext({ projectDir, protoId, prompt = "" }) {
+  const guide = dsGuideFor(projectDir, path.join(projectDir, "design", "prototypes", protoId)); // EP-15.06: every engine, even an empty prototype
+  const body = buildProtoBody({ projectDir, protoId, prompt });
+  return [guide, body].filter(Boolean).join("\n\n");
+}
+
+/** @param {{ projectDir: string, protoId: string, prompt?: string }} ctx */
+function buildProtoBody({ projectDir, protoId, prompt = "" }) {
   const protoDir = path.join(projectDir, "design", "prototypes", protoId);
   const screensDir = path.join(protoDir, "screens");
   let files = [];
@@ -76,6 +85,8 @@ function buildProtoContext({ projectDir, protoId, prompt = "" }) {
   parts.push(buildProtoMap({ protoId, screens, css, registered, storage: keys, components }).text);
   const motion = buildMotionContext(protoDir); // EP-24.04: timelines in ~200 tokens
   if (motion) parts.push(motion);
+  const video = buildVideoContext(protoDir); // EP-30.05: script state and scenes
+  if (video) parts.push(video);
   parts.push(`## Estado ATUAL do protótipo "${protoId}" (lido do disco agora)`);
   parts.push(`Telas em disco: ${screens.map((s) => `${s.id} (${s.html.length} caracteres${registered.includes(s.id) ? "" : ", NÃO registrada no proto.json"})`).join(", ") || "nenhuma"}.`);
   if (keys.length) parts.push(`Chaves de storage já usadas pelas telas (REUSE exatamente estas, com o mesmo formato de dado): ${keys.join(", ")}.`);

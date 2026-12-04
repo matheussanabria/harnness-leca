@@ -1,0 +1,41 @@
+/* --- 43-video-scenes.css: scene editor of the video Atelier (EP-30.22), under the motion player bar --- */
+/* Approved prototype: docs/features/video-atelie/prototipo.html; same slate tokens as the keyframe panel. */
+.vs { border-top: 1px solid #334155; background: #0b1120; color: #e2e8f0; font-size: 12px; display: grid; grid-template-columns: 260px minmax(0, 1fr); max-height: 340px; overflow: auto; }
+.vs[hidden] { display: none; }
+.vs h3 { margin: 0; font-size: 12px; display: flex; gap: 6px; align-items: center; }
+.vs h3 small, .vs__field small, .vs__row small { color: #94a3b8; font-weight: 400; }
+.vs__list { border-right: 1px solid #334155; padding: 8px; min-width: 0; }
+.vs__list ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.vs__row { width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 6px; align-items: center; text-align: left; background: #111827; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 6px; padding: 6px; cursor: pointer; font: inherit; }
+.vs__row.is-sel { background: #1e293b; border-color: #818cf8; }
+.vs__num { color: #a5b4fc; font-weight: 600; text-align: center; }
+.vs__row-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs__edit { padding: 10px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.vs__form { display: grid; gap: 8px; }
+.vs__field span { display: block; color: #94a3b8; font-size: 11px; margin-bottom: 3px; }
+.vs__field input, .vs__field select, .vs__field textarea { width: 100%; box-sizing: border-box; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 5px; padding: 5px 6px; font: inherit; }
+.vs__field textarea { resize: vertical; }
+.vs__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vs__actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.vs__narration { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #cbd5e1; }
+.vs__alert { color: #fecaca; background: #450a0a; border: 1px solid #7f1d1d; border-radius: 6px; padding: 6px 8px; }
+.vs__empty, .vs__hint { color: #94a3b8; margin: 0; padding: 10px; }
+.vs__hint { padding: 0; font-size: 11px; }
+.vs .btn-proto-vp:focus-visible, .vs__row:focus-visible, .vs input:focus-visible, .vs select:focus-visible, .vs textarea:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
+@media (max-width: 900px) {
+  .vs { grid-template-columns: minmax(0, 1fr); }
+  .vs__list { border-right: 0; border-bottom: 1px solid #334155; }
+  .vs__grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* EP-30.23: element adjustment */
+.vs__elements { display: grid; gap: 8px; border-top: 1px solid #1e293b; padding-top: 8px; }
+.vs__blocks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.vs__block { display: grid; text-align: left; background: #111827; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 6px; padding: 4px 8px; cursor: pointer; font: inherit; max-width: 200px; position: relative; }
+.vs__block small { color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs__block.is-sel { background: #1e293b; border-color: #818cf8; }
+.vs__block i { position: absolute; right: 6px; top: 6px; color: #a5b4fc; font-size: 10px; }
+.vs__adjust { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.vs__seg { display: flex; gap: 4px; }
+.vs__adjust .btn-proto-vp { justify-content: center; }
+.vs .btn-proto-vp.active { border-color: #818cf8; color: #a5b4fc; }
+.vs__block:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }

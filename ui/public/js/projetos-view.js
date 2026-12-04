@@ -74,12 +74,12 @@ export function renderSkeleton() {
   return `<div class="pj-skeleton" role="status" aria-label="Carregando projetos">${'<span class="pj-skeleton__row"></span>'.repeat(6)}</div>`;
 }
 
-/** @param {"error" | "empty-all" | "empty-filter"} kind */
-export function renderState(kind) {
+/** @param {"error" | "empty-all" | "empty-filter"} kind @param {string} [query] the search that found nothing */
+export function renderState(kind, query = "") {
   const btn = (/** @type {string} */ action, /** @type {string} */ icon, /** @type {string} */ text) => `<button type="button" class="pj-btn" data-action="${action}">${ic(icon)} ${text}</button>`;
   if (kind === "error") return `<div class="pj-state" role="alert">${ic("fa-solid fa-triangle-exclamation")}<p>Não foi possível carregar os projetos.</p>${btn("retry", "fa-solid fa-rotate-right", "Tentar de novo")}</div>`;
-  if (kind === "empty-all") return `<div class="pj-state">${ic("fa-regular fa-folder-open")}<p>Nenhum projeto ainda.</p><p class="pj-muted">Copie a pasta <code>projects/_template</code> para criar o primeiro.</p></div>`;
-  return `<div class="pj-state">${ic("fa-solid fa-filter-circle-xmark")}<p>Nenhum projeto com esses filtros.</p>${btn("clear-filters", "fa-solid fa-xmark", "Limpar filtros")}</div>`;
+  if (kind === "empty-all") return `<div class="pj-state">${ic("fa-regular fa-folder-open")}<p>Nenhum projeto ainda.</p><p class="pj-muted">Crie o primeiro para guardar instruções, memória e conversas.</p>${btn("create", "fa-solid fa-plus", "Novo projeto")}</div>`;
+  return `<div class="pj-state">${ic("fa-solid fa-filter-circle-xmark")}<p>Nenhum projeto com esses filtros.</p>${query.trim() ? btn("create-query", "fa-solid fa-plus", `Criar projeto “${esc(query.trim())}”`) : ""}${btn("clear-filters", "fa-solid fa-xmark", "Limpar filtros")}</div>`;
 }
 
 /** @param {number} count */
