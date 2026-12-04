@@ -8,6 +8,7 @@ import {
 import { readAtelierState, saveAtelierState } from "./prototype-atelier-state.js";
 import { exportDialogHtml, bindExportDialog, toggleExportDialog } from "./prototype-motion-export.js";
 import { setupTimelinePanel, setTimelineAvailable, toggleTimeline } from "./motion-timeline-panel.js";
+import { fitMotionFrame } from "./prototype-motion-fit.js";
 
 const IFRAME_ID = "atelierIframe";
 const BUTTON_ID = "btnAtelierMotion";
@@ -59,6 +60,7 @@ export function paintMotion() {
     button.classList.toggle("active", s.open && s.has);
     button.setAttribute("aria-pressed", String(s.open && s.has));
   }
+  fitMotionFrame(s.has ? s.size : null);
   const bar = byId(BAR_ID);
   setTimelineAvailable(Boolean(bar) && s.open && s.has);
   if (!bar) return;
@@ -196,6 +198,7 @@ export function setupMotionPlayer() {
   document.addEventListener("keydown", onKey);
   bindExportDialog();
   document.addEventListener("click", (e) => {
+    if (/** @type {HTMLElement} */ (e.target)?.closest?.(".btn-viewport")) fitMotionFrame(s.has ? s.size : null);
     const el = /** @type {HTMLElement} */ (e.target)?.closest?.(`#${BUTTON_ID}, #${BAR_ID} [data-motion]`);
     if (!el) return;
     runAction(el.id === BUTTON_ID ? "toggle" : /** @type {HTMLElement} */ (el).dataset.motion || "");

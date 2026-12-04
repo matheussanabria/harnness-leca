@@ -2,6 +2,7 @@
 // Export dialog of the Atelier motion player (EP-24.05, approved prototype docs/features/motion-export/03-prototype.html).
 // Options, progress by frame, download and error, over the export API. A running job survives closing the dialog.
 import { ctx } from "./prototype-atelier-ctx.js";
+import { mountSound, setSoundFormat, soundRequest } from "./prototype-motion-export-audio.js";
 
 const FPS = { webm: [24, 30, 60], mp4: [24, 30, 60], gif: [12, 15, 24, 30] };
 const SCALES = { webm: [1, 0.5, 2], mp4: [1, 0.5, 2], gif: [0.5, 0.25, 1] };
@@ -63,7 +64,8 @@ function formHtml() {
       <label class="proto-motion-export__field"><span>Quadros por segundo</span><select data-export="fps"></select></label>
       <label class="proto-motion-export__field"><span>Tamanho</span><select data-export="scale"></select></label>
     </div>
-    <div class="proto-motion-export__summary" data-export="summary"></div>`;
+    <div class="proto-motion-export__summary" data-export="summary"></div>
+    <div class="proto-motion-export__sound" data-export="sound"></div>`;
 }
 
 const VIEWS = {
@@ -92,6 +94,16 @@ function fillOptions() {
   fpsSel.innerHTML = fps.list.map((v) => `<option value="${v}" ${v === fps.selected ? "selected" : ""}>${v} fps</option>`).join("");
   scaleSel.innerHTML = scaleChoices(format, st.info.size).map((o) => `<option value="${o.value}">${o.label}</option>`).join("");
   updateSummary();
+  setSoundFormat(format);
+}
+
+function mountSoundSection() {
+  const format = /** @type {HTMLInputElement | null} */ (dialogEl()?.querySelector('input[name="motionExportFormat"]:checked'))?.value || "webm";
+  void mountSound(q('[data-export="sound"]'), {
+    api: api(), slug: ctx.slug, protoId: ctx.protoId, screen: ctx.screen, format,
+    setBlocked: (on) => { const b = /** @type {HTMLButtonElement | null} */ (q('[data-export-act="start"]')); if (b) b.disabled = on; },
+    onDuration: (ms) => { st.info.duration = ms; updateSummary(); },
+  });
 }
 
 function updateSummary() {
@@ -110,7 +122,7 @@ function show(view) {
   body.innerHTML = VIEWS[view]();
   const a = ACTIONS[view];
   actions.innerHTML = typeof a === "function" ? a() : a;
-  if (view === "form") fillOptions();
+  if (view === "form") { fillOptions(); mountSoundSection(); }
   if (view === "run") paintProgress();
 }
 
@@ -146,8 +158,10 @@ async function start() {
   const format = /** @type {HTMLInputElement | null} */ (dialogEl()?.querySelector('input[name="motionExportFormat"]:checked'))?.value;
   const fps = Number(/** @type {HTMLSelectElement} */ (q('[data-export="fps"]'))?.value);
   const scale = Number(/** @type {HTMLSelectElement} */ (q('[data-export="scale"]'))?.value);
+  const sound = soundRequest();
+  if (!sound) return;
   try {
-    const res = await fetch(`${api()}/prototypes/${encodeURIComponent(ctx.protoId)}/motion/${encodeURIComponent(ctx.screen)}/export`, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ format, fps, scale }) });
+    const res = await fetch(`${api()}/prototypes/${encodeURIComponent(ctx.protoId)}/motion/${encodeURIComponent(ctx.screen)}/export`, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ format, fps, scale, ...sound }) });
     const body = await res.json();
     if (!res.ok) throw new Error(body.error || res.statusText);
     st.job = body.job;

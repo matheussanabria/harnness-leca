@@ -263,3 +263,60 @@ Funcionalidade: Musica da pessoa no video
     Dado a exportacao com musica
     Quando o repositorio e inspecionado
     Entao a pasta de musica fica fora dele, e caminhos absolutos nao aparecem no mix nem nos erros
+
+# Historia: EP-30.20 (narracao e musica no app; CP-41 a CP-49 correspondem aos CP-01 a CP-09 da historia)
+Funcionalidade: Narrar pelo chat e exportar com som pela tela
+
+  @auto
+  Cenario: CP-41 Cada cena com texto ganha voz e tempos
+    Dado um video de cenas com roteiro aprovado
+    Quando a narracao e pedida
+    Entao cada cena com texto ganha audio e tempos, e a duracao segue a fala
+
+  @auto
+  Cenario: CP-42 Roteiro nao aprovado nao e narrado
+    Dado um roteiro nao aprovado
+    Quando o agente chama video_narrate
+    Entao e recusado e nada e escrito
+
+  @auto
+  Cenario: CP-43 Uma narracao por projeto
+    Dada uma narracao em andamento
+    Quando outra e pedida no mesmo projeto
+    Entao e recusada com mensagem clara
+
+  @auto
+  Cenario: CP-44 Falha de voz ou transcricao nao altera o video
+    Dada uma falha de voz ou transcricao
+    Quando a narracao roda
+    Entao o estado mostra o erro sem caminho absoluto e o video fica como estava
+
+  @auto
+  Cenario: CP-45 A pasta de musica lista so nomes relativos
+    Dada a pasta de musica
+    Quando listada
+    Entao vem so nomes relativos de WAV
+
+  @manual
+  Cenario: CP-46 MP4 exportado pela tela tem voz e musica
+    Dado um video narrado
+    Quando a pessoa exporta pela tela com audio e musica licenciada
+    Entao o MP4 tem voz e musica
+
+  @auto
+  Cenario: CP-47 Musica sem licenca impede a exportacao na tela
+    Dada uma musica escolhida sem licenca
+    Quando a pessoa tenta exportar
+    Entao a tela impede e explica
+
+  @auto
+  Cenario: CP-48 Tela que nao e video de cenas nao oferece audio
+    Dada uma tela que nao e video de cenas
+    Quando a exportacao abre
+    Entao nao oferece audio
+
+  @manual
+  Cenario: CP-49 Do pedido no chat ao video aprovado
+    Dado um video pedido no chat
+    Quando a pessoa narra e exporta
+    Entao assiste e aprova o resultado
