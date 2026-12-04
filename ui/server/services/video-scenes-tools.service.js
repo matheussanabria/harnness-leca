@@ -24,7 +24,8 @@ Revisão antes de propor (faça, sem mostrar): 1) gramática pt-BR (concordânci
 O texto de tela das cenas gravadas deve ser um dos aprovados em screen[].
 - Cenas (depois de aprovado): <tool name="video_scenes_write">{"doc":{...video-scenes@2...}}</tool>
 ${VIDEO_RULES_V2}
-- Ajustar uma cena: <tool name="video_scenes_patch">{"scene":"abertura","changes":{"dur":4000,"blocks":[...]}}</tool>`;
+- Ajustar uma cena: <tool name="video_scenes_patch">{"scene":"abertura","changes":{"dur":4000,"blocks":[...]}}</tool>
+- Narrar (depois das cenas gravadas, só com roteiro aprovado): <tool name="video_narrate">{}</tool>. Ajustar cenas depois disso exige narrar de novo.`;
 
 const LINE_PROPS = {
   id: { type: "string", description: "id da cena: minúsculas, números e hífen" },
