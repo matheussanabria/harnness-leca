@@ -36,7 +36,7 @@ tests/                           node:test suites
 | `intelligence` | hia, runtime | 7 | 17.5 KB |
 | `office` | hq | 5 | 13.3 KB |
 | `planning` | epics, product, projects | 8 | 18.5 KB |
-| `process` | architecture, conteudo, delivery | 3 | 4.2 KB |
+| `process` | architecture, conteudo, delivery | 3 | 4.5 KB |
 | `telemetry` | program, usage | 9 | 30.3 KB |
 | `tools` | browser-mcp, browser-spike, canvas, coverage, engines, exec-log, gates, mapa, pacote-revisao, rastreio, reporting, setup, testing, vault, video | 40 | 102.4 KB |
 <!-- mapa:index:end -->
