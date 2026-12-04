@@ -5,6 +5,7 @@ const cp = require("child_process");
 const { ROOT } = require("../root");
 const { resolveClaudeBin } = require("../claude-bin");
 const { loadProjectConfig } = require("../project-mcp");
+const { browserForChat } = require("./claude-browser");
 const { killTree } = require("../proc-manager-core");
 const { PublicError, safeModel, safeEffort, getProjectContext } = require("./common");
 const { describeError, errorEvent } = require("./errors");
@@ -28,7 +29,7 @@ function streamClaude({ prompt, slug, sessionId, model, effort, daiAgent, chatId
     // readOnly (Ateliê): só leitura e sem MCPs; quem grava é o backend do Ateliê a partir das tags do texto.
     const session = readOnly
       ? { cwd: projDir, args: ["--tools", READ_TOOLS.join(","), "--strict-mcp-config"] }
-      : claudeSession(projDir, chatId && permissionUrl ? { chatId, url: permissionUrl } : undefined);
+      : claudeSession(projDir, chatId && permissionUrl ? { chatId, url: permissionUrl } : undefined, daiAgent);
     cwd = session.cwd;
     args.push(...session.args);
   } catch (err) {
@@ -110,7 +111,7 @@ const DESTRUCTIVE_GUARD_PROMPT =
 // - --strict-mcp-config: só os MCPs declarados no mcp.json do projeto; os do usuário e de outros ficam de fora.
 // - perm = { chatId, url }: o que o Claude não puder fazer sozinho vira um cartão na interface (--permission-prompt-tool),
 //   em vez de ser negado. Sem perm (testes, scripts) vale o comportamento antigo.
-function claudeSession(projDir, perm) {
+function claudeSession(projDir, perm, agent) {
   const cfg = loadProjectConfig(projDir);
   const full = cfg.modo === "completo";
   const tools = [...READ_TOOLS, ...(full ? [...EDIT_TOOLS, ...COMMAND_TOOLS] : [])];
@@ -132,6 +133,11 @@ function claudeSession(projDir, perm) {
     };
     args.push("--permission-prompt-tool", PERM_TOOL);
     allowed.push(PERM_TOOL);
+  }
+  const browser = browserForChat({ projDir, modo: cfg.modo, restrito: cfg.restrito, hasPermissionCard: Boolean(perm), agent, declared: cfg.names });
+  if (browser) {
+    mcpServers[browser.name] = browser.server;
+    allowed.push(...browser.allowed);
   }
   if (Object.keys(mcpServers).length) args.push("--mcp-config", JSON.stringify({ mcpServers }));
   if (allowed.length) args.push("--allowedTools", allowed.join(","));

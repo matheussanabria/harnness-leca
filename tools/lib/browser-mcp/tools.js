@@ -77,6 +77,7 @@ async function callTool(name, a = {}, env = process.env) {
     case "browser_start": {
       const job = { schema: "browser-job@1", mode: "interactive", ...a, requestedBy: requester(env) };
       if (job.mode === "interactive") delete job.steps;
+      if (env.HARNESS_BROWSER_PROJECT) job.project = env.HARNESS_BROWSER_PROJECT; // EP-31.11: evidence goes to the chat's project
       return toResult(await callHost("POST", "/browser/jobs", job));
     }
     case "browser_step": return stepResult(await callHost("POST", `/browser/jobs/${id}/step`, { step: a.step }));

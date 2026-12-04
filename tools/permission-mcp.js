@@ -9,6 +9,7 @@
 //   HARNESS_PERM_CHAT  identificador da conversa no servidor
 const http = require("http");
 const readline = require("readline");
+const { autoDecision } = require("./lib/engines/claude-browser");
 
 const URL_BASE = process.env.HARNESS_PERM_URL || "";
 const CHAT = process.env.HARNESS_PERM_CHAT || "";
@@ -69,7 +70,8 @@ async function handle(/** @type {any} */ m) {
   if (method === "tools/call") {
     const a = (params && params.arguments) || {};
     if (!params || params.name !== "approve") return reply({ id, error: { code: -32602, message: "ferramenta desconhecida" } });
-    const d = /** @type {any} */ (await ask(String(a.tool_name || ""), a.input || {}));
+    // EP-31.11: browser steps that cannot send data do not interrupt the person.
+    const d = /** @type {any} */ (autoDecision(String(a.tool_name || ""), a.input) ? { behavior: "allow" } : await ask(String(a.tool_name || ""), a.input || {}));
     // Formato esperado pelo Claude Code: JSON no texto, com a entrada devolvida em updatedInput quando permite.
     const out = d.behavior === "allow" ? { behavior: "allow", updatedInput: a.input || {} } : { behavior: "deny", message: d.message || "Permissão negada." };
     return reply({ id, result: { content: [{ type: "text", text: JSON.stringify(out) }] } });
