@@ -44,4 +44,11 @@ function fenceEvents(r) {
   return { ...r, body: { ...r.body, events } };
 }
 
-module.exports = { fenceStep, fenceJob, fenceList, fenceEvents };
+/** Evidence text (result.json, events.log) holds values read from pages: fence it. @param {any} r */
+function fenceEvidence(r) {
+  const file = r.ok && r.body && r.body.file;
+  if (!file || file.encoding !== "utf8" || typeof file.content !== "string") return r;
+  return { ...r, body: { ...r.body, file: { ...file, content: wrap(undefined, file.content) } } };
+}
+
+module.exports = { fenceStep, fenceJob, fenceList, fenceEvents, fenceEvidence };
