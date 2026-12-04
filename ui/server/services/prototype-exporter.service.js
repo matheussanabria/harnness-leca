@@ -31,7 +31,7 @@ function compileSingleHtmlPrototype(projectDir, repoRoot, protoId, context, deps
   }
 
   // Mesmos ativos do preview do Ateliê: tokens, tema, CSS dos componentes, estilos do protótipo e head.html (fontes).
-  const assets = loadSandboxAssets(projectDir, protoDir, deps);
+  const assets = loadSandboxAssets(projectDir, protoDir, deps, { globalFallback: protoJson?.metadata?.dsComponents === true });
   const protoCss = assets.protoCss;
   const themeCss = assets.themeCss;
   const dsComponentsCss = protoJson?.metadata?.dsComponents ? assets.componentsCss : "";
