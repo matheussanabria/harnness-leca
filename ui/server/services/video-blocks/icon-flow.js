@@ -40,20 +40,20 @@ function render(input) {
   const times = revealTimes(input, s.list.length);
   const accent = ctx.colors.accent;
   const widest = Math.max(...s.list.map((t) => textWidth(t, SIZE, "sans")));
-  const left = s.column ? Math.max(0, Math.round((r.w - NODE - 32 - widest) / 2)) : 0;
+  const left = s.column ? Math.max(0, Math.round((r.w - NODE - 32 - widest) / 2)) : 0; // estimate, for the lint boxes only
   const tile = (/** @type {number} */ i) => `<span style="display:inline-block;width:${NODE}px;height:${NODE}px;line-height:${NODE - 8}px;border:4px solid ${accent};border-radius:36px;color:${accent};font-size:64px;text-align:center;flex:none;">${ic[i] ? icon(ic[i]) : ""}</span>`;
   const nodes = s.list.map((text, i) => {
-    const x = s.column ? left : i * (s.cell + s.gap);
-    const y = s.column ? i * (COL_H + s.gap) : 0;
     const body = s.column
       ? `<div style="display:flex;align-items:center;gap:32px;">${tile(i)}<span style="white-space:nowrap;">${esc(text)}</span></div>`
       : `<div style="text-align:center;">${tile(i)}<div style="margin-top:16px;line-height:56px;">${esc(text)}</div></div>`;
     const arrow = !s.arrows || !i ? "" : s.column
       ? `<div style="position:absolute;left:${(NODE - 44) / 2}px;top:${-s.gap + 12}px;color:${accent};font-size:44px;line-height:44px;">${icon("arrow-down")}</div>`
       : `<div style="position:absolute;left:${-s.gap + 14}px;top:${(NODE - 40) / 2}px;color:${accent};font-size:40px;line-height:40px;">${icon("arrow-right")}</div>`;
-    return `<div data-pid="${p}-i${i}" style="position:absolute;left:${x}px;top:${y}px;width:${s.column ? r.w - left : s.cell}px;">${arrow}${body}</div>`;
+    return `<div data-pid="${p}-i${i}" style="position:relative;${s.column ? "" : `width:${s.cell}px;`}">${arrow}${body}</div>`;
   }).join("");
-  const html = `<div data-pid="${p}" data-role="${input.role}" style="${at(r)}${faceCss(ctx, "sans")}font-size:${SIZE}px;">${nodes}</div>`;
+  const stack = s.column ? "flex-direction:column;align-items:flex-start;" : "flex-direction:row;";
+  const html = `<div data-pid="${p}" data-role="${input.role}" style="${at(r)}display:flex;justify-content:center;${faceCss(ctx, "sans")}font-size:${SIZE}px;">`
+    + `<div style="display:flex;${stack}gap:${s.gap}px;">${nodes}</div></div>`;
   return {
     html,
     boxes: s.list.map((t, i) => box(`${p}-t${i}`, t, "label", SIZE, s.column
