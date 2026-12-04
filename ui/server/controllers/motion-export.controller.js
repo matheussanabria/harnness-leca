@@ -8,6 +8,8 @@ const crypto = require("crypto");
 const { getProjects, send, postOk, readJsonBody } = require("../config");
 const { readMotion, MotionError } = require("../services/motion-store.service");
 const { readVideoScenes, compiledStatsOf, SCREEN: VIDEO_SCREEN } = require("../services/video-scenes-store.service");
+const { audioRefusal } = require("../services/video-narration.service");
+const { spokenScenes } = require("../services/video-narration-state.service");
 const { voiceFromStore } = require("../services/video-audio-mix-plan.service");
 const { validateMusic } = require("../services/video-music.service");
 const { speechFromStore } = require("../services/video-music-track.service");
@@ -73,7 +75,8 @@ function audioSourceOf(projectDir, protoId, screenId, music) {
   const doc = /** @type {any} */ (stored.doc);
   const scenes = stats ? { ...doc, scenes: doc.scenes.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, dur: stats.durs[i] })) } : doc; // a scene without dur has its reading time
   const protoDir = path.join(getPrototypesBaseDir(projectDir), protoId);
-  return { scenes, voice: voiceFromStore(protoDir, stored.doc), ...(stats ? { entries: stats.entries } : {}), ...(music ? { music, speech: speechFromStore(protoDir, stored.doc) } : {}) };
+  const spoken = { ...doc, scenes: spokenScenes(projectDir, protoId, doc) }; // a removed caption leaves no voice behind (EP-30.20)
+  return { scenes, voice: voiceFromStore(protoDir, spoken), ...(stats ? { entries: stats.entries } : {}), ...(music ? { music, speech: speechFromStore(protoDir, spoken) } : {}) };
 }
 
 /**
@@ -110,6 +113,8 @@ async function apiMotionExportCreate({ req, res, params: [slug, protoId, screenI
     // runSpec goes in with the job: enqueue may start it right away.
     const { audio, music, ...exportSpec } = opts;
     const track = music === undefined ? undefined : musicOf(music); // refused here, before the job exists, with the path of the field
+    const refused = audio && screenId === VIDEO_SCREEN ? audioRefusal(projectDir, protoId) : null; // EP-30.20: never a stale or unapproved voice
+    if (refused) throw new MotionError(409, refused.code, refused.message);
     const lint = lintSpecOf(projectDir, protoId, screenId, doc);
     const runSpec = {
       renderUrl: `${base}/api/project/${enc(slug)}/design/prototypes/${enc(protoId)}/render/${enc(screenId)}`,

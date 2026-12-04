@@ -1,7 +1,7 @@
 // @ts-check
 // Renderização de protótipos DC (.dc.html importados): template + lógica + runtime do Claude Design, tudo local.
 const crypto = require("crypto");
-const { VENDOR_URL, MAX_ASSET_BYTES, DC_REACT_URL, DC_REACT_DOM_URL } = require("./dc-runtime-config.service");
+const { VENDOR_URL, MAX_ASSET_BYTES, MAX_VIDEO_ASSET_BYTES, DC_REACT_URL, DC_REACT_DOM_URL } = require("./dc-runtime-config.service");
 const { decodeAttr, encodeAttr } = require("./dc-artifact-parser.service");
 const { readManifest } = require("./dc-inspection-writer.service");
 const { tableSafeDcTemplate } = require("./dc-template-runtime.service");
@@ -55,8 +55,9 @@ function inlineDcAssets(text, manifest, dcDir, deps, warnings) {
   for (const asset of manifest.assets || []) {
     const file = deps.path.join(dcDir, "assets", asset.file);
     if (!deps.fs.existsSync(file)) continue;
-    if (deps.fs.statSync(file).size > MAX_ASSET_BYTES) {
-      warnings.push(`Asset acima de ${MAX_ASSET_BYTES} bytes não foi embutido: ${asset.ref}`);
+    const limit = String(asset.mime).startsWith("video/") ? MAX_VIDEO_ASSET_BYTES : MAX_ASSET_BYTES;
+    if (deps.fs.statSync(file).size > limit) {
+      warnings.push(`Asset acima de ${limit} bytes não foi embutido: ${asset.ref}`);
       continue;
     }
     const uri = `data:${asset.mime};base64,${deps.fs.readFileSync(file).toString("base64")}`;

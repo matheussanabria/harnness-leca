@@ -14,12 +14,14 @@ const { compileScenes } = require("./video-scenes-compile.service");
 const { saveVideoScenes, readVideoScenes } = require("./video-scenes-store.service");
 const { readScriptV2 } = require("./video-script.service");
 const { lineFor, narrationOf, timeSceneV2 } = require("./video-scenes-timing-v2.service");
+const { boundedCall } = require("./video-bounded-call.service");
 const { alignWords, scriptWords } = require("./video-words-align.service");
 const { speechSpanMs } = require("./video-audio-onset.service");
 const { VoiceError } = require("./video-voice.service");
 const { MAX_TOTAL_MS, MIN_SCENE_MS, MAX_SCENE_MS } = require("./video-scenes-schema.service");
 
 const DEFAULT_GAP_MS = 300;
+const TRANSCRIBE_TIMEOUT_MS = 180000; // one scene is a few seconds of audio; this also covers loading the model
 const MAX_GROW_ROUNDS = 8;
 const SNAP_MAX_MS = 400; // the first word is moved to the measured start of speech only when the transcriber was this close
 const AUDIO_DIR = "audio/voice"; // outside data/: the history of the prototype does not keep audio files
@@ -39,17 +41,20 @@ const hashOf = (voiceId, engineId, text) => crypto.createHash("sha256").update(J
 
 /**
  * Local transcriber: the faster-whisper worker of story 27.04. Returns words in ms, in time order.
- * @param {{ model?: string }} [opts] @returns {{ id: string, transcribe: (wavFile: string) => Promise<{ text: string, startMs: number, endMs: number }[]> }}
+ * A transcription is bounded by `timeoutMs` and stops the worker on the caller's `signal`.
+ * @param {{ model?: string, timeoutMs?: number, resolveEngine?: () => any }} [opts]
+ * @returns {{ id: string, transcribe: (wavFile: string, call?: { signal?: AbortSignal }) => Promise<{ text: string, startMs: number, endMs: number }[]> }}
  */
 function createLocalTranscriber(opts = {}) {
   const model = opts.model || "small";
   return {
     id: `whisper:${model}`,
-    async transcribe(wavFile) {
-      const engine = require("./video-transcribe-engine.service").resolveLocalEngine();
+    async transcribe(wavFile, call = {}) {
+      const engine = (opts.resolveEngine || require("./video-transcribe-engine.service").resolveLocalEngine)();
       if (!engine) throw new VoiceError("transcriber_unavailable", "The local transcription engine is not installed (see the video doctor).");
       /** @type {any[]} */ const events = [];
-      await engine.run({ audioFile: wavFile, model, language: "pt", vad: true, allowDownload: false, onEvent: (/** @type {any} */ e) => events.push(e) });
+      await boundedCall((signal) => engine.run({ audioFile: wavFile, model, language: "pt", vad: true, allowDownload: false, signal, onEvent: (/** @type {any} */ e) => events.push(e) }),
+        { timeoutMs: opts.timeoutMs ?? TRANSCRIBE_TIMEOUT_MS, signal: call.signal });
       return events.filter((e) => e.type === "segment").flatMap((e) => e.words.map((/** @type {any} */ w) => ({ text: String(w.text).trim(), startMs: Math.round(w.start * 1000), endMs: Math.round(w.end * 1000) }))).filter((w) => w.text);
     },
   };
