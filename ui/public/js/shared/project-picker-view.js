@@ -60,7 +60,8 @@ export function renderBody(state) {
   }
   if (!sections.length) {
     const what = query ? `com “${esc(query)}”` : "nesta categoria";
-    return `${top}<div class="hp-state"><p>Nenhum projeto ${what}.</p><button type="button" class="hp-btn" data-action="clear">${icon("fa-solid fa-xmark")} Limpar busca</button></div>`;
+    const create = query.trim() ? `<button type="button" class="hp-btn" data-action="create">${icon("fa-solid fa-plus")} Criar projeto “${esc(query.trim())}”</button>` : "";
+    return `${top}<div class="hp-state"><p>Nenhum projeto ${what}.</p>${create}<button type="button" class="hp-btn" data-action="clear">${icon("fa-solid fa-xmark")} Limpar busca</button></div>`;
   }
   let index = 0;
   const groups = sections.map((/** @type {any} */ s) =>

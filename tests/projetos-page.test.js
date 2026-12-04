@@ -117,7 +117,7 @@ test("CP-05: loading, empty by filter, empty total, error that keeps the filters
   assert.equal((renderSkeleton().match(/pj-skeleton__row/g) || []).length, 6);
   assert.match(renderSkeleton(), /role="status"/);
   assert.match(renderState("empty-filter"), /Nenhum projeto com esses filtros\.[\s\S]*data-action="clear-filters"/);
-  assert.match(renderState("empty-all"), /Nenhum projeto ainda\.[\s\S]*projects\/_template/);
+  assert.match(renderState("empty-all"), /Nenhum projeto ainda\.[\s\S]*Novo projeto/);
   assert.match(renderState("error"), /Não foi possível carregar os projetos\.[\s\S]*data-action="retry"[\s\S]*Tentar de novo/);
   const chosen = { query: "gtd", category: "pessoal", tags: ["gtd"], showArchived: false };
   const noData = renderFilters({ filters: chosen, facets: null, taxonomy: [], disabled: true });

@@ -1,0 +1,24 @@
+/* EP-22.07: "Novo projeto" dialog (hl.classify-dialog look). */
+.pc-dialog { width: min(520px, 94vw); padding: 0; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
+.pc-dialog::backdrop { background: rgba(0, 0, 0, .55); }
+.pc-dialog h2 { margin: 0; font-size: 17px; }
+.pc-head, .pc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; }
+.pc-head { border-bottom: 1px solid var(--line); }
+.pc-foot { justify-content: flex-end; border-top: 1px solid var(--line); background: var(--panel2); }
+.pc-body { padding: 16px 18px; }
+.pc-body fieldset { margin: 0 0 16px; padding: 0; border: 0; }
+.pc-label { display: block; margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); }
+.pc-dialog #pc-name { width: 100%; min-height: 44px; padding: 8px 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.pc-muted { margin: 8px 0 0; color: var(--mute); font-size: 13px; overflow-wrap: anywhere; }
+.pc-error { min-height: 18px; margin: 4px 0 8px; color: #f2998e; font-size: 12.5px; }
+.pc-radios { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.pc-radio { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.pc-radio:has(input:checked) { border-color: var(--accent); }
+.pc-radio input { accent-color: var(--accent); }
+.pc-tree { margin: 0; padding: 10px 12px; overflow-x: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; font-size: 12px; }
+.pc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 12px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; font: inherit; cursor: pointer; }
+.pc-btn--icon { width: 36px; padding: 0; }
+.pc-btn--primary { background: var(--accent); border-color: var(--accent); color: #1f1e1d; font-weight: 600; }
+.pc-btn:disabled { opacity: .6; cursor: default; }
+.pc-dialog :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-color-scheme: light) { .pc-error { color: #b42318; } }
