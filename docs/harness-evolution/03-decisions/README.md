@@ -27,3 +27,6 @@ Uma decisão vira ADR quando afeta mais de uma história ou é difícil de rever
 | [ADR-020](ADR-020-distribuicao-aberta-e-empacotamento.md) | Open self-hosted distribution, bring-your-own-keys and packaging order | proposta | 25.08, 25.09 |
 | [ADR-021](ADR-021-recorded-video-editing.md) | Recorded-video editing: video-edit@1 and captions@1 contracts, ffmpeg as engine, captions by state | proposta | EP-27 |
 | [ADR-022](ADR-022-browser-runtime.md) | Browser Runtime on the engine host: SQLite queue, playwright-core, stdio MCP server, no Redis/Postgres/S3 in the MVP | aceita | EP-31, EP-32 |
+| [ADR-025](ADR-025-persistent-agents.md) | Persistent agents: global and project scope, layered memory, per-action permissions, default autonomy L2 | aceita | EP-33 |
+| [ADR-026](ADR-026-dai-contracts-as-base.md) | DAI contract v3 defines agents; Harness authors, syncs to DAI and Claude Code, and runs them | aceita (emenda em revisao) | EP-33 |
+| [ADR-027](ADR-027-agent-execution-environments.md) | Hybrid execution: container by default, host browser and Windows desktop only when required | aceita (detalhes em revisao) | EP-33 |
