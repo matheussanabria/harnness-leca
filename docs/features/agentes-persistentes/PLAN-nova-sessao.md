@@ -13,7 +13,7 @@ Data: 2026-12-04 (segunda passagem). Leia este arquivo primeiro; ele substitui o
 | 33.01 contrato de agente v3 | No DAI |
 | 33.04 e 33.05 memoria por agente, fila de licoes, pagina `/agentes` | Na branch, revisado na mesma sessao (sem revisor independente) |
 | Defeito: descricao com `#` sumia | Corrigido na branch |
-| 33.19 indice SQLite e memoria essencial | Historia aceita, prototipo aprovado, **sem codigo** |
+| 33.19 indice SQLite e memoria essencial | Implementada em 2026-12-04, **sem commit** e sem revisor independente; o passo 1 abaixo esta feito |
 
 `story done-check` nao rodou: na worktree o projeto `harness-leca` nao existe.
 

@@ -20,3 +20,6 @@ updated: 2026-12-04
 | Review (review) | done | | | same-session diff review on 2026-12-04, four defects fixed; no independent reviewer |
 | Commit and PR (commit-pr) | in-progress | | | committed on the branch; DAI merged into dev; Harness integration pending |
 | Prototype 33.19 (prototype) | done | | `04-prototype-memoria.html` | criteria accepted on 2026-12-04; prototype approved on 2026-12-04 |
+| Development 33.19 (dev) | done | | `tools/lib/memory/search.js`, `ui/` | cap of 10 and mark only on craft and agent-in-project adopted without an answer, to confirm |
+| Tests 33.19 (tests) | done | | `tests/memory-search.test.js` | CP-17 to CP-21 automated; screen driven in a real browser on demo data |
+| Review 33.19 (review) | pending | | | |

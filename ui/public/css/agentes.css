@@ -10,3 +10,9 @@
 .ag-table td{white-space:normal}
 .ag-list{padding-left:18px}
 .ag-list li{margin-bottom:6px;overflow-wrap:anywhere}
+.ag-filters input[type=search]{flex:1;min-width:220px}
+.ag-filters{margin-bottom:12px}
+.ag-item{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.ag-item p{margin:4px 0 0;overflow-wrap:anywhere}
+.btn-row[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#agView mark{background:var(--accent);color:#fff;border-radius:3px}

@@ -7,6 +7,8 @@ const { getDaiPath } = require("../../../tools/lib/dai");
 const { resolveLayers } = require("../../../tools/lib/layers/resolve");
 const scope = require("../../../tools/lib/memory/agent-scope");
 const lessons = require("../../../tools/lib/memory/lessons");
+const { searchMemory, rebuildIndex } = require("../../../tools/lib/memory/search");
+const essentials = require("../../../tools/lib/memory/essential");
 
 /** Name, description and skills as the manifest.yaml beside AGENT.md declares them; nothing is copied. */
 function manifestOf(agentFile) {
@@ -85,4 +87,30 @@ async function apiLessonDecide({ req, res, params: [slug, agentId, id] }) {
   });
 }
 
-module.exports = { apiAgentsList, apiAgentMemory, apiLessonPropose, apiLessonDecide };
+const searchView = (slug, agentId, query) => ({
+  ...searchMemory({ slug, agentId, query }),
+  essential: { used: essentials.countEssential(slug, agentId), cap: essentials.ESSENTIAL_CAP },
+});
+
+function apiMemorySearch({ req, res, params: [slug, agentId] }) {
+  if (!guard(res, slug)) return;
+  const query = (new URL(req.url, "http://local").searchParams.get("q") || "").slice(0, 200);
+  return reply(res, () => searchView(slug, agentId, query));
+}
+
+async function apiMemoryEssential({ req, res, params: [slug, agentId] }) {
+  if (!guard(res, slug)) return;
+  const body = await bodyOf(req, res);
+  if (!body) return;
+  if (typeof body.essential !== "boolean") return send(res, 400, { error: "essential deve ser true ou false" });
+  return reply(res, () => essentials.setEssential({
+    slug, agentId, layer: text(body.layer) || "", name: text(body.name) || "", essential: body.essential,
+  }));
+}
+
+function apiMemoryReindex({ res, params: [slug, agentId] }) {
+  if (!guard(res, slug)) return;
+  return reply(res, () => rebuildIndex({ slug, agentId }));
+}
+
+module.exports = { apiAgentsList, apiAgentMemory, apiLessonPropose, apiLessonDecide, apiMemorySearch, apiMemoryEssential, apiMemoryReindex };

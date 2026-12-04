@@ -8,12 +8,12 @@
 const crypto = require("crypto");
 
 /** @typedef {"user" | "feedback" | "project" | "reference"} TipoItem */
-/** @typedef {{ name: string, description: string, type: TipoItem, created: string, updated: string, source: string, hash: string }} MetaItem */
+/** @typedef {{ name: string, description: string, type: TipoItem, created: string, updated: string, source: string, hash: string, essential?: boolean }} MetaItem */
 /** @typedef {{ campo: string, mensagem: string }} ErroContrato */
 /** @typedef {{ meta: MetaItem, body: string }} Item */
 
 // Ordem fixa do frontmatter (RF2) e os quatro tipos aceitos pelo contrato.
-const CAMPOS = /** @type {readonly string[]} */ (["name", "description", "type", "created", "updated", "source", "hash"]);
+const CAMPOS = /** @type {readonly string[]} */ (["name", "description", "type", "created", "updated", "source", "hash", "essential"]);
 const TIPOS = /** @type {readonly string[]} */ (["user", "feedback", "project", "reference"]);
 const MAX_DESCRIPTION = 140;
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -155,6 +155,8 @@ function parseItem(text) {
     updated: crud.updated || "",
     source: crud.source || "",
     hash: crud.hash || "",
+    // optional (EP-33.19): absent means searchable
+    ...(crud.essential === "true" && { essential: true }),
   };
   const body = String(partes[2] ?? "").trim();
 
@@ -184,7 +186,8 @@ function serializeItem(meta, body = "") {
     hash: hashOf(String(m.description ?? "").trim(), corpo),
   };
   const linhas = ["---"];
-  for (const campo of CAMPOS) linhas.push(`${campo}: ${valores[campo]}`);
+  for (const campo of CAMPOS) if (campo !== "essential") linhas.push(`${campo}: ${valores[campo]}`);
+  if (m.essential) linhas.push("essential: true");
   linhas.push("---");
   return corpo ? `${linhas.join("\n")}\n${corpo}\n` : `${linhas.join("\n")}\n`;
 }

@@ -74,3 +74,16 @@ test("EP-33: /agentes serves the page", async () => {
   assert.equal(res.status, 200);
   assert.match(await res.text(), /agentes-page\.js/);
 });
+
+test("EP-33.19: search, essential mark and reindex through the API", async () => {
+  const mem = `${API}/frontend-engineer/memory`;
+  const mark = (body, origin) => post(`${mem}/essential`, { layer: "craft", name: "one", essential: true, ...body }, origin);
+  assert.equal((await mark({}, "http://evil.example")).status, 403);
+  assert.equal((await mark({ essential: "yes" })).status, 400);
+  assert.equal((await mark({ layer: "global" })).status, 400);
+  assert.equal((await mark({})).status, 200);
+  const found = await get(`${mem}/search?q=revisado`);
+  assert.deepEqual(found.items.map((i) => [i.name, i.essential, i.file]), [["one", true, undefined]]);
+  assert.deepEqual(found.essential, { used: 1, cap: 10 });
+  assert.equal((await (await post(`${mem}/reindex`, {})).json()).available, true);
+});

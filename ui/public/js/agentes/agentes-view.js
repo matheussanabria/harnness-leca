@@ -31,10 +31,6 @@ function pending(l) {
     <button type="button" class="btn-row" data-decide="reject"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Recusar</button></div></article>`;
 }
 
-const items = (list, empty) => (list.length
-  ? `<ul class="ag-list">${list.map((i) => `<li><b>${esc(i.name)}</b> ${esc(i.description)}</li>`).join("")}</ul>`
-  : `<p class="c-empty">${empty}</p>`);
-
 function lessonsBlock(data) {
   if (data.agent.layer === "project") return "";
   const open = data.lessons.filter((l) => l.status === "pending");
@@ -48,10 +44,9 @@ function lessonsBlock(data) {
       <label>Lição<input name="description" required maxlength="140"></label>
       <label>Detalhes<textarea name="body" rows="3"></textarea></label>
       <button type="submit" class="btn-row"><i class="fa-solid fa-plus" aria-hidden="true"></i> Propor</button></form></details>
-    <h2>Ofício do agente</h2>${items(data.craft, "O agente ainda não leva nada para outros projetos.")}
     <h2>Decisões anteriores</h2>${history}`;
 }
 
 export function renderMemory(data) {
-  return `${identity(data.agent)}${layers(data.agent)}${lessonsBlock(data)}<h2>Memória neste projeto</h2>${items(data.project, "Nada gravado neste projeto.")}`;
+  return `${identity(data.agent)}<div id="agSearch"></div>${lessonsBlock(data)}${layers(data.agent)}`;
 }

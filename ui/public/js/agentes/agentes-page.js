@@ -1,5 +1,6 @@
 // Agents page (EP-33.05): pick a project and an agent, see its memory and decide lessons one at a time.
 import { renderMemory, esc } from "./agentes-view.js";
+import { mountSearch } from "./agentes-search.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -27,7 +28,9 @@ async function loadMemory() {
   $("agView").innerHTML = '<p class="c-empty">Carregando...</p>';
   try {
     const data = await api(`${agentBase()}/memory`);
-    if (turn === latest) $("agView").innerHTML = renderMemory(data);
+    if (turn !== latest) return;
+    $("agView").innerHTML = renderMemory(data);
+    await mountSearch($("agSearch"), { base: agentBase(), api, say });
   } catch (err) {
     if (turn === latest) failed(err);
   }
