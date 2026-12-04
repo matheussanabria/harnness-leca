@@ -103,7 +103,7 @@ function createAtelierAgentLoop({
           if (signal?.aborted) break;
 
           onEvent({ type: "tool_exec_start", name: tc.name, args: tc.args });
-          const execRes = await executeAtelierTool(tc.name, tc.args, { projectDir, protoId, author });
+          const execRes = await executeAtelierTool(tc.name, tc.args, { projectDir, protoId, author, signal });
           onEvent({ type: "tool_exec_end", name: tc.name, ok: execRes.ok, result: execRes.result, error: execRes.error });
 
           toolResults.push({ name: tc.name, result: execRes.ok ? execRes.result : { error: execRes.error }, id: tc.id });

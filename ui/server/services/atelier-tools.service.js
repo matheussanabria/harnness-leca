@@ -9,6 +9,7 @@ const { writeScratchFile } = require("./atelier-scratchpad.service");
 const { createVersionSnapshot } = require("./prototype-version.service");
 const { MOTION_TOOL_DEFINITIONS, executeMotionTool, isMotionTool } = require("./motion-tools.service");
 const { VIDEO_TOOL_DEFINITIONS, executeVideoTool, isVideoTool } = require("./video-scenes-tools.service");
+const { NARRATION_TOOL_DEFINITIONS, executeNarrationTool } = require("./video-narration-tool.service");
 
 /**
  * Schemas canônicos das ferramentas do Ateliê (as de motion, EP-24.04, vêm de motion-tools.service).
@@ -101,7 +102,7 @@ const BASE_TOOL_DEFINITIONS = [
     },
   },
 ];
-const ATELIER_TOOL_DEFINITIONS = [...BASE_TOOL_DEFINITIONS, ...MOTION_TOOL_DEFINITIONS, ...VIDEO_TOOL_DEFINITIONS];
+const ATELIER_TOOL_DEFINITIONS = [...BASE_TOOL_DEFINITIONS, ...MOTION_TOOL_DEFINITIONS, ...VIDEO_TOOL_DEFINITIONS, ...NARRATION_TOOL_DEFINITIONS];
 
 /**
  * Converte schemas para o formato FunctionDeclarations da API Gemini do Google AI Studio.
@@ -132,7 +133,7 @@ function getOpenCodeTools() {
  * Executa uma ferramenta atômica do Ateliê em um protótipo.
  * @param {string} toolName
  * @param {object} args
- * @param {{ projectDir: string, protoId: string, author?: string }} ctx
+ * @param {{ projectDir: string, protoId: string, author?: string, signal?: AbortSignal }} ctx
  * @param {{ fs?: typeof fs, path?: typeof path }} [deps]
  * @returns {Promise<{ ok: boolean, result?: any, error?: string, yieldsControl?: boolean }>}
  */
@@ -239,6 +240,9 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
           result: { type: "question", question, options, context },
         };
       }
+
+      case "video_narrate": // EP-30.20
+        return await executeNarrationTool({ projectDir, protoId, author: ctx.author, signal: ctx.signal });
 
       case "atelier_complete": {
         const { summary, changedFiles = [] } = args || {};
