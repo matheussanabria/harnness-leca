@@ -18,8 +18,9 @@ const { listComponents } = require("./video-components.service");
 const { blockV2 } = require("./video-blocks");
 const { applyBlockChanges } = require("./video-scene-blocks.service");
 const { slotsOf } = require("./video-layouts");
+const { checkedSfx } = require("./video-scene-sfx.service");
 
-const CHANGE_KEYS = ["narration", "screen", "dur", "background", "transition_in", "moveTo", "adjust", "addBlock", "removeBlock", "blockSlot"];
+const CHANGE_KEYS = ["narration", "screen", "dur", "background", "transition_in", "moveTo", "adjust", "addBlock", "removeBlock", "blockSlot", "sfx"];
 
 /** @param {string} code @param {string} message @param {number} [status] */
 const refuse = (code, message, status = 422) => new VideoScenesError(status, code, message);
@@ -135,6 +136,7 @@ function editScene(projectDir, protoId, { rev, sceneId, changes, by = "user" }) 
     for (const key of ["dur", "background", "transition_in"]) if (key in changes) next[key] = changes[key];
     const blocks = applyBlockChanges(projectDir, s, changes);
     if (blocks) next.blocks = blocks;
+    if ("sfx" in changes) next.sfx = checkedSfx(projectDir, protoId, doc, at, changes.sfx);
     return next;
   });
   if ("moveTo" in changes) {

@@ -55,6 +55,7 @@ const { apiMotionExportCreate, apiMotionExportStatus, apiMotionExportCancel, api
 const { apiVideoNarrationStart, apiVideoNarrationStatus, apiMotionMusicList } = require("../controllers/video-narration.controller");
 const { apiVideoScenesGet, apiVideoSceneEdit } = require("../controllers/video-scene-edit.controller");
 const { apiVideoComponentsList, apiVideoComponentSave, apiVideoComponentChange } = require("../controllers/video-components.controller");
+const { apiVideoAudioGet, apiVideoAudioSave, apiVideoAudioListen } = require("../controllers/video-audio.controller");
 const { apiHandoffExport } = require("../controllers/handoff-export.controller");
 const { apiProjectDesignStoryFiles } = require("../controllers/design-story-files.controller");
 const { apiProjectDesignStoryFeatures } = require("../controllers/design-story-features.controller");
@@ -112,6 +113,9 @@ const designRoutes = [
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/narration$/, handler: apiVideoNarrationStart },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/narration$/, handler: apiVideoNarrationStatus },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/video\/scenes$/, handler: apiVideoScenesGet },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/video\/audio$/, handler: apiVideoAudioGet },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/video\/audio$/, handler: apiVideoAudioSave },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/video\/audio\/listen$/, handler: apiVideoAudioListen },
   { method: "PATCH", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/video\/scenes\/([a-z0-9][a-z0-9-]{0,31})$/, handler: apiVideoSceneEdit },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/video\/components$/, handler: apiVideoComponentsList },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/video\/components$/, handler: apiVideoComponentSave },
