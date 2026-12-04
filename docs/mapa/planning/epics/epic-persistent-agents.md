@@ -33,3 +33,4 @@ updated: 2026-12-04
 | `docs/harness-evolution/02-epics/EP-33-agentes-persistentes/33.05-oficio-e-fila-de-licoes.md` | Story: agent craft, lesson approval queue and Memory tab. |
 | `docs/features/agentes-persistentes/02-bdd.feature` | BDD scenarios CP-01 to CP-16 for stories 33.01, 33.04 and 33.05. |
 | `docs/harness-evolution/02-epics/EP-33-agentes-persistentes/33.19-indice-sqlite-e-memoria-essencial.md` | Story: SQLite search index over memory files and essential mark. |
+| `docs/features/agentes-persistentes/04-prototype-memoria.html` | Prototype of memory search and the essential mark (33.19). |
