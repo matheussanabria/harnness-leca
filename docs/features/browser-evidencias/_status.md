@@ -17,10 +17,11 @@ Approved by the user on 2026-12-04 ("pode seguir") with decisions D1 to D4 of th
 
 | Stage | Status | Reason | File | Note |
 |---|---|---|---|---|
-| Start | done | | `_status.md` | worktree `.claude/worktrees/ep-31-04-evidencias`, branch `feat/ep-31-04-evidencias` |
-| Story | done | | `../../harness-evolution/02-epics/EP-31-browser-runtime/31.04-evidencias-como-artefatos.md` | D1 to D4 approved |
-| BDD | done | | `02-bdd.feature` | CP-01 to CP-08, all automatic |
-| Prototype | skipped | No visual element | | the screen is 31.08 |
-| Dev | done | | `ui/server/services/browser/browser-evidence.js` | host route, MCP tool, fence |
-| Tests | done | | `tests/browser-evidence.test.js` | 8 new, 65 browser tests green |
-| Review / merge | open | waits for the user's acceptance | | |
+| Start (start) | done | | `_status.md` | worktree `.claude/worktrees/ep-31-04-evidencias`, branch `feat/ep-31-04-evidencias` |
+| Story (story) | done | | `../../harness-evolution/02-epics/EP-31-browser-runtime/31.04-evidencias-como-artefatos.md` | D1 to D4 approved |
+| BDD (bdd) | done | | `02-bdd.feature` | CP-01 to CP-08, all automatic |
+| Prototype (prototype) | skipped | No visual element | | the screen is 31.08 |
+| Dev (dev) | done | | `ui/server/services/browser/browser-evidence.js` | host route, MCP tool, fence |
+| Tests (tests) | done | | `tests/browser-evidence.test.js` | 8 new, 65 browser tests green |
+| Review (review) | open | waits for the user's acceptance | | |
+| Commit (commit-pr) | done | | | `4c74ed15` on `feat/ep-31-04-evidencias`; merge waits for acceptance |
