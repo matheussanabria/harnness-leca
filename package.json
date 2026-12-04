@@ -22,6 +22,7 @@
     "ui:dev": "node --watch-path=ui/server --watch-path=ui/server.js --watch-path=tools/lib --watch-path=tools/ds-docs --watch-preserve-output ui/server.js",
     "ui:dev:remote": "node --watch-path=ui/server --watch-path=ui/server.js --watch-path=tools/lib --watch-path=tools/ds-docs --watch-preserve-output ui/server.js --remote",
     "build:web": "vite build --config ui/web/vite.config.ts",
+    "test:browser": "node scripts/test-browser.js",
     "dev:web": "vite build --config ui/web/vite.config.ts --watch",
     "types:web": "tsc -p ui/web && tsc -p ui/web/tsconfig.node.json",
     "lint:web": "biome check ui/web",
