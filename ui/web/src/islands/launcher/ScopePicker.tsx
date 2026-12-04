@@ -8,9 +8,10 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onChoose: (project: string | null) => void;
+  onCreate: (name: string) => void;
 }
 
-export function ScopePicker({ projects, project, open, onOpenChange, onChoose }: Props) {
+export function ScopePicker({ projects, project, open, onOpenChange, onChoose, onCreate }: Props) {
   const [query, setQuery] = useState("");
   const [highlight, setHighlight] = useState(0);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -46,6 +47,13 @@ export function ScopePicker({ projects, project, open, onOpenChange, onChoose }:
     onOpenChange(false);
   };
 
+  const typed = query.trim();
+  const missing = typed !== "" && !options.some((option) => option.slug);
+  const create = () => {
+    onOpenChange(false);
+    onCreate(missing ? typed : "");
+  };
+
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === "Escape") onOpenChange(false);
     else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -53,7 +61,8 @@ export function ScopePicker({ projects, project, open, onOpenChange, onChoose }:
       setHighlight((current) => moveHighlight(current, event.key === "ArrowDown" ? 1 : -1, options.length));
     } else if (event.key === "Enter") {
       event.preventDefault();
-      choose(options[highlight]);
+      if (options.length) choose(options[highlight]);
+      else if (missing) create();
     }
   };
 
@@ -118,12 +127,16 @@ export function ScopePicker({ projects, project, open, onOpenChange, onChoose }:
                 Nada encontrado.
               </div>
             )}
-            {projects.length === 0 && (
+            {!missing && projects.length === 0 && (
               <div role="presentation" className="launcher-none">
                 Nenhum projeto criado ainda.
               </div>
             )}
           </div>
+          <button type="button" className="launcher-create" onClick={create}>
+            <i className="fa-solid fa-plus" aria-hidden="true" />
+            {missing ? `Criar projeto “${typed}”` : "Novo projeto"}
+          </button>
         </div>
       )}
     </div>

@@ -3,6 +3,7 @@
 // the same project (they still read projects/.active).
 import { useEffect, useState } from "react";
 import { syncActiveProject } from "../../features/launcher/api.ts";
+import { openCreateDialog } from "../../features/launcher/create.ts";
 import { cardAction, type Feature, groupFeatures, openUrl } from "../../features/launcher/model.ts";
 import type { IslandProps } from "../../shared/island";
 import { FeatureCard } from "./FeatureCard.tsx";
@@ -11,7 +12,7 @@ import { ScopePicker } from "./ScopePicker.tsx";
 import { useLauncher } from "./useLauncher.ts";
 
 export function LauncherIsland(_props: IslandProps) {
-  const { status, features, projects, project, projectsLoaded, choose, retry } = useLauncher();
+  const { status, features, projects, project, projectsLoaded, choose, add, retry } = useLauncher();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -42,6 +43,14 @@ export function LauncherIsland(_props: IslandProps) {
     window.location.assign(openUrl(feature, project));
   };
 
+  const create = async (name: string) => {
+    const slug = await openCreateDialog(name);
+    if (!slug) return;
+    add(slug);
+    await syncActiveProject(slug);
+    setNotice(`Projeto ${slug} criado e selecionado.`);
+  };
+
   const groups = groupFeatures(features);
   return (
     <div className="launcher">
@@ -70,6 +79,7 @@ export function LauncherIsland(_props: IslandProps) {
           open={pickerOpen}
           onOpenChange={setPickerOpen}
           onChoose={choose}
+          onCreate={create}
         />
       </header>
 
