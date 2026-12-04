@@ -23,5 +23,5 @@ updated: 2026-11-16
 | `tools/lib/llm.js` | EN: Sends isolated single-turn prompts to configured Claude, opencode or Ollama engines. PT: Envia prompts isolados de turno único aos mecanismos Claude, opencode ou Ollama configurados. |
 | `tools/lib/projects.js` | EN: Matches working-folder paths and aliases to existing Harness project slugs. PT: Associa caminhos de trabalho e aliases aos slugs de projetos existentes. |
 | `tools/lib/root.js` | EN: Resolves the Harness root directory, with an override for isolated tests. PT: Resolve a raiz do Harness, com opção de substituição para testes isolados. |
-| `tools/lib/text.js` | EN: Shared text helpers for safe slugs, clipping and output formatting. PT: Utilitários de texto para slugs seguros, truncamento e formatação. |
+| `tools/lib/text.js` | EN: Shared text helpers for safe slugs, clipping and output formatting. PT: Utilitários de texto para slugs seguros, truncamento, formatação e `titleFrom` (título curto sem o contexto injetado). |
 | `tools/lib/limits.js` | EN: Shared size limits for imported conversations and tool output. PT: Limites compartilhados de tamanho para conversas importadas e saídas de ferramentas. |

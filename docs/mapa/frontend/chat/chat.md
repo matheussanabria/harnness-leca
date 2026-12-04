@@ -34,7 +34,8 @@ updated: 2026-11-11
 | `tests/chat-tabs.test.js` | Tests same-chat conflict warning, silence for different artifacts, and that two tabs do not erase each other's engine sessions. |
 | `tests/chat-scope-state.test.js` | Tests per-project and per-scope isolation of the active chat and draft engine sessions. |
 | `ui/public/js/modules/chat-continue.js` | Continue-previous-chat modal (`continueChatDlg`), search, engine filters with FontAwesome, session reset. |
-| `ui/public/js/modules/chat-persist.js` | Manual and auto save to disk, runtime session migration, history rehydration (`resumeExistingChat`, which reconciles engine sessions with the server before using the file's `sessao`). |
+| `ui/public/js/modules/chat-persist.js` | Manual and auto save, session migration, history rehydration (`resumeExistingChat`, reconciles engine sessions with the server). |
+| `ui/public/js/modules/chat-resume-turns.js` | Resume: narration and thinking go to the thinking panel, the last text is the answer. |
 | `ui/public/js/modules/chat-execution-store.js` | Canonical execution lifecycle (`idle`, `streaming`, `waiting_approval`, `cancelled`, `error`), reactive listeners, granular cancel. |
 | `ui/public/js/modules/chat-send.js` | Sends messages in single or compare mode with isolated AbortController and canonical sessions. |
 | `ui/public/js/modules/chat-send-compare.js` | Compare mode: fires the selected engines in parallel and fills the comparison turn. |

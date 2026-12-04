@@ -19,7 +19,7 @@ const path = require("path");
 const { ROOT } = require("./lib/root");
 
 const { redact } = require("./lib/redact"); // redação de segredos comuns (heurística)
-const { slugify } = require("./lib/text");
+const { slugify, titleFrom } = require("./lib/text");
 const { stripEnvelope } = require("./lib/envelope");
 const fingerprints = require("./lib/sync-fingerprint");
 const { renderChat } = require("./lib/chat-format");
@@ -88,7 +88,7 @@ function convert(file, withTools) {
   }
 
   const firstUser = turns.find((t) => t.who === "user");
-  if (!title && firstUser) title = firstUser.parts[0].text.replace(/\s+/g, " ").slice(0, 70);
+  if (!title && firstUser) title = titleFrom(firstUser.parts[0].text);
   return { title: title || "Sem título", cwd, first, last, turns };
 }
 
