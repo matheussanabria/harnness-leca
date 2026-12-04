@@ -2,7 +2,7 @@
 domain: backend
 module: video
 feature: video-scene-edit
-summary: EP-30.22: edit one scene (texts, duration, background, transition, order) without the chat; the edit approves the script.
+summary: "EP-30.22: edit one scene without the chat (texts, duration, background, order); the edit approves the script."
 paths: [ui/server/services/video-scene-edit.service.js, ui/server/controllers/video-scene-edit.controller.js, tests/video-scene-edit.test.js]
 keywords: [edit, scene, atelier, patch, reorder, approval, rev, ep-30-22]
 updated: 2026-12-04
