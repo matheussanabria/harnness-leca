@@ -130,6 +130,18 @@ const TEMPLATES = {
     },
     art: { layers: ["diagonal", "blobs"], blobs: [{ x: 500, y: -100, d: 760, tone: "warm", alpha: 0.4, move: [-140, 100, 1.15] }] },
   },
+  illustrated: {
+    slots: {
+      badge: { gap: 0, align: "center" },
+      label: { gap: 10, align: "center", size: [44, 48] },
+      lead: { gap: 20, align: "center", size: [80, 104], lines: 4 },
+      key: { gap: 8, align: "center", size: [100, 130] },
+      window: { gap: 44, align: "center" },
+      flow: { gap: 44, align: "center" },
+      list: { gap: 44, align: "center" },
+    },
+    art: { layers: ["dots", "blobs"], blobs: [{ x: 420, y: 900, d: 820, tone: "shade", alpha: 0.18, move: [-120, 100, 1.15] }] },
+  },
   "cta-bottom": {
     slots: {
       lead: { gap: 120, align: "left", size: [110, 140], lines: 2 },

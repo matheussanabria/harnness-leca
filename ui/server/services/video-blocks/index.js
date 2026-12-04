@@ -29,6 +29,10 @@ const BLOCKS_V2 = Object.freeze({
   "prompt-card": require("./prompt-card"),
   "toggle-card": require("./toggle-card"),
   "comment-field": require("./comment-field"),
+  "icon-list": require("./icon-list"),
+  "file-window": require("./file-window"),
+  "icon-flow": require("./icon-flow"),
+  "icon-badge": require("./icon-badge"),
 });
 const BLOCK_TYPES_V2 = Object.keys(BLOCKS_V2);
 

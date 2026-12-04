@@ -28,6 +28,7 @@ const ICONS = Object.freeze({
   "wand-magic-sparkles": "fa-solid", "arrow-up": "fa-solid", "arrow-right": "fa-solid", "hand-pointer": "fa-solid", check: "fa-solid",
   "mobile-screen-button": "fa-solid", comment: "fa-regular", bolt: "fa-solid", star: "fa-solid", play: "fa-solid", clock: "fa-regular",
   "circle-check": "fa-solid", "film": "fa-solid", heart: "fa-solid", "paper-plane": "fa-solid",
+  "arrow-down": "fa-solid", "cube": "fa-solid", "bullseye": "fa-solid", "users": "fa-solid", "user": "fa-solid", "user-pen": "fa-solid", "folder": "fa-solid", "folder-open": "fa-solid", "folder-tree": "fa-solid", "file-lines": "fa-solid", "file-code": "fa-solid", "gears": "fa-solid", "coins": "fa-solid", "robot": "fa-solid", "magnifying-glass": "fa-solid", "link": "fa-solid", "lock-open": "fa-solid", "keyboard": "fa-solid", "feather": "fa-solid", "tag": "fa-solid", "book-open": "fa-solid", "code": "fa-solid", "eye": "fa-solid", "vial": "fa-solid", "triangle-exclamation": "fa-solid", "rotate": "fa-solid", "envelope": "fa-solid", "chart-column": "fa-solid", "images": "fa-solid", "circle-user": "fa-solid",
 });
 const MAX_LABEL = 24;
 

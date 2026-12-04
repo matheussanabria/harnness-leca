@@ -42,6 +42,26 @@ function spanOfCaption(line, captionText) {
 }
 
 /**
+ * EP-30.21: props.at (narration word of each item of an illustration block; the fraction points inside the word)
+ * becomes props.times, ms from the scene start.
+ * @param {any} scene @param {any} line @param {{ t0: number, t1: number }[]} words timing@1 words @param {number} dur
+ */
+function timeItems(scene, line, words, dur) {
+  const map = spokenForm(line.narration).map;
+  for (const block of scene.blocks || []) {
+    const at = block && block.props && block.props.at;
+    if (!Array.isArray(at) || !words.length) continue;
+    block.props.times = at.map((/** @type {number} */ v) => {
+      const n = Math.floor(v);
+      const [first, last] = remapSpan(map, [n, n]);
+      const a = words[Math.min(first, words.length - 1)];
+      const b = words[Math.min(last, words.length - 1)];
+      return Math.round(Math.min(dur, a.t0 + (v - n) * (b.t1 - a.t0)));
+    });
+  }
+}
+
+/**
  * Persists timing@1 for the scene and sets the caption's word times from its span.
  * @param {{ audioDir: string, scene: any, cap: ReturnType<typeof narrationOf>, sp: { hash: string, words: any[], speechMs: number, wav: string },
  *   voiceId: string, alignerId: string, dur: number }} a
@@ -52,6 +72,7 @@ function timeSceneV2(a) {
   let fileMs = null;
   try { fileMs = wavDurationMs(fs.readFileSync(sp.wav)); } catch { /* the duration stays unknown: the speech end stands in */ }
   const rec = recordTiming(a.audioDir, { scene: a.scene.id, audio: `audio/voice/${sp.hash}.wav`, fileMs, speechMs: sp.speechMs, voice: a.voiceId, aligner: `${a.alignerId}+order`, words: sp.words });
+  timeItems(a.scene, cap.line, rec.timing.words, dur);
   let captionWindow = null;
   if (cap.block) {
     const span = spanOfCaption(cap.line, cap.block.props.text);
@@ -62,4 +83,4 @@ function timeSceneV2(a) {
   return { keptManual: rec.keptManual, droppedManual: rec.droppedManual, captionWindow };
 }
 
-module.exports = { lineFor, narrationOf, timeSceneV2, spanOfCaption };
+module.exports = { lineFor, narrationOf, timeSceneV2, spanOfCaption, timeItems };

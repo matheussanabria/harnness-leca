@@ -9,6 +9,7 @@ const { saveVideoScenes, readVideoScenes, VideoScenesError } = require("./video-
 const { proposeScript, readScript, approvalProblem, ScriptError } = require("./video-script.service");
 const { VIDEO_RULES_V2 } = require("./video-scenes-rules-v2.service");
 const { BLOCK_TYPES_V2 } = require("./video-blocks");
+const { illustrationProblem } = require("./video-scenes-illustration.service");
 
 const MAX_REPORTED_ERRORS = 8;
 const PATCHABLE = ["dur", "background", "blocks", "transition_in", "sfx"];
@@ -100,6 +101,8 @@ function executeVideoTool(name, args, ctx) {
     if (name === "video_scenes_write") {
       const problem = approvalProblem(readScript(projectDir, protoId), args?.doc);
       if (problem) return { ok: false, error: problem };
+      const bare = illustrationProblem(args?.doc);
+      if (bare) return { ok: false, error: bare };
       const current = readVideoScenes(projectDir, protoId);
       const saved = saveVideoScenes(projectDir, protoId, args?.doc, { rev: current ? current.rev : null, author, message: "Video scenes written by the agent" });
       return { ok: true, result: okResult(saved, "Vídeo gravado e compilado.") };
@@ -118,6 +121,8 @@ function executeVideoTool(name, args, ctx) {
       const script = readScript(projectDir, protoId);
       const problem = script ? approvalProblem(script, doc) : "Ainda não há roteiro aprovado para este vídeo.";
       if (problem) return { ok: false, error: problem };
+      const bare = changes.blocks ? illustrationProblem({ schema: doc.schema, scenes: [scene] }) : null;
+      if (bare) return { ok: false, error: bare };
       const saved = saveVideoScenes(projectDir, protoId, doc, { rev: current.rev, author, message: `Scene ${scene.id} adjusted by the agent` });
       return { ok: true, result: okResult(saved, `Cena '${scene.id}' ajustada.`) };
     }
