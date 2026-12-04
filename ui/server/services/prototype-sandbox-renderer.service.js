@@ -48,7 +48,7 @@ function renderSandboxScreen(projectDir, repoRoot, protoId, screenId, options = 
   const sectionOnly = options.part === "content";
   const screenHtml = sectionOnly ? extractContentSection(rawScreenHtml) : rawScreenHtml;
   const sectionStyle = sectionOnly ? `<style id="harnessSectionStyle">${SECTION_CSS}</style>\n  ` : "";
-  const { tokensCss, themeCss, componentsCss, protoCss, headHtml } = loadSandboxAssets(projectDir, protoDir, deps);
+  const { tokensCss, themeCss, componentsCss, protoCss, headHtml } = loadSandboxAssets(projectDir, protoDir, deps, { globalFallback: protoManifest?.metadata?.dsComponents === true });
   // CSS dos componentes do DS só entra em protótipos que pedem (metadata.dsComponents), para não afetar os antigos.
   const dsComponentsStyle = protoManifest?.metadata?.dsComponents && componentsCss ? `<style id="dsComponentsStyle">${componentsCss}</style>\n  ` : "";
   const bridgeScript = loadBridgeScript(deps);

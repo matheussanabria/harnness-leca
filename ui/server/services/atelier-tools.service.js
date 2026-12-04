@@ -5,6 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const { sanitizeHtmlFragment, injectDataPidAttributes } = require("./prototype-sanitizer.service");
 const { validateScreenHtml } = require("./atelier-screen-guards.service");
+const { dsGuardScreen, dsGuardStyles, dsGuardComplete } = require("./atelier-ds-guard.service");
 const { writeScratchFile } = require("./atelier-scratchpad.service");
 const { createVersionSnapshot } = require("./prototype-version.service");
 const { MOTION_TOOL_DEFINITIONS, executeMotionTool, isMotionTool } = require("./motion-tools.service");
@@ -187,6 +188,8 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
         }
         const guardError = validateScreenHtml(htmlContent);
         if (guardError) return { ok: false, error: guardError };
+        const dsError = dsGuardScreen(projectDir, protoDir, htmlContent, deps); // EP-15.06
+        if (dsError) return { ok: false, error: dsError };
         const sanitized = sanitizeHtmlFragment(htmlContent || "");
         const cleanHtml = injectDataPidAttributes(sanitized);
         const sentBytes = Buffer.byteLength(String(htmlContent || ""), "utf8");
@@ -218,6 +221,8 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
         const { mode = "append" } = args || {};
         const cssRules = args?.cssRules ?? args?.cssContent; // os modelos usam os dois nomes
         if (typeof cssRules !== "string") return { ok: false, error: "cssRules deve ser uma string com código CSS." };
+        const dsError = dsGuardStyles(projectDir, protoDir, cssRules, deps); // EP-15.06
+        if (dsError) return { ok: false, error: dsError };
         const stylesDir = deps.path.join(protoDir, "styles");
         if (!deps.fs.existsSync(stylesDir)) deps.fs.mkdirSync(stylesDir, { recursive: true });
         const cssPath = deps.path.join(stylesDir, "proto.css");
@@ -246,6 +251,8 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
 
       case "atelier_complete": {
         const { summary, changedFiles = [] } = args || {};
+        const layoutError = await dsGuardComplete(projectDir, protoDir, protoId, ctx.layoutDeps || {}); // EP-15.07
+        if (layoutError) return { ok: false, error: layoutError };
         const currentVersion = finalizeVersion(protoDir, { author: ctx.author || "agent", message: summary || "Iteração concluída via Agent Loop" }, deps);
         return { ok: true, result: { completed: true, version: currentVersion, summary, changedFiles } };
       }
