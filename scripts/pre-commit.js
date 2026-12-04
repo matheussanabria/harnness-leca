@@ -15,6 +15,7 @@ const { findSecrets } = require("../tools/lib/redact");
 const { affectedTests } = require("./lib/affected-tests");
 const { readMapaText } = require("./lib/read-mapa");
 const { webGates } = require("./lib/web-gates");
+const { runTests } = require("./run-tests");
 
 // Dados locais que nunca devem ir para o repositório (o que o .gitignore já exclui; aqui vale mesmo com `git add -f`).
 function forbiddenPath(rel) {
@@ -129,8 +130,7 @@ function main() {
   }
   if (affected.unmatched.length) console.log(`(sem mapa: ${affected.unmatched.join(", ")}; rodando contrato fixo)`);
   console.log(`(testes afetados: ${affected.tests.length})`);
-  const r = spawnSync(process.execPath, ["--test", ...affected.tests], { stdio: "inherit" });
-  if (r.status !== 0) { console.error("✖ testes afetados falharam"); process.exit(1); }
+  if (runTests(affected.tests) !== 0) { console.error("✖ testes afetados falharam"); process.exit(1); }
 }
 
 module.exports = { isMapFile, missingFromMapa, forbiddenPath, addedLines, scanDiff, checkStaged };
