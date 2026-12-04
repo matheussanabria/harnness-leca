@@ -3,6 +3,7 @@
 // passes what it owns (state, save, reload); the server decides what fits and answers with the reason when it does not.
 import { saveComponent, changeComponent } from "./video-scenes-api.js";
 import { showToast } from "../shared/dom.js";
+import { requestConfirmation } from "../shared/confirm-dialog.js";
 
 /**
  * @typedef {{ m: any, root: HTMLElement | null, where: () => { slug: string, protoId: string }, save: (changes: Record<string, unknown>, done: string) => Promise<void>, reload: () => Promise<void>, paint: () => void }} Ports
@@ -35,7 +36,12 @@ export function componentClick(target, p) {
   else if (act === "rename-comp") void library(p, changeComponent(p.where(), m.component, { action: "rename", name: field("[data-vs-compname]")?.value || "" }), "Componente renomeado.");
   else if (act === "delete-comp") {
     const name = m.data.components.find((/** @type {any} */ c) => c.id === m.component)?.name || "";
-    if (window.confirm(`Excluir o componente "${name}"? As cenas que já o copiaram continuam como estão.`)) { const id = m.component; m.component = ""; void library(p, changeComponent(p.where(), id, { action: "delete" }), "Componente excluído."); }
+    const id = m.component;
+    void requestConfirmation({ title: "Excluir componente", message: `Excluir o componente "${name}"? As cenas que já o copiaram continuam como estão.`, confirmLabel: "Excluir" }).then((yes) => {
+      if (!yes) return;
+      m.component = "";
+      void library(p, changeComponent(p.where(), id, { action: "delete" }), "Componente excluído.");
+    });
   } else return false;
   return true;
 }
