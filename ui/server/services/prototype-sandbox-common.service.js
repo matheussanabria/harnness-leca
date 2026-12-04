@@ -77,6 +77,7 @@ function buildSandboxHeaders(nonce) {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
     "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
     "img-src 'self' data: blob:",
+    "media-src data: blob:",
     `script-src 'self' https://cdnjs.cloudflare.com 'nonce-${nonce}' 'unsafe-eval'`,
     "connect-src 'none'",
     "frame-src 'none'",
