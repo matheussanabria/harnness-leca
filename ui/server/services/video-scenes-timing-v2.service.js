@@ -49,9 +49,12 @@ function spanOfCaption(line, captionText) {
 function timeItems(scene, line, words, dur) {
   const map = spokenForm(line.narration).map;
   for (const block of scene.blocks || []) {
-    const at = block && block.props && block.props.at;
+    if (!block || !block.props || !Array.isArray(block.props.items)) continue;
+    const at = block.props.at;
+    delete block.props.times; // times of a removed or changed "at" must not survive a new narration
     if (!Array.isArray(at) || !words.length) continue;
-    block.props.times = at.map((/** @type {number} */ v) => {
+    block.props.times = at.map((/** @type {number} */ raw) => {
+      const v = Math.max(0, Number(raw) || 0);
       const n = Math.floor(v);
       const [first, last] = remapSpan(map, [n, n]);
       const a = words[Math.min(first, words.length - 1)];

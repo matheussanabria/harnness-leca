@@ -37,6 +37,18 @@ Funcionalidade: Cenas com elementos que ilustram a fala (EP-30.21)
     Quando as cenas sao compiladas
     Entao o erro e icon_unknown
 
+  @auto
+  Cenario: CP-08 a pilha curta fica centralizada
+    Dado uma cena com poucos elementos
+    Quando e compilada
+    Entao o conjunto fica no meio da area de texto
+
+  @auto
+  Cenario: CP-09 at errado e recusado
+    Dado um at invalido ou antigo
+    Quando compila ou narra de novo
+    Entao o erro aponta o campo e os tempos antigos somem
+
   @manual
   Cenario: CP-07 a pessoa aprova o MP4
     Dado o video sobre skill gerado com som

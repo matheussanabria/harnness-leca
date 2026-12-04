@@ -14,7 +14,7 @@
 /** @typedef {{ gap?: number, align?: "left" | "center" | "right", size?: number[], lines?: number, width?: number, row?: boolean }} Slot */
 /** @typedef {{ x: number, y: number, d: number, h?: number, tone: "warm" | "deep" | "shade", alpha: number, move: number[] }} Blob */
 /** @typedef {{ layers: string[], blobs: Blob[], rings?: { around?: string, dy?: number, cx?: number, cy?: number, r: number }, rays?: { around: string }, scroll?: number }} Art */
-/** @typedef {{ slots: Record<string, Slot>, art: Art, camera?: { drift: number, rise: number } }} Template */
+/** @typedef {{ slots: Record<string, Slot>, art: Art, camera?: { drift: number, rise: number }, valign?: "center" }} Template */
 
 /** @type {Record<string, Template>} */
 const TEMPLATES = {
@@ -131,6 +131,7 @@ const TEMPLATES = {
     art: { layers: ["diagonal", "blobs"], blobs: [{ x: 500, y: -100, d: 760, tone: "warm", alpha: 0.4, move: [-140, 100, 1.15] }] },
   },
   illustrated: {
+    valign: "center",
     slots: {
       badge: { gap: 0, align: "center" },
       label: { gap: 10, align: "center", size: [44, 48] },

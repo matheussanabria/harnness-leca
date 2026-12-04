@@ -14,6 +14,8 @@ const MAX_ITEMS = 8;
 function items(props) {
   const v = props.items;
   if (!Array.isArray(v) || !v.length || v.length > MAX_ITEMS || v.some((x) => typeof x !== "string" || !x.trim())) throw new BlockError("props.items", "items_invalid", `items must be 1 to ${MAX_ITEMS} short labels`);
+  const at = props.at;
+  if (at !== undefined && (!Array.isArray(at) || at.length !== v.length || at.some((n) => typeof n !== "number" || !(n >= 0)))) throw new BlockError("props.at", "at_invalid", "at must list one narration word index (from 0) for each item");
   return v;
 }
 

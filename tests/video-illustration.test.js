@@ -68,3 +68,21 @@ test("CP-06: an icon outside the allowlist is refused", () => {
   const out = compileScenesV2(docOf([list]), { script });
   assert.equal(out.errors[0].code, "icon_unknown");
 });
+
+test("CP-08: a short stack of the illustrated layout is centred in the text zone", () => {
+  const flow = { type: "icon-flow", role: "background", slot: "flow", props: { items: ["um", "dois"] } };
+  const html = String(compileScenesV2(docOf([flow]), { script }).html);
+  const top = Number((html.match(/data-pid="s0b0"[^>]*top:(\d+)px/) || [])[1]);
+  assert.ok(top > 320, `the title starts at ${top}, not at the top of the zone (220)`);
+});
+
+test("CP-09: a wrong at is refused with its path, and a new narration drops stale times", () => {
+  const bad = { type: "icon-list", role: "background", slot: "list", props: { items: ["um", "dois"], at: [-1] } };
+  const out = compileScenesV2(docOf([bad]), { script });
+  assert.deepEqual([out.errors[0].code, out.errors[0].path], ["at_invalid", "scenes[0].blocks[1].props.at"]);
+  const stale = { type: "icon-list", props: { items: ["um"], times: [900] } };
+  const negative = { type: "icon-list", props: { items: ["um"], at: [-1] } };
+  timeItems({ blocks: [stale, negative] }, lines[0], [{ t0: 100, t1: 300 }], 6000);
+  assert.equal(/** @type {any} */ (stale.props).times, undefined);
+  assert.deepEqual(/** @type {any} */ (negative.props).times, [100]);
+});

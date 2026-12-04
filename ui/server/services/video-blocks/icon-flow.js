@@ -5,9 +5,8 @@
  * props: items, icons, dir ("row", default, or "column"), arrows (default true), at.
  */
 const { textWidth, box } = require("../video-layouts/type");
-const { faceCss, at, esc, icon } = require("./v2-common");
+const { faceCss, at, esc, icon, BlockError } = require("./v2-common");
 const { items, icons, revealTimes } = require("./reveal");
-const { BlockError } = require("./v2-common");
 
 const SIZE = 44;
 const NODE = 140;

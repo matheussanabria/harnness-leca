@@ -57,7 +57,10 @@ function flow(template, items, zone) {
       if (!overflow && y > zone.y1 + 8) overflow = name;
     });
   }
-  return { rects, bottom: y, overflow };
+  // EP-30.21: a centred template shares the free height above and below the stack
+  const shift = template.valign === "center" && !overflow ? Math.max(0, Math.floor((zone.y1 - y) / 2)) : 0;
+  for (const rect of rects) if (rect) rect.y += shift;
+  return { rects, bottom: y + shift, overflow };
 }
 
 module.exports = { textZone, slotWidth, flow, MIN_SIDE };
