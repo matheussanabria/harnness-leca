@@ -17,5 +17,5 @@ updated: 2026-12-04
 | Modeling (modeling) | skipped | Covered by the stories, ADR-025/026 and the approved prototype | | |
 | Development (dev) | done | | `tools/lib/memory/`, `ui/` | 33.04 and 33.05; 33.01 lives in `harness-dai` branch `feat/agent-contract-v3`, uncommitted |
 | Tests (tests) | done | | `tests/memory-agent.test.js` | CP-05 to CP-15 automated, CP-16 run in the browser on demo data, CP-02 to CP-04 in the DAI |
-| Review (review) | in-progress | | | self-check only, no independent diff review yet |
-| Commit and PR (commit-pr) | pending | | | awaiting the user |
+| Review (review) | done | | | same-session diff review on 2026-12-04, four defects fixed; no independent reviewer |
+| Commit and PR (commit-pr) | in-progress | | | committed on the branch; DAI merged into dev; Harness integration pending |
