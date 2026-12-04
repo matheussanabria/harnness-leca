@@ -11,5 +11,6 @@ Planning only. On 2026-12-03 the user chose the full scope, default autonomy L2,
 | Stage | Status | Reason | File | Note |
 |---|---|---|---|---|
 | Start (start) | done | | `_status.md` | |
-| Story (story) | in-progress | | `../../harness-evolution/02-epics/EP-33-agentes-persistentes/README.md` | epic rewritten, story files not created yet |
+| Story (story) | done | | `../../harness-evolution/02-epics/EP-33-agentes-persistentes/` | 33.01, 33.04, 33.05 accepted on 2026-12-04 |
+| BDD (bdd) | done | | `02-bdd.feature` | CP-01 to CP-16 |
 | Prototype (prototype) | done | | `03-prototype.html` | v1 rejected on 2026-12-04 (did not follow the DAI and OpenBot composition); v2 reviewed with changes on 2026-12-04; v3 approved on 2026-12-04; environments, desktop and evidence screens still to prototype |

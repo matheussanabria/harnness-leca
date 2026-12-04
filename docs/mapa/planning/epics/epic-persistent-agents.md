@@ -5,7 +5,7 @@ feature: epic-persistent-agents
 summary: EP-33 persistent agents plan, ADR-025 and the agent screen prototype.
 paths: [docs/harness-evolution/02-epics/EP-33-agentes-persistentes/*.md, docs/harness-evolution/03-decisions/ADR-025-*.md, docs/harness-evolution/03-decisions/ADR-026-*.md, docs/harness-evolution/03-decisions/ADR-027-*.md, docs/features/agentes-persistentes/**]
 keywords: [ep-33, agents, persistent, memory, permissions, autonomy, openbot, adr-025]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 | File | Responsibility |
@@ -28,3 +28,7 @@ updated: 2026-12-03
 | `docs/features/agentes-persistentes/prototype/usage.js` | Prototype usage filters, charts and audit trail. |
 | `docs/harness-evolution/03-decisions/ADR-027-agent-execution-environments.md` | Decision on container, host browser and desktop execution profiles. |
 | `docs/features/agentes-persistentes/PLAN-nova-sessao.md` | Handoff plan: state, approvals, ordered steps and pending items. |
+| `docs/harness-evolution/02-epics/EP-33-agentes-persistentes/33.01-contrato-agente-v3.md` | Story: agent contract v3 in DAI. |
+| `docs/harness-evolution/02-epics/EP-33-agentes-persistentes/33.04-memoria-agente-no-projeto.md` | Story: per-agent memory inside a project. |
+| `docs/harness-evolution/02-epics/EP-33-agentes-persistentes/33.05-oficio-e-fila-de-licoes.md` | Story: agent craft, lesson approval queue and Memory tab. |
+| `docs/features/agentes-persistentes/02-bdd.feature` | BDD scenarios CP-01 to CP-16 for stories 33.01, 33.04 and 33.05. |

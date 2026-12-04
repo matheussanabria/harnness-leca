@@ -45,7 +45,7 @@ O recorte da proxima sessao sao os passos 0 a 4. Os demais nao comecam sem ele.
 O recorte aprovado dizia "sem mudar nada no DAI"; a decisao pelo contrato v3 veio depois. Por isso o passo 3 nao depende do passo 2 e o v2 tem de continuar funcionando.
 
 ## Pendencias do usuario
-- **A. Agentes do OpenBot:** o banco local tem so 1 (Matthew). Escolher: exportador na maquina do servidor (recomendado), copia do banco, ou autorizar acesso remoto. Nao usar a credencial salva sem autorizacao.
+- **A. Agentes do OpenBot:** resolvida em 2026-12-04. Exportacao com 18 agentes em `~/Downloads/agentes-2026-12-04.md` (fora do git; sem os textos das skills, so os nomes). Todos vem com acesso total e aprovacao automatica: o importador nao herda isso.
 - **B. Dominio:** ainda nao instalado nesta maquina; sera na maquina da namorada do usuario. Uso muitas vezes por dia e para muitas empresas. Falta saber (ela responde): local, area de trabalho remota ou web, e quais relatorios alem de plano de contas e balancete.
 - **C. Nos extras** (Ferramenta MCP, Navegador, Esperar): confirmar.
 

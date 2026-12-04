@@ -86,12 +86,12 @@ Ids novos substituem os 33.01 a 33.07 anteriores, que nao tinham arquivo proprio
 
 | Id | Fase | Historia | Depende |
 |---|---|---|---|
-| 33.01 | 1 | Contrato de agente v3 no DAI (modelo e reserva, permissoes, rotinas) e versao usada em cada execucao | ADR-025 |
+| 33.01 | 1 | Contrato de agente v3 no DAI (modelo e reserva, permissoes, rotinas) | ADR-025 |
 | 33.02 | 1 | Agentes levados aos quatro motores pelos adaptadores | 33.01 |
 | 33.03 | 1 | Tela de agentes: lista, criar, editar, publicar, arquivar | 33.01 |
 | 33.04 | 2 | Memoria do agente por projeto no `tools/memory.js` | 33.01 |
 | 33.05 | 2 | Oficio do agente: proposta de licao, aprovacao uma a uma, recusa de dado de projeto | 33.04 |
-| 33.06 | 3 | Sessoes, fila, pausa e retomada no engine host | 33.01 |
+| 33.06 | 3 | Sessoes, fila, pausa e retomada no engine host; versao do agente registrada em cada execucao | 33.01 |
 | 33.07 | 3 | Rotinas e webhook assinado ligados ao agente | 33.06 |
 | 33.08 | 3 | Caixa de entregas: aprovar, editar ou descartar | 33.06 |
 | 33.09 | 4 | Spike: o que cada motor consegue bloquear ou perguntar | 33.01 |
