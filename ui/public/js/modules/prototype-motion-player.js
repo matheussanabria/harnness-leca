@@ -9,6 +9,7 @@ import { readAtelierState, saveAtelierState } from "./prototype-atelier-state.js
 import { exportDialogHtml, bindExportDialog, toggleExportDialog } from "./prototype-motion-export.js";
 import { setupTimelinePanel, setTimelineAvailable, toggleTimeline } from "./motion-timeline-panel.js";
 import { fitMotionFrame } from "./prototype-motion-fit.js";
+import { setupScenesPanel, setScenesAvailable, toggleScenes } from "./video-scenes-panel.js";
 
 const IFRAME_ID = "atelierIframe";
 const BUTTON_ID = "btnAtelierMotion";
@@ -38,6 +39,7 @@ function barTemplate() {
         <div class="proto-motion__ticks" data-motion="ticks" aria-hidden="true"></div>
         <input type="range" class="proto-motion__scrub" data-motion="scrub" min="0" step="1" aria-label="Posição da animação" />
       </div>
+      <button type="button" class="btn-proto-vp" data-motion="scenes" title="Editar as cenas do vídeo" aria-pressed="false" aria-controls="atelierVideoScenes" hidden><i class="fa-solid fa-clapperboard"></i> Cenas</button>
       <button type="button" class="btn-proto-vp" data-motion="timeline" title="Mostrar o painel de keyframes" aria-pressed="false" aria-controls="atelierMotionTimeline"><i class="fa-solid fa-timeline"></i> Timeline</button>
       <span class="proto-motion__sep"></span>
       <span class="proto-motion__meta" data-motion="meta"></span>
@@ -70,6 +72,7 @@ export function paintMotion() {
     bar.innerHTML = barTemplate();
     bar.dataset.built = "1";
   }
+  setScenesAvailable();
   bar.classList.toggle("is-empty", !s.has);
   part(bar, "empty").hidden = s.has;
   const play = part(bar, "play");
@@ -129,6 +132,7 @@ function runAction(action) {
   else if (action === "play") (s.playing ? pause() : play());
   else if (action === "start") seek(0);
   else if (action === "timeline") toggleTimeline();
+  else if (action === "scenes") toggleScenes();
   else if (action === "export") {
     if (s.playing) pause();
     const open = document.getElementById("atelierMotionExport")?.hidden !== false;
@@ -191,6 +195,7 @@ function onKey(e) {
 export function setupMotionPlayer() {
   paintMotion();
   setupTimelinePanel(); // EP-24.06 keyframe panel: repaints every render, installs once
+  setupScenesPanel(); // EP-30.22 scene editor: same lifecycle
   if (installed) return;
   installed = true;
   window.addEventListener("message", (e) => { handleMotionMessage(e); });
