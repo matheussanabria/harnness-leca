@@ -10,7 +10,7 @@ import { panelHtml } from "./video-scenes-view.js";
 
 const HOST_ID = "atelierVideoScenes";
 const POLL_MS = 1500;
-const m = { open: false, data: /** @type {any} */ (null), selected: "", error: "", saving: false, narration: /** @type {any} */ (null), timer: 0, installed: false };
+const m = { open: false, data: /** @type {any} */ (null), selected: "", block: -1, error: "", saving: false, narration: /** @type {any} */ (null), timer: 0, installed: false };
 
 const hostEl = () => document.getElementById(HOST_ID);
 const where = () => ({ slug: ctx.slug, protoId: ctx.protoId });
@@ -105,12 +105,28 @@ async function narrate() {
   scheduleNarration();
 }
 
+/** Saves the adjustment of the selected element: one field changes, the others stay; "reset" restores the template layout. @param {string} key @param {string} [value] */
+function adjustBlock(key, value) {
+  const scene = m.data.scenes.find((/** @type {any} */ s) => s.id === m.selected);
+  const block = scene && scene.blocks.find((/** @type {any} */ b) => b.index === m.block);
+  if (!block) return Promise.resolve();
+  if (key === "reset") return save({ adjust: { block: m.block, set: null } }, "Layout original restaurado.");
+  const set = { ...block.adjust };
+  const empty = value === "" || value === undefined || (key === "dy" && Number(value) === 0) || (key === "scale" && Number(value) === 100) || (key === "align" && set.align === value);
+  if (empty) delete set[key]; else set[key] = key === "scale" ? Number(value) / 100 : key === "dy" ? Number(value) : value;
+  return save({ adjust: { block: m.block, set } }, "Ajuste salvo.");
+}
+
 /** @param {MouseEvent} e */
 function onClick(e) {
   const target = /** @type {HTMLElement} */ (e.target);
   if (!hostEl()?.contains(target) || !m.data) return;
   const row = /** @type {HTMLElement | null} */ (target.closest("[data-vs-scene]"));
-  if (row) { m.selected = row.dataset.vsScene || ""; m.error = ""; return paint(); }
+  if (row) { m.selected = row.dataset.vsScene || ""; m.block = -1; m.error = ""; return paint(); }
+  const pick = /** @type {HTMLElement | null} */ (target.closest("[data-vs-block]"));
+  if (pick) { m.block = Number(pick.dataset.vsBlock); m.error = ""; return paint(); }
+  const adj = /** @type {HTMLElement | null} */ (target.closest("button[data-vs-adj]"));
+  if (adj) return void adjustBlock(adj.dataset.vsAdj || "", adj.dataset.value);
   const act = target.closest("[data-vs-act]")?.getAttribute("data-vs-act");
   const at = m.data.scenes.findIndex((/** @type {any} */ s) => s.id === m.selected);
   if (act === "up" || act === "down") void save({ moveTo: at + (act === "up" ? -1 : 1) }, "Cena movida.");
@@ -125,8 +141,29 @@ function onSubmit(e) {
 }
 
 /** @param {Event} e */
+function onChange(e) {
+  const el = /** @type {HTMLInputElement} */ (e.target);
+  if (!hostEl()?.contains(el) || !el.dataset || !["dy", "scale", "font"].includes(el.dataset.vsAdj || "")) return;
+  void adjustBlock(el.dataset.vsAdj || "", el.value);
+}
+
+/** Clicking an element in the preview selects its block here (pid s<scene>b<block>). @param {MessageEvent} e */
+function onPreviewSelect(e) {
+  const pid = e.data && e.data.type === "HARNESS_PROTO_SELECT" ? String(e.data.pid || "") : "";
+  const at = /^s(d+)b(d+)/.exec(pid);
+  if (!at || !m.open || !m.data) return;
+  const scene = m.data.scenes[Number(at[1])];
+  if (!scene) return;
+  m.selected = scene.id;
+  m.block = Number(at[2]);
+  paint();
+}
+
+/** @param {Event} e */
 function onInput(e) {
   const el = /** @type {HTMLTextAreaElement} */ (e.target);
+  const shown = el?.dataset?.vsAdj && hostEl()?.querySelector(`[data-vs-out="${el.dataset.vsAdj}"]`);
+  if (shown) shown.textContent = el.dataset.vsAdj === "dy" ? `${el.value} px` : `${el.value}%`;
   if (el?.dataset?.vsField !== "narration") return;
   const words = el.value.split(/\s+/).filter(Boolean).length;
   const out = hostEl()?.querySelector("[data-vs-words]");
@@ -152,4 +189,6 @@ export function setupScenesPanel() {
   document.addEventListener("click", onClick);
   document.addEventListener("submit", onSubmit);
   document.addEventListener("input", onInput);
+  document.addEventListener("change", onChange);
+  window.addEventListener("message", onPreviewSelect);
 }

@@ -12,6 +12,7 @@ const { INTENT_DEFAULTS, RECIPES, isAction, expand, resolvePrimary } = require("
 const { ENTRY } = require("./video-recipes/entry");
 const { LEAD, SHORT_SCENE_MS, SECONDARY_AMP, MIN_GAP, MAX_GAP, planEntries, afterMoment, emphasisTime, lastKey } = require("./video-recipes/grammar");
 const { cameraTrack, SETTLE } = require("./video-recipes/scene");
+const { adjustRect, scaleAround, fontProps } = require("./video-blocks/adjust");
 
 /** @typedef {{ path: string, code: string, message: string }} Issue */
 /** @typedef {import("./video-recipes/timeline").Timeline} Timeline */
@@ -55,7 +56,8 @@ function composeScene(o) {
   let s = 0;
   const items = scene.blocks.map((/** @type {any} */ b, j) => {
     const impl = blockV2(b.type);
-    const props = b.props || {};
+    const adj = b.adjust || {};
+    const props = adj.font ? { ...(b.props || {}), ...fontProps(b.type, adj.font) } : b.props || {};
     const isFocal = j === focalIdx;
     const text = b.screen !== undefined ? line && line.screen[b.screen] ? line.screen[b.screen].text : "" : props.text || "";
     let entry = isFocal ? prim.entry : null;
@@ -80,9 +82,19 @@ function composeScene(o) {
   const sizes = items.map((it, j) => guard(j, () => it.impl.measure(it.input)) || { w: 0, h: 0 });
   if (errors.length) return { html: "", errors, warnings, lint: null, primary: prim.name };
   const laid = flow(template, items.map((it, j) => ({ slot: it.b.slot, w: sizes[j].w, h: sizes[j].h })), zone);
+  items.forEach((it, j) => { // EP-30.23: the person's adjustment, after the template
+    const adj = it.b.adjust;
+    if (!adj || !laid.rects[j]) return;
+    laid.rects[j] = adjustRect(laid.rects[j], adj, zone);
+  });
   if (laid.overflow) errors.push({ path: `${at}.layout`, code: "layout_overflow", message: `the blocks pass the bottom of the text zone (y ${zone.y1}) at slot "${laid.overflow}"; shorten texts or remove a block` });
 
   const pre = items.map((it, j) => guard(j, () => it.impl.render({ ...it.input, rect: laid.rects[j], entryAt: 0, remaining: dur, moments: {} })));
+  items.forEach((it, j) => { // a scaled block must keep its widest text box inside the text zone
+    const scale = it.b.adjust && it.b.adjust.scale;
+    const widest = pre[j] && scale ? Math.max(0, ...pre[j].boxes.map((/** @type {any} */ x) => x.w)) : 0;
+    if (widest * scale > zone.x1 - zone.x0) errors.push({ path: `${at}.blocks[${j}].adjust.scale`, code: "adjust_too_wide", message: `a scale of ${scale} makes the ${it.b.type} text ${Math.round(widest * scale)} px wide; the text zone is ${zone.x1 - zone.x0} px. Use a smaller scale` });
+  });
   if (errors.length) return { html: "", errors, warnings, lint: null, primary: prim.name };
   const settles = pre.map((out, j) => out.settle !== undefined ? out.settle : items[j].input.entry ? /** @type {any} */ (ENTRY)[items[j].input.entry].settle : 120);
   const lead = /** @type {Record<string, number>} */ (LEAD)[i === 0 ? "first" : scene.transition_in || "cut"];
@@ -119,6 +131,10 @@ function composeScene(o) {
   });
   if (errors.length) return { html: "", errors, warnings, lint: null, primary: prim.name };
 
+  outs.forEach((out, j) => { // the scale wraps the finished block; the lint sees the scaled boxes
+    const scale = items[j].b.adjust && items[j].b.adjust.scale;
+    if (out && scale) Object.assign(out, scaleAround(out.html, out.boxes, laid.rects[j], scale));
+  });
   const fOut = outs[focalIdx];
   const emph = emphasisTime({ focalEntry: entryAt[focalIdx], impacts, lastBeat, dur });
   if (fOut.emphasis && RECIPES["scale-emphasis"]) write(tl, "scale-emphasis", expand("scale-emphasis", fOut.emphasis, { t: start + emph }, { peak: fOut.peak || 1.1 }));

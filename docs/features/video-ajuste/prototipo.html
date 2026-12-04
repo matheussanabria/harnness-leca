@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>EP-30.23 - protótipo do ajuste direto no preview</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:grid;grid-template:44px 1fr/1fr 300px;background:#161514;color:#e8e2d6;font:13px Inter,system-ui,sans-serif}
+header{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 14px;background:#1f1d1b;border-bottom:1px solid #333}header b{margin-right:auto}
+button{background:#2b2825;color:inherit;border:1px solid #444;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}button:hover,button.on{border-color:#F08A5D;color:#F08A5D}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid #F08A5D;outline-offset:2px}
+main{display:grid;place-items:center;background:#0f0e0d}
+.stage{width:300px;height:533px;background:#1C1B1A;border-radius:8px;position:relative;overflow:hidden;color:#F3ECE0;box-shadow:0 0 0 1px #444}
+.el{position:absolute;left:24px;right:24px;padding:4px;border:1px dashed transparent;cursor:pointer;background:none;color:inherit;text-align:center;width:calc(100% - 48px);font-family:inherit}
+.el:hover{border-color:#F08A5D88}.el.sel{border:1px solid #F08A5D}.el.adj::before{content:"ajustado";position:absolute;left:-1px;top:-15px;font-size:9px;background:#F08A5D;color:#1c1b1a;padding:1px 5px;border-radius:3px}
+#t{top:90px;font-size:28px;font-weight:700;line-height:1.1}#k{top:230px;font-size:24px;font-weight:800;color:#F08A5D;font-style:italic}#s{top:340px;font-size:15px;color:#cdb8a8}
+.side{border-left:1px solid #333;padding:12px;overflow:auto}h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9a9288}
+.row{margin:10px 0}.row label{display:flex;justify-content:space-between;color:#9a9288;margin-bottom:4px}.row output{color:#e8e2d6}
+.seg{display:flex}.seg button{flex:1;border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+select,input[type=range]{width:100%}select{background:#242220;color:inherit;border:1px solid #444;border-radius:5px;padding:5px;font:inherit}
+.err{background:#450a0a;border:1px solid #7f1d1d;color:#fecaca;border-radius:6px;padding:8px;margin:10px 0}.err[hidden]{display:none}
+.note{background:#2a2321;border:1px solid #F08A5D55;border-radius:6px;padding:8px;margin-top:12px;color:#cdb8a8}
+.empty{color:#9a9288}
+</style></head><body>
+<header><i class="fa-solid fa-film"></i><b>Cena 2: O quê <small style="color:#9a9288;font-weight:400">ajustar no preview</small></b>
+<button id="undo" disabled aria-label="Desfazer"><i class="fa-solid fa-rotate-left"></i></button><button id="redo" disabled aria-label="Refazer"><i class="fa-solid fa-rotate-right"></i></button></header>
+<main><div class="stage" id="stage">
+<button class="el" id="t" data-n="Título">O quê?</button>
+<button class="el" id="k" data-n="Frase-chave">Pasta com instruções</button>
+<button class="el" id="s" data-n="Legenda">uma pasta que ensina a IA</button></div></main>
+<aside class="side" aria-label="Inspetor do elemento">
+<div id="none" class="empty"><i class="fa-solid fa-hand-pointer"></i> Clique num elemento do preview, ou use Tab e Enter, para ajustar.</div>
+<div id="panel" hidden><h4 id="name">Título</h4>
+<div class="row"><label>Alinhamento</label><div class="seg" role="group" aria-label="Alinhamento">
+<button data-a="start" aria-label="Início"><i class="fa-solid fa-align-left"></i></button><button data-a="center" aria-label="Centro" class="on"><i class="fa-solid fa-align-center"></i></button><button data-a="end" aria-label="Fim"><i class="fa-solid fa-align-right"></i></button></div></div>
+<div class="row"><label for="dy">Deslocamento vertical <output id="dyo">0 px</output></label><input id="dy" type="range" min="-200" max="200" step="2" value="0"></div>
+<div class="row"><label for="sc">Tamanho <output id="sco">100%</output></label><input id="sc" type="range" min="80" max="130" step="1" value="100"></div>
+<div class="row"><label for="ft">Fonte</label><select id="ft"><option value="">Padrão do estilo</option><option value="display">Display</option><option value="serif">Serifada</option><option value="sans">Sem serifa</option><option value="mono">Mono</option></select></div>
+<div class="err" id="err" role="alert" hidden></div>
+<button id="reset" style="width:100%"><i class="fa-solid fa-eraser"></i> Restaurar layout original</button>
+<div class="note"><i class="fa-solid fa-lock"></i> O ajuste fica guardado no vídeo e sobrevive a editar o texto e a regerar outra cena. Valores fora do limite, ou que estouram a linha, são recusados. Experimente a Frase-chave com tamanho 130% e fonte Mono.</div></div></aside>
+<script>
+const FONT={display:"Georgia,serif",serif:"Georgia,serif",sans:"Inter,system-ui,sans-serif",mono:"Consolas,monospace"},DEF={align:"center",dy:0,scale:100,font:""};
+const st={},hist=[],redo=[];let cur=null;const $=id=>document.getElementById(id);
+const get=id=>st[id]||{...DEF};
+function paint(id){const e=$(id),a=get(id);e.style.transform="translateY("+a.dy+"px) scale("+a.scale/100+")";e.style.textAlign={start:"left",center:"center",end:"right"}[a.align];e.style.fontFamily=a.font?FONT[a.font]:"";
+e.classList.toggle("adj",JSON.stringify(a)!==JSON.stringify(DEF))}
+function fits(id){const e=$(id),a=get(id);e.style.whiteSpace="nowrap";const w=e.scrollWidth*a.scale/100;e.style.whiteSpace="";return w<=e.parentNode.clientWidth-40}
+function sync(){if(!cur)return;const a=get(cur);document.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===a.align));$("dy").value=a.dy;$("dyo").textContent=a.dy+" px";$("sc").value=a.scale;$("sco").textContent=a.scale+"%";$("ft").value=a.font;
+$("undo").disabled=!hist.length;$("redo").disabled=!redo.length}
+function apply(patch){if(!cur)return;const next={...get(cur),...patch};const old=st[cur];st[cur]=next;paint(cur);
+if(!fits(cur)){st[cur]=old;paint(cur);$("err").hidden=false;$("err").textContent="Cena 2, "+$(cur).dataset.n+": o texto não cabe em uma linha com esse tamanho. Nada foi gravado.";sync();return}
+$("err").hidden=true;hist.push([cur,old]);redo.length=0;sync()}
+function select(id){cur=id;document.querySelectorAll(".el").forEach(x=>x.classList.toggle("sel",x.id===id));$("none").hidden=true;$("panel").hidden=false;$("name").textContent=$(id).dataset.n;$("err").hidden=true;sync()}
+document.querySelectorAll(".el").forEach(e=>e.onclick=()=>select(e.id));
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>apply({align:b.dataset.a}));
+$("dy").onchange=()=>apply({dy:+$("dy").value});$("dy").oninput=()=>{$("dyo").textContent=$("dy").value+" px";if(cur){st[cur]={...get(cur),dy:+$("dy").value};paint(cur)}};
+$("sc").onchange=()=>apply({scale:+$("sc").value});$("sc").oninput=()=>{$("sco").textContent=$("sc").value+"%"};
+$("ft").onchange=()=>apply({font:$("ft").value});
+$("reset").onclick=()=>{if(!cur)return;const old=st[cur];delete st[cur];paint(cur);hist.push([cur,old]);redo.length=0;sync()};
+$("undo").onclick=()=>{const [id,old]=hist.pop();redo.push([id,st[id]]);if(old)st[id]=old;else delete st[id];paint(id);if(cur)sync();$("undo").disabled=!hist.length;$("redo").disabled=false};
+$("redo").onclick=()=>{const [id,v]=redo.pop();hist.push([id,st[id]]);if(v)st[id]=v;else delete st[id];paint(id);if(cur)sync();$("redo").disabled=!redo.length;$("undo").disabled=false};
+</script></body></html>
