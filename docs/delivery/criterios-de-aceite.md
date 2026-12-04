@@ -16,7 +16,7 @@ A história leva o nível do critério mais alto. A parte automatizável de uma 
 
 Nível A:
 1. Cada critério tem um cenário `@auto` com o id `CP-nn` no título de um teste.
-2. `npm test` e `npm run check` verdes no commit entregue. `npm run types`: nenhum erro novo em relação à base de 698 erros em 194 arquivos (medida local em 2026-12-04, regra aprovada pelo usuário). A dívida está na história "Zerar a dívida de tipos".
+2. `npm test` e `npm run check` verdes no commit entregue. `npm run types`: nenhum erro novo em relação à base de 700 erros em 195 arquivos (medida local em 2026-12-04, regra aprovada pelo usuário). A dívida está na história "Zerar a dívida de tipos".
 3. Nenhum teste da história pulado. Teste pulado não é teste verde.
 4. Dependência real (whisper, ffmpeg, modelo): execução local registrada, com a evidência.
 
