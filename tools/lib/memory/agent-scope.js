@@ -52,8 +52,6 @@ function refuseSecrets(description, body) {
 function refuseInvalid(item) {
   const today = new Date().toISOString().slice(0, 10);
   const meta = { ...item, created: today, updated: today, source: "check", hash: hashOf(item.description, item.body || "") };
-  // the item reader treats " #" in the frontmatter as a comment: such a description would be lost on read
-  if (/\s#/.test(item.description)) throw new AgentMemoryError("a descrição não pode ter # depois de espaço");
   const errors = validate(meta, item.body || "").filter((e) => e.campo !== "body");
   if (errors.length) throw new AgentMemoryError(errors.map((e) => e.mensagem).join("; "));
 }

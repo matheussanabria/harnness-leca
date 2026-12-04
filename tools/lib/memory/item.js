@@ -123,7 +123,7 @@ function validate(meta, body = "") {
 
 /**
  * Lê um item de memória. Devolve { meta, body } quando o contrato é válido; devolve a lista de erros caso contrário.
- * O frontmatter é mínimo e próprio: uma linha "chave: valor" por campo, e um comentário "# ..." depois do valor é ignorado.
+ * O frontmatter é mínimo e próprio: uma linha "chave: valor" por campo, e um comentário "# ..." depois do valor é ignorado, menos em description (texto livre).
  * @param {unknown} text
  * @returns {Item | ErroContrato[]}
  */
@@ -140,7 +140,8 @@ function parseItem(text) {
     const i = t.indexOf(":");
     if (i < 1) return [{ campo: "frontmatter", mensagem: `linha de frontmatter inválida: "${linha}"` }];
     const chave = t.slice(0, i).trim();
-    const valor = t.slice(i + 1).replace(/\s+#.*$/, "").trim();
+    const bruta = t.slice(i + 1);
+    const valor = (chave === "description" ? bruta : bruta.replace(/\s+#.*$/, "")).trim();
     if (!CAMPOS.includes(chave)) return [{ campo: "frontmatter", mensagem: `campo desconhecido no frontmatter: "${chave}"` }];
     crud[chave] = valor;
   }

@@ -114,7 +114,9 @@ test("EP-33: the CLI saves and proposes, and refuses a secret with code 3", () =
 });
 
 test("EP-33: an approved lesson is never lost, blocked by a similar one or replaced unannounced", () => {
-  assert.throws(() => propose("hash", "Chamado #12 ensinou a validar datas"), /#/);
+  const hash = propose("hash", "Chamado #12 ensinou a validar datas");
+  lessons.approveLesson({ agentId: FE, id: hash.id });
+  assert.equal(recall("beta").craft.find((i) => i.name === "hash").description, "Chamado #12 ensinou a validar datas");
   const approve = (l) => lessons.approveLesson({ agentId: FE, id: l.id });
   approve(propose("erro-a", "Toda lista precisa de estado de erro visivel"));
   approve(propose("erro-b", "Toda lista precisa de estado de erro visivel sempre"));
@@ -129,4 +131,10 @@ test("EP-33: an agent that only has memory can still be defined in the project",
   createItem({ slug: "beta", kind: "agent", id: FE, description: "Override." });
   assert.ok(recall("beta").project.some((i) => i.name === "kept"));
   assert.throws(() => createItem({ slug: "beta", kind: "agent", id: FE }), /Já existe/);
+});
+
+test("EP-33: a description with # survives writing and reading an item", () => {
+  const { serializeItem, parseItem } = require("../tools/lib/memory/item");
+  const meta = { name: "n", description: "PR #42 usa C # e #tag", type: "reference", created: "2026-01-02", updated: "2026-01-02", source: "t" };
+  assert.equal(parseItem(serializeItem(meta, "")).meta.description, meta.description);
 });
