@@ -14,6 +14,8 @@ export interface LauncherState {
   project: string | null;
   projectsLoaded: boolean;
   choose: (project: string | null) => void;
+  /** Adds a project created here and selects it. */
+  add: (project: string) => void;
   retry: () => void;
 }
 
@@ -63,7 +65,14 @@ export function useLauncher(): LauncherState {
     saveScope(next);
     setProject(next);
   }, []);
+  const add = useCallback(
+    (slug: string) => {
+      setProjects((current) => [...current, slug].sort());
+      choose(slug);
+    },
+    [choose],
+  );
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
-  return { status, features, projects, project, projectsLoaded, choose, retry };
+  return { status, features, projects, project, projectsLoaded, choose, add, retry };
 }

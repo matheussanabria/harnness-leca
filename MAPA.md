@@ -32,7 +32,7 @@ tests/                           node:test suites
 | `agents` | skills | 1 | 1.1 KB |
 | `backend` | artifacts, atelier, browser, canvas, chat, content, core, coverage, db, deploy, hosts, motion, orchestration, projects, prototype, screen-state, video | 57 | 162.0 KB |
 | `design` | atelier-quality, system | 5 | 18.1 KB |
-| `frontend` | canvas, chat, coverage, css, design, office, projects, studio, web, window-manager | 67 | 202.8 KB |
+| `frontend` | canvas, chat, coverage, css, design, office, projects, studio, web, window-manager | 68 | 204.0 KB |
 | `intelligence` | hia, runtime | 7 | 17.5 KB |
 | `office` | hq | 5 | 13.3 KB |
 | `planning` | epics, product, projects | 9 | 21.2 KB |
