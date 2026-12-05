@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "game-profile@1",
+  "type": "object",
+  "required": ["id", "name", "version", "language", "catalog"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "name": { "type": "string" },
+    "version": { "type": "string" },
+    "language": { "const": "pt-BR" },
+    "catalog": { "type": "string", "description": "relative path to TRIGGER_CATALOG.md" },
+    "rules": { "type": "string", "description": "relative path to EDITORIAL_RULES.md" },
+    "sources": { "type": "string", "description": "relative path to SOURCES.md" }
+  }
+}
