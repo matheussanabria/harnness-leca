@@ -1,10 +1,12 @@
 // @ts-check
 "use strict";
-// Store of the executive log: docs/executive/log.jsonl, append-only, one JSON object per line.
+// Store of the executive log: one JSON file per entry in docs/executive/log/, so parallel branches never collide
+// (EP-36.07). The older docs/executive/log.jsonl is frozen and still read.
 // It records what a dossier or a commit cannot: decisions, findings, corrections, approvals and pending items that
 // happen in conversation. Each entry points to evidence (a file or a commit), so a report never cites a bare claim.
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const { ROOT } = require("../root");
 const { inspectSecrets } = require("../memory/guard");
 
@@ -19,8 +21,23 @@ const today = () => new Date().toLocaleDateString("sv-SE"); // AAAA-MM-DD, local
  *   summary: string, evidence: string[], metrics?: Record<string, number>, resolves?: string, key?: string, by: string }} Entry
  */
 
-/** @param {string} file @returns {Entry[]} */
+/** Folder of the per-entry files that goes with a legacy log file. @param {string} file */
+const entriesDir = (file) => file.replace(/\.jsonl$/, "");
+
+/** @param {string} file the legacy log @returns {Entry[]} legacy entries first, then the files by time */
 function readEntries(file) {
+  const dir = entriesDir(file);
+  /** @type {string[]} */ let names = [];
+  try { names = fs.readdirSync(dir).filter((n) => n.endsWith(".json")); } catch { /* no entry yet */ }
+  const own = names.map((name) => {
+    try { return /** @type {Entry} */ (JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"))); } catch { throw new Error(`log/${name} is not valid JSON`); }
+  });
+  own.sort((a, b) => `${a.ts} ${a.id}`.localeCompare(`${b.ts} ${b.id}`));
+  return [...readLegacy(file), ...own];
+}
+
+/** @param {string} file @returns {Entry[]} */
+function readLegacy(file) {
   let text = "";
   try { text = fs.readFileSync(file, "utf8"); } catch { return []; }
   /** @type {Entry[]} */ const out = [];
@@ -31,11 +48,8 @@ function readEntries(file) {
   return out;
 }
 
-/** @param {Entry[]} entries */
-function nextId(entries) {
-  const max = entries.reduce((n, e) => Math.max(n, Number(/^L-(\d+)$/.exec(e.id)?.[1] || 0)), 0);
-  return `L-${String(max + 1).padStart(4, "0")}`;
-}
+/** Id from the clock and a random suffix: no counter, so two worktrees never pick the same one. @param {Date} now */
+const newId = (now) => `L-${now.toISOString().replace(/\D/g, "").slice(0, 14)}-${crypto.randomBytes(3).toString("hex")}`;
 
 /**
  * Checks one entry as typed by the caller (no id or timestamp yet). Returns every problem, not only the first.
@@ -88,7 +102,7 @@ function appendEntry(file, input, options = {}) {
   const now = (options.now || (() => new Date()))();
   /** @type {Entry} */
   const entry = {
-    id: nextId(existing),
+    id: newId(now),
     ts: now.toISOString(),
     date: input.date || now.toLocaleDateString("sv-SE"),
     kind: input.kind,
@@ -102,8 +116,9 @@ function appendEntry(file, input, options = {}) {
     ...(input.key ? { key: input.key } : {}),
     by: input.by || "claude",
   };
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.appendFileSync(file, `${JSON.stringify(entry)}\n`, "utf8");
+  const dir = entriesDir(file);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, `${entry.id.slice(2)}.json`), `${JSON.stringify(entry)}\n`, { encoding: "utf8", flag: "wx" });
   return { entry, duplicate: false };
 }
 
@@ -135,4 +150,4 @@ function openItems(entries) {
   return entries.filter((e) => (e.kind === "pending" || e.kind === "risk") && !resolved.has(e.id));
 }
 
-module.exports = { KINDS, LIMITS, logFile, today, readEntries, validateInput, appendEntry, findBrokenEvidence, duplicateIds, openItems, nextId };
+module.exports = { KINDS, LIMITS, logFile, today, readEntries, validateInput, appendEntry, findBrokenEvidence, duplicateIds, openItems, newId, entriesDir };
