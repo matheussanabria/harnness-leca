@@ -95,6 +95,8 @@ Fluxo: o pedido vira um `browser-job@1` validado, gravado como `QUEUED`; o worke
 | 31.08 | Painel Browser Automation Center (ilha React): fila, execucoes, evidencias, aprovacoes, sessoes | Completa | 31.04, 31.07 |
 | 31.09 | Agendamento: acao `browser` nas rotinas, com idempotencia por janela | Completa | 31.02 |
 | 31.10 | (Adiado) Worker headless em VPS (Docker) | Completa | 25.08, 25.09 |
+| 31.14 | Screenshot visivel ao agente: imagem MCP em vez de base64 em texto | Completa | 31.04, 31.11 |
+| 31.15 | Evidencia clicavel no chat, servida pelo Harness | Completa | 31.04, 31.11 |
 
 **MVP (Fase 1 do documento):** 31.00 a 31.06. Criterio: um agente pede pelo MCP uma consulta numa pagina publica, o usuario fecha a interface, e depois recupera resultado e screenshot; a execucao aparece com agente, motor, URL, inicio, fim e evidencias.
 

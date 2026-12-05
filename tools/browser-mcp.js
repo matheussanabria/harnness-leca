@@ -12,7 +12,6 @@
 const readline = require("readline");
 const { TOOLS, callTool } = require("./lib/browser-mcp/tools");
 const { engineConfig, ENGINES } = require("./lib/browser-mcp/engine-config");
-const { version } = require("../package.json");
 
 const reply = (/** @type {object} */ msg) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...msg }) + "\n");
 
@@ -20,7 +19,7 @@ const reply = (/** @type {object} */ msg) => process.stdout.write(JSON.stringify
 async function handle(m) {
   const { id, method, params } = m;
   if (method === "initialize") {
-    return reply({ id, result: { protocolVersion: (params && params.protocolVersion) || "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "harness-browser", version } } });
+    return reply({ id, result: { protocolVersion: (params && params.protocolVersion) || "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "harness-browser", version: "1.0.0" } } });
   }
   if (method === "ping") return reply({ id, result: {} });
   if (method === "tools/list") return reply({ id, result: { tools: TOOLS } });

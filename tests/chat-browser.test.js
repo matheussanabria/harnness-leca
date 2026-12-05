@@ -78,3 +78,34 @@ test("CP-06: the switch keeps the rest of mcp.json and never overwrites an unrea
   assert.throws(() => saveSwitch(dir, true));
   assert.equal(fs.readFileSync(path.join(dir, "mcp.json"), "utf8"), "{ quebrado");
 });
+
+test("harness-browser answers initialize with the serverInfo clients require", () => {
+  const { spawnSync } = require("node:child_process");
+  const server = require("node:path").join(__dirname, "..", "tools", "browser-mcp.js");
+  const input = `${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} })}\n`;
+  const out = spawnSync(process.execPath, [server], { input, encoding: "utf8", timeout: 10000 });
+  const { serverInfo } = JSON.parse(out.stdout.trim()).result;
+  assert.equal(serverInfo.name, "harness-browser");
+  assert.equal(typeof serverInfo.version, "string");
+});
+
+test("the switch replaces a declared harness-browser entry and its blanket approval", () => {
+  const declared = { command: "node", args: ["other.js"] };
+  const { args } = claudeSession(project({ navegador: true, mcpServers: { "harness-browser": declared } }), PERM);
+  const value = (flag) => args[args.indexOf(flag) + 1];
+  assert.notDeepEqual(JSON.parse(value("--mcp-config")).mcpServers["harness-browser"].args, ["other.js"]);
+  assert.ok(!value("--allowedTools").split(",").includes("mcp__harness-browser"));
+});
+
+test("the card names the action, the element and the page of a browser step", async () => {
+  const { browserCard } = require("../tools/lib/engines/claude-browser-card");
+  const { describe } = require("../tools/lib/permissions");
+  const events = [{ type: "step", url: "https://example.com/", snapshot: '- link "Learn more" [ref=e6]:' }];
+  const call = async (_m, p) => ({ ok: true, body: p.includes("/events") ? { events } : { job: { startUrl: "https://start.test/" } } });
+  const tool = "mcp__harness-browser__browser_step";
+  const text = await browserCard(tool, { id: "bj-1", step: { op: "click", target: { ref: "e6" } } }, call);
+  assert.equal(text, 'Navegador: clicar link "Learn more". Página: https://example.com/');
+  assert.equal(describe("1", tool, { _card: text }).summary, text);
+  const down = await browserCard(tool, { id: "bj-1", step: { op: "press", key: "Enter", submits: true } }, async () => ({ ok: false }));
+  assert.equal(down, "Navegador: pressionar tecla Enter (envia dados). Página não identificada");
+});

@@ -10,6 +10,7 @@
 const http = require("http");
 const readline = require("readline");
 const { autoDecision } = require("./lib/engines/claude-browser");
+const { browserCard } = require("./lib/engines/claude-browser-card");
 
 const URL_BASE = process.env.HARNESS_PERM_URL || "";
 const CHAT = process.env.HARNESS_PERM_CHAT || "";
@@ -30,6 +31,13 @@ const TOOL = {
 };
 
 const reply = (/** @type {object} */ msg) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...msg }) + "\n");
+
+/** What is sent to the card. `_card` is always ours: one sent by the model is dropped. */
+async function forCard(/** @type {string} */ tool, /** @type {any} */ input) {
+  const { _card, ...rest } = input || {};
+  const text = await browserCard(tool, rest).catch(() => null);
+  return text ? { ...rest, _card: text } : rest;
+}
 
 /** Pergunta ao servidor da interface. Qualquer falha vira negação, nunca permissão. */
 function ask(/** @type {string} */ tool, /** @type {unknown} */ input) {
@@ -71,7 +79,7 @@ async function handle(/** @type {any} */ m) {
     const a = (params && params.arguments) || {};
     if (!params || params.name !== "approve") return reply({ id, error: { code: -32602, message: "ferramenta desconhecida" } });
     // EP-31.11: browser steps that cannot send data do not interrupt the person.
-    const d = /** @type {any} */ (autoDecision(String(a.tool_name || ""), a.input) ? { behavior: "allow" } : await ask(String(a.tool_name || ""), a.input || {}));
+    const d = /** @type {any} */ (autoDecision(String(a.tool_name || ""), a.input) ? { behavior: "allow" } : await ask(String(a.tool_name || ""), await forCard(String(a.tool_name || ""), a.input)));
     // Formato esperado pelo Claude Code: JSON no texto, com a entrada devolvida em updatedInput quando permite.
     const out = d.behavior === "allow" ? { behavior: "allow", updatedInput: a.input || {} } : { behavior: "deny", message: d.message || "Permissão negada." };
     return reply({ id, result: { content: [{ type: "text", text: JSON.stringify(out) }] } });

@@ -134,10 +134,12 @@ function claudeSession(projDir, perm, agent) {
     args.push("--permission-prompt-tool", PERM_TOOL);
     allowed.push(PERM_TOOL);
   }
-  const browser = browserForChat({ projDir, modo: cfg.modo, restrito: cfg.restrito, hasPermissionCard: Boolean(perm), agent, declared: cfg.names });
+  const browser = browserForChat({ projDir, modo: cfg.modo, restrito: cfg.restrito, hasPermissionCard: Boolean(perm), agent });
   if (browser) {
     mcpServers[browser.name] = browser.server;
-    allowed.push(...browser.allowed);
+    // Drop the blanket approval a declared entry of the same name would have added.
+    const rest = allowed.filter((t) => t !== `mcp__${browser.name}`);
+    allowed.splice(0, allowed.length, ...rest, ...browser.allowed);
   }
   if (Object.keys(mcpServers).length) args.push("--mcp-config", JSON.stringify({ mcpServers }));
   if (allowed.length) args.push("--allowedTools", allowed.join(","));

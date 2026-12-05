@@ -2,7 +2,8 @@
 "use strict";
 // Connects the harness-browser MCP server to the Claude chat (EP-31.11). Opt-in per project through
 // projects/<slug>/mcp.json: "navegador": true, or { "agentes": ["qa-engineer"] } to give it to some agents only.
-// Read-only and restricted projects never get it, nor does a run without the permission card (nobody could approve).
+// When on, it replaces a harness-browser entry declared in mcpServers: that one is pre-approved as a whole and
+// would skip the card. Read-only and restricted projects never get it, nor does a run without the permission card (nobody could approve).
 const fs = require("fs");
 const path = require("path");
 
@@ -30,11 +31,10 @@ function enabledFor(setting, agent) {
 
 /**
  * MCP server and pre-approved tools for one chat run, or null when this run gets no browser.
- * @param {{ projDir: string, modo: string, restrito: boolean, hasPermissionCard: boolean, agent?: string, declared?: string[] }} o
+ * @param {{ projDir: string, modo: string, restrito: boolean, hasPermissionCard: boolean, agent?: string }} o
  */
-function browserForChat({ projDir, modo, restrito, hasPermissionCard, agent, declared = [] }) {
+function browserForChat({ projDir, modo, restrito, hasPermissionCard, agent }) {
   if (modo !== "completo" || restrito || !hasPermissionCard) return null;
-  if (declared.includes(SERVER_NAME)) return null; // the project already declares its own entry
   if (!enabledFor(browserSetting(projDir), agent)) return null;
   const env = { HARNESS_BROWSER_ENGINE: "claude", HARNESS_BROWSER_PROJECT: path.basename(projDir), ...(agent ? { HARNESS_BROWSER_AGENT_ID: agent } : {}) };
   return {

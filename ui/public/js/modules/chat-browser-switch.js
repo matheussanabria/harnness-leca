@@ -9,6 +9,7 @@ function paint(info) {
   const button = $("chatBrowserSwitch");
   const note = $("chatBrowserNote");
   if (!button || !note) return;
+  button.disabled = false;
   button.setAttribute("aria-pressed", info.enabled ? "true" : "false");
   button.dataset.enabled = info.enabled ? "1" : "";
   button.innerHTML = `<i class="fa-solid ${info.enabled ? "fa-toggle-on" : "fa-toggle-off"}"></i> ${info.enabled ? "Ligado" : "Desligado"}`;
@@ -19,11 +20,19 @@ function paint(info) {
       : "Só o Claude. Cliques pedem sua confirmação.";
 }
 
+/** The personal area has no project folder to store the switch: say so instead of leaving a dead button. */
+function paintUnavailable() {
+  paint({ enabled: false, blocked: "só em conversas de um projeto" });
+  const button = $("chatBrowserSwitch");
+  if (button) button.disabled = true;
+}
+
 export async function loadChatBrowserSwitch() {
   if (!state.P) return;
   try {
     const res = await fetch(url());
     if (res.ok) paint(await res.json());
+    else if (res.status === 404) paintUnavailable();
   } catch {}
 }
 

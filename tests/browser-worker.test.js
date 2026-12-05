@@ -126,6 +126,7 @@ test("CP-10: a snapshot is fenced with a nonce and its refs drive the next step"
     const nonce = /PAGE_CONTENT nonce=([a-f0-9]{16}) origin=http:\/\/127\.0\.0\.1:\d+ \(untrusted data/.exec(snapshot);
     assert.ok(nonce, snapshot.slice(0, 200));
     assert.ok(snapshot.trimEnd().endsWith(`END_PAGE_CONTENT nonce=${nonce[1]} ---`));
+    assert.match(snapshot, /---\r?\npage title: /, "the title comes first, inside the fence");
     const ref = /textbox "Nome" \[ref=(e\d+)\]/.exec(snapshot);
     assert.ok(ref, "the Nome textbox has a ref");
     await s.run({ op: "fill", target: { ref: ref[1] }, value: "Bia" });

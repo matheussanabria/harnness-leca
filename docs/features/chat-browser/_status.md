@@ -2,7 +2,7 @@
 feature: chat-browser
 story: EP-31.11
 route: completa
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # chat-browser: harness-browser in the Claude chat
 
@@ -17,5 +17,5 @@ Rule applied for D2: `click`, `press` and any step declaring `submits` ask; the 
 | BDD (bdd) | done | | `02-bdd.feature` | CP-01 to CP-06 automatic, CP-07 and CP-08 manual |
 | Prototype (prototype) | skipped | One switch in the existing settings popover | | |
 | Dev (dev) | done | | `tools/lib/engines/claude-browser.js` | Claude only |
-| Tests (tests) | open | CP-07 and CP-08 not run yet | `tests/chat-browser.test.js` | |
-| Review (review) | open | waits for the user | | |
+| Tests (tests) | done | CP-07 and CP-08 run by the user on 2026-12-05 | `tests/chat-browser.test.js` | |
+| Review (review) | done | user accepted and asked for the merge on 2026-12-05 | | follow-ups: 31.14, 31.15 |
