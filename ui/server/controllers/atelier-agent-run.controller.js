@@ -8,6 +8,8 @@ const { buildEngineModelTurn } = require("../services/atelier-cli-engine-turn.se
 const { engines } = require("../../../tools/lib/engines");
 const { finalizeVersion } = require("../services/atelier-tools.service");
 const { buildProtoContext } = require("../services/atelier-proto-context.service");
+const { measurePrompt, formatPromptMetrics } = require("../services/atelier-prompt-metrics.service");
+const { TOOL_INSTRUCTION } = require("../services/atelier-tool-instruction.service");
 const { loadEnv } = require("../../../tools/lib/env");
 const { describeError, errorEvent } = require("../../../tools/lib/engines/errors");
 
@@ -35,16 +37,21 @@ async function apiPrototypesAgentRun({ req, res, params: [slug, protoId] }) {
   // Gemini com chave e modelo gemini-* usa a API (tool-use nativo); OpenCode tem fluxo v2 próprio; qualquer outro
   // motor (claude, codex, ollama, gemini via Antigravity) roda pelo motor do harness em modo somente leitura.
   let modelTurn;
+  let nativeTools = false; // the Gemini API gets tool schemas instead of the text instruction
+  let resumed = false;
   const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (engine === "gemini" && geminiKey && (!model || /^gemini/i.test(model))) {
+    nativeTools = true;
     modelTurn = buildGeminiModelTurn({ key: geminiKey, model: model || "gemini-3.7-flash", effort });
   } else if (engine === "opencode") {
+    resumed = !!sessionId;
     modelTurn = buildOpenCodeModelTurn({ model, effort, sessionId });
   } else {
     const impl = engines.get(engine);
     if (!impl) return send(res, 400, { error: `Motor '${engine}' não suportado.` });
     // Id de sessão de outro motor (ex.: "ses_..." do OpenCode) não vale aqui: sem sessão, o histórico vai por texto.
     const nativeSession = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessionId || "") ? sessionId : "";
+    resumed = !!nativeSession;
     modelTurn = buildEngineModelTurn({ impl, engine, slug, model, effort, sessionId: nativeSession });
   }
 
@@ -82,7 +89,12 @@ async function apiPrototypesAgentRun({ req, res, params: [slug, protoId] }) {
       author,
       maxTurns,
       modelTurn,
-      getContext: () => buildProtoContext({ projectDir, protoId, prompt }),
+      getContext: () => {
+        const context = buildProtoContext({ projectDir, protoId, prompt });
+        const sizes = measurePrompt({ context, instruction: nativeTools ? "" : TOOL_INSTRUCTION, request: prompt });
+        console.log(`[agent-run] ${protoId} ${formatPromptMetrics(sizes, { resumed })}`);
+        return context;
+      },
     });
 
     const result = await loop.run(prompt, {
