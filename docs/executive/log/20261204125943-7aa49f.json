@@ -1,0 +1,1 @@
+{"id":"L-20261204125943-7aa49f","ts":"2026-12-04T12:59:43.076Z","date":"2026-12-04","kind":"delivery","epic":"EP-33","title":"Contrato v3 mesclado em dev no DAI","summary":"Merge c9a0cf3 sem push; validate_all passa.","evidence":["harness-dai c9a0cf3"],"by":"claude"}

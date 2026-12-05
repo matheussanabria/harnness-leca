@@ -5,7 +5,7 @@ const os = require("os");
 const path = require("path");
 const { ROOT } = require("./lib/root");
 const { redact } = require("./lib/redact");
-const { slugify } = require("./lib/text");
+const { slugify, titleFrom } = require("./lib/text");
 const { renderChat } = require("./lib/chat-format");
 const { writeChat } = require("./lib/chat-store");
 const { flag, opt, CliError, runAsScript } = require("./lib/cli");
@@ -51,7 +51,7 @@ function parseSession(file) {
   }
   if (!turns.length) return null;
   const sessionId = meta.session_id || meta.id || path.basename(file, ".jsonl");
-  return { sessionId, directory: meta.cwd || "", first: meta.timestamp || events[0]?.timestamp || "", last: events.at(-1)?.timestamp || "", title: firstUser.replace(/\s+/g, " ").slice(0, 70) || "Conversa Codex", turns };
+  return { sessionId, directory: meta.cwd || "", first: meta.timestamp || events[0]?.timestamp || "", last: events.at(-1)?.timestamp || "", title: titleFrom(firstUser) || "Conversa Codex", turns };
 }
 
 function convert(file) {

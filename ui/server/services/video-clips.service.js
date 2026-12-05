@@ -20,7 +20,7 @@ const STATES = ["pending", "accepted"];
 const DOC_KEYS = ["schema", "source", "rev", "items"];
 const ITEM_KEYS = ["id", "origin", "state", "startMs", "endMs", "target", "title", "suggestion", "destinations"];
 const MAX_DESTINATIONS = 4;
-const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model", "proposedStartMs", "proposedEndMs", "titleCheck", "pulledBackMs", "entities", "seriesId", "part", "parts", "partsLeftOut"];
+const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model", "proposedStartMs", "proposedEndMs", "titleCheck", "pulledBackMs", "entities", "seriesId", "part", "parts", "partsLeftOut", "category"];
 
 class ClipsError extends Error {
   /** @param {number} status @param {string} code @param {string} message */
@@ -34,7 +34,7 @@ class ClipsError extends Error {
 /** @param {string} message */
 const invalid = (message) => new ClipsError(400, "invalid_clip", message);
 
-/** @typedef {{ title?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number, titleCheck?: "ok" | "revisar", pulledBackMs?: number, entities?: { name: string, type: string }[], seriesId?: string, part?: number, parts?: number, partsLeftOut?: number }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
+/** @typedef {{ title?: string, category?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number, titleCheck?: "ok" | "revisar", pulledBackMs?: number, entities?: { name: string, type: string }[], seriesId?: string, part?: number, parts?: number, partsLeftOut?: number }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
 /** @typedef {{ target: string, cropX?: number }} Destination one output of a clip (EP-37.03): the destination and, for a vertical one, where the 9:16 frame sits on the picture (0 left to 1 right) */
 /** @typedef {{ id: string, origin: "manual" | "suggested", state: "pending" | "accepted", startMs: number, endMs: number, target: string, title: string, suggestion?: Suggestion, destinations?: Destination[] }} Clip `target` is the main destination; `destinations`, when present, lists every output and starts with it */
 /** @typedef {{ schema: "video-clips@1", source: string | null, rev: number, items: Clip[] }} ClipsDoc */
@@ -77,6 +77,7 @@ function checkSuggestion(value, label) {
   /** @type {Suggestion} */
   const out = { hook: text("hook", 300), reason: text("reason", 600), score: value.score, engine: text("engine", 40), model: text("model", 80) };
   if (value.title !== undefined) out.title = text("title", MAX_TITLE);
+  if (value.category !== undefined) out.category = text("category", 80); // game profile catalog entry, e.g. "3.7 Missoes e narrativa"
   if (value.entities !== undefined) out.entities = checkEntities(value.entities, label);
   if (value.pulledBackMs !== undefined) {
     if (!Number.isInteger(value.pulledBackMs) || value.pulledBackMs <= 0) throw invalid(`${label}: sugestao.pulledBackMs precisa ser milissegundos inteiros maiores que zero.`);

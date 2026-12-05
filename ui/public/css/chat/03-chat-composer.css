@@ -93,6 +93,24 @@
   color: #ffffff;
 }
 
+.composer-dictate-btn.recording {
+  color: #ffffff;
+  background: #dc2626;
+  animation: composer-dictate-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes composer-dictate-pulse {
+  50% {
+    box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer-dictate-btn.recording {
+    animation: none;
+  }
+}
+
 .composer-btn-tool:active {
   background: rgba(255, 255, 255, 0.12);
   transform: scale(0.96);

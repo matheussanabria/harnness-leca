@@ -122,6 +122,25 @@ function approveFromReply(projectDir, protoId, reply) {
   } catch { return false; }
 }
 
+/**
+ * Stores a script the person edited by hand in the Atelier (EP-30.22): the edit is the approval, so it is written as
+ * approved by them, bound to the hash of the lines.
+ * @param {string} projectDir @param {string} protoId @param {any} script a video-script@2 document with its lines already clean
+ * @param {{ by: string, now?: () => Date }} who @returns {any} the stored document
+ */
+function saveEditedScript(projectDir, protoId, script, { by, now = () => new Date() }) {
+  if (!script || script.schema !== "video-script@2") throw new ScriptError("not_v2", "Only a video-script@2 can be edited.");
+  const { source, ...rest } = script;
+  const doc = { ...rest, state: "approved", hash: hashLinesV2(script.lines), approvedBy: String(by || "user").trim().slice(0, 80), approvedAt: now().toISOString() };
+  writeAtomic(scriptFile(projectDir, protoId), doc);
+  return doc;
+}
+
+/** Puts back the script read before an edit that failed, so a refused edit leaves nothing written. @param {string} projectDir @param {string} protoId @param {any} doc */
+function restoreScript(projectDir, protoId, doc) {
+  writeAtomic(scriptFile(projectDir, protoId), doc);
+}
+
 /** @param {unknown} t @returns {string} text trimmed, internal whitespace collapsed */
 const normText = (t) => String(t ?? "").trim().replace(/\s+/g, " ");
 
@@ -183,4 +202,4 @@ function approvalProblem(script, doc) {
   return captionProblem(script, doc);
 }
 
-module.exports = { proposeScript, approveScript, approveFromReply, readScript, readScriptV2, hashOfScript, approvalProblem, captionProblem, ScriptError, hashLines, SCRIPT_FILE };
+module.exports = { proposeScript, approveScript, approveFromReply, readScript, readScriptV2, hashOfScript, approvalProblem, captionProblem, saveEditedScript, restoreScript, ScriptError, hashLines, SCRIPT_FILE };

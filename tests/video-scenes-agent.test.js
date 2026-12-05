@@ -79,7 +79,7 @@ test("patching a @2 scene changes layout and motion, keeps the approved text, an
   const { id, hash } = await proto();
   assert.equal((await write(id, benchmarkScenes(hash))).ok, true);
   assert.equal((await patch(id, "pedido", { motion: { primary: "fade-up", secondary: "mask-up" } })).ok, true);
-  const free = await patch(id, "pedido", { blocks: [{ type: "headline", role: "focal", slot: "lead", props: { text: "texto livre" } }] });
+  const free = await patch(id, "pedido", { blocks: [{ type: "headline", role: "focal", slot: "lead", props: { text: "texto livre" } }, { type: "bar", role: "background", slot: "lead" }] });
   assert.equal(free.ok, false);
   assert.match(free.error, /free_text|visible text comes from the approved script|screen/);
   assert.match((await patch(id, "pedido", { intent: "cta" })).error, /changes deve ter só estes campos: .*layout, motion/);
@@ -121,7 +121,7 @@ test("scene text with markup characters is escaped in the screen, and the same d
   assert.equal(/** @type {any} */ (await executeAtelierTool("video_scenes_propose", { title: "Escape", lines }, { projectDir: fixture.dir, protoId: id })).ok, true);
   approveFromReply(fixture.dir, id, "aprovo");
   const hash = /** @type {any} */ (readScript(fixture.dir, id)).hash;
-  const doc = { schema: "video-scenes@2", title: "Escape", format: "9:16", fps: 30, style: "editorial", script_hash: hash, scenes: [{ id: "unica", intent: "hook", layout: "headline-center", background: "bg-a", dur: 3000, blocks: [{ type: "headline", role: "focal", slot: "lead", screen: 0 }] }] };
+  const doc = { schema: "video-scenes@2", title: "Escape", format: "9:16", fps: 30, style: "editorial", script_hash: hash, scenes: [{ id: "unica", intent: "hook", layout: "headline-center", background: "bg-a", dur: 3000, blocks: [{ type: "headline", role: "focal", slot: "lead", screen: 0 }, { type: "bar", role: "background", slot: "sub" }] }] };
   assert.equal((await write(id, doc)).ok, true);
   const html = fs.readFileSync(path.join(fixture.dir, "design", "prototypes", id, "screens", "video.html"), "utf8");
   assert.ok(html.includes("Tom &amp; Jerry"), "ampersand escaped");

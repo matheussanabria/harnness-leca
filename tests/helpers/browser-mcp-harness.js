@@ -14,22 +14,24 @@ const { createBrowserPool } = require("../../ui/server/services/browser/browser-
 const { createBrowserWorker } = require("../../ui/server/services/browser/browser-worker.service");
 const { createInteractiveSessions } = require("../../ui/server/services/browser/browser-interactive.service");
 const { createHostHandler } = require("../../ui/server/services/engine-host/host-routes");
+const { attachEvidence } = require("../../ui/server/services/browser/browser-evidence");
 
 const MCP = path.join(__dirname, "..", "..", "tools", "browser-mcp.js");
 
-/** @param {{ idleMs?: number, pool?: any }} [o] */
+/** @param {{ idleMs?: number, pool?: any, evidence?: { artifacts?: any } }} [o] evidence: register the evidence of ended jobs (EP-31.04) */
 async function startTestHost(o = {}) {
   const db = createTestDatabase();
   const repo = createBrowserJobsRepo(db);
   const pool = o.pool || createBrowserPool({ idleCloseMs: 50 });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "browser-mcp-"));
+  if (o.evidence) attachEvidence(repo, { jobsDir: dir, rootDir: dir, artifacts: o.evidence.artifacts, log: () => {} });
   const interactive = createInteractiveSessions({ repo, pool, jobsDir: dir, idleMs: o.idleMs });
   const worker = createBrowserWorker({ repo, pool, jobsDir: dir, pollMs: 50, log: () => {}, othersActive: () => interactive.activeIds().length });
   worker.start();
   const token = "test-token";
   const tokenFile = path.join(dir, "host.token");
   fs.writeFileSync(tokenFile, token);
-  const handler = createHostHandler({ token, version: "test", startedAt: "now", onShutdown: () => {}, browser: { repo, worker, interactive } });
+  const handler = createHostHandler({ token, version: "test", startedAt: "now", onShutdown: () => {}, browser: { repo, worker, interactive, jobsDir: dir } });
   const server = http.createServer((req, res) => handler(req, res));
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const url = `http://127.0.0.1:${server.address().port}`;

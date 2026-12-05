@@ -75,7 +75,9 @@ function describe(id, tool, input) {
   if (COMMAND_TOOLS.has(tool) && typeof input.command === "string") {
     return { id, tool, kind: "command", access: "", summary: `Executar (${tool}): ${input.command}`, command: input.command, sensitive: false, scopes: ["once", "chat"] };
   }
-  return { id, tool, kind: "other", access: "", summary: `Usar a ferramenta ${tool}`, sensitive: false, scopes: ["once", "chat", "project"] };
+  // EP-31.11: permission-mcp.js describes browser steps, which the tool name alone does not.
+  const card = tool === "mcp__harness-browser__browser_step" && typeof input._card === "string" ? input._card : "";
+  return { id, tool, kind: "other", access: "", summary: card || `Usar a ferramenta ${tool}`, sensitive: false, scopes: ["once", "chat", "project"] };
 }
 
 // ---------- regras ----------

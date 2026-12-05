@@ -9,6 +9,7 @@ const { saveVideoScenes, readVideoScenes, VideoScenesError } = require("./video-
 const { proposeScript, readScript, approvalProblem, ScriptError } = require("./video-script.service");
 const { VIDEO_RULES_V2 } = require("./video-scenes-rules-v2.service");
 const { BLOCK_TYPES_V2 } = require("./video-blocks");
+const { illustrationProblem } = require("./video-scenes-illustration.service");
 
 const MAX_REPORTED_ERRORS = 8;
 const PATCHABLE = ["dur", "background", "blocks", "transition_in", "sfx"];
@@ -17,6 +18,7 @@ const PATCHABLE_V2 = [...PATCHABLE, "layout", "motion"]; // intent stays the app
 /** Short rules for prompts (tag-based engines and the proto context). The scenes part comes from the registries (rules-v2). */
 const VIDEO_RULES = `Vídeo do zero (cenas): um vídeo é um roteiro aprovado pela pessoa mais um documento de cenas. Você escreve DADOS, nunca HTML.
 Regras de estilo: uma ideia por cena; 1 a 4 palavras por batida; cena de 2 a 6 s (soma até 60000 ms); a última cena é a chamada final (intent cta). Fundos: bg-a (escuro), bg-b (creme), bg-c (terracota). Texto puro de até 120 caracteres, sem marcação nem link. Ideia própria sobre o tema da pessoa: nunca copie fala ou roteiro de terceiros.
+Abertura: se o pedido cita um método ou lista (5W2H, 3 passos), a primeira linha apresenta o assunto e o método na narração e no texto de tela focal, sem trocar por um gancho.
 Fluxo: 1) proponha o roteiro e PARE para a pessoa aprovar; 2) só depois de aprovado, grave as cenas com os MESMOS ids do roteiro, na mesma ordem.
 - Roteiro: <tool name="video_scenes_propose">{"title":"...","lines":[{"id":"abertura","intent":"hook","narration":"Você pode publicar um vídeo por dia sem editor.","screen":[{"text":"1 vídeo por dia","span":[3,6],"role":"focal"}],"direction":"número grande"},{"id":"fim","intent":"cta","narration":"Comente máquina que eu te mando o passo a passo.","screen":[{"text":"Comenta máquina","span":[0,1]}]}]}</tool>
 Narração e texto de tela são campos separados. narration: o que a voz lê, em português do Brasil gramatical e completo, com acentos, até 300 caracteres, escrita normal (pode usar "60%"; o sistema escreve por extenso só para a voz), sem telegrama. screen[].text: o que aparece escrito, até 60 caracteres, pode ser fragmento. span [i,j]: a primeira e a última palavra da narração como escrita (contadas de 0) que o texto de tela acompanha. intent, um de: hook, reveal, enumerate, contrast, quantify, emphasize, transition-section, demo, cta. direction: nota livre, não é falada nem desenhada.
@@ -100,6 +102,8 @@ function executeVideoTool(name, args, ctx) {
     if (name === "video_scenes_write") {
       const problem = approvalProblem(readScript(projectDir, protoId), args?.doc);
       if (problem) return { ok: false, error: problem };
+      const bare = illustrationProblem(args?.doc);
+      if (bare) return { ok: false, error: bare };
       const current = readVideoScenes(projectDir, protoId);
       const saved = saveVideoScenes(projectDir, protoId, args?.doc, { rev: current ? current.rev : null, author, message: "Video scenes written by the agent" });
       return { ok: true, result: okResult(saved, "Vídeo gravado e compilado.") };
@@ -118,6 +122,8 @@ function executeVideoTool(name, args, ctx) {
       const script = readScript(projectDir, protoId);
       const problem = script ? approvalProblem(script, doc) : "Ainda não há roteiro aprovado para este vídeo.";
       if (problem) return { ok: false, error: problem };
+      const bare = changes.blocks ? illustrationProblem({ schema: doc.schema, scenes: [scene] }) : null;
+      if (bare) return { ok: false, error: bare };
       const saved = saveVideoScenes(projectDir, protoId, doc, { rev: current.rev, author, message: `Scene ${scene.id} adjusted by the agent` });
       return { ok: true, result: okResult(saved, `Cena '${scene.id}' ajustada.`) };
     }

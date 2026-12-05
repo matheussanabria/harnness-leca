@@ -1,0 +1,1 @@
+{"id":"L-20261204152844-8b7a87","ts":"2026-12-04T15:28:44.128Z","date":"2026-12-04","kind":"pending","title":"SSH da VPS continua bloqueado","summary":"Porta 22 sem resposta a partir do IP atual em 2026-12-04; depende de ajuste e sincronizacao do firewall no hPanel. Evidencia: docs/features/agentes-persistentes/PLAN-nova-sessao.md.","evidence":[],"by":"claude"}

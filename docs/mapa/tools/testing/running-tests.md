@@ -3,9 +3,9 @@ domain: tools
 module: testing
 feature: running-tests
 summary: How to run the test suite, git hooks for affected tests, and screen-state and workflows regression tests.
-paths: [scripts/pre-commit.js, scripts/lib/affected-tests.js, .githooks/pre-push, tests/helpers/**, tests/affected-tests.test.js, tests/screen-*.test.js, tests/design-workflows-*.test.js, scripts/lib/web-gates.js, scripts/e2e-island-lab.js, tests/web-gates.test.js, tests/island-loader.test.js, tests/rastreio-gate.test.js, tests/fixtures/rastreio/**]
+paths: [scripts/pre-commit.js, scripts/lib/main-gate.js, tools/lib/main-guard/*, .claude/hooks/guard-main.js, tests/main-guard.test.js, scripts/lib/affected-tests.js, .githooks/pre-push, tests/helpers/**, tests/affected-tests.test.js, tests/screen-*.test.js, tests/design-workflows-*.test.js, scripts/lib/web-gates.js, scripts/e2e-island-lab.js, tests/web-gates.test.js, tests/island-loader.test.js, tests/rastreio-gate.test.js, tests/fixtures/rastreio/**]
 keywords: [tests, npm test, e2e, islands, biome, web-gates, node --test, pre-commit, pre-push, affected tests, fixtures]
-updated: 2026-10-31
+updated: 2026-12-05
 ---
 # Running Tests
 
@@ -17,6 +17,8 @@ updated: 2026-10-31
 | File | Responsibility |
 |---|---|
 | `scripts/pre-commit.js` | Pre-commit hook: local data, secrets, MAPA, check of staged files and affected tests (EP-14.02). `missingFromMapa` blocks new files unless the map changes in the same commit or the path, name or folder already appears in it. |
+| `scripts/lib/main-gate.js`, `tools/lib/main-guard/` | Keep main free for merges (EP-36.07): rules and lists in `config.json`, git facts of a checkout, and the pre-commit part. |
+| `.claude/hooks/guard-main.js` | PreToolUse hook that refuses code edits in the main checkout. Tests: `tests/main-guard.test.js`. |
 | `scripts/lib/affected-tests.js` | Maps a staged file to tests by name and direct `require`/`import`; without a map uses the fixed contract. |
 | `.githooks/pre-push` | Runs the full suite on push (and full regression when `quality/regression-enforced` exists). |
 | `tests/affected-tests.test.js` | Regression of affected-test selection, restricted check and the pre-push hook. |

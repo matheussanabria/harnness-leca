@@ -7,7 +7,7 @@
  * tone "accent" (default without highlight) or "text".
  */
 const { fitItalic, italicWidth, box } = require("../video-layouts/type");
-const { faceCss, at, esc } = require("./v2-common");
+const { faceCss, at, esc, BlockError } = require("./v2-common");
 
 const UNDERLINE_H = 70;
 const FRAME_EDGE = 1040; // the emphasis never pushes the phrase past this x
@@ -15,6 +15,8 @@ const FRAME_EDGE = 1040; // the emphasis never pushes the phrase past this x
 /** @param {any} input */
 function shape(input) {
   const size = fitItalic(input.text, input.w, (input.slot && input.slot.size) || [110, 160]);
+  // EP-30.21: a phrase that leaves the frame even at the smallest size is refused here, not only at export
+  if (italicWidth(input.text, size) > input.w + 40) throw new BlockError("screen", "text_too_wide", `"${input.text}" does not fit one line; use a headline block, which wraps, or a shorter screen text`);
   const textW = Math.min(input.w, italicWidth(input.text, size));
   return { size, textW, lineH: Math.round(size * 1.1), underline: Boolean(input.props.underline) };
 }

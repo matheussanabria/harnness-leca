@@ -161,10 +161,8 @@
     "name": "Gemini / Antigravity",
     "icon": "✦",
     "color": "#7ca5f5",
-    "description": "Responde nativamente via Antigravity CLI com assinatura Google ou AI Studio",
-    "auth": "Antigravity CLI (Assinatura Google)",
-    "_authComChave": "Google AI Studio (Gemini 3.8 / Flash)",
-    "_authBridge": "Bridge Local / AI Studio Free",
+    "description": "Responde pela API do Google AI Studio (chave GEMINI_API_KEY)",
+    "auth": "Google AI Studio (API key)",
     "defaultModel": "gemini-3.8-flash",
     "defaultEffort": "medium",
     "effortLevels": [

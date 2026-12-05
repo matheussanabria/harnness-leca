@@ -10,6 +10,7 @@
 const { validateScenes, plainTextProblem, MIN_SCENE_MS, MAX_SCENE_MS, MAX_TOTAL_MS } = require("./video-scenes-schema.service");
 const { INTENTS, ROLES } = require("./video-script-v2.service");
 const { blockV2 } = require("./video-blocks");
+const { checkAdjust } = require("./video-blocks/adjust");
 const { getLayout, layoutNames, LEGACY_LAYOUT, TEMPLATE_FORMATS } = require("./video-layouts");
 const { LEGACY, TRANSITIONS, HOLDS, EXITS, isEntry, primaryNames } = require("./video-recipes");
 const { MOMENTS } = require("./video-recipes/grammar");
@@ -66,6 +67,7 @@ function checkBlock(errors, b, at, layout, line) {
     if (!Number.isInteger(b.screen) || b.screen < 0) add(errors, `${at}.screen`, "screen_required", "the text comes from the approved script: screen is the index of the screen text of the line");
     else if (line && !line.screen[b.screen]) add(errors, `${at}.screen`, "screen_unknown", `the approved line "${line.id}" has ${line.screen.length} screen texts`);
   }
+  checkAdjust(errors, b.adjust, `${at}.adjust`, b.type);
   for (const [key, value] of Object.entries(props)) {
     const p = `${at}.props.${key}`;
     if (!KEY_RE.test(key)) add(errors, p, "prop_name_invalid", "prop name must be letters and digits");

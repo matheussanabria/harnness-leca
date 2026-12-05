@@ -148,8 +148,8 @@
       "name": "Gemini / Antigravity",
       "icon": "✦",
       "color": "#7ca5f5",
-      "description": "Responde nativamente via Antigravity CLI com assinatura Google ou AI Studio",
-      "auth": "Antigravity CLI (Assinatura Google)",
+      "description": "Responde pela API do Google AI Studio (chave GEMINI_API_KEY)",
+      "auth": "Sem chave (defina GEMINI_API_KEY)",
       "defaultModel": "gemini-3.8-flash",
       "defaultEffort": "medium",
       "effortLevels": [
@@ -213,9 +213,8 @@
           "desc": "Versão Pro mais recente do AI Studio"
         }
       ],
-      "available": true,
-      "hasKey": false,
-      "hasAgy": true
+      "available": false,
+      "hasKey": false
     },
     "codex": {
       "id": "codex",
@@ -430,8 +429,8 @@
       "name": "Gemini / Antigravity",
       "icon": "✦",
       "color": "#7ca5f5",
-      "description": "Responde nativamente via Antigravity CLI com assinatura Google ou AI Studio",
-      "auth": "Google AI Studio (Gemini 3.8 / Flash)",
+      "description": "Responde pela API do Google AI Studio (chave GEMINI_API_KEY)",
+      "auth": "Google AI Studio (API key)",
       "defaultModel": "gemini-3.8-flash",
       "defaultEffort": "medium",
       "effortLevels": [
@@ -496,8 +495,7 @@
         }
       ],
       "available": true,
-      "hasKey": true,
-      "hasAgy": true
+      "hasKey": true
     },
     "codex": {
       "id": "codex",
