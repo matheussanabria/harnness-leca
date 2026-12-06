@@ -103,10 +103,10 @@ test("keyframe panel: opens with one lane per track, drag snaps and saves, arrow
     assert.equal((await waitDisk((d) => d.tracks[1].keys[1].t !== 900)).tracks[1].keys[1].t, 1033);
 
     // Arrow right moves the selected key one frame; Delete removes it.
-    await page.focus('.motion-tl__key[data-tl-track="1"][data-tl-key="1"]');
-    await page.keyboard.press("ArrowRight");
+    // page.press focuses the key right before typing: a repaint (iframe tree message) drops focus to <body>.
+    await page.press('.motion-tl__key[data-tl-track="1"][data-tl-key="1"]', "ArrowRight");
     assert.equal((await waitDisk((d) => d.tracks[1].keys[1].t !== 1033)).tracks[1].keys[1].t, 1067);
-    await page.keyboard.press("Delete");
+    await page.press('.motion-tl__key[data-tl-track="1"][data-tl-key="1"]', "Delete");
     assert.deepEqual((await waitDisk((d) => d.tracks[1].keys.length === 2)).tracks[1].keys.map((/** @type {any} */ k) => k.t), [300, 1500]);
 
     // Ease from the inspector.
