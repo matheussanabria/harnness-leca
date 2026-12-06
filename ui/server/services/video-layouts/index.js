@@ -11,7 +11,7 @@ const { renderArt } = require("./art");
 /** Formats the templates are drawn for; legacy scenes keep every format of video-scenes@1. */
 const TEMPLATE_FORMATS = Object.freeze(["9:16"]);
 
-/** @returns {string[]} template names an @2 scene may use (legacy-bands only comes from the @1 adapter) */
+/** @returns {string[]} template names an v2 scene may use (legacy-bands only comes from the v1 adapter) */
 const layoutNames = () => Object.keys(TEMPLATES);
 
 /** @param {string} name @returns {import("./templates").Template | null} */

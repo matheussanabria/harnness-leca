@@ -57,7 +57,7 @@ function saveSettings(protoDir, raw, sceneIds) {
   if (raw.music !== undefined && raw.music !== null) {
     const checked = validateMusic({ file: raw.music.file, licence: raw.music.licence });
     if (checked.ok) music = { file: checked.music.file, licence: checked.music.licence };
-    else errors.push(...checked.errors);
+    else errors.push(.../** @type {any} */ (checked).errors);
   }
   if (errors.length) throw new AudioSettingsError("settings_invalid", `${errors[0].path}: ${errors[0].message}`, errors);
   const before = readSettings(protoDir);

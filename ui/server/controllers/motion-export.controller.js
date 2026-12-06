@@ -52,7 +52,7 @@ function exportOptions(body, doc) {
 
 /**
  * What the DOM lint needs (EP-30.17 F3b): the scenes with their start and duration. Only a video-scenes@2 video has it; any
- * other screen is exported as before, without the lint. A stored @2 document that no longer compiles is an error, never a skipped lint.
+ * other screen is exported as before, without the lint. A stored v2 document that no longer compiles is an error, never a skipped lint.
  * @param {string} projectDir @param {string} protoId @param {string} screenId @param {any} motion the stored timeline
  */
 function lintSpecOf(projectDir, protoId, screenId, motion) {

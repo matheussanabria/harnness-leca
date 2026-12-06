@@ -56,7 +56,7 @@ function readScript(projectDir, protoId) {
   }
 }
 
-/** @param {string} projectDir @param {string} protoId @returns {any | null} the stored script read as video-script@2 (a @1 is upgraded in memory, the file is never rewritten) */
+/** @param {string} projectDir @param {string} protoId @returns {any | null} the stored script read as video-script@2 (a v1 is upgraded in memory, the file is never rewritten) */
 const readScriptV2 = (projectDir, protoId) => toV2(readScript(projectDir, protoId));
 
 /**

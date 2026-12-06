@@ -39,7 +39,7 @@ function render(input) {
   const ic = s.ic ? icon(s.ic, `color:${accent ? ink.color : ink.accent};`) : "";
   const content = input.props.iconAfter ? `${esc(input.text)}&nbsp; ${ic}` : `${ic ? `${ic}&nbsp; ` : ""}${esc(input.text)}`;
   const html = `<div data-pid="${p}" data-role="${input.role}" style="${at(r)}transform-origin:20% 50%;">`
-    + `<div style="height:${s.h}px;padding:0 ${s.pad}px;border-radius:${s.h / 2}px;background:${bg};color:${fg};${faceCss(ctx, s.face === "sans" ? "sans-flat" : s.face)}font-size:${s.size}px;line-height:${s.h}px;white-space:nowrap;display:inline-block;">${content}</div></div>`;
+    + `<div style="height:${s.h}px;padding:0 ${s.pad}px;border-radius:${s.h / 2}px;background:${bg};color:${fg};${faceCss(ctx, /** @type {any} */ (s.face === "sans" ? "sans-flat" : s.face))}font-size:${s.size}px;line-height:${s.h}px;white-space:nowrap;display:inline-block;">${content}</div></div>`;
   return {
     html,
     boxes: [box(`${p}-t`, input.text, s.size >= 56 ? "body" : "label", s.size, { x: r.x + s.pad, y: r.y, w: s.w - 2 * s.pad, h: s.h })],

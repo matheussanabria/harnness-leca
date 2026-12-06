@@ -91,7 +91,7 @@ export function computeResizeBounds(initialBounds, deltaW, deltaH, viewport, lim
 export class WindowDragResizeController {
   /**
    * @param {Object} options
-   * @param {import("./window-manager.js").WindowManager} options.windowManager
+   * @param {typeof import("./window-manager.js").windowManager} options.windowManager
    */
   constructor({ windowManager }) {
     this.wm = windowManager;

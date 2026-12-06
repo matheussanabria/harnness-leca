@@ -90,7 +90,7 @@ async function listen() {
   paint();
   const res = await listenMix(where());
   m.listening = false;
-  if (!res.ok) { m.error = res.error; return paint(); }
+  if (!res.ok) { m.error = /** @type {any} */ (res).error; return paint(); }
   if (m.url) URL.revokeObjectURL(m.url);
   m.url = URL.createObjectURL(res.blob);
   m.mix = res.mix;

@@ -4,7 +4,7 @@
  * video-script@2 (EP-30.16, contract in docs/features/video-do-zero/motion-2/motion-2-contracts.md section 2):
  * per scene a grammatical narration (what the voice reads), screen texts that point to a span of narration words,
  * an intent from a closed list, and a free direction note. The hash covers [id, intent, narration, screen] and not
- * the direction, so a person approves what is said and written. A video-script@1 is read as @2 without being rewritten.
+ * the direction, so a person approves what is said and written. A video-script@1 is read as v2 without being rewritten.
  * Errors name the field path.
  */
 const crypto = require("crypto");
@@ -94,10 +94,10 @@ function validateLinesV2(lines) {
 }
 
 /**
- * Reads a stored script as video-script@2. A @1 script becomes narration = text, one screen text over all the words,
- * intent null; the stored file and its hash are not touched. A @2 script gets `spoken` recomputed from each narration
+ * Reads a stored script as video-script@2. A v1 script becomes narration = text, one screen text over all the words,
+ * intent null; the stored file and its hash are not touched. A v2 script gets `spoken` recomputed from each narration
  * (a pure function of it, so a stored or hand-edited `spoken` never wins; files without it read the same).
- * @param {any} script the stored script or null @returns {any} the @2 view, with `source` set to the stored schema, or null
+ * @param {any} script the stored script or null @returns {any} the v2 view, with `source` set to the stored schema, or null
  */
 function toV2(script) {
   if (!script) return null;

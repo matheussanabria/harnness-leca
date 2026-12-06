@@ -50,7 +50,7 @@ export class TaskbarComponent {
   /**
    * @param {Object} options
    * @param {HTMLElement | null} options.container
-   * @param {import("./window-manager.js").WindowManager} options.windowManager
+   * @param {typeof import("./window-manager.js").windowManager} options.windowManager
    */
   constructor({ container, windowManager }) {
     this.container = container;

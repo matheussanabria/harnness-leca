@@ -5,7 +5,7 @@
  * Atelier prototype next to the compiled screen `screens/video.html` and its `video.motion.json`, so the player,
  * the history and the export (EP-24) work without change. Editing the source recompiles the other two.
  * Atomic writes and the `rev` check reuse the motion store (hash of the stored text).
- * A video-scenes@2 source (EP-30.17) is stored in the same file and compiled with the approved script; a stored @1
+ * A video-scenes@2 source (EP-30.17) is stored in the same file and compiled with the approved script; a stored v1
  * source is never rewritten: `readVideoScenesV2` upgrades it in memory.
  */
 const fs = require("fs");
@@ -52,7 +52,7 @@ function readVideoScenes(projectDir, protoId) {
   try { return { doc: JSON.parse(text), rev: revOf(text) }; } catch { throw new VideoScenesError(500, "corrupt_source", "Stored video source is not valid JSON."); }
 }
 
-/** @param {string} projectDir @param {string} protoId @returns {{ doc: object, rev: string } | null} the source read as video-scenes@2 (a @1 file is upgraded, not rewritten) */
+/** @param {string} projectDir @param {string} protoId @returns {{ doc: object, rev: string } | null} the source read as video-scenes@2 (a v1 file is upgraded, not rewritten) */
 function readVideoScenesV2(projectDir, protoId) {
   const read = readVideoScenes(projectDir, protoId);
   if (!read) return null;
@@ -60,7 +60,7 @@ function readVideoScenesV2(projectDir, protoId) {
   return { doc: upgradeScenes(read.doc, script), rev: read.rev };
 }
 
-/** @param {string} projectDir @param {string} protoId @param {any} doc compiles by schema; @2 needs the stored script for its texts */
+/** @param {string} projectDir @param {string} protoId @param {any} doc compiles by schema; v2 needs the stored script for its texts */
 function compileAny(projectDir, protoId, doc) {
   if (!doc || doc.schema !== "video-scenes@2") return compileScenes(doc);
   const script = fs.existsSync(protoDirOf(projectDir, protoId)) ? readScriptV2(projectDir, protoId) : null;
@@ -71,7 +71,7 @@ function compileAny(projectDir, protoId, doc) {
 /**
  * What the compiler knows about a video-scenes@2 source and the export needs: `entries` (when each block of every scene
  * enters, which the sound cue anchors need) and `durs` (the duration of every scene, also of one without `dur`).
- * A @1 source, or one that does not compile, gives undefined.
+ * A v1 source, or one that does not compile, gives undefined.
  * @param {string} projectDir @param {string} protoId @param {any} doc @returns {{ entries: any[], durs: number[] } | undefined}
  */
 function compiledStatsOf(projectDir, protoId, doc) {

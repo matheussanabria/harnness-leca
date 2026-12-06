@@ -210,7 +210,7 @@ function buildOpenCodeModelTurn({
   base = "http://localhost:63186",
   model,
   sessionId,
-  systemPrompt,
+  systemPrompt = undefined,
   effort = "medium",
   fetchFn = ocFetch,
   instructionSent = false,

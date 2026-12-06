@@ -21,7 +21,7 @@ const { encodeWav16 } = require("./video-audio-wav.service");
 /** The music of a request (EP-30.18), checked against the person's music folder. @param {unknown} raw @returns {any} the validated track */
 function musicOf(raw) {
   const checked = validateMusic(raw);
-  if (!checked.ok) throw new MotionError(400, "invalid_music", checked.errors.map((e) => `${e.path}: ${e.message}`).join("; "), { fields: checked.errors });
+  if (!checked.ok) throw new MotionError(400, "invalid_music", /** @type {any} */ (checked).errors.map((/** @type {any} */ e) => `${e.path}: ${e.message}`).join("; "), { fields: /** @type {any} */ (checked).errors });
   return checked.music;
 }
 

@@ -16,7 +16,7 @@ A história leva o nível do critério mais alto. A parte automatizável de uma 
 
 Nível A:
 1. Cada critério tem um cenário `@auto` com o id `CP-nn` no título de um teste.
-2. `npm test`, `npm run check` e `npm run types` verdes no commit entregue.
+2. `npm test` e `npm run check` verdes no commit entregue. `npm run types`: nenhum erro novo em relação à base de 700 erros em 195 arquivos (medida local em 2026-12-04, regra aprovada pelo usuário). A dívida está na história "Zerar a dívida de tipos".
 3. Nenhum teste da história pulado. Teste pulado não é teste verde.
 4. Dependência real (whisper, ffmpeg, modelo): execução local registrada, com a evidência.
 
@@ -45,7 +45,8 @@ Fora da conta: EP-22, EP-25 e EP-28, com status por reconciliar.
 
 ## Lacunas antes do primeiro aceite automático
 
-- Os testes de navegador em `tests/*-browser.test.js` se pulam sem `npm run build:web` ou sem navegador, e o CI (`.github/workflows/ci.yml`) não compila a ilha.
+- Testes de navegador: `npm run test:browser` e o job `browser` do CI reprovam teste pulado; o job ainda não rodou no GitHub.
+- Falta o script que compara os erros de tipo com a base.
 - 30.14 e 30.15: não foi achado dossiê BDD ligado a elas.
 - Cenários `@manual` de "uso real" precisam virar roteiro (B) ou nota (C).
 
