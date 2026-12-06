@@ -40,9 +40,7 @@ function buildEngineModelTurn({ impl, engine, slug, model, effort, sessionId, in
   return async function engineModelTurn(history, signal, /** @type {(e: object) => void} */ emit = () => {}) {
     // Só Claude e Codex guardam o histórico na sessão; nos demais (e no primeiro turno) vai a conversa toda.
     const body = session && keepsHistory ? lastUserText(history) : history.length > 1 ? transcript(history) : lastUserText(history);
-    const prompt = `${keepsHistory && session && instructed ? TOOL_REMINDER : TOOL_INSTRUCTION}
-
-${body}`;
+    const prompt = `${keepsHistory && session && instructed ? TOOL_REMINDER : TOOL_INSTRUCTION}\n\n${body}`;
 
     const text = await new Promise((resolve, reject) => {
       let acc = "";
