@@ -17,4 +17,7 @@ ${MOTION_RULES}
 ${VIDEO_RULES}
 IMPORTANTE: Não tente usar bash, grep ou ferramentas do terminal. Não se preocupe com modo somente leitura: apenas emita as tags acima no texto da sua resposta e o sistema gravará o código. Prossiga imediatamente com a implementação.`;
 
-module.exports = { TOOL_INSTRUCTION };
+/** EP-15.09: sent instead of the instruction to a session that already has it. */
+const TOOL_REMINDER = "Responda com as tags <tool> da instrução já enviada nesta conversa; não use ferramentas de escrita nem terminal.";
+
+module.exports = { TOOL_INSTRUCTION, TOOL_REMINDER };

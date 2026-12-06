@@ -39,7 +39,7 @@ O objetivo é eliminar definitivamente:
 | **15.04** | **Adaptadores de Motores (Gemini, OpenCode e Claude)** | Envelopamento de tool-calling nativo para Gemini e OpenCode, com fallback resiliente para formato estruturado. | 15.03 |
 | **15.05** | **Interface Interativa do Ateliê (Frontend)** | Renderização visual do plano de construção, accordion de ferramentas executadas e cartão de interação/resposta do usuário. | 15.04 |
 | **15.08** | **Medição do contexto** | Tamanho de cada bloco enviado ao modelo, no log do agent-run. | 15.03 |
-| **15.09** | **Contexto incremental** | Contexto completo uma vez por sessão; depois só o que mudou (planejada). | 15.08 |
+| **15.09** | **Contexto incremental** | Contexto completo uma vez por sessão; depois só o que mudou. | 15.08 |
 
 ## 4. Grafo de Dependências
 

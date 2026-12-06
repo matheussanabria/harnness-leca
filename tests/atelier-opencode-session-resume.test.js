@@ -64,3 +64,11 @@ test("sessão saudável: reaproveita sem criar outra", async () => {
   assert.ok(!calls.includes("POST /session"));
   assert.equal(events.find((e) => e.type === "session")?.sessionId, SESSION);
 });
+
+test("404 ao conferir a sessão: pede o contexto completo para a sessão nova (EP-15.09)", async () => {
+  const { fn } = fakeFetch({ [`GET /session/${SESSION}/message`]: 404, "POST /session": 200 });
+  let lost = 0;
+  const turn = buildOpenCodeModelTurn({ sessionId: SESSION, fetchFn: /** @type {any} */ (fn), instructionSent: true, onSessionLost: () => { lost += 1; return "COMPLETO"; } });
+  await turn([{ role: "user", text: "oi" }]).catch(() => {});
+  assert.equal(lost, 1);
+});

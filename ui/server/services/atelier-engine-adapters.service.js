@@ -3,7 +3,7 @@
 // Formata histórico com tool-calls/results e extrai respostas estruturadas.
 const { getGeminiFunctionDeclarations, getOpenCodeTools } = require("./atelier-tools.service");
 const { parseToolTags } = require("./atelier-tool-tags.service");
-const { TOOL_INSTRUCTION } = require("./atelier-tool-instruction.service");
+const { TOOL_INSTRUCTION, TOOL_REMINDER } = require("./atelier-tool-instruction.service");
 const V2 = require("../../../tools/lib/opencode-v2");
 const { runTurn, TurnError } = require("../../../tools/lib/opencode-v2-turn");
 const { ocFetch } = require("../../../tools/lib/opencode-detect");
@@ -213,7 +213,11 @@ function buildOpenCodeModelTurn({
   systemPrompt,
   effort = "medium",
   fetchFn = ocFetch,
+  instructionSent = false,
+  onSessionLost,
 }) {
+  let instructed = instructionSent;
+  let restored = "";
   let cachedSessionId = /^ses_[A-Za-z0-9]{1,64}$/.test(sessionId || "") ? sessionId : null;
   let checked = false;
 
@@ -231,7 +235,11 @@ function buildOpenCodeModelTurn({
         await V2.readTurn(cleanBase, cachedSessionId, Number.MAX_SAFE_INTEGER, reqOpts);
       } catch (err) {
         if (err?.name === "AbortError") throw err;
-        if (isSessionGone(err)) cachedSessionId = null; // servidor reiniciado ou sessão apagada: começa outra
+        if (isSessionGone(err)) {
+          cachedSessionId = null; // servidor reiniciado ou sessão apagada: começa outra
+          instructed = false;
+          restored = onSessionLost?.() || ""; // EP-15.09: a new session needs the full context
+        }
         else emit({ type: "session_check_failed", sessionId: cachedSessionId, message: String(err?.message || err) });
       }
     }
@@ -246,7 +254,8 @@ function buildOpenCodeModelTurn({
       userText = `Resultados das ferramentas executadas:\n${JSON.stringify(lastMsg.toolResults, null, 2)}\n\nContinue a execução do protótipo chamando a próxima ferramenta ou concluindo.`;
     }
 
-    const fullPrompt = `${TOOL_INSTRUCTION}\n\n${userText}`;
+    if (restored) userText = `${restored}\n\n${userText}`;
+    const fullPrompt = `${instructed ? TOOL_REMINDER : TOOL_INSTRUCTION}\n\n${userText}`;
 
     // 3. Turno com streaming (eventos da API v2): o raciocínio sai em tempo real, igual à CLI nativa
     let turn;
@@ -262,6 +271,8 @@ function buildOpenCodeModelTurn({
       throw err;
     }
     const accumulatedText = turn.text;
+    instructed = true;
+    restored = "";
 
     const parsed = parseStructuredToolCallsFallback(accumulatedText);
     // Tag que não deu para ler vira erro devolvido ao modelo (que reenvia), em vez de sumir e a tela ficar vazia.
