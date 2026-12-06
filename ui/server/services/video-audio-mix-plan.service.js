@@ -62,7 +62,7 @@ function voiceFromStore(protoDir, doc) {
 
 /**
  * @param {{ doc: any, voice?: Record<string, { wav: string }>, mix?: any, durationMs?: number, entries?: ({ focal: number, secondary: number[] } | undefined)[], music?: any, speech?: Record<string, { fromMs: number, toMs: number }[]> }} input
- *   doc: video-scenes@1; voice: sceneId to the WAV spoken in it; mix: optional audio-mix@1; durationMs: video length (default: the scenes); entries: when the blocks of each scene enter (compile stats.entries), to place the @2 cue anchors; music: a track from validateMusic; speech: speech windows per scene, relative to its start (speechFromStore)
+ *   doc: video-scenes@1; voice: sceneId to the WAV spoken in it; mix: optional audio-mix@1; durationMs: video length (default: the scenes); entries: when the blocks of each scene enter (compile stats.entries), to place the v2 cue anchors; music: a track from validateMusic; speech: speech windows per scene, relative to its start (speechFromStore)
  * @returns {{ schema: "audio-mix@1", rate: number, durationMs: number, loudness: { targetLufs: number, truePeakDb: number }, fadeMs: number,
  *   clips: { kind: "voice" | "sfx", scene: string, startMs: number, gainDb: number, wav?: string, cue?: string }[], warnings: string[], music?: any }}
  */

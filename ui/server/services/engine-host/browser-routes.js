@@ -67,7 +67,7 @@ async function handleBrowserRoute({ method, url, req, res, json, body, browser, 
     const name = sub.length > "evidence".length ? decodeURIComponent(sub.slice("evidence/".length)) : "";
     if (!name) { json(res, 200, { files: evidenceList(browser.jobsDir, id) }); return true; }
     const r = readEvidence(browser.jobsDir, id, name);
-    json(res, r.ok ? 200 : r.code === "not_found" ? 404 : 400, r);
+    json(res, r.ok ? 200 : /** @type {any} */ (r).code === "not_found" ? 404 : 400, r);
     return true;
   }
   if (sub === "cancel" && method === "POST") {

@@ -18,7 +18,7 @@ const el = (/** @type {EventTarget | null} */ target) => /** @type {HTMLElement}
 
 /**
  * @param {Document} doc
- * @param {{ fetchImpl?: (url: string) => Promise<any>, load?: Function, save?: Function, selection?: any, navigate?: (url: string) => void, post?: import("./projetos-classify.js").Post }} [deps]
+ * @param {{ fetchImpl?: (url: string) => Promise<any>, load?: Function, save?: (id: string, patch: any) => Promise<any>, selection?: any, navigate?: (url: string) => void, post?: import("./projetos-classify.js").Post }} [deps]
  */
 export function startProjetosPage(doc = document, deps = {}) {
   const { fetchImpl = (/** @type {string} */ url) => fetch(url), load = loadScreen, save = patchScreen, selection = projectSelection, navigate = (/** @type {string} */ url) => location.assign(url), post } = deps;

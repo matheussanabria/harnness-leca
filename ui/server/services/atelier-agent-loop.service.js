@@ -108,7 +108,7 @@ function createAtelierAgentLoop({
 
           toolResults.push({ name: tc.name, result: execRes.ok ? execRes.result : { error: execRes.error }, id: tc.id });
 
-          if (execRes.yieldsControl) {
+          if (/** @type {{ yieldsControl?: boolean }} */ (execRes).yieldsControl) {
             yieldsControl = true;
             controlPayload = execRes.result;
           }

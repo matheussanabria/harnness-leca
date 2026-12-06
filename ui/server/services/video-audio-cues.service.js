@@ -2,7 +2,7 @@
 "use strict";
 /**
  * One sound cue of a scene as the mix plan needs it. Reads both shapes: video-scenes@1 `{ t, cue }` and video-scenes@2
- * `{ at, name }` (EP-30.17). A @2 `at` is ms from the scene start or an anchor: `focal-in` and `secondary-in:<n>` follow
+ * `{ at, name }` (EP-30.17). A v2 `at` is ms from the scene start or an anchor: `focal-in` and `secondary-in:<n>` follow
  * when the blocks of the scene enter (`entries`, from the compiler); `word:<i>` needs word times, which are not wired yet.
  */
 

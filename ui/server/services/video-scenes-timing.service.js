@@ -117,7 +117,7 @@ function growToFitBlocks(doc, report) {
 /**
  * Times every captioned scene. Does not write anything.
  * @param {string} projectDir @param {string} protoId @param {any} doc video-scenes@1
- * @param {{ voice: import("./video-voice.service").Voice, transcriber: ReturnType<typeof createLocalTranscriber>, gapMs?: number, script?: any }} deps script: the stored script read as @2; a native video-script@2 makes the voice read its narration
+ * @param {{ voice: import("./video-voice.service").Voice, transcriber: ReturnType<typeof createLocalTranscriber>, gapMs?: number, script?: any }} deps script: the stored script read as v2; a native video-script@2 makes the voice read its narration
  * @returns {Promise<{ ok: boolean, doc?: any, scenes: any[], totalMs: number, error?: { code: string, message: string } }>}
  */
 async function syncScenes(projectDir, protoId, doc, deps) {
@@ -133,7 +133,7 @@ async function syncScenes(projectDir, protoId, doc, deps) {
     const dur = Math.min(MAX_SCENE_MS, Math.max(MIN_SCENE_MS, Math.ceil((sp.speechMs + gap) / 100) * 100));
     scene.dur = dur;
     if (cap.line) {
-      const t = timeSceneV2({ audioDir, scene, cap, sp, voiceId: deps.voice.id, alignerId: deps.transcriber.id, dur });
+      const t = timeSceneV2({ audioDir, scene, cap: /** @type {any} */ (cap), sp, voiceId: deps.voice.id, alignerId: deps.transcriber.id, dur });
       report.push({ id: scene.id, spoken: true, text: cap.text, hash: sp.hash, cached: sp.cached, speechMs: sp.speechMs, dur, wav: sp.wav, ...t });
       continue;
     }

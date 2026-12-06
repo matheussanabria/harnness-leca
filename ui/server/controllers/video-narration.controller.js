@@ -27,7 +27,7 @@ async function apiVideoNarrationStart({ req, res, params: [slug, protoId] }) {
     const projectDir = projectDirOf(slug, protoId);
     if (!projectDir) return notFound(res);
     const started = startNarration(projectDir, protoId, { author: "user" });
-    if (!started.ok) return send(res, 409, { error: started.message, code: started.code });
+    if (!started.ok) return send(res, 409, { error: /** @type {any} */ (started).message, code: /** @type {any} */ (started).code });
     return send(res, 202, { ok: true, narration: narrationStatus(projectDir, protoId) });
   } catch {
     return broken(res);

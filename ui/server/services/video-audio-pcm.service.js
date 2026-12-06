@@ -11,6 +11,7 @@
  */
 function parseWav(wav) {
   if (!Buffer.isBuffer(wav) || wav.length < 44 || wav.toString("latin1", 0, 4) !== "RIFF" || wav.toString("latin1", 8, 12) !== "WAVE") throw new Error("Not a WAV file.");
+  /** @type {{ tag: number, channels: number, bits: number, rate: number } | null} */
   let fmt = null;
   let at = 12;
   while (at + 8 <= wav.length) {

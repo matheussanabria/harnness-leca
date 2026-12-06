@@ -116,7 +116,7 @@ function validateMusic(raw, options = {}) {
   return { ok: true, music };
 }
 
-/** @param {{ abs?: string }} music @returns {Buffer} the file, read again under the size limit */
+/** @param {{ abs?: string, file?: string }} music @returns {Buffer} the file, read again under the size limit */
 function readMusicFile(music) {
   if (!music.abs) throw new Error("The music file was not validated.");
   const name = `Music "${music.file}"`; // errors name the file as the person wrote it, never the absolute path
