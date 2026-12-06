@@ -5,14 +5,14 @@
 // inline styles lifted into `rules`, navigation as `data-action="goto:<id>"`.
 
 /**
- * @param {{ screenIds: string[], pidStart?: number, dropSelectors?: string[], chromeWords?: string[] }} opts
+ * @param {{ screenIds: string[], rootSelector?: string, pidStart?: number, dropSelectors?: string[], chromeWords?: string[] }} opts
  * @returns {{ html: string, rules: Array<{ pid: string, style: string }>, warnings: string[], interactions: string[], headStyles: string[], headLinks: string[], pidCount: number, navCount: number, navByLabel: number }}
  */
 function extractScreenInPage(opts) {
   const warnings = [];
   const interactions = [];
-  const live = /** @type {any} */ (document.getElementById("dc-root"));
-  if (!live) return { html: "", rules: [], warnings: ["The DC runtime did not render (#dc-root missing)."], interactions, headStyles: [], headLinks: [], pidCount: 0, navCount: 0, navByLabel: 0 };
+  const live = /** @type {any} */ (opts.rootSelector ? document.querySelector(opts.rootSelector) : document.getElementById("dc-root"));
+  if (!live) return { html: "", rules: [], warnings: [`Nothing to convert: ${opts.rootSelector || "#dc-root"} is missing.`], interactions, headStyles: [], headLinks: [], pidCount: 0, navCount: 0, navByLabel: 0 };
 
   // Form state lives in properties, not attributes: copy it to the live nodes before cloning.
   for (const el of live.querySelectorAll("input, textarea, select, details")) {

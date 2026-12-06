@@ -1,6 +1,7 @@
 // @ts-check
 import { $, showToast } from "../shared/dom.js";
 import { setupCatalogConvert } from "./design-artifacts-convert.js";
+import { setupCatalogSiteConvert } from "./design-site-convert.js";
 import { renderNodeEditForm } from "./prototype-edit-panel.js";
 import { applyEdit } from "./prototype-edit-api.js";
 import { setAtelierChatContext } from "./prototype-chat-bridge.js";
@@ -92,6 +93,7 @@ function renderAtelierLayout(container) {
   const catalog = document.querySelector(".proto-col-catalog");
   if (catalog) bindPrototypeCatalog(catalog, navigateCatalog, ctx.options.onDelete, (target) => void downloadHandoff({ slug: ctx.slug, protos: target === "all" ? "all" : [target], ds: true, mcp: true }));
   if (catalog && ctx.options.onSelect) setupCatalogConvert(catalog, ctx.slug, (id) => ctx.options.onSelect(id, "atelier"));
+  if (catalog && ctx.options.onSelect) setupCatalogSiteConvert(catalog, ctx.slug, (id) => ctx.options.onSelect(id, "atelier"));
   if (catalog) bindComponentCatalog(catalog, {
     onLocate: locateComponent,
     onPreview: (componentId) => openComponentModal(ctx.slug, componentId),
