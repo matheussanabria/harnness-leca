@@ -186,4 +186,4 @@ async function importArtifact(projectDir, input) {
   }
 }
 
-module.exports = { importArtifact, ALLOWED_EXTENSIONS, MAX_BYTES };
+module.exports = { importArtifact, readBody, ALLOWED_EXTENSIONS, MAX_BYTES };

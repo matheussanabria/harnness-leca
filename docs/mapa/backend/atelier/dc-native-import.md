@@ -3,8 +3,8 @@ domain: backend
 module: atelier
 feature: dc-native-import
 summary: Converts a DC prototype into a native Atelier prototype (data-pid screens, px-pid classes, goto navigation).
-paths: [ui/server/services/dc-native/*, tools/dc-to-native.js, tests/dc-native-import.test.js, docs/features/dc-para-nativo/*]
-keywords: [dc, native, import, converter, data-pid, px-pid, goto, playwright, proto.css, head.html]
+paths: [ui/server/services/dc-native/*, tools/dc-to-native.js, tests/dc-native-import.test.js, docs/features/dc-para-nativo/*, ui/server/controllers/dc-native.controller.js, ui/public/js/modules/design-artifacts-convert.js, tests/dc-native-upload.test.js, docs/features/dc-nativo-upload/*]
+keywords: [upload, button, convert-dc-native, artifacts panel, dc, native, import, converter, data-pid, px-pid, goto, playwright, proto.css, head.html]
 updated: 2026-12-06
 ---
 # DC to native importer
@@ -19,6 +19,10 @@ Run: `node tools/dc-to-native.js <project> <source-proto-id> <target-proto-id> [
 | `ui/server/services/dc-native/dc-native-css.js` | Bakes helmet `[style*=...]` rules into element rules, folds `all: unset` longhands, splits declarations outside `()`/quotes, moves big data URIs to `--asset-n`. |
 | `ui/server/services/dc-native/dc-native-build.service.js` | Pure: builds `proto.json`, `screens/*.html`, `styles/proto.css` (helmet CSS plus `.px-<pid>` rules), `head.html` (fonts and image variables) and `MAPA.md`, with the report. |
 | `ui/server/services/dc-native/dc-native-import.service.js` | Orchestrates: validates source (`metadata.runtime = dc`) and target id, refuses an existing target without `--force`, writes files. |
+| `ui/server/services/dc-native/dc-native-upload.service.js` | Upload flow: validates a `.dc.html`, saves it in `design/prototypes` with a free numeric suffix, makes the inspection copy, runs the importer; never overwrites. |
+| `ui/server/controllers/dc-native.controller.js` | `POST /api/project/:slug/design/prototypes/convert-dc-native?name=`: write permission first, then reads the body and calls the upload flow (201, or 415/422 with a clear message). |
+| `ui/public/js/modules/design-artifacts-convert.js` | Button "Converter DC em nativo" in the Artefatos de design panel: file picker, upload, status line with the created prototype and what stayed static. |
+| `tests/dc-native-upload.test.js` | CP-11 to CP-14 (flow with fakes, panel and route wiring). |
 | `tools/dc-to-native.js` | CLI over the importer, prints the JSON report. |
 | `tests/dc-native-import.test.js` | CP-01 to CP-09 and build checks; DOM tests skip when no browser is installed. |
 

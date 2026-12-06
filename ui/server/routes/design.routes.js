@@ -17,6 +17,7 @@ const {
   apiRegistryPreviewComponent,
   apiRegistryExtractPilot,
 } = require("../controllers/design-registry.controller");
+const { apiConvertDcNative } = require("../controllers/dc-native.controller");
 const { apiRegistryComponentSource, apiPrototypeComponents } = require("../controllers/prototype-components.controller");
 const {
   apiPrototypesList,
@@ -81,6 +82,7 @@ const designRoutes = [
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/atelier\/quality-context$/, handler: apiAtelierQualityContext },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes$/, handler: apiPrototypesCreate },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/import-artifact\/([\w-]+)$/, handler: apiPrototypesImportArtifact },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/convert-dc-native$/, handler: apiConvertDcNative },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)$/, handler: apiPrototypesGet },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/components$/, handler: apiPrototypeComponents },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/render(?:\/([\w-]+))?$/, handler: apiPrototypesRender },
