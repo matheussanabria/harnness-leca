@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const { VENDOR_URL, MAX_ASSET_BYTES, MAX_VIDEO_ASSET_BYTES, DC_REACT_URL, DC_REACT_DOM_URL } = require("./dc-runtime-config.service");
 const { decodeAttr, encodeAttr } = require("./dc-artifact-parser.service");
 const { readManifest } = require("./dc-inspection-writer.service");
+const { annotateSource } = require("./dc-source.service");
 const { tableSafeDcTemplate } = require("./dc-template-runtime.service");
 const { loadSandboxAssets, loadBridgeScript, buildSandboxHeaders } = require("./prototype-sandbox-common.service");
 
@@ -69,7 +70,7 @@ function inlineDcAssets(text, manifest, dcDir, deps, warnings) {
 }
 
 /** Marca cada nó renderizado com data-pid estável: tpl do template + caminho de índices no DOM. */
-const PID_SCRIPT = `(function(){function tag(){var els=document.querySelectorAll('[data-dc-tpl]');for(var i=0;i<els.length;i++){var el=els[i];if(el.hasAttribute('data-pid'))continue;var path=[],n=el;while(n&&n!==document.body&&n.nodeType===1){var p=n.parentElement;path.unshift(p?Array.prototype.indexOf.call(p.children,n):0);n=p;}el.setAttribute('data-pid','dc-'+el.getAttribute('data-dc-tpl')+'-'+path.join('.'));}}tag();new MutationObserver(function(){clearTimeout(window.__dcPidT);window.__dcPidT=setTimeout(tag,30);}).observe(document.body,{childList:true,subtree:true});})();`;
+const PID_SCRIPT = `(function(){function tag(){var els=document.querySelectorAll('[data-dc-tpl]');for(var i=0;i<els.length;i++){var el=els[i];if(el.hasAttribute('data-pid'))continue;var path=[],n=el;while(n&&n!==document.body&&n.nodeType===1){var p=n.parentElement;path.unshift(p?Array.prototype.indexOf.call(p.children,n):0);n=p;}var src=el.getAttribute('data-dc-src');el.setAttribute('data-pid','dc-'+(src!==null?'s'+src:el.getAttribute('data-dc-tpl'))+'-'+path.join('.'));}}tag();new MutationObserver(function(){clearTimeout(window.__dcPidT);window.__dcPidT=setTimeout(tag,30);}).observe(document.body,{childList:true,subtree:true});})();`;
 
 /**
  * Renderiza uma tela de protótipo DC.
@@ -93,7 +94,7 @@ function renderDcScreen(projectDir, protoDir, protoId, protoManifest, screenId, 
 
   const warnings = [];
   const read = (file) => deps.fs.readFileSync(deps.path.join(dcDir, file), "utf8");
-  const template = tableSafeDcTemplate(inlineDcAssets(read("template.html"), manifest, dcDir, deps, warnings));
+  const template = tableSafeDcTemplate(inlineDcAssets(annotateSource(read("template.html")), manifest, dcDir, deps, warnings));
   const helmet = inlineDcAssets(read("helmet.html"), manifest, dcDir, deps, warnings);
   const logic = withInitialPage(read("logic.js"), target);
   const { protoCss } = loadSandboxAssets(projectDir, protoDir, deps);

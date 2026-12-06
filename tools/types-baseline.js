@@ -48,13 +48,16 @@ function writeBaseline(data) {
  * @returns {Record<string, number>}
  */
 function errorItems(output, root = ROOT) {
+  /** TypeScript orders union members by type-id, which shifts when files are added: sort the string literals so the key is stable. */
+  const sortLiteralUnions = (/** @type {string} */ message) =>
+    message.replace(/"[^"\n]+"(?: \| "[^"\n]+")+/g, (run) => run.split(" | ").sort().join(" | "));
   const prefix = `${root.split(path.sep).join("/")}/`;
   /** @type {Record<string, number>} */
   const items = {};
   for (const line of output.split(/\r?\n/)) {
     const m = /^(.+?)\(\d+,\d+\): error (TS\d+): (.*)$/.exec(line);
     if (!m) continue;
-    const key = `${m[1]} ${m[2]} ${m[3]}`.split(prefix).join("");
+    const key = sortLiteralUnions(`${m[1]} ${m[2]} ${m[3]}`.split(prefix).join(""));
     items[key] = (items[key] || 0) + 1;
   }
   return Object.fromEntries(Object.entries(items).sort(([a], [b]) => (a < b ? -1 : 1)));

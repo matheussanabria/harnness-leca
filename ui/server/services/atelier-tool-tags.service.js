@@ -15,6 +15,10 @@ const OPEN_TAG = /<\s*(?:tool|ferramenta)\s+(?:name|nome)\s*=\s*["']([^"']+)["']
 const RAW_BODY = {
   atelier_write_screen: (/** @type {Record<string,string>} */ a, /** @type {string} */ body) => ({ screenId: a.screenid || a.screen || a.id || "home", htmlContent: body }),
   atelier_patch_styles: (/** @type {Record<string,string>} */ a, /** @type {string} */ body) => ({ cssContent: body, mode: a.mode || "append" }),
+  atelier_dc_replace: (/** @type {Record<string,string>} */ a, /** @type {string} */ body) => {
+    const m = /^<{7} FIND\r?\n([\s\S]*?)\r?\n={7}\r?\n([\s\S]*?)\r?\n?>{7} REPLACE$/.exec(body);
+    return { file: a.file || "template", find: m ? m[1] : "", replace: m ? m[2] : "" };
+  },
 };
 
 function parseAttrs(/** @type {string} */ s) {

@@ -16,7 +16,7 @@ const { getPrototypesBaseDir } = require("./prototype-storage.service");
 
 const HISTORY_DIR = ".history";
 const MAX_ENTRIES = 150;
-const TOP_FILES = ["proto.json", "head.html", "MAPA.md"];
+const TOP_FILES = ["proto.json", "head.html", "MAPA.md", "dc/template.html", "dc/logic.js"];
 const TREE_DIRS = ["screens", "styles", "data"];
 
 /** @typedef {{ id: number, ts: string, label: string, kind: string, detail: string, files: Record<string, string>, changed: string[] }} Entry */
@@ -260,7 +260,8 @@ function restoreState(protoDir, target) {
   const current = captureState(protoDir);
   for (const rel of diffPaths(current, target)) {
     const abs = path.join(protoDir, rel);
-    if (!(rel in target)) { fs.rmSync(abs, { force: true }); continue; }
+    // entries older than DC editing do not list dc/ sources: absent there does not mean they did not exist
+    if (!(rel in target)) { if (!rel.startsWith("dc/")) fs.rmSync(abs, { force: true }); continue; }
     let buf = fs.readFileSync(path.join(historyDir(protoDir), "blobs", target[rel]));
     if (rel === "proto.json") {
       // versão e data seguem os do disco: restaurar o manifesto não pode fazer a numeração de versões andar para trás

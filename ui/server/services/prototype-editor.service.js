@@ -4,6 +4,8 @@ const path = require("path");
 const crypto = require("crypto");
 const { getPrototypesBaseDir } = require("./prototype-storage.service");
 
+const { isDcProto, readProto } = require("./dc-source.service");
+
 const MAX_UNDO_ITEMS = 20;
 /** @type {Map<string, Array<{ screenFile: string, content: string, version: number }>>} */
 const undoStacks = new Map();
@@ -197,7 +199,9 @@ function mutateHtmlByPid(html, pid, op) {
  */
 function previewPrototypeEdit(projectDir, protoId, screenId, pid, op, deps = { fs, path }) {
   const baseDir = getPrototypesBaseDir(projectDir, deps);
-  const screenFile = deps.path.join(baseDir, protoId, "screens", `${screenId || "home"}.html`);
+  const dir = deps.path.join(baseDir, protoId);
+  if (isDcProto(readProto(dir, deps))) return require("./dc-edit.service").editDcPrototype(dir, pid, op, { write: false }, deps);
+  const screenFile = deps.path.join(dir, "screens", `${screenId || "home"}.html`);
   if (!deps.fs.existsSync(screenFile)) throw new Error("Tela não encontrada.");
 
   const currentContent = deps.fs.readFileSync(screenFile, "utf8");
@@ -214,6 +218,7 @@ function previewPrototypeEdit(projectDir, protoId, screenId, pid, op, deps = { f
 function applyPrototypeEdit(projectDir, protoId, screenId, pid, op, expectedFingerprint, deps = { fs, path }) {
   const baseDir = getPrototypesBaseDir(projectDir, deps);
   const protoDir = deps.path.join(baseDir, protoId);
+  if (isDcProto(readProto(protoDir, deps))) return require("./dc-edit.service").editDcPrototype(protoDir, pid, op, { write: true, expectedFingerprint }, deps);
   const screenFile = deps.path.join(protoDir, "screens", `${screenId || "home"}.html`);
   if (!deps.fs.existsSync(screenFile)) throw new Error("Tela não encontrada.");
 
