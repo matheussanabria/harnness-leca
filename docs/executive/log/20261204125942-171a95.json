@@ -1,0 +1,1 @@
+{"id":"L-20261204125942-171a95","ts":"2026-12-04T12:59:42.853Z","date":"2026-12-04","kind":"finding","epic":"EP-33","title":"Memoria comum tambem perde item com # na descricao","summary":"O leitor de itens trata espaco e # como comentario; o save de projeto e global tem o mesmo problema, nao corrigido aqui.","evidence":["tools/lib/memory/item.js"],"by":"claude"}

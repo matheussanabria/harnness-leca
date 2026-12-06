@@ -45,8 +45,10 @@ function itemDir(slug, kind, id) {
 /** @param {{ slug: string, kind: string, id: string, description?: string }} o @returns {{ dir: string, files: string[] }} */
 function createItem({ slug, kind, id, description }) {
   const dir = itemDir(slug, kind, id);
-  if (fs.existsSync(dir)) throw new Error(`Já existe: ${kind} ${id} neste projeto.`);
   const { files } = scaffold(kind, id, description || "");
+  // a folder holding only agent memory (EP-33.04) is not the item yet
+  const taken = fs.existsSync(dir) && !(kind === "agent" && fs.readdirSync(dir).every((n) => n === "memory" || n === "memory.md"));
+  if (taken) throw new Error(`Já existe: ${kind} ${id} neste projeto.`);
   fs.mkdirSync(dir, { recursive: true });
   for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), text, "utf8");
   return { dir: dir.split(path.sep).join("/"), files: Object.keys(files) };

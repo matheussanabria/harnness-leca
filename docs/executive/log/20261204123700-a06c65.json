@@ -1,0 +1,1 @@
+{"id":"L-20261204123700-a06c65","ts":"2026-12-04T12:37:00.204Z","date":"2026-12-04","kind":"delivery","epic":"EP-33","title":"Contrato de agente v3 no DAI (33.01)","summary":"Branch feat/agent-contract-v3 sem commit; validate_all e exportacao identicos para agentes v2; 5 testes novos.","evidence":["harness-dai scripts/validate_agent_v3.py"],"by":"claude"}

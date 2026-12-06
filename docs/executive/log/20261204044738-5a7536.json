@@ -1,0 +1,1 @@
+{"id":"L-20261204044738-5a7536","ts":"2026-12-04T04:47:38.183Z","date":"2026-12-04","kind":"pending","epic":"EP-33","title":"Commit do merge do main barrado por teste de tempo","summary":"CP-09 de project-meta-http falha no hook (1449 e 1597 ms) e passa isolado (357 ms). Merge resolvido e em stage, sem commit.","evidence":["tests/project-meta-http.test.js"],"by":"claude"}
