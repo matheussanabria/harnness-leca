@@ -34,12 +34,15 @@ function lastUserText(history) {
 function buildEngineModelTurn({ impl, engine, slug, model, effort, sessionId, instructionSent = false }) {
   let session = sessionId || "";
   let instructed = instructionSent;
-  const resumable = engine === "claude" || engine === "codex"; // the only ones here that keep the history
+  // EP-15.10: Gemini and Ollama also return a session id, but keep no history behind it.
+  const keepsHistory = engine === "claude" || engine === "codex";
 
   return async function engineModelTurn(history, signal, /** @type {(e: object) => void} */ emit = () => {}) {
-    // Com sessão o motor já tem o histórico; sem ela (primeiro turno ou motor sem sessão) vai a conversa toda.
-    const body = session ? lastUserText(history) : history.length > 1 ? transcript(history) : lastUserText(history);
-    const prompt = `${resumable && session && instructed ? TOOL_REMINDER : TOOL_INSTRUCTION}\n\n${body}`;
+    // Só Claude e Codex guardam o histórico na sessão; nos demais (e no primeiro turno) vai a conversa toda.
+    const body = session && keepsHistory ? lastUserText(history) : history.length > 1 ? transcript(history) : lastUserText(history);
+    const prompt = `${keepsHistory && session && instructed ? TOOL_REMINDER : TOOL_INSTRUCTION}
+
+${body}`;
 
     const text = await new Promise((resolve, reject) => {
       let acc = "";
