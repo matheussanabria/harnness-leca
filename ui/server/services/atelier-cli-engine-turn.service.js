@@ -1,7 +1,7 @@
 // @ts-check
 // modelTurn do Ateliê para qualquer motor de chat (claude, codex, gemini/antigravity, ollama): roda um turno pelo
 // motor do harness em modo somente leitura (readOnly), junta o texto e extrai as tags <tool> que o loop executa.
-const { TOOL_INSTRUCTION } = require("./atelier-tool-instruction.service");
+const { TOOL_INSTRUCTION, TOOL_REMINDER } = require("./atelier-tool-instruction.service");
 const { parseToolTags } = require("./atelier-tool-tags.service");
 
 /** Motores que não guardam sessão recebem o histórico inteiro a cada turno, em texto. */
@@ -29,16 +29,18 @@ function lastUserText(history) {
  * @param {string} [config.model]
  * @param {string} [config.effort]
  * @param {string} [config.sessionId] sessão nativa do motor a retomar
+ * @param {boolean} [config.instructionSent] a sessão já recebeu a instrução das ferramentas (EP-15.09)
  */
-function buildEngineModelTurn({ impl, engine, slug, model, effort, sessionId }) {
+function buildEngineModelTurn({ impl, engine, slug, model, effort, sessionId, instructionSent = false }) {
   let session = sessionId || "";
+  let instructed = instructionSent;
   // EP-15.10: Gemini and Ollama also return a session id, but keep no history behind it.
   const keepsHistory = engine === "claude" || engine === "codex";
 
   return async function engineModelTurn(history, signal, /** @type {(e: object) => void} */ emit = () => {}) {
     // Só Claude e Codex guardam o histórico na sessão; nos demais (e no primeiro turno) vai a conversa toda.
     const body = session && keepsHistory ? lastUserText(history) : history.length > 1 ? transcript(history) : lastUserText(history);
-    const prompt = `${TOOL_INSTRUCTION}\n\n${body}`;
+    const prompt = `${keepsHistory && session && instructed ? TOOL_REMINDER : TOOL_INSTRUCTION}\n\n${body}`;
 
     const text = await new Promise((resolve, reject) => {
       let acc = "";
@@ -62,6 +64,7 @@ function buildEngineModelTurn({ impl, engine, slug, model, effort, sessionId }) 
       } catch (err) { onError(err); }
     });
 
+    instructed = true;
     const parsed = parseToolTags(text);
     const errorCalls = parsed.errors.map((e) => ({ name: "atelier_parse_error", args: { tool: e.tool, reason: e.reason } }));
     return { text: parsed.text || text, toolCalls: [...parsed.toolCalls, ...errorCalls] };
