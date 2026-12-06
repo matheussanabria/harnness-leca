@@ -22,6 +22,7 @@ import { selectSingle, onMultiClick, bindSelectionBar, installHistoryKeys } from
 import { setupBridgeListener } from "./prototype-atelier-messages.js";
 import { ctx, host } from "./prototype-atelier-ctx.js";
 import { setChatArtifact } from "./chat-scope.js";
+import { frameUrl, setupRunToggle } from "./prototype-atelier-run.js";
 
 Object.assign(host, { post: postToPrototype, reload: reloadIframe, details: renderSelectedNodeDetails, move: moveElement, tree: renderLayerTree });
 
@@ -110,6 +111,7 @@ function renderAtelierLayout(container) {
     mcpServer: ctx.options.mcpServer,
   });
   bindAtelierEvents(container);
+  setupRunToggle(reloadIframe);
   mountHistory({ slug: ctx.slug, protoId: ctx.protoId, onMoved: refreshAtelierPreview });
   mountExportMenu({ slug: ctx.slug, protoId: ctx.protoId });
   bindSelectionBar();
@@ -288,8 +290,7 @@ function postToPrototype(message) {
 
 function reloadIframe() {
   if (canvasReload()) return;
-  const iframe = /** @type {HTMLIFrameElement} */ ($("atelierIframe"));
-  if (iframe) iframe.src = `/api/project/${encodeURIComponent(ctx.slug)}/design/prototypes/${encodeURIComponent(ctx.protoId)}/render/${encodeURIComponent(ctx.screen)}`;
+  /** @type {HTMLIFrameElement | null} */ ($("atelierIframe"))?.setAttribute("src", frameUrl(ctx.slug, ctx.protoId, ctx.screen));
 }
 
 function renderSelectedNodeDetails() {

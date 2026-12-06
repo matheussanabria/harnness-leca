@@ -7,9 +7,10 @@ const path = require("path");
 const { captureSite } = require("./site-native-capture.service");
 const { buildNativePrototype } = require("../dc-native/dc-native-build.service");
 const { SAFE_ID } = require("../dc-native/dc-native-import.service");
+const { keepSite } = require("./site-runtime.service");
 
 /**
- * @param {{ projectDir: string, siteDir: string, targetId: string, title?: string, force?: boolean }} input
+ * @param {{ projectDir: string, siteDir: string, targetId: string, title?: string, force?: boolean, keepSite?: boolean }} input
  * @param {{ capture?: Function }} [deps]
  */
 async function importSiteAsNative(input, deps = {}) {
@@ -29,7 +30,9 @@ async function importSiteAsNative(input, deps = {}) {
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, content, "utf8");
   }
-  const notCarried = "Scripts were not carried: the screens are static snapshots, buttons and forms do not run.";
+  // Run mode: the site itself stays next to the native prototype, so the Atelier can run it live.
+  if (input.keepSite !== false) keepSite(input.siteDir, targetDir);
+  const notCarried = "The editable screens are static snapshots; use Executar in the Atelier to run the site with its scripts.";
   return { targetDir, files: Object.keys(files), report: { ...report, warnings: [...report.warnings, notCarried], errors, discovered } };
 }
 

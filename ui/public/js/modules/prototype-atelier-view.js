@@ -66,6 +66,7 @@ export function renderAtelierHtml(model) {
             <button type="button" id="btnAtelierInspector" class="btn-proto-vp active" title="Ligar ou desligar o inspetor" aria-pressed="true"><i class="fa-solid fa-crosshairs"></i> <span>Inspetor</span></button>
             <button type="button" id="btnAtelierModeCanvas" class="btn-proto-vp" title="Alternar entre tela única e canvas"><i class="fa-solid fa-object-group"></i> Canvas</button>
             <button type="button" id="btnAtelierPlay" class="btn-proto-vp" title="Iniciar a navegação (cada tela vira um quadro do canvas)"><i class="fa-solid fa-play"></i> Iniciar</button>
+            ${model.prototype?.metadata?.site ? '<button type="button" id="btnAtelierRun" class="btn-proto-vp" title="Executar o site com scripts e dados de exemplo (nada é salvo)" aria-pressed="false"><i class="fa-solid fa-circle-play"></i> Executar</button>' : ""}
             <button type="button" id="btnAtelierMotion" class="btn-proto-vp" title="Mostrar o player da animação desta tela" aria-pressed="false" aria-controls="atelierMotionBar" hidden><i class="fa-solid fa-film"></i> Motion</button>
             ${renderExportMenu()}
             <button type="button" id="btnReloadProtoFrame" class="btn-proto-vp" title="Recarregar tela"><i class="fa-solid fa-rotate"></i></button>

@@ -19,6 +19,7 @@ const {
 } = require("../controllers/design-registry.controller");
 const { apiConvertDcNative } = require("../controllers/dc-native.controller");
 const { apiConvertSiteNative } = require("../controllers/site-native.controller");
+const { apiSiteRuntime } = require("../controllers/site-runtime.controller");
 const { apiRegistryComponentSource, apiPrototypeComponents } = require("../controllers/prototype-components.controller");
 const {
   apiPrototypesList,
@@ -88,6 +89,7 @@ const designRoutes = [
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)$/, handler: apiPrototypesGet },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/components$/, handler: apiPrototypeComponents },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/render(?:\/([\w-]+))?$/, handler: apiPrototypesRender },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/site(?:\/(.*))?$/, handler: apiSiteRuntime },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/files$/, handler: apiPrototypesSaveFiles },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/edit\/preview$/, handler: apiPrototypesEditPreview },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/edit\/apply$/, handler: apiPrototypesEditApply },

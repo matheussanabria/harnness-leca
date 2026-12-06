@@ -3,8 +3,8 @@ domain: backend
 module: atelier
 feature: site-native-import
 summary: Converts an uploaded static site folder into a native Atelier prototype, one screen per route found by clicking.
-paths: [ui/server/services/site-native/*, ui/server/controllers/site-native.controller.js, ui/public/js/modules/design-site-convert.js, tests/site-native-import.test.js, docs/features/site-nativo-upload/*]
-keywords: [site, static, folder, upload, webkitdirectory, convert-site-native, hash route, navigation, playwright, data-pid, native]
+paths: [ui/server/services/site-native/*, ui/server/controllers/site-native.controller.js, ui/public/js/modules/design-site-convert.js, tests/site-native-import.test.js, docs/features/site-nativo-upload/*, ui/server/controllers/site-runtime.controller.js, ui/public/js/modules/prototype-atelier-run.js, tests/site-runtime.test.js]
+keywords: [run, executar, shim, localstorage, site, static, folder, upload, webkitdirectory, convert-site-native, hash route, navigation, playwright, data-pid, native]
 updated: 2026-12-06
 ---
 # Static site to native importer
@@ -22,3 +22,8 @@ Button with a folder icon in the Atelier catalog header (next to the .dc.html bu
 | `ui/server/controllers/site-native.controller.js` | Route handler (PIN check before reading the body). |
 | `ui/public/js/modules/design-site-convert.js` | Folder button: reads files, sends them, opens the created prototype. |
 | `tests/site-native-import.test.js` | CP-16 to CP-20. |
+| `ui/server/services/site-native/site-runtime.service.js` | Run mode: keeps the site under `<proto>/site/`, builds the entry document (shim + nonce), CSP, serves site files with CORS. |
+| `ui/server/services/site-native/site-runtime-shim.js` | Script injected first: in-memory localStorage/sessionStorage/cookie, dialogs and pushState that work in the opaque-origin sandbox. |
+| `ui/server/controllers/site-runtime.controller.js` | `GET .../prototypes/:id/site/<file>`. |
+| `ui/public/js/modules/prototype-atelier-run.js` | Executar/Editar toggle and the iframe URL for each mode. |
+| `tests/site-runtime.test.js` | CP-22 to CP-24. |

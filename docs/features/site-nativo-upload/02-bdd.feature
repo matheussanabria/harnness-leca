@@ -32,6 +32,30 @@ Funcionalidade: Converter a pasta de um site estatico em prototipo nativo
     Quando a conversao real roda no navegador
     Entao o prototipo tem as telas inicio, um e dois, o menu navega com goto e nao ha script
 
+  @auto
+  Cenario: CP-22 O site enviado fica guardado no prototipo
+    Dado uma pasta de site convertida
+    Quando o prototipo nativo e gravado
+    Entao a pasta fica em site/ e o proto.json marca metadata.site
+
+  @auto
+  Cenario: CP-23 O documento de execucao e seguro
+    Dado o site guardado no prototipo
+    Quando o iframe pede o documento e os arquivos
+    Entao o documento recebe o shim de storage e o nonce, os arquivos permitem CORS e nada fora de site/ e servido
+
+  @auto
+  Cenario: CP-24 O site roda no iframe do Atelier com dados em memoria
+    Dado um site com modulo ES, localStorage e confirm
+    Quando ele roda em um iframe com sandbox allow-scripts
+    Entao o modulo carrega, o storage em memoria funciona e o confirm responde sim
+
+  @manual
+  Cenario: CP-25 Botao Executar e Editar no Atelier
+    Dado um prototipo convertido de site
+    Quando o usuario clica em Executar
+    Entao o site roda com scripts e dados de exemplo e o botao vira Editar, desligando o inspetor, o canvas e o Iniciar
+
   @manual
   Cenario: CP-21 Botao de pasta no catalogo do Atelier
     Dado o catalogo de Prototipos do Atelier
