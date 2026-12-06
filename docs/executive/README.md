@@ -1,6 +1,6 @@
 # Executive log and report
 
-Goal: at any point, produce an executive report of everything that was done, with numbers and evidence that can be checked. The report is one command, `npm run report` (`tools/exec-report.js`). It reads git, the story files, the feature dossiers and a short **log** that agents write as they work (`docs/executive/log.jsonl`, managed by `tools/exec-log.js`).
+Goal: at any point, produce an executive report of everything that was done, with numbers and evidence that can be checked. The report is one command, `npm run report` (`tools/exec-report.js`). It reads git, the story files, the feature dossiers and a short **log** that agents write as they work (one file per entry in `docs/executive/log/`, managed by `tools/exec-log.js`). The older `docs/executive/log.jsonl` is frozen: it is still read, and the pre-commit hook refuses new lines in it.
 
 ## What goes where
 
@@ -10,7 +10,7 @@ Goal: at any point, produce an executive report of everything that was done, wit
 | Stories (`docs/harness-evolution/02-epics/`) | Scope, status, acceptance criteria, `**Pendente:**` and `**Divergência:**` bullets in the evidence section | the delivery route |
 | Dossiers (`docs/features/<slug>/`) | Route, stages done, skipped (with reason) or open, screenshots | the delivery route |
 | ADRs (`docs/harness-evolution/03-decisions/`) | Architecture decisions | architecture work |
-| **Executive log (`docs/executive/log.jsonl`)** | What none of the above keeps: decisions taken in conversation, findings, corrections (including our own mistakes), user approvals, open items, headline metrics | **`node tools/exec-log.js add`** |
+| **Executive log (`docs/executive/log/`)** | What none of the above keeps: decisions taken in conversation, findings, corrections (including our own mistakes), user approvals, open items, headline metrics | **`node tools/exec-log.js add`** |
 | `projects/<slug>/context/diario/` | Raw activity per day (requests, files touched) from the chats; not outcomes | `tools/daily-journal.js` |
 
 The log is not a diary of actions. One entry is a fact a reader of the report should know, in one or two sentences, pointing to proof. **Entries are written in Portuguese**, like the stories: the report quotes them as they are, so the reader gets one text in one language. Code, tool output and this file stay in English.

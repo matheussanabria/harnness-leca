@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo 33.19 · Busca e memória essencial</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="../../../ui/public/css/consumo.css">
+<link rel="stylesheet" href="../../../ui/public/css/agentes.css">
+<style>
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+  .bar input[type=search]{flex:1;min-width:220px}
+  input,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px}
+  .item{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+  .item p{margin:4px 0 0}
+  .btn-row[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+  mark{background:var(--accent);color:#fff;border-radius:3px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Agentes · Memória do Frontend Engineer</h1>
+  <p class="sub">Protótipo com dados de exemplo; nada é salvo. Projeto: loja-demo.</p>
+  <p class="sub"><b id="count"></b> Essenciais vão sempre para a conversa quando a injeção existir (fora desta história). As demais só são lidas quando procuradas.</p>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Buscar na memória (com ou sem acento)" aria-label="Buscar na memória">
+    <select id="layer" aria-label="Camada"><option value="">Todas as camadas</option><option>Ofício do agente</option><option>Agente no projeto</option><option>Projeto</option><option>Global</option></select>
+    <select id="mark" aria-label="Marca"><option value="">Essenciais e pesquisáveis</option><option value="1">Só essenciais</option><option value="0">Só pesquisáveis</option></select>
+  </div>
+  <div class="bar"><span>Simular:</span>
+    <button class="btn-row" id="down"><i class="fa-solid fa-database" aria-hidden="true"></i> Índice indisponível</button>
+    <button class="btn-row" id="rebuild"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Reconstruir índice</button>
+  </div>
+  <p id="msg" class="ag-msg" role="status" aria-live="polite"></p>
+  <div id="list"></div>
+</main>
+<script>
+const CAP = 5;
+const data = [
+  ["estados-de-tela","Toda lista precisa de estados de carregamento, erro e vazio","Ofício do agente",true],
+  ["validacao-de-formulario","Validação de formulário mostra o erro ao lado do campo","Ofício do agente",false],
+  ["grade","Tela de pedidos usa grade de doze colunas","Agente no projeto",false],
+  ["tema","Tema escuro como padrão neste projeto","Agente no projeto",true],
+  ["api-pedidos","A API de pedidos pagina de 50 em 50","Projeto",false],
+  ["idioma","Textos para arquivos de agente em inglês","Global",true],
+].map(([name, text, layer, essential]) => ({ name, text, layer, essential }));
+const $ = (id) => document.getElementById(id);
+const plain = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+let down = false;
+function highlight(text, q) {
+  const i = q ? plain(text).indexOf(q) : -1;
+  return i < 0 ? text : `${text.slice(0, i)}<mark>${text.slice(i, i + q.length)}</mark>${text.slice(i + q.length)}`;
+}
+function draw() {
+  const q = down ? "" : plain($("q").value.trim());
+  const list = data.filter((d) => (!q || plain(d.name + " " + d.text).includes(q)) && (!$("layer").value || d.layer === $("layer").value) && (!$("mark").value || d.essential === ($("mark").value === "1")));
+  $("q").disabled = down;
+  $("count").textContent = `${data.filter((d) => d.essential).length} de ${CAP} essenciais.`;
+  $("list").innerHTML = list.map((d) => `<div class="item"><div><b>${d.name}</b> <span class="ag-chip">${d.layer}</span><p>${highlight(d.text, q)}</p></div>
+    <button class="btn-row" data-name="${d.name}" aria-pressed="${d.essential}"><i class="fa-${d.essential ? "solid" : "regular"} fa-star" aria-hidden="true"></i> ${d.essential ? "Essencial" : "Marcar essencial"}</button></div>`).join("")
+    || '<p class="c-empty">Nada encontrado para essa busca.</p>';
+}
+function say(text, error) { $("msg").textContent = text; $("msg").classList.toggle("is-error", !!error); }
+$("list").addEventListener("click", (e) => {
+  const button = e.target.closest("[data-name]");
+  if (!button) return;
+  const item = data.find((d) => d.name === button.dataset.name);
+  if (!item.essential && data.filter((d) => d.essential).length >= CAP) return say(`Limite de ${CAP} essenciais. Desmarque um antes.`, true);
+  item.essential = !item.essential;
+  say(item.essential ? "Marcado como essencial no arquivo." : "Voltou a ser pesquisável.");
+  draw();
+});
+["q", "layer", "mark"].forEach((id) => $(id).addEventListener("input", draw));
+$("down").addEventListener("click", () => { down = !down; say(down ? "Índice indisponível: a busca está desligada, a memória continua listada." : "", down); draw(); });
+$("rebuild").addEventListener("click", () => { down = false; say("Índice reconstruído a partir de 6 arquivos."); draw(); });
+draw();
+</script>
+</body>
+</html>

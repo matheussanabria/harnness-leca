@@ -30,15 +30,15 @@ tests/                           node:test suites
 | Domain | Modules | Files | Size |
 |---|---|---|---|
 | `agents` | skills | 1 | 1.1 KB |
-| `backend` | artifacts, atelier, browser, canvas, chat, content, core, coverage, db, deploy, hosts, motion, orchestration, projects, prototype, screen-state, video | 60 | 167.0 KB |
+| `backend` | artifacts, atelier, browser, canvas, chat, content, core, coverage, db, deploy, hosts, motion, orchestration, projects, prototype, screen-state, video | 60 | 169.3 KB |
 | `design` | atelier-quality, system | 5 | 18.1 KB |
-| `frontend` | canvas, chat, coverage, css, design, office, projects, studio, web, window-manager | 71 | 206.7 KB |
-| `intelligence` | hia, runtime | 7 | 17.5 KB |
+| `frontend` | agents, canvas, chat, coverage, css, design, office, projects, studio, web, window-manager | 72 | 209.0 KB |
+| `intelligence` | hia, runtime, video | 8 | 18.5 KB |
 | `office` | hq | 5 | 13.3 KB |
-| `planning` | epics, product, projects | 8 | 18.5 KB |
+| `planning` | epics, product, projects | 9 | 22.0 KB |
 | `process` | architecture, conteudo, delivery | 3 | 4.7 KB |
 | `telemetry` | program, usage | 9 | 30.3 KB |
-| `tools` | browser-mcp, browser-spike, canvas, coverage, engines, exec-log, gates, mapa, pacote-revisao, rastreio, reporting, setup, testing, vault, video | 40 | 102.4 KB |
+| `tools` | browser-mcp, browser-spike, canvas, coverage, engines, exec-log, gates, mapa, pacote-revisao, rastreio, reporting, setup, testing, vault, video | 40 | 103.7 KB |
 <!-- mapa:index:end -->
 
 ## Map file format

@@ -18,12 +18,13 @@ test("EL-01: an entry is validated, gets the next id and a date, and is appended
   const file = path.join(tmp(), "docs", "executive", "log.jsonl");
   const first = store.appendEntry(file, base, { now: NOW });
   const second = store.appendEntry(file, { ...base, title: "Outra", kind: "decision" }, { now: NOW });
-  assert.deepEqual([first.entry.id, second.entry.id], ["L-0001", "L-0002"]);
+  assert.match(first.entry.id, /^L-\d{14}-[0-9a-f]{6}$/);
+  assert.notEqual(first.entry.id, second.entry.id);
   assert.equal(first.entry.by, "claude");
   assert.match(first.entry.date, /^\d{4}-\d{2}-\d{2}$/);
-  const lines = fs.readFileSync(file, "utf8").trim().split("\n");
-  assert.equal(lines.length, 2);
-  assert.deepEqual(JSON.parse(lines[0]), first.entry);
+  assert.equal(fs.readdirSync(store.entriesDir(file)).length, 2);
+  assert.equal(fs.existsSync(file), false, "the legacy log is not written");
+  assert.deepEqual(store.readEntries(file).find((e) => e.id === first.entry.id), first.entry);
   assert.equal(store.readEntries(path.join(os.tmpdir(), "does-not-exist.jsonl")).length, 0);
 });
 
@@ -68,12 +69,12 @@ test("EL-05: the CLI adds, lists and verifies against a root folder", () => {
   const io = { log: (m) => lines.push(m) };
   const env = { root, now: NOW, git: () => { throw new Error("no repo"); } };
   main(["add", "--kind", "delivery", "--title", "Player", "--summary", "Pronto", "--epic", "EP-24", "--story", "24.03", "--evidence", "a.md", "--metrics", "tests_pass=10,tests_fail=0"], io, env);
-  assert.match(lines.at(-1), /^L-0001 registered \(delivery,/);
+  assert.match(lines.at(-1), /^L-\d{14}-[0-9a-f]{6} registered \(delivery,/);
   main(["add", "--kind", "pending", "--title", "Aprovar", "--summary", "Falta o aceite", "--key", "k"], io, env);
   main(["add", "--kind", "pending", "--title", "Aprovar", "--summary", "Falta o aceite", "--key", "k"], io, env);
   assert.match(lines.at(-1), /already exists/);
   main(["list", "--kind", "pending"], io, env);
-  assert.match(lines.at(-1), /^L-0002\t.*\tpending\t-\tAprovar$/);
+  assert.match(lines.at(-1), /^L-\S+\t.*\tpending\t-\tAprovar$/);
   main(["verify"], io, env);
   assert.match(lines.at(-1), /^ok: 2 entries/);
   fs.appendFileSync(store.logFile(root), `${JSON.stringify({ id: "L-0003", kind: "delivery", date: "2026-11-22", title: "t", summary: "s", evidence: ["gone.md"], by: "claude" })}\n`);

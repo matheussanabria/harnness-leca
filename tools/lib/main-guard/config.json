@@ -1,0 +1,6 @@
+{
+  "branch": "main",
+  "allow": ["docs/", "global/", "MAPA.md", "CLAUDE.md"],
+  "frozen": ["docs/executive/log.jsonl"],
+  "override": "HARNESS_ALLOW_MAIN"
+}

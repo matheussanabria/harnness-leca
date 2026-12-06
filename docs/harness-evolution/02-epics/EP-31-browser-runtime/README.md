@@ -12,7 +12,7 @@ tags: [harness-evolution, epico, browser, playwright, mcp, fila, evidencias, pro
 
 [Voltar ao indice](../../00-index.md) | Produto que valida este epico: [EP-32 Accounting Intelligence](../EP-32-accounting-intelligence/README.md) | Decisao de stack: [ADR-022](../../03-decisions/ADR-022-browser-runtime.md)
 
-Status: **planejado em 2026-11-30**; decisoes do usuario registradas abaixo. **31.00 aceita em 2026-11-30**: interface do agente e camada propria sobre playwright-core ([relatorio](../../../features/ep-31-browser-spike/report.md), ADR-022 decisao 4). 31.01, 31.02 e 31.05 aceitas em 2026-12-01 (31.05 adiantada antes da 31.03 por decisao do usuario). 31.06 aceita em 2026-12-02.
+Status: **planejado em 2026-11-30**; decisoes do usuario registradas abaixo. **31.00 aceita em 2026-11-30**: interface do agente e camada propria sobre playwright-core ([relatorio](../../../features/ep-31-browser-spike/report.md), ADR-022 decisao 4). 31.01, 31.02 e 31.05 aceitas em 2026-12-01 (31.05 adiantada antes da 31.03 por decisao do usuario). 31.06 aceita em 2026-12-02. 31.04 aceita em 2026-12-04.
 
 **Como ligar o servidor MCP a um motor:** `node tools/browser-mcp.js --config <claude|codex|gemini|opencode>` imprime o trecho e onde cola-lo; o engine host precisa estar rodando (`npm run host`). Nada e gravado automaticamente.
 

@@ -268,11 +268,17 @@ function main(argv, io = console) {
     io.log("  migrate --project <slug> [--dry-run]          Migra bullets antigos para itens atômicos");
     io.log("  save [opções]                                 Salva ou atualiza item atômico com verificação");
     io.log("  harvest [--project <slug>] [--engine e]       Colhe memórias nativas de Claude e Gemini");
+    io.log("  save|recall|propose --agent <id> --project <slug>  Memória e lições de um agente");
+    io.log("  search --project <slug> [--agent <id>] --query <t>  Busca na memória (--rebuild refaz o índice)");
     io.log("  lint [--project <slug> | --all] [--json]      Verifica qualidade, caminhos e regras de memória");
     return;
   }
 
-  if (subcmd === "index") {
+  if (argv.includes("--agent") && ["save", "recall", "propose"].includes(subcmd)) {
+    require("./lib/memory/agent-cli").runAgent(subcmd, argv.slice(1), io);
+  } else if (subcmd === "search") {
+    require("./lib/memory/search-cli").runSearch(argv.slice(1), io);
+  } else if (subcmd === "index") {
     runIndex(argv.slice(1), io);
   } else if (subcmd === "migrate") {
     runMigrate(argv.slice(1), io);

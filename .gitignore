@@ -53,3 +53,8 @@ temp/
 
 # Operator policy of the browser runtime (EP-31.06): local to each machine.
 global/browser-policy.json
+
+# Agent craft memory and lessons (EP-33) are personal; agent definitions are not ignored.
+global/agents/*/memory/
+global/agents/*/memory.md
+global/agents/*/lessons/

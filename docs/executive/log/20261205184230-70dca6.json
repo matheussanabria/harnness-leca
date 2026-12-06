@@ -1,0 +1,1 @@
+{"id":"L-20261205184230-70dca6","ts":"2026-12-05T18:42:30.731Z","date":"2026-12-05","kind":"decision","epic":"EP-36","story":"36.07","title":"Edicao liberada durante merge no checkout principal","summary":"Desvio da historia: com merge em andamento o hook aceita edicoes no main, para permitir resolver conflitos.","evidence":["tools/lib/main-guard/rules.js"],"by":"claude"}
