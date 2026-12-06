@@ -87,7 +87,10 @@ export function setupCatalogConvert(catalog, slug, onCreated) {
     if (!file || busy) return;
     busy = true;
     button.disabled = true;
-    showToast(`Convertendo ${file.name}... isso leva alguns segundos.`);
+    const icon = button.querySelector("i");
+    const idle = icon?.className || "";
+    if (icon) icon.className = "fa-solid fa-spinner fa-spin";
+    showToast(`Convertendo ${file.name}... isso leva cerca de 20 segundos.`, 60000);
     try {
       const result = await sendForConversion(slug, file);
       showToast(summarizeConversion(result));
@@ -97,6 +100,7 @@ export function setupCatalogConvert(catalog, slug, onCreated) {
     } finally {
       busy = false;
       button.disabled = false;
+      if (icon) icon.className = idle;
     }
   });
 }

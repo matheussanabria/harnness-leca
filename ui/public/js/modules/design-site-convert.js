@@ -53,17 +53,21 @@ export function setupCatalogSiteConvert(catalog, slug, onCreated) {
     if (!files.length || busy) return;
     busy = true;
     button.disabled = true;
-    showToast("Convertendo a pasta... isso pode levar até 2 minutos.");
+    const icon = button.querySelector("i");
+    const idle = icon?.className || "";
+    if (icon) icon.className = "fa-solid fa-spinner fa-spin";
+    showToast("Convertendo a pasta... isso pode levar até 3 minutos. Não feche esta tela.", 600000);
     try {
       const result = await sendFolder(slug, files);
       const open = result.report.screens.reduce((/** @type {number} */ sum, /** @type {any} */ s) => sum + (s.notConverted || 0), 0);
-      showToast(`Protótipo nativo criado: ${result.targetId} (${result.screens} tela(s)${open ? `, ${open} elemento(s) interativo(s) estáticos` : ""}).`);
+      showToast(`Protótipo nativo criado: ${result.targetId} (${result.screens} tela(s)${open ? `, ${open} elemento(s) interativo(s) estáticos` : ""}).`, 10000);
       onCreated(result.targetId);
     } catch (err) {
       showToast(/** @type {Error} */ (err).message);
     } finally {
       busy = false;
       button.disabled = false;
+      if (icon) icon.className = idle;
     }
   });
 }
