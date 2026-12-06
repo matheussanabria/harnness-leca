@@ -114,6 +114,7 @@ function saveItem(memoryDir, request, options = {}) {
       updated: today,
       source: request.source || sameName.item.meta.source,
       hash: targetHash,
+      essential: sameName.item.meta.essential,
     };
     const content = serializeItem(updatedMeta, body);
     const destFile = sameName.file;
@@ -161,6 +162,7 @@ function saveItem(memoryDir, request, options = {}) {
       updated: today,
       source: request.source || targetItem.item.meta.source,
       hash: targetHash,
+      essential: targetItem.item.meta.essential,
     };
     const content = serializeItem(updatedMeta, body);
     const destFile = targetItem.file;

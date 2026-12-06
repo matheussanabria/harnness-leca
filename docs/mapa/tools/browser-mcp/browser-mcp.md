@@ -3,7 +3,7 @@ domain: tools
 module: browser-mcp
 feature: browser-mcp
 summary: harness-browser stdio MCP server (EP-31.05): browser tools for any agent, host client and per-engine config snippets.
-paths: [tools/browser-mcp.js, tools/lib/browser-mcp/*.js, tests/browser-mcp.test.js, tests/browser-interactive.test.js, tests/helpers/browser-mcp-harness.js]
+paths: [tools/browser-mcp.js, tools/lib/browser-mcp/*.js, tests/browser-mcp.test.js, tests/browser-interactive.test.js, tests/helpers/browser-mcp-harness.js, tools/lib/engines/claude-browser.js, tools/lib/engines/claude-browser-card.js, ui/server/controllers/chat-browser.controller.js, ui/public/js/modules/chat-browser-switch.js, tests/chat-browser.test.js]
 keywords: [mcp, browser, harness-browser, agent, openbot, codex, gemini, opencode, claude, navegador, ep-31]
 updated: 2026-12-01
 ---
@@ -21,3 +21,8 @@ Rules: `docs/harness-evolution/03-decisions/ADR-022-browser-runtime.md` (decisio
 | `tests/browser-mcp.test.js` | CP-01, CP-07 to CP-09: tool list, invalid steps, engine configs, host down. |
 | `tests/browser-interactive.test.js` | CP-02 to CP-06 and CP-10 against a real Chrome or Edge through the MCP child process. |
 | `tests/helpers/browser-mcp-harness.js` | In-process test host on a free port with a temp token file, and a stdio MCP client. |
+| `tools/lib/engines/claude-browser.js` | EP-31.11: adds `harness-browser` to the Claude chat (opt-in `navegador` in mcp.json) and decides which `browser_step` skips the permission card. |
+| `tools/lib/engines/claude-browser-card.js` | EP-31.11: permission card text of a `browser_step`: action, element and page. |
+| `ui/server/controllers/chat-browser.controller.js` | EP-31.11: GET and POST `/api/project/:slug/chat-browser`, the per-project switch and host status. |
+| `ui/public/js/modules/chat-browser-switch.js` | EP-31.11: the Navegador switch in the chat settings popover. |
+| `tests/chat-browser.test.js` | EP-31.11: CP-01 to CP-06. |

@@ -26,6 +26,7 @@ import * as mobileChatMod from "./modules/mobile-chat.js";
 import { mountHostSelector } from "./shared/host-selector.js";
 import * as chatAttachMod from "./modules/chat-attachments.js";
 import * as chatDictationMod from "./modules/chat-dictation.js";
+import * as chatBrowserMod from "./modules/chat-browser-switch.js";
 import * as chatCodeActionsMod from "./modules/chat-code-actions.js";
 
 // Exporta todas as funções para o escopo global (window)
@@ -74,6 +75,8 @@ Object.assign(window, {
   ...chatAttachMod,
   // Ditado por voz
   ...chatDictationMod,
+  // Navegador no chat
+  ...chatBrowserMod,
   // Ações de código
   ...chatCodeActionsMod,
 });

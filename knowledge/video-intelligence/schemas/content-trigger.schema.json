@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "content-trigger@1",
+  "type": "object",
+  "required": ["id", "name", "gatilhos"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "name": { "type": "string" },
+    "items": { "type": "array", "items": { "type": "string" } },
+    "gatilhos": { "type": "array", "items": { "type": "string" } },
+    "provisional": { "type": "boolean", "description": "true for a category proposed from an uncatalogued event (protocol step 6)" },
+    "reusableInOtherGames": { "type": "boolean" }
+  }
+}

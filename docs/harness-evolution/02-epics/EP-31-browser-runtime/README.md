@@ -12,7 +12,7 @@ tags: [harness-evolution, epico, browser, playwright, mcp, fila, evidencias, pro
 
 [Voltar ao indice](../../00-index.md) | Produto que valida este epico: [EP-32 Accounting Intelligence](../EP-32-accounting-intelligence/README.md) | Decisao de stack: [ADR-022](../../03-decisions/ADR-022-browser-runtime.md)
 
-Status: **planejado em 2026-11-30**; decisoes do usuario registradas abaixo. **31.00 aceita em 2026-11-30**: interface do agente e camada propria sobre playwright-core ([relatorio](../../../features/ep-31-browser-spike/report.md), ADR-022 decisao 4). 31.01, 31.02 e 31.05 aceitas em 2026-12-01 (31.05 adiantada antes da 31.03 por decisao do usuario). 31.06 aceita em 2026-12-02.
+Status: **planejado em 2026-11-30**; decisoes do usuario registradas abaixo. **31.00 aceita em 2026-11-30**: interface do agente e camada propria sobre playwright-core ([relatorio](../../../features/ep-31-browser-spike/report.md), ADR-022 decisao 4). 31.01, 31.02 e 31.05 aceitas em 2026-12-01 (31.05 adiantada antes da 31.03 por decisao do usuario). 31.06 aceita em 2026-12-02. 31.04 aceita em 2026-12-04.
 
 **Como ligar o servidor MCP a um motor:** `node tools/browser-mcp.js --config <claude|codex|gemini|opencode>` imprime o trecho e onde cola-lo; o engine host precisa estar rodando (`npm run host`). Nada e gravado automaticamente.
 
@@ -95,6 +95,8 @@ Fluxo: o pedido vira um `browser-job@1` validado, gravado como `QUEUED`; o worke
 | 31.08 | Painel Browser Automation Center (ilha React): fila, execucoes, evidencias, aprovacoes, sessoes | Completa | 31.04, 31.07 |
 | 31.09 | Agendamento: acao `browser` nas rotinas, com idempotencia por janela | Completa | 31.02 |
 | 31.10 | (Adiado) Worker headless em VPS (Docker) | Completa | 25.08, 25.09 |
+| 31.14 | Screenshot visivel ao agente: imagem MCP em vez de base64 em texto | Completa | 31.04, 31.11 |
+| 31.15 | Evidencia clicavel no chat, servida pelo Harness | Completa | 31.04, 31.11 |
 
 **MVP (Fase 1 do documento):** 31.00 a 31.06. Criterio: um agente pede pelo MCP uma consulta numa pagina publica, o usuario fecha a interface, e depois recupera resultado e screenshot; a execucao aparece com agente, motor, URL, inicio, fim e evidencias.
 

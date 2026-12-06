@@ -1,0 +1,1 @@
+{"id":"L-20261204123700-662e78","ts":"2026-12-04T12:37:00.434Z","date":"2026-12-04","kind":"finding","epic":"EP-33","title":"global/agents nao estava no gitignore","summary":"Oficio e licoes sao dados pessoais e poderiam ir para o repositorio aberto; regras adicionadas.","evidence":[".gitignore"],"by":"claude"}

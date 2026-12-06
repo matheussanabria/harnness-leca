@@ -9,7 +9,11 @@
   font-size: 12px;
   background: var(--bg);
 }
-.perm-card code { word-break: break-all; font-size: 11.5px; }
+/* The chat dialog is always dark while --bg follows the system theme: the card must set its own text color too,
+   or the light theme shows the dialog's light text on a light card. */
+.perm-card { color: var(--text); }
+.perm-card code,
+.msg .bubble .perm-card code:not(pre code) { word-break: break-all; font-size: 11.5px; color: inherit; background: color-mix(in srgb, var(--text) 7%, transparent); }
 .perm-card.pending { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
 .perm-card.done { color: var(--mute); }
 .perm-card.denied { color: var(--mute); border-style: dashed; }

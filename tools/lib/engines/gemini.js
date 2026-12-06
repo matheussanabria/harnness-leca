@@ -1,15 +1,26 @@
 // @ts-check
-// Motor 3: Gemini / Antigravity.
-// Prioriza o Antigravity CLI nativo (agy) para usar a assinatura ativa do usuário sem custo de API.
-// Em fallback, consome a API do Google AI Studio com chave em global/.env (GEMINI_API_KEY).
+// Motor 3: Gemini via Google AI Studio API only (GEMINI_API_KEY in global/.env).
+// The Antigravity CLI (agy) is deliberately never spawned: driving it from the harness got the user's account banned.
 const crypto = require("crypto");
 const { loadEnv } = require("../env");
 const { safeModel, getProjectContext, PublicError } = require("./common");
-const { resolveAgyBin } = require("../antigravity-bin");
-const { streamAntigravity } = require("./antigravity-stream");
 
 /**
- * Fallback via Google AI Studio REST SSE API
+ * Raw Google counters (cached tokens are part of input, thinking is apart from output), as the price table expects.
+ * @param {string} model
+ * @param {Record<string, number>} meta usageMetadata of the last SSE chunk (cumulative)
+ */
+function toUsage(model, meta) {
+  const n = (v) => (Number.isFinite(v) ? v : null);
+  const tokens = {
+    input: n(meta.promptTokenCount), output: n(meta.candidatesTokenCount), cacheRead: n(meta.cachedContentTokenCount),
+    cacheCreation: null, reasoning: n(meta.thoughtsTokenCount),
+  };
+  return { model, tokens };
+}
+
+/**
+ * Google AI Studio REST SSE API
  * @param {string} key
  * @param {import("../types").EngineRequest} req
  */
@@ -39,6 +50,8 @@ async function streamAiStudio(key, req) {
       body.system_instruction = { parts: [{ text: `Você é o assistente Gemini do Harness.\n${ctx}` }] };
     }
 
+    let usedModel = targetModel;
+    let usage = null;
     let res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -54,7 +67,10 @@ async function streamAiStudio(key, req) {
         body: JSON.stringify(body),
         signal,
       });
-      if (fallbackRes.ok) res = fallbackRes;
+      if (fallbackRes.ok) {
+        res = fallbackRes;
+        usedModel = "gemini-3.7-flash";
+      }
     }
 
     if (!res.ok) {
@@ -81,6 +97,7 @@ async function streamAiStudio(key, req) {
         if (!jsonStr || jsonStr === "[DONE]") continue;
         try {
           const parsed = JSON.parse(jsonStr);
+          if (parsed.usageMetadata) usage = toUsage(usedModel, parsed.usageMetadata);
           const cand = parsed.candidates && parsed.candidates[0];
           if (cand && cand.content && Array.isArray(cand.content.parts)) {
             for (const part of cand.content.parts) {
@@ -97,7 +114,7 @@ async function streamAiStudio(key, req) {
       }
     }
 
-    onDone({ sessionId: sid, fullText: accumulatedText, thinking: accumulatedThinking });
+    onDone({ sessionId: sid, fullText: accumulatedText, thinking: accumulatedThinking, usage });
   } catch (err) {
     onError(err);
   }
@@ -106,20 +123,11 @@ async function streamAiStudio(key, req) {
 /** @param {import("../types").EngineRequest} req */
 async function streamGemini(req) {
   loadEnv();
-  const bin = resolveAgyBin();
-  if (bin) {
-    return streamAntigravity(bin, req);
-  }
-
   const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-  if (key) {
-    return streamAiStudio(key, req);
-  }
+  if (key) return streamAiStudio(key, req);
 
   req.onError(
-    new PublicError(
-      "Antigravity CLI (agy) não encontrado e chave GEMINI_API_KEY não configurada. Defina AGY_BIN ou GEMINI_API_KEY em global/.env para conversar com o Gemini."
-    )
+    new PublicError("Chave GEMINI_API_KEY não configurada. Gere uma no Google AI Studio e defina em global/.env.")
   );
 }
 
@@ -129,17 +137,11 @@ const engine = {
   stream: streamGemini,
   status: async (catalog) => {
     loadEnv();
-    const bin = resolveAgyBin();
-    const hasAgy = Boolean(bin);
     const hasKey = Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY);
-    const auth = hasKey
-      ? catalog._authComChave
-      : (hasAgy ? catalog.auth : (catalog._authBridge || catalog.auth));
     return {
-      available: hasAgy || hasKey || true,
+      available: hasKey,
       hasKey,
-      hasAgy,
-      auth,
+      auth: hasKey ? catalog.auth : "Sem chave (defina GEMINI_API_KEY)",
     };
   },
 };
