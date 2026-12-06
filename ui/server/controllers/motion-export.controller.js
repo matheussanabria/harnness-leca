@@ -7,6 +7,9 @@ const path = require("path");
 const crypto = require("crypto");
 const { getProjects, send, postOk, readJsonBody } = require("../config");
 const { readMotion, MotionError } = require("../services/motion-store.service");
+const { readVideoScenes, compiledStatsOf, SCREEN: VIDEO_SCREEN } = require("../services/video-scenes-store.service");
+const { musicOf, savedMusicOf, audioSourceOf } = require("../services/video-audio-source.service");
+const { audioRefusal } = require("../services/video-narration.service");
 const { createExportQueue, cleanupExports } = require("../services/motion-export-queue.service");
 const { runExport, availableFormats, EXTENSIONS } = require("../services/motion-export-run.service");
 
@@ -31,7 +34,7 @@ function fail(res, err) {
 }
 
 /** Public view of a job (no paths). @param {any} job */
-const view = (job) => ({ id: job.id, status: job.status, format: job.format, frame: job.frame, total: job.total, bytes: job.bytes, error: job.error });
+const view = (job) => ({ id: job.id, status: job.status, format: job.format, frame: job.frame, total: job.total, bytes: job.bytes, error: job.error, warnings: job.warnings, audio: job.audio });
 
 /** @param {any} body @param {any} doc */
 function exportOptions(body, doc) {
@@ -41,10 +44,29 @@ function exportOptions(body, doc) {
   if (!Number.isInteger(fps) || fps < 1 || fps > (format === "gif" ? 30 : 60)) throw new MotionError(400, "invalid_fps", `fps must be an integer from 1 to ${format === "gif" ? 30 : 60}.`);
   const scale = body?.scale === undefined ? (format === "gif" ? 0.5 : 1) : Number(body.scale);
   if (!Number.isFinite(scale) || scale < 0.25 || scale > 2) throw new MotionError(400, "invalid_scale", "scale must be between 0.25 and 2.");
-  return { format, fps, scale };
+  if (body?.audio !== undefined && typeof body.audio !== "boolean") throw new MotionError(400, "invalid_audio", "audio must be true or false.");
+  if (body?.music !== undefined && body.audio !== true) throw new MotionError(400, "invalid_music", "music: needs audio: true.", { fields: [{ path: "music", message: "needs audio: true" }] });
+  if (body?.audio !== true) return { format, fps, scale }; // without audio the options are what they were before
+  return body.music === undefined ? { format, fps, scale, audio: true } : { format, fps, scale, audio: true, music: body.music };
 }
 
-/** POST .../prototypes/:protoId/motion/:screenId/export  body { format, fps?, scale? } */
+/**
+ * What the DOM lint needs (EP-30.17 F3b): the scenes with their start and duration. Only a video-scenes@2 video has it; any
+ * other screen is exported as before, without the lint. A stored v2 document that no longer compiles is an error, never a skipped lint.
+ * @param {string} projectDir @param {string} protoId @param {string} screenId @param {any} motion the stored timeline
+ */
+function lintSpecOf(projectDir, protoId, screenId, motion) {
+  const stored = screenId === VIDEO_SCREEN ? readVideoScenes(projectDir, protoId) : null;
+  const stats = stored ? compiledStatsOf(projectDir, protoId, stored.doc) : undefined;
+  if (stored && !stats && /** @type {any} */ (stored.doc).schema === "video-scenes@2") { // fail closed: no lint is not the same as a clean lint
+    throw new MotionError(422, "scenes_not_compilable", "The stored video-scenes@2 document no longer compiles (for example, its script changed), so the export cannot be checked by the DOM lint. Write the scenes again and export again.");
+  }
+  if (!stored || !stats || !motion.size) return undefined;
+  let start = 0;
+  return { size: motion.size, scenes: /** @type {any} */ (stored.doc).scenes.map((/** @type {any} */ s, /** @type {number} */ i) => { const scene = { id: s.id, start, dur: stats.durs[i] }; start += stats.durs[i]; return scene; }) };
+}
+
+/** POST .../prototypes/:protoId/motion/:screenId/export  body { format, fps?, scale?, audio? } */
 async function apiMotionExportCreate({ req, res, params: [slug, protoId, screenId] }) {
   if (!postOk(req)) return send(res, 403, { error: "Access denied: PIN or localhost required.", code: "forbidden" });
   try {
@@ -60,11 +82,16 @@ async function apiMotionExportCreate({ req, res, params: [slug, protoId, screenI
     const base = `http://127.0.0.1:${port}`;
     const enc = encodeURIComponent;
     // runSpec goes in with the job: enqueue may start it right away.
+    const { audio, music, ...exportSpec } = opts;
+    const track = music !== undefined ? musicOf(music) : audio && screenId === VIDEO_SCREEN ? savedMusicOf(projectDir, protoId) : undefined; // refused here, before the job exists, with the path of the field; without `music` in the request, the music saved in the Atelier (EP-30.26)
+    const refused = audio && screenId === VIDEO_SCREEN ? audioRefusal(projectDir, protoId) : null; // EP-30.20: never a stale or unapproved voice
+    if (refused) throw new MotionError(409, refused.code, refused.message);
+    const lint = lintSpecOf(projectDir, protoId, screenId, doc);
     const runSpec = {
       renderUrl: `${base}/api/project/${enc(slug)}/design/prototypes/${enc(protoId)}/render/${enc(screenId)}`,
-      port, doc, ...opts, outFile: path.join(outDir, `${protoId}-${screenId}-${crypto.randomBytes(4).toString("hex")}.${EXTENSIONS[opts.format]}`),
+      port, doc, ...exportSpec, ...(lint ? { lint } : {}), ...(audio ? { audio: audioSourceOf(projectDir, protoId, screenId, track) } : {}), outFile: path.join(outDir, `${protoId}-${screenId}-${crypto.randomBytes(4).toString("hex")}.${EXTENSIONS[opts.format]}`),
     };
-    const job = queue.enqueue(/** @type {any} */ ({ slug, protoId, screen: screenId, ...opts, runSpec }));
+    const job = queue.enqueue(/** @type {any} */ ({ slug, protoId, screen: screenId, ...exportSpec, runSpec }));
     return send(res, 202, { ok: true, job: view(job) });
   } catch (err) {
     return fail(res, err);
@@ -130,4 +157,4 @@ async function probeFormats() {
   }
 }
 
-module.exports = { apiMotionExportCreate, apiMotionExportStatus, apiMotionExportCancel, apiMotionExportFile, apiMotionExportFormats, exportOptions, queue };
+module.exports = { apiMotionExportCreate, apiMotionExportStatus, apiMotionExportCancel, apiMotionExportFile, apiMotionExportFormats, exportOptions, audioSourceOf, lintSpecOf, musicOf, queue };

@@ -5,13 +5,19 @@ const fs = require("fs");
 const path = require("path");
 const { sanitizeHtmlFragment, injectDataPidAttributes } = require("./prototype-sanitizer.service");
 const { validateScreenHtml } = require("./atelier-screen-guards.service");
+const { dsGuardScreen, dsGuardStyles, dsGuardComplete } = require("./atelier-ds-guard.service");
 const { writeScratchFile } = require("./atelier-scratchpad.service");
 const { createVersionSnapshot } = require("./prototype-version.service");
 const { MOTION_TOOL_DEFINITIONS, executeMotionTool, isMotionTool } = require("./motion-tools.service");
+const { VIDEO_TOOL_DEFINITIONS, executeVideoTool, isVideoTool } = require("./video-scenes-tools.service");
+const { NARRATION_TOOL_DEFINITIONS, executeNarrationTool } = require("./video-narration-tool.service");
 
 /**
  * Schemas canônicos das ferramentas do Ateliê (as de motion, EP-24.04, vêm de motion-tools.service).
  */
+const { DC_TOOL_DEFINITIONS, isDcTool, executeDcTool } = require("./atelier-dc.service");
+const { isDcProto, readProto } = require("./dc-source.service");
+
 const BASE_TOOL_DEFINITIONS = [
   {
     name: "atelier_plan",
@@ -100,7 +106,7 @@ const BASE_TOOL_DEFINITIONS = [
     },
   },
 ];
-const ATELIER_TOOL_DEFINITIONS = [...BASE_TOOL_DEFINITIONS, ...MOTION_TOOL_DEFINITIONS];
+const ATELIER_TOOL_DEFINITIONS = [...BASE_TOOL_DEFINITIONS, ...MOTION_TOOL_DEFINITIONS, ...VIDEO_TOOL_DEFINITIONS, ...NARRATION_TOOL_DEFINITIONS, ...DC_TOOL_DEFINITIONS];
 
 /**
  * Converte schemas para o formato FunctionDeclarations da API Gemini do Google AI Studio.
@@ -131,7 +137,7 @@ function getOpenCodeTools() {
  * Executa uma ferramenta atômica do Ateliê em um protótipo.
  * @param {string} toolName
  * @param {object} args
- * @param {{ projectDir: string, protoId: string, author?: string }} ctx
+ * @param {{ projectDir: string, protoId: string, author?: string, signal?: AbortSignal }} ctx
  * @param {{ fs?: typeof fs, path?: typeof path }} [deps]
  * @returns {Promise<{ ok: boolean, result?: any, error?: string, yieldsControl?: boolean }>}
  */
@@ -179,8 +185,15 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
         if (!screenId || typeof screenId !== "string" || !/^[a-zA-Z0-9_\-]+$/.test(screenId)) {
           return { ok: false, error: `screenId inválido: "${screenId}". Use apenas letras, números e traços.` };
         }
+        // EP-30.17: the screen of a video made from scenes is compiled from the script the person approved; HTML written here would skip that approval
+        if (screenId === "video" && ["data/video-scenes.json", "data/video-script.json"].some((f) => deps.fs.existsSync(deps.path.join(protoDir, f)))) {
+          return { ok: false, error: "A tela \"video\" deste protótipo é compilada das cenas e do roteiro aprovado. Para mudar o vídeo use video_scenes_write ou video_scenes_patch; HTML não é aceito aqui." };
+        }
+        if (isDcProto(readProto(protoDir, deps))) return { ok: false, error: "Protótipo importado de .dc.html: screens/ não é exibida. Use atelier_dc_search e atelier_dc_replace." };
         const guardError = validateScreenHtml(htmlContent);
         if (guardError) return { ok: false, error: guardError };
+        const dsError = dsGuardScreen(projectDir, protoDir, htmlContent, deps); // EP-15.06
+        if (dsError) return { ok: false, error: dsError };
         const sanitized = sanitizeHtmlFragment(htmlContent || "");
         const cleanHtml = injectDataPidAttributes(sanitized);
         const sentBytes = Buffer.byteLength(String(htmlContent || ""), "utf8");
@@ -212,6 +225,8 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
         const { mode = "append" } = args || {};
         const cssRules = args?.cssRules ?? args?.cssContent; // os modelos usam os dois nomes
         if (typeof cssRules !== "string") return { ok: false, error: "cssRules deve ser uma string com código CSS." };
+        const dsError = dsGuardStyles(projectDir, protoDir, cssRules, deps); // EP-15.06
+        if (dsError) return { ok: false, error: dsError };
         const stylesDir = deps.path.join(protoDir, "styles");
         if (!deps.fs.existsSync(stylesDir)) deps.fs.mkdirSync(stylesDir, { recursive: true });
         const cssPath = deps.path.join(stylesDir, "proto.css");
@@ -235,14 +250,21 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
         };
       }
 
+      case "video_narrate": // EP-30.20
+        return await executeNarrationTool({ projectDir, protoId, author: ctx.author, signal: ctx.signal });
+
       case "atelier_complete": {
         const { summary, changedFiles = [] } = args || {};
+        const layoutError = await dsGuardComplete(projectDir, protoDir, protoId, ctx.layoutDeps || {}); // EP-15.07
+        if (layoutError) return { ok: false, error: layoutError };
         const currentVersion = finalizeVersion(protoDir, { author: ctx.author || "agent", message: summary || "Iteração concluída via Agent Loop" }, deps);
         return { ok: true, result: { completed: true, version: currentVersion, summary, changedFiles } };
       }
 
       default:
+        if (isDcTool(toolName)) return executeDcTool(toolName, args, { projectDir, protoId }, deps);
         if (isMotionTool(toolName)) return executeMotionTool(toolName, args, { projectDir, protoId });
+        if (isVideoTool(toolName)) return executeVideoTool(toolName, args, { projectDir, protoId, author: ctx.author }); // EP-30.05
         return { ok: false, error: `Ferramenta desconhecida: "${toolName}".` };
     }
   } catch (err) {

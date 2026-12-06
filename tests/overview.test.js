@@ -257,3 +257,15 @@ test("overview.html: a lista renderiza e o sync geral termina em 'concluído'", 
   assert.match(sandbox.$("runState").className, /ok/);
   assert.equal(sandbox.$("btnRun").disabled, false, "o botão volta a ficar disponível");
 });
+
+// EP-22.06 (RF6): the search field of the Visão geral had no screen; the dead code is gone, the saved-state field stays.
+test("CP-19: Visão geral sem OV.query nem SORT_FIELDS; o campo query segue no registro de telas", () => {
+  const script = fs.readFileSync(path.join(__dirname, "..", "ui", "public", "js", "overview.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "ui", "public", "overview.html"), "utf8");
+  assert.ok(!/\bOV\.query\b/.test(script), "OV.query removed");
+  assert.ok(!/\bquery\s*:/.test(script), "no query field in the page state");
+  assert.ok(!/\bSORT_FIELDS\b/.test(script), "SORT_FIELDS removed");
+  assert.ok(!/id="(ovQuery|query|search)"/.test(html), "the page never had a search control");
+  const { getScreen } = require("../ui/server/services/screen-state/registry");
+  assert.ok("query" in getScreen("overview").campos, "saved states that carry query stay valid");
+});

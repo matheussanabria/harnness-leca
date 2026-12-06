@@ -5,6 +5,8 @@ const { getPrototypesBaseDir } = require("./prototype-storage.service");
 const { generateVanillaNode } = require("./prototype-codegen-vanilla.service");
 const { generateAngularTemplateNode } = require("./prototype-codegen-angular.service");
 const { generateReactJsxNode } = require("./prototype-codegen-react.service");
+const { isDcProto } = require("./dc-source.service");
+const { resolveDcTraceability } = require("./dc-edit.service");
 const { resolveModularTraceability } = require("./prototype-traceability-modular.service");
 
 /**
@@ -96,6 +98,7 @@ function resolveNodeTraceability(projectDir, protoId, screenId, nodeId, deps = {
   }
 
   const proto = JSON.parse(deps.fs.readFileSync(protoFile, "utf8"));
+  if (isDcProto(proto)) return resolveDcTraceability({ protoDir, protoId, proto, screenId, pid: nodeId }, deps);
   if (Array.isArray(proto.screens)) {
     // Protótipo modular (telas em arquivos HTML): rastreia pelo data-pid.
     return resolveModularTraceability({

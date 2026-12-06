@@ -144,7 +144,10 @@ async function openSession({ context, allowDomains, dir, stepTimeoutMs = STEP_TI
         }
         case "snapshot": {
           const body = await page.locator("body").ariaSnapshot({ mode: "ai" });
-          return { snapshot: fence(new URL(page.url()).origin, body) };
+          // The title is page text too, so it goes inside the fence.
+          const title = (await page.title()).replace(/s+/g, " ").slice(0, 200);
+          return { snapshot: fence(new URL(page.url()).origin, `page title: ${title}
+${body}`) };
         }
         case "screenshot": {
           const f = outFile(step.name, ".png");

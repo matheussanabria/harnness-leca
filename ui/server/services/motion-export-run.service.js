@@ -7,6 +7,9 @@
 const fs = require("fs");
 const { openScreen } = require("./motion-export-capture.service");
 const { openEncoder } = require("./motion-export-encode.service");
+const { chooseAudio, prepareMix, pushAudio, AudioExportError } = require("./motion-export-audio.service");
+const { inspectExport, checkAudioTrack } = require("./motion-export-audio-check.service");
+const { lintRenderedVideo, DomLintError } = require("./video-lint-dom-collect.service");
 
 const DEFAULT_SIZE = { w: 1280, h: 720 };
 const EXTENSIONS = { mp4: "mp4", webm: "webm", gif: "gif" };
@@ -43,10 +46,10 @@ function outputSize(doc, scale) {
 /**
  * @param {{
  *   renderUrl: string, port: number, doc: any, format: "mp4" | "webm" | "gif", fps: number, scale: number,
- *   outFile: string, onProgress?: (frame: number, total: number) => void, signal?: AbortSignal,
+ *   outFile: string, lint?: { scenes: { id: string, start: number, dur: number }[], size: { w: number, h: number } }, audio?: { scenes: any, voice?: Record<string, { wav: string }>, mix?: any, entries?: any[], music?: any, speech?: any }, onProgress?: (frame: number, total: number) => void, signal?: AbortSignal,
  *   launch?: () => Promise<{ browser: import("playwright-core").Browser }>
  * }} spec
- * @returns {Promise<{ file: string, bytes: number, frames: number, width: number, height: number, mime: string }>}
+ * @returns {Promise<{ file: string, bytes: number, frames: number, width: number, height: number, mime: string, format: string, warnings: string[], audio?: { codec: string | null, lufs: number | null, truePeakDb: number, music?: { file: string, licence: string } } }>}
  */
 async function runExport(spec) {
   const launch = spec.launch || require("../../../tools/atelier-pilot/lib/browser").launchBrowser;
@@ -55,13 +58,29 @@ async function runExport(spec) {
   const { viewport, width, height } = outputSize(spec.doc, spec.scale);
   const times = framePlan(Number(spec.doc.duration) || 0, spec.fps);
   check();
+  const mix = spec.audio ? prepareMix(spec.audio, times.length, spec.fps) : null; // before the browser: a missing sound fails at once
   const { browser } = await launch();
   /** @type {any} */ let screen = null;
   /** @type {any} */ let encoder = null;
   try {
     screen = await openScreen(browser, { url: spec.renderUrl, width: viewport.width, height: viewport.height, scale: spec.scale });
+    /** @type {string[]} */ const warnings = [];
+    if (spec.lint) { // EP-30.17 F3b: a video with an error the viewer would see (contrast, text out of the frame, hidden text) is not encoded
+      const report = await lintRenderedVideo(screen, { ...spec.lint, check }); // a cancel stops it between scenes
+      if (report.errors.length) throw new DomLintError(report.errors);
+      warnings.push(...report.warnings.map((w) => `${w.code} ${w.path}: ${w.message}`));
+    }
+    check();
     encoder = await openEncoder(browser, { port: spec.port });
-    await encoder.start({ format: spec.format, width, height, fps: spec.fps });
+    let format = spec.format;
+    /** @type {"aac" | "opus" | null} */ let codec = null;
+    if (mix) {
+      const pick = chooseAudio(spec.format, await encoder.probe(width, height), await encoder.probeAudio(mix.rate));
+      ({ format, codec } = /** @type {{ format: "mp4" | "webm" | "gif", codec: "aac" | "opus" | null }} */ (pick));
+      warnings.push(...mix.warnings, ...pick.warnings);
+    }
+    await encoder.start({ format, width, height, fps: spec.fps, audio: codec && mix ? { codec, rate: mix.rate } : undefined });
+    if (codec && mix) await pushAudio(encoder, mix, check);
     for (let i = 0; i < times.length; i += 1) {
       check();
       await encoder.frame(await screen.shot(times[i]), i);
@@ -69,10 +88,16 @@ async function runExport(spec) {
     }
     check();
     const bytes = await encoder.finish();
-    const tmp = `${spec.outFile}.${process.pid}.tmp`;
+    if (codec) {
+      const verdict = checkAudioTrack(await inspectExport(bytes), spec.fps); // a silent or short track is refused, not delivered
+      if (!verdict.ok) throw new AudioExportError(/** @type {string} */ (verdict.code), /** @type {string} */ (verdict.message));
+    }
+    const outFile = format === spec.format ? spec.outFile : spec.outFile.replace(/.[a-z0-9]+$/i, `.${EXTENSIONS[format]}`);
+    const tmp = `${outFile}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, bytes);
-    fs.renameSync(tmp, spec.outFile);
-    return { file: spec.outFile, bytes: bytes.length, frames: times.length, width, height, mime: MIME[spec.format] };
+    fs.renameSync(tmp, outFile);
+    const audio = mix ? { codec, lufs: mix.lufs, truePeakDb: mix.truePeakDb, ...(mix.music ? { music: mix.music } : {}) } : undefined;
+    return { file: outFile, bytes: bytes.length, frames: times.length, width, height, mime: MIME[format], format, warnings, audio };
   } catch (err) {
     if (encoder) await encoder.cancel();
     throw err;

@@ -46,7 +46,7 @@ export function renderPrototypeCatalog(items, activeId, componentsOrProto = null
 
   return `
     <div class="proto-catalog-list">
-      <div class="proto-catalog-section-title">Protótipos do projeto (${items.length})${items.some((i) => i.kind === "atelier") ? `<button type="button" class="proto-export-all" data-export-all title="Exportar tudo: protótipos e design system" aria-label="Exportar todos os protótipos e o design system"><i class="fa-solid fa-file-export"></i></button>` : ""}</div>
+      <div class="proto-catalog-section-title">Protótipos do projeto (${items.length})<button type="button" class="proto-export-all" data-convert-dc hidden title="Anexar um .dc.html e converter em protótipo nativo" aria-label="Converter .dc.html em protótipo nativo"><i class="fa-solid fa-file-import"></i></button><input type="file" accept=".html,.htm" data-convert-dc-input hidden>${items.some((i) => i.kind === "atelier") ? `<button type="button" class="proto-export-all" data-export-all title="Exportar tudo: protótipos e design system" aria-label="Exportar todos os protótipos e o design system"><i class="fa-solid fa-file-export"></i></button>` : ""}</div>
       ${prototypesHtml || '<div class="proto-catalog-empty">Nenhum protótipo no projeto.</div>'}
       ${componentsHtml}
     </div>`;

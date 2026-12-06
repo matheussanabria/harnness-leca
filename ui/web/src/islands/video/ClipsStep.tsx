@@ -1,5 +1,5 @@
 // The "Recortes" step (EP-28.04): mark stretches of a long recording by hand, with destination and title.
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { clipWarnings } from "../../features/video/clips-model.ts";
 import { LOCKED_BATCH, LOCKED_SUGGEST } from "../../features/video/partial-model.ts";
 import { BatchCard } from "./BatchCard.tsx";
@@ -22,6 +22,7 @@ import { useZoom } from "./useZoom.ts";
 import "./clips.css";
 import "./clips-list.css";
 import "./clips-narrow.css";
+import "./clip-editor.css";
 import "./suggest.css";
 import "./partial.css";
 
@@ -62,6 +63,7 @@ export function ClipsStep({
       ),
     [data.items],
   );
+  const stopMain = useCallback(() => player.stopPreview(), [player.stopPreview]);
   const stopPreview = () => {
     player.stopPreview();
     say("Pré-visualização encerrada.");
@@ -74,6 +76,16 @@ export function ClipsStep({
     seekBy: batchOpen ? none : (d) => player.seek(Math.min(totalMs || Number.POSITIVE_INFINITY, player.timeMs + d)),
     zoom: batchOpen ? none : (d) => say(d > 0 ? zoom.zoomIn() : zoom.zoomOut()),
   });
+  const editor = useMemo(
+    () => ({
+      src: m.api.sourceUrl(m.videoId, source.replace("bruto/", "")),
+      words: data.words,
+      overview: data.overview,
+      totalMs,
+      onOpen: stopMain,
+    }),
+    [m.api, m.videoId, source, data.words, data.overview, totalMs, stopMain],
+  );
   const approveList = async () => {
     const rev = await data.settle();
     if (rev === null) {
@@ -172,6 +184,7 @@ export function ClipsStep({
           ops={ops}
           previewId={player.preview?.id ?? null}
           top={<SuggestPanel s={suggest} locked={partial ? LOCKED_SUGGEST : ""} />}
+          editor={editor}
         />
       </div>
       <SuggestDialog

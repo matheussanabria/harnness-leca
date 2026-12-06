@@ -7,7 +7,9 @@ const { buildGeminiModelTurn, buildOpenCodeModelTurn } = require("../services/at
 const { buildEngineModelTurn } = require("../services/atelier-cli-engine-turn.service");
 const { engines } = require("../../../tools/lib/engines");
 const { finalizeVersion } = require("../services/atelier-tools.service");
-const { buildProtoContext } = require("../services/atelier-proto-context.service");
+const { openContextSession } = require("../services/atelier-context-session.service");
+const { measurePrompt, formatPromptMetrics } = require("../services/atelier-prompt-metrics.service");
+const { TOOL_INSTRUCTION, TOOL_REMINDER } = require("../services/atelier-tool-instruction.service");
 const { loadEnv } = require("../../../tools/lib/env");
 const { describeError, errorEvent } = require("../../../tools/lib/engines/errors");
 
@@ -35,18 +37,29 @@ async function apiPrototypesAgentRun({ req, res, params: [slug, protoId] }) {
   // Gemini com chave e modelo gemini-* usa a API (tool-use nativo); OpenCode tem fluxo v2 próprio; qualquer outro
   // motor (claude, codex, ollama, gemini via Antigravity) roda pelo motor do harness em modo somente leitura.
   let modelTurn;
+  let context; // EP-15.09: what this engine session already knows
+  const openContext = (/** @type {string} */ id) => openContextSession({ engine, sessionId: id, projectDir, protoId, prompt, instruction: TOOL_INSTRUCTION });
+  let nativeTools = false; // the Gemini API gets tool schemas instead of the text instruction
+  let resumed = false;
   const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (engine === "gemini" && geminiKey && (!model || /^gemini/i.test(model))) {
+    nativeTools = true;
     modelTurn = buildGeminiModelTurn({ key: geminiKey, model: model || "gemini-3.7-flash", effort });
   } else if (engine === "opencode") {
-    modelTurn = buildOpenCodeModelTurn({ model, effort, sessionId });
+    resumed = !!sessionId;
+    context = openContext(sessionId || "");
+    modelTurn = buildOpenCodeModelTurn({ model, effort, sessionId, instructionSent: context.incremental, onSessionLost: () => context.restart() });
   } else {
     const impl = engines.get(engine);
     if (!impl) return send(res, 400, { error: `Motor '${engine}' não suportado.` });
     // Id de sessão de outro motor (ex.: "ses_..." do OpenCode) não vale aqui: sem sessão, o histórico vai por texto.
     const nativeSession = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessionId || "") ? sessionId : "";
-    modelTurn = buildEngineModelTurn({ impl, engine, slug, model, effort, sessionId: nativeSession });
+    resumed = !!nativeSession;
+    context = openContext(nativeSession);
+    modelTurn = buildEngineModelTurn({ impl, engine, slug, model, effort, sessionId: nativeSession, instructionSent: context.incremental });
   }
+
+  context = context || openContext(""); // the Gemini API keeps no session: always the full context
 
   res.writeHead(200, {
     "Content-Type": "text/event-stream; charset=utf-8",
@@ -82,12 +95,19 @@ async function apiPrototypesAgentRun({ req, res, params: [slug, protoId] }) {
       author,
       maxTurns,
       modelTurn,
-      getContext: () => buildProtoContext({ projectDir, protoId, prompt }),
+      getContext: () => {
+        const text = context.context();
+        const instruction = nativeTools ? "" : context.incremental ? TOOL_REMINDER : TOOL_INSTRUCTION;
+        const sizes = measurePrompt({ context: text, instruction, request: prompt });
+        console.log(`[agent-run] ${protoId} ${formatPromptMetrics(sizes, { resumed })} incremental=${context.incremental}`);
+        return text;
+      },
     });
 
     const result = await loop.run(prompt, {
       signal: abortController.signal,
       onEvent: (event) => {
+        if (event.type === "session") context.track(event.sessionId);
         if (event.type === "tool_exec_end" && event.ok && (event.name === "atelier_write_screen" || event.name === "atelier_patch_styles")) wrote = true;
         if (event.type === "complete") completed = true;
         if (["turn_start", "turn_end", "tool_exec_start", "tool_exec_end", "complete", "yield", "error"].includes(event.type)) {
@@ -97,8 +117,10 @@ async function apiPrototypesAgentRun({ req, res, params: [slug, protoId] }) {
       },
     });
 
+    context.settle(result.status, abortController.signal.aborted);
     emit({ type: "done", result });
   } catch (err) {
+    context.forget();
     console.log(`[agent-run] +${((Date.now() - startedAt) / 1000).toFixed(1)}s falhou: ${err.message || err}`);
     emit(errorEvent(describeError(err, { engine })));
   } finally {

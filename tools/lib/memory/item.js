@@ -8,12 +8,12 @@
 const crypto = require("crypto");
 
 /** @typedef {"user" | "feedback" | "project" | "reference"} TipoItem */
-/** @typedef {{ name: string, description: string, type: TipoItem, created: string, updated: string, source: string, hash: string }} MetaItem */
+/** @typedef {{ name: string, description: string, type: TipoItem, created: string, updated: string, source: string, hash: string, essential?: boolean }} MetaItem */
 /** @typedef {{ campo: string, mensagem: string }} ErroContrato */
 /** @typedef {{ meta: MetaItem, body: string }} Item */
 
 // Ordem fixa do frontmatter (RF2) e os quatro tipos aceitos pelo contrato.
-const CAMPOS = /** @type {readonly string[]} */ (["name", "description", "type", "created", "updated", "source", "hash"]);
+const CAMPOS = /** @type {readonly string[]} */ (["name", "description", "type", "created", "updated", "source", "hash", "essential"]);
 const TIPOS = /** @type {readonly string[]} */ (["user", "feedback", "project", "reference"]);
 const MAX_DESCRIPTION = 140;
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -123,7 +123,7 @@ function validate(meta, body = "") {
 
 /**
  * Lê um item de memória. Devolve { meta, body } quando o contrato é válido; devolve a lista de erros caso contrário.
- * O frontmatter é mínimo e próprio: uma linha "chave: valor" por campo, e um comentário "# ..." depois do valor é ignorado.
+ * O frontmatter é mínimo e próprio: uma linha "chave: valor" por campo, e um comentário "# ..." depois do valor é ignorado, menos em description (texto livre).
  * @param {unknown} text
  * @returns {Item | ErroContrato[]}
  */
@@ -140,7 +140,8 @@ function parseItem(text) {
     const i = t.indexOf(":");
     if (i < 1) return [{ campo: "frontmatter", mensagem: `linha de frontmatter inválida: "${linha}"` }];
     const chave = t.slice(0, i).trim();
-    const valor = t.slice(i + 1).replace(/\s+#.*$/, "").trim();
+    const bruta = t.slice(i + 1);
+    const valor = (chave === "description" ? bruta : bruta.replace(/\s+#.*$/, "")).trim();
     if (!CAMPOS.includes(chave)) return [{ campo: "frontmatter", mensagem: `campo desconhecido no frontmatter: "${chave}"` }];
     crud[chave] = valor;
   }
@@ -154,6 +155,8 @@ function parseItem(text) {
     updated: crud.updated || "",
     source: crud.source || "",
     hash: crud.hash || "",
+    // optional (EP-33.19): absent means searchable
+    ...(crud.essential === "true" && { essential: true }),
   };
   const body = String(partes[2] ?? "").trim();
 
@@ -183,7 +186,8 @@ function serializeItem(meta, body = "") {
     hash: hashOf(String(m.description ?? "").trim(), corpo),
   };
   const linhas = ["---"];
-  for (const campo of CAMPOS) linhas.push(`${campo}: ${valores[campo]}`);
+  for (const campo of CAMPOS) if (campo !== "essential") linhas.push(`${campo}: ${valores[campo]}`);
+  if (m.essential) linhas.push("essential: true");
   linhas.push("---");
   return corpo ? `${linhas.join("\n")}\n${corpo}\n` : `${linhas.join("\n")}\n`;
 }

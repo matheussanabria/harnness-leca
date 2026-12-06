@@ -28,6 +28,7 @@ const PAGES = [
   { name: "consumo", url: "/consumo", current: "/consumo" },
   { name: "catalogo", url: "/catalogo", current: "/catalogo" },
   { name: "deploy", url: "/deploy", current: "/deploy" },
+  { name: "projetos", url: "/projetos", current: "/projetos" },
 ];
 
 /** @param {import("node:test")} test */
@@ -65,7 +66,7 @@ function shellBrowser(test) {
     if (before) await before(page);
     await page.goto(`${ctx.base}${url}`);
     if (wait) {
-      await page.waitForSelector("header.app-shell .hp-trigger", { state: "attached" });
+      await page.waitForSelector("header.app-shell .hp-trigger", { state: "attached", timeout: 90000 }); // cold start in a full run
       await page.waitForFunction(() => /alpha-inicial|meus-treinos|plataforma/.test(document.querySelector(".hp-trigger__name")?.textContent || ""));
       if (url.startsWith("/?")) await page.waitForSelector("#btnHostSelector", { state: "attached" });
     }

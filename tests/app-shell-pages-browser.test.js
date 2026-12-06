@@ -13,7 +13,7 @@ for (const target of PAGES) {
     if (!ctx.browser) return t.skip("no browser available");
     const { page, errors } = await ctx.open(t, { url: target.url });
     await capture(page, `${target.name}-1440`);
-    assert.equal(await page.locator(".sb-panel .app-nav-item").count(), 8);
+    assert.equal(await page.locator(".sb-panel .app-nav-item").count(), 10);
     assert.deepEqual(await page.locator(".sb-panel [aria-current=page]").evaluateAll((els) => els.map((el) => el.getAttribute("href"))), target.current ? [target.current] : []);
     assert.equal(await page.isVisible(".sb-panel .app-brand"), true);
     assert.equal(await page.isVisible(".sb-panel .hp-trigger"), true);
@@ -64,7 +64,7 @@ test("CP-14: when the side menu module fails, every page keeps the current heade
     const { page } = await ctx.open(t, { url: target.url, wait: false, before: (p) => p.route("**/js/shared/app-shell.js", (route) => route.abort()) });
     await page.waitForSelector("header.app-header .app-nav");
     assert.equal(await page.locator(".sb-panel").count(), 0, target.name);
-    assert.equal(await page.locator("header.app-header .app-nav-item").count(), 8, target.name);
+    assert.equal(await page.locator("header.app-header .app-nav-item").count(), 10, target.name);
     assert.equal(await page.isVisible("header.app-header .app-nav"), true, target.name);
     if (target.name === "inicio") {
       await page.waitForSelector("header.app-header .hp-trigger");

@@ -8,11 +8,13 @@
 export const NAV_ITEMS = [
   // EP-25: the launcher is the home. The old home (conversations and project list) stays at "/" and is a card in the launcher.
   { id: "launcher", href: "/funcionalidades", icon: "fa-house", label: "Início", title: "Todas as funcionalidades, com ou sem projeto" },
+  { id: "projetos", href: "/projetos", icon: "fa-folder-tree", label: "Projetos", title: "Todos os projetos, com busca e filtros por categoria e tags" },
   { id: "overview", href: "/overview", icon: "fa-chart-simple", label: "Visão geral", title: "Resumo de todos os projetos e ações do sistema" },
   { id: "diario", href: "/diario", icon: "fa-book", label: "Diário", title: "Diário de atividade: o que foi pedido e feito, dia a dia" },
   { id: "conversas", href: "/conversas", icon: "fa-comments", label: "Conversas", title: "Gestor de conversas por projeto: triar e mover" },
   { id: "consumo", href: "/consumo", icon: "fa-gauge-high", label: "Consumo", title: "Cotas, 9Router por combo e OpenCode" },
   { id: "catalogo", href: "/catalogo", icon: "fa-layer-group", label: "Catálogo", title: "Skills e agentes por área" },
+  { id: "agentes", href: "/agentes", icon: "fa-user-gear", label: "Agentes", title: "Memória dos agentes e lições aguardando aprovação" },
   { id: "deploy", href: "/deploy", icon: "fa-rocket", label: "Deploy", title: "Deploys rápidos (Easypanel / Hostinger VPS)" },
   { id: "office", href: "/escritorio", icon: "fa-building", label: "Escritório", title: "Escritório virtual dos agentes" },
 ];

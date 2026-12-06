@@ -7,7 +7,7 @@ atualizado: 2026-10-21
 
 Documento mestre do programa de evolução. Cada entrega aceita tem um documento próprio em `02-epics/`, para que um agente receba só a história que vai implementar e as dependências dela.
 
-> Snapshot verificado em 2026-11-23, total revisto em 2026-12-02 com EP-35 (5) e EP-36 (6): 162/257 entregas concluídas (EP-25 planejado em 2026-11-23, 13 entregas novas; EP-28 planejado em 2026-11-28 com 6 entregas e ampliado em 2026-11-30 para 10 (para 11 com a 28.11 e para 12 com a 28.12), 25.01 implementada aguardando aceite) (EP-24 aceito em 2026-11-21; 17.01 e 23.01 a 23.04 aceitas em 2026-11-22; 17.02 e 23.05 a 23.07 aceitas em 2026-11-23, com as conferências manuais como pendências nas histórias; EP-23 encerrado). Estão planejadas as 11 restantes do EP-17, a 20.01 do EP-20, as 11 restantes do EP-21 (a 21.03 já implementada) e as 6 do EP-22. Para evitar divergência entre agentes, este arquivo define o backlog, [progress.md](05-progress/progress.md) define o status aceito e [multi-agent-sync.md](05-progress/multi-agent-sync.md) registra a coordenação das frentes.
+> Snapshot verificado em 2026-11-23, total revisto em 2026-12-02 com EP-35 (5), EP-36 (7, com a 36.07 em 2026-12-05) e EP-30 (13), e em 2026-12-03 com EP-33 (de 7 para 18): 170/286 entregas concluídas (EP-25 planejado em 2026-11-23, 13 entregas novas; EP-28 planejado em 2026-11-28 com 6 entregas e ampliado em 2026-11-30 para 10 (para 11 com a 28.11 e para 12 com a 28.12), 25.01 implementada aguardando aceite) (EP-24 aceito em 2026-11-21; 17.01 e 23.01 a 23.04 aceitas em 2026-11-22; 17.02 e 23.05 a 23.07 aceitas em 2026-11-23, com as conferências manuais como pendências nas histórias; EP-23 encerrado). Estão planejadas as 11 restantes do EP-17, a 20.01 do EP-20, as 11 restantes do EP-21 (a 21.03 já implementada) e as 6 do EP-22. Para evitar divergência entre agentes, este arquivo define o backlog, [progress.md](05-progress/progress.md) define o status aceito e [multi-agent-sync.md](05-progress/multi-agent-sync.md) registra a coordenação das frentes.
 
 > Revisão de 2026-10-24: "concluído" significa contrato aceito (API, módulo e testes). Vários épicos têm entregas sem tela ou sem fiação no cliente; o detalhe verificado está em [epic-gaps](05-progress/epic-gaps.md). Os épicos abaixo marcados com "UI pendente" não devem ser tratados como utilizáveis pelo usuário.
 
@@ -52,13 +52,14 @@ Uma caixa só pode ser marcada com aceite e evidência registrados na história.
 | [EP-27](02-epics/EP-27-edicao-video-gravado/README.md) | Edição de vídeo gravado: transcrição, cortes, legendas e composição (ADR-021 aceito em 2026-11-30) | P1 | Implementado e aguardando aceite: 27.00 a 27.09 e 27.11 no main; 27.10 não iniciada; 27.09 sem fiação no chat do app (auditoria de 2026-11-30) | 0/12 |
 | [EP-28](02-epics/EP-28-recortes-de-videos-longos/README.md) | Recortes de vídeos longos e lives para Reels, TikTok, Shorts e YouTube | P1 | Em andamento: 28.01 e 28.02 implementadas aguardando aceite; 28.03 a 28.06 planejadas. É o MVP do Live Intelligence ([estratégia](01-architecture/live-intelligence/README.md)) | 1/12 |
 | [EP-29](02-epics/EP-29-atas-de-reuniao/README.md) | Atas de reunião: transcrição de áudio e vídeo e geração de ata (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-27 | 0/0 |
-| [EP-30](02-epics/EP-30-criacao-de-videos-do-zero/README.md) | Criação de vídeos do zero: animação de conteúdo no estilo dos reels de referência (backlog, sem histórias detalhadas) | P2 | Backlog; depende do EP-24 e do EP-27 | 0/0 |
-| [EP-31](02-epics/EP-31-browser-runtime/README.md) | Browser Runtime: automação de navegador em segundo plano para agentes, via MCP, com fila, evidências e aprovação (ADR-022 aceito) | P1 | Planejado em 2026-11-30; piloto local, 31.10 (VPS) adiada; 31.00 aceita; 31.01, 31.02 e 31.05 aceitas em 2026-12-01 | 4/11 |
+| [EP-30](02-epics/EP-30-criacao-de-videos-do-zero/README.md) | Criação de vídeos do zero: animação de conteúdo no estilo dos reels de referência | P1 | Planejado em 2026-12-02; histórias 30.01 a 30.13; marco 1 (primeiro vídeo, mudo) em 30.06 e marco 2 (com som) em 30.09 | 8/13 |
+| [EP-31](02-epics/EP-31-browser-runtime/README.md) | Browser Runtime: automação de navegador em segundo plano para agentes, via MCP, com fila, evidências e aprovação (ADR-022 aceito) | P1 | Planejado em 2026-11-30; piloto local, 31.10 (VPS) adiada; 31.00 aceita; 31.01, 31.02 e 31.05 aceitas em 2026-12-01; 31.06 aceita em 2026-12-02 | 4/11 |
 | [EP-32](02-epics/EP-32-accounting-intelligence/README.md) | Accounting Intelligence: primeiro produto sobre o Browser Runtime (clientes, adaptadores, workflow contábil de consulta) | P2 | Backlog; 32.00 (levantamento com a contadora) pode começar antes | 0/5 |
-| [EP-33](02-epics/EP-33-agentes-persistentes/README.md) | Agentes persistentes: avaliar um domínio de agentes com memória, estado, fila e rotinas próprias, no estilo do OpenBot | P2 | Avaliado em 2026-11-30 com 18 agentes do OpenBot: 7 exigem agente persistente; escopo reduzido, piloto Radar de Atualidades | 0/7 |
+| [EP-33](02-epics/EP-33-agentes-persistentes/README.md) | Agentes persistentes: memória em camadas, autonomia controlada por ação, workflows e navegador próprios (ADR-025 e ADR-026 aprovados) | P2 | Escopo completo escolhido em 2026-12-03; plano e protótipo aguardando validação | 0/18 |
 | [EP-34](02-epics/EP-34-sinais-de-audiencia/README.md) | Sinais de audiência para escolher recortes de lives (backlog, sem histórias detalhadas) | P2 | Backlog; depois do MVP do EP-28 | 0/0 |
 | [EP-35](02-epics/EP-35-qualidade-dos-recortes/README.md) | Qualidade dos recortes: cortes em série, por entidade, início com premissa, título gancho e ajuste da pessoa como sinal (critérios aceitos em 2026-12-02, vindos da revisão da 28.12) | P1 | Planejado; depende do EP-28 | 0/5 |
-| [EP-36](02-epics/EP-36-governanca-repositorio/README.md) | Governança e rastreabilidade do repositório Harness: Scrum espelha o índice, catálogo único de regras, contrato de camadas, rastreio, mapa em camadas e gate (planejado em 2026-12-02) | P0 | Em andamento; 36.01 concluída em 2026-12-02 | 1/6 |
+| [EP-36](02-epics/EP-36-governanca-repositorio/README.md) | Governança e rastreabilidade do repositório Harness: Scrum espelha o índice, catálogo único de regras, contrato de camadas, rastreio, mapa em camadas e gate (planejado em 2026-12-02) | P0 | Em andamento; 36.01 concluída em 2026-12-02 | 1/7 |
+| [EP-37](02-epics/EP-37-editor-de-recorte-no-card/README.md) | Editor de recorte no card: passos de 5 s e 10 s, player, faixas e transcricao no card, enquadramento por destino, varios destinos e controle pelas faixas (retorno da pessoa em 2026-12-02) | P1 | Planejado; depende do EP-27 e do EP-28 | 0/4 |
 
 ## 2. Dependências
 
@@ -74,7 +75,7 @@ flowchart TD
     MOD --> OPS["EP-09 a EP-12 Operação, qualidade e protótipos"]
 ```
 
-## 3. Backlog (162/257)
+## 3. Backlog (170/286)
 
 Títulos ainda não detalhados de EP-02 a EP-11 permanecem provisórios até a criação e o aceite do documento da história. EP-12 detalha as 32 histórias do motor multiframework. `HAR-xxx` indica o item equivalente do [backlog da Fase 0](08-prioritized-backlog.md).
 
@@ -354,8 +355,20 @@ Títulos ainda não detalhados de EP-02 a EP-11 permanecem provisórios até a c
 ### EP-29 Atas de reunião (0/0)
 Backlog: histórias ainda não detalhadas (ver o [README do épico](02-epics/EP-29-atas-de-reuniao/README.md)).
 
-### EP-30 Criação de vídeos do zero (0/0)
-Backlog: histórias ainda não detalhadas; antes, pesquisar referências (ver o [README do épico](02-epics/EP-30-criacao-de-videos-do-zero/README.md)).
+### EP-30 Criação de vídeos do zero (8/13)
+- [x] [30.01](02-epics/EP-30-criacao-de-videos-do-zero/30.01-adr-e-contrato-de-cenas.md) ADR-023 e contrato video-scenes@1 (aceita em 2026-12-03)
+- [x] [30.02](02-epics/EP-30-criacao-de-videos-do-zero/30.02-perfil-de-estilo.md) Perfil de estilo e preset editorial (aceita em 2026-12-03)
+- [x] [30.03](02-epics/EP-30-criacao-de-videos-do-zero/30.03-blocos-animados-lote-1.md) Blocos animados, lote 1 (aceita em 2026-12-03)
+- [x] [30.04](02-epics/EP-30-criacao-de-videos-do-zero/30.04-compilador-de-cenas.md) Compilador de cenas para tela do Atelier e motion@1 (aceita em 2026-12-03)
+- [x] [30.05](02-epics/EP-30-criacao-de-videos-do-zero/30.05-roteiro-para-cenas-pelo-agente.md) Roteiro e cenas pelo agente, com aprovação (aceita em 2026-12-03)
+- [x] [30.06](02-epics/EP-30-criacao-de-videos-do-zero/30.06-primeiro-video-mudo.md) Primeiro vídeo do zero, sem som (marco 1) (aceita em 2026-12-03)
+- [x] [30.07](02-epics/EP-30-criacao-de-videos-do-zero/30.07-spike-de-audio.md) Spike: voz, efeitos e música (aceita em 2026-12-03)
+- [x] [30.08](02-epics/EP-30-criacao-de-videos-do-zero/30.08-sincronia-palavra-a-palavra.md) Legenda cinética sincronizada com a voz (aceita em 2026-12-03)
+- [ ] [30.09](02-epics/EP-30-criacao-de-videos-do-zero/30.09-exportar-motion-com-audio.md) Exportar o motion com som (marco 2)
+- [ ] [30.10](02-epics/EP-30-criacao-de-videos-do-zero/30.10-blocos-animados-lote-2.md) Blocos animados, lote 2
+- [ ] [30.11](02-epics/EP-30-criacao-de-videos-do-zero/30.11-transicoes-de-camera.md) Transições de câmera
+- [ ] [30.12](02-epics/EP-30-criacao-de-videos-do-zero/30.12-painel-de-cenas.md) Painel de cenas
+- [ ] [30.13](02-epics/EP-30-criacao-de-videos-do-zero/30.13-perfil-de-estilo-por-referencias.md) Perfil de estilo por referências
 
 ### EP-31 Browser Runtime (4/11)
 Planejado: histórias 31.00 a 31.10 listadas no [README do épico](02-epics/EP-31-browser-runtime/README.md), ainda sem arquivo próprio.
@@ -379,33 +392,51 @@ Backlog: histórias 32.00 a 32.04 listadas no [README do épico](02-epics/EP-32-
 - [ ] 32.03 Primeiro workflow, **so leitura**, escolhido no 32.00 pela matriz frequencia x tempo x risco x API disponivel (ver o [README do épico](02-epics/EP-32-accounting-intelligence/README.md))
 - [ ] 32.04 Documentos e comprovantes por empresa, ligados as evidencias do EP-31 (ver o [README do épico](02-epics/EP-32-accounting-intelligence/README.md))
 
-### EP-33 Agentes persistentes (0/7)
-Planejado: histórias 33.01 a 33.07 listadas, piloto Radar de Atualidades (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md)).
-- [ ] 33.01 ADR-023: agente como entidade do projeto (identidade, escopo de memoria, ferramentas permitidas, aprovacao) (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
-- [ ] 33.02 Agentes do projeto: `projects/<slug>/agents/<id>/AGENT.md` levado aos quatro motores pelos adaptadores (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
-- [ ] 33.03 Memoria por agente: escopo `agent` no `tools/memory.js`, com o mesmo contrato e indice (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
-- [ ] 33.04 Rotina ligada a agente e agendador dentro do engine host (sem depender do Agendador do Windows) (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
-- [ ] 33.05 Caixa de entregas do agente: cada execucao gera uma entrega para aprovar, editar ou descartar (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
-- [ ] 33.06 Conectores com credencial (Gmail, Todoist) via MCP e cofre (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
-- [ ] 33.07 Importar personas do OpenBot (so instrucoes do proprio usuario; formato a verificar) (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+### EP-33 Agentes persistentes (0/18)
+Planejado: histórias em 8 fases no [README do épico](02-epics/EP-33-agentes-persistentes/README.md).
+- [ ] 33.01 Contrato de agente v3 no DAI (modelo e reserva, permissoes, rotinas) e versao usada em cada execucao (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.02 Agentes levados aos quatro motores pelos adaptadores (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.03 Tela de agentes: lista, criar, editar, publicar, arquivar (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.04 Memoria do agente por projeto no `tools/memory.js` (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.05 Oficio do agente: proposta de licao, aprovacao uma a uma, recusa de dado de projeto (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.06 Sessoes, fila, pausa e retomada no engine host (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.07 Rotinas e webhook assinado ligados ao agente (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.08 Caixa de entregas: aprovar, editar ou descartar (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.09 Spike: o que cada motor consegue bloquear ou perguntar (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.10 Politica por acao aplicada na execucao, orcamento e trilha (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.11 Painel de permissoes: matriz agente x acao x projeto (CRUD) (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.12 Navegador proprio: perfil e sessoes por agente (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.13 Conectores com credencial (Gmail, Todoist) via MCP e cofre (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.14 Editor visual de workflows com os 10 tipos de no (candidato a epico proprio) (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.15 Camada cognitiva observacional: experiencias com origem e data (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.16 Hipoteses com evidencias a favor e contra, reflexao sob demanda (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.17 Autorrepresentacao operacional e experimentos comparados com linha de base (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
+- [ ] 33.18 Importar os agentes do OpenBot: piloto com 2 ou 3, depois os demais (ver o [README do épico](02-epics/EP-33-agentes-persistentes/README.md))
 
 ### EP-34 Sinais de audiência para recortes (0/0)
 Backlog: histórias ainda não detalhadas; nasce do spike da 28.10 (ver o [README do épico](02-epics/EP-34-sinais-de-audiencia/README.md)).
 
 ### EP-35 Qualidade dos recortes (0/5)
 - [ ] [35.01](02-epics/EP-35-qualidade-dos-recortes/35.01-cortes-em-serie.md) Cortes em serie: varios verticais e um horizontal de um trecho denso
-- [ ] [35.02](02-epics/EP-35-qualidade-dos-recortes/35.02-corte-por-entidade.md) Cortar por entidade: nomes, regioes e simbolos
-- [ ] [35.03](02-epics/EP-35-qualidade-dos-recortes/35.03-inicio-com-premissa.md) Inicio do corte recua para incluir a pergunta ou a premissa
-- [ ] [35.04](02-epics/EP-35-qualidade-dos-recortes/35.04-titulo-gancho.md) Titulo gancho junto com cada corte
+- [ ] [35.02](02-epics/EP-35-qualidade-dos-recortes/35.02-corte-por-entidade.md) Cortar por entidade: nomes, regioes e simbolos (parcial: dados prontos, filtro da lista aguarda prototipo)
+- [ ] [35.03](02-epics/EP-35-qualidade-dos-recortes/35.03-inicio-com-premissa.md) Inicio do corte recua para incluir a pergunta ou a premissa (implementada, aguardando aceite)
+- [ ] [35.04](02-epics/EP-35-qualidade-dos-recortes/35.04-titulo-gancho.md) Titulo gancho junto com cada corte (implementada, aguardando aceite)
 - [ ] [35.05](02-epics/EP-35-qualidade-dos-recortes/35.05-ajuste-da-pessoa-como-sinal.md) O ajuste que a pessoa faz no corte vira medida e exemplo (implementada, aguardando aceite)
 
-### EP-36 Governança e rastreabilidade do repositório Harness (1/6)
+### EP-36 Governança e rastreabilidade do repositório Harness (1/7)
 - [x] [36.01](02-epics/EP-36-governanca-repositorio/36.01-scrum-espelha-indice.md) O quadro do Scrum espelha o índice de épicos
 - [ ] [36.02](02-epics/EP-36-governanca-repositorio/36.02-catalogo-unico-de-regras.md) Catálogo único de regras do repositório
 - [ ] [36.03](02-epics/EP-36-governanca-repositorio/36.03-contrato-de-camadas.md) Contrato de agentes, skills e workflows e regra de sobrescrita
 - [ ] [36.04](02-epics/EP-36-governanca-repositorio/36.04-rastreio-do-harness.md) Configuração de rastreio do Harness e adapter node:test
 - [ ] [36.05](02-epics/EP-36-governanca-repositorio/36.05-mapa-em-camadas-e-telas.md) Inventário de telas, protótipos e mapa em camadas (piloto)
 - [ ] [36.06](02-epics/EP-36-governanca-repositorio/36.06-gate-de-governanca.md) Gate de governança no done-check
+- [ ] [36.07](02-epics/EP-36-governanca-repositorio/36.07-main-livre-para-merge.md) O main fica livre para merge com vários chats em paralelo
+
+### EP-37 Editor de recorte no card (0/4)
+- [ ] [37.01](02-epics/EP-37-editor-de-recorte-no-card/37.01-passos-de-5-e-10-segundos.md) Passos de 5 s e 10 s no ajuste de inicio e fim (implementada, aguardando aceite)
+- [ ] [37.02](02-epics/EP-37-editor-de-recorte-no-card/37.02-editor-dentro-do-card.md) Player, controles, faixas e transcricao dentro do card (implementada, aguardando aceite)
+- [ ] [37.03](02-epics/EP-37-editor-de-recorte-no-card/37.03-enquadramento-e-destinos.md) Enquadramento no formato do destino, varios destinos e abas por tipo (parcial: contrato e render prontos, interface pendente)
+- [ ] [37.04](02-epics/EP-37-editor-de-recorte-no-card/37.04-controle-pelas-faixas.md) Arrastar inicio e fim nas faixas e andar a faixa de zoom (implementada, aguardando aceite)
 
 ## Trabalho disponível agora
 
@@ -414,7 +445,7 @@ Os três chats usam o motor OpenCode; o que os distingue é a **frente**, e é e
 1. **opencode/qualidade:** 09.02 (event log, projeções e recuperação SSE) em andamento; 09.04 e 09.05 detalhadas em documentação; 11.05 (regressão automatizada) e a dívida de tipos. Destrava o restante do EP-09.
 2. **opencode/deploy:** EP-10 encerrado (5/5): pipelines, saude por ambiente, linha do tempo com logs, acoes autorizadas e paridade com o escritorio; proxima frente: EP-11 (11.04 e 11.05) ou apoio ao EP-09.
 3. **opencode/jira:** integração com o Jira (snapshot, consulta e sincronização com o quadro).
-4. EP-03, EP-06, EP-08, EP-09, EP-13 e EP-14 encerrados (9/9, 5/5, 8/8, 6/6, 9/9 e 12/12); EP-11 encerrado (5/5); EP-24 encerrado (6/6); 162/257 global (EP-23 encerrado (7/7); EP-17 em andamento; EP-20 e EP-22 planejados; EP-21 em andamento, 21.01 e 21.02 aceitas). Cada chat commita apenas os arquivos da própria frente, por caminho.
+4. EP-03, EP-06, EP-08, EP-09, EP-13 e EP-14 encerrados (9/9, 5/5, 8/8, 6/6, 9/9 e 12/12); EP-11 encerrado (5/5); EP-24 encerrado (6/6); 170/286 global (EP-23 encerrado (7/7); EP-17 em andamento; EP-20 e EP-22 planejados; EP-21 em andamento, 21.01 e 21.02 aceitas). Cada chat commita apenas os arquivos da própria frente, por caminho.
 5. A próxima história de EP-09/EP-10/EP-11 deve ser criada e aceita a partir do template antes da implementação.
 6. Código parcial já existente em EP-02, EP-04, EP-05 e EP-06 deve ser reconciliado com os critérios da respectiva história antes de alterar qualquer contador.
 7. A divisão completa e os handoffs obrigatórios estão no [painel de coordenação](05-progress/multi-agent-sync.md).

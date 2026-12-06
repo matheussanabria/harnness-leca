@@ -15,6 +15,24 @@ export interface Suggestion {
   score: number;
   engine: string;
   model: string;
+  /** Names the speech cites (EP-35.02). */
+  entities?: Entity[];
+  /** Series of a dense moment (EP-35.01): the parts and the horizontal clip share `seriesId`. */
+  seriesId?: string;
+  part?: number;
+  parts?: number;
+  partsLeftOut?: number;
+}
+
+export interface Entity {
+  name: string;
+  type: "pessoa" | "regiao" | "simbolo" | "conceito";
+}
+
+/** One output of a clip (EP-37.03): the destination and, for a vertical one, where the 9:16 frame sits (0 left to 1 right). */
+export interface Destination {
+  target: string;
+  cropX?: number;
 }
 
 export interface Clip {
@@ -25,6 +43,8 @@ export interface Clip {
   endMs: number;
   target: string;
   title: string;
+  /** Every output of the clip, the first being `target`; absent on clips made before EP-37.03 (one output). */
+  destinations?: Destination[];
   /** Only on `origin: "suggested"` items written by the suggestion job. */
   suggestion?: Suggestion;
 }

@@ -8,7 +8,7 @@
 const fs = require("fs");
 const path = require("path");
 const { resolveInside } = require("../../../tools/lib/video/paths");
-const { TARGETS } = require("./video-targets");
+const { TARGETS, targetFor, isVertical } = require("./video-targets");
 
 const SCHEMA = "video-clips@1";
 const MAX_ITEMS = 200;
@@ -18,8 +18,9 @@ const SOURCE_RE = /^bruto\/[^/\\]{1,200}$/;
 const ORIGINS = ["manual", "suggested"];
 const STATES = ["pending", "accepted"];
 const DOC_KEYS = ["schema", "source", "rev", "items"];
-const ITEM_KEYS = ["id", "origin", "state", "startMs", "endMs", "target", "title", "suggestion"];
-const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model", "proposedStartMs", "proposedEndMs"];
+const ITEM_KEYS = ["id", "origin", "state", "startMs", "endMs", "target", "title", "suggestion", "destinations"];
+const MAX_DESTINATIONS = 4;
+const SUGGESTION_KEYS = ["title", "hook", "reason", "score", "engine", "model", "proposedStartMs", "proposedEndMs", "titleCheck", "pulledBackMs", "entities", "seriesId", "part", "parts", "partsLeftOut", "category"];
 
 class ClipsError extends Error {
   /** @param {number} status @param {string} code @param {string} message */
@@ -33,8 +34,9 @@ class ClipsError extends Error {
 /** @param {string} message */
 const invalid = (message) => new ClipsError(400, "invalid_clip", message);
 
-/** @typedef {{ title?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
-/** @typedef {{ id: string, origin: "manual" | "suggested", state: "pending" | "accepted", startMs: number, endMs: number, target: string, title: string, suggestion?: Suggestion }} Clip */
+/** @typedef {{ title?: string, category?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number, titleCheck?: "ok" | "revisar", pulledBackMs?: number, entities?: { name: string, type: string }[], seriesId?: string, part?: number, parts?: number, partsLeftOut?: number }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
+/** @typedef {{ target: string, cropX?: number }} Destination one output of a clip (EP-37.03): the destination and, for a vertical one, where the 9:16 frame sits on the picture (0 left to 1 right) */
+/** @typedef {{ id: string, origin: "manual" | "suggested", state: "pending" | "accepted", startMs: number, endMs: number, target: string, title: string, suggestion?: Suggestion, destinations?: Destination[] }} Clip `target` is the main destination; `destinations`, when present, lists every output and starts with it */
 /** @typedef {{ schema: "video-clips@1", source: string | null, rev: number, items: Clip[] }} ClipsDoc */
 
 /** @returns {ClipsDoc} */
@@ -49,6 +51,20 @@ function noUnknownKeys(obj, allowed, what) {
   if (extra !== undefined) throw invalid(`${what}: campo desconhecido '${extra.slice(0, 40)}'.`);
 }
 
+const ENTITY_TYPES = ["pessoa", "regiao", "simbolo", "conceito"];
+
+/** Entities of a suggestion (EP-35.02): up to 6, each a name and a type. @param {unknown} value @param {string} label */
+function checkEntities(value, label) {
+  if (!Array.isArray(value) || value.length > 6) throw invalid(`${label}: sugestao.entities precisa ser uma lista de ate 6 itens.`);
+  return value.map((e) => {
+    if (!isObject(e)) throw invalid(`${label}: cada entidade precisa ser um objeto.`);
+    noUnknownKeys(e, ["name", "type"], `${label}, entidade`);
+    if (typeof e.name !== "string" || !e.name.trim() || e.name.length > 60) throw invalid(`${label}: entities.name precisa ser texto de 1 a 60 caracteres.`);
+    if (!ENTITY_TYPES.includes(e.type)) throw invalid(`${label}: entities.type precisa ser pessoa, regiao, simbolo ou conceito.`);
+    return { name: e.name, type: e.type };
+  });
+}
+
 /** Optional `suggestion` of a clip (EP-28.03). @param {unknown} value @param {string} label @returns {Suggestion} */
 function checkSuggestion(value, label) {
   if (!isObject(value)) throw invalid(`${label}: a sugestao precisa ser um objeto.`);
@@ -61,12 +77,53 @@ function checkSuggestion(value, label) {
   /** @type {Suggestion} */
   const out = { hook: text("hook", 300), reason: text("reason", 600), score: value.score, engine: text("engine", 40), model: text("model", 80) };
   if (value.title !== undefined) out.title = text("title", MAX_TITLE);
+  if (value.category !== undefined) out.category = text("category", 80); // game profile catalog entry, e.g. "3.7 Missoes e narrativa"
+  if (value.entities !== undefined) out.entities = checkEntities(value.entities, label);
+  if (value.pulledBackMs !== undefined) {
+    if (!Number.isInteger(value.pulledBackMs) || value.pulledBackMs <= 0) throw invalid(`${label}: sugestao.pulledBackMs precisa ser milissegundos inteiros maiores que zero.`);
+    out.pulledBackMs = value.pulledBackMs;
+  }
+  if (value.seriesId !== undefined) {
+    if (typeof value.seriesId !== "string" || !ID_RE.test(value.seriesId)) throw invalid(`${label}: sugestao.seriesId invalido.`);
+    const whole = (/** @type {unknown} */ n, /** @type {number} */ max) => Number.isInteger(n) && /** @type {number} */ (n) >= 1 && /** @type {number} */ (n) <= max;
+    if (!whole(value.parts, 20) || (value.part !== undefined && !whole(value.part, value.parts))) throw invalid(`${label}: sugestao.parts e part precisam ser inteiros, part de 1 ate parts.`);
+    if (value.partsLeftOut !== undefined && !whole(value.partsLeftOut, 200)) throw invalid(`${label}: sugestao.partsLeftOut precisa ser um inteiro maior que zero.`);
+    out.seriesId = value.seriesId; out.parts = value.parts;
+    if (value.part !== undefined) out.part = value.part;
+    if (value.partsLeftOut !== undefined) out.partsLeftOut = value.partsLeftOut;
+  } else if (value.part !== undefined || value.parts !== undefined || value.partsLeftOut !== undefined) throw invalid(`${label}: part, parts e partsLeftOut exigem seriesId.`);
+  if (value.titleCheck !== undefined) {
+    if (value.titleCheck !== "ok" && value.titleCheck !== "revisar") throw invalid(`${label}: sugestao.titleCheck precisa ser ok ou revisar.`);
+    out.titleCheck = value.titleCheck;
+  }
   if (value.proposedStartMs !== undefined || value.proposedEndMs !== undefined) {
     const ok = [value.proposedStartMs, value.proposedEndMs].every((n) => Number.isInteger(n) && n >= 0) && value.proposedStartMs < value.proposedEndMs;
     if (!ok) throw invalid(`${label}: sugestao.proposedStartMs e proposedEndMs precisam ser milissegundos inteiros, o inicio menor que o fim.`);
     out.proposedStartMs = value.proposedStartMs; out.proposedEndMs = value.proposedEndMs;
   }
   return out;
+}
+
+/**
+ * Destinations of a clip (EP-37.03): 1 to 4, no repeats, the first one is the main `target`; `cropX` (0 to 1) only on vertical ones.
+ * @param {unknown} value @param {string} main @param {string} label @returns {Destination[]}
+ */
+function checkDestinations(value, main, label) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > MAX_DESTINATIONS) throw invalid(`${label}: destinations precisa ser uma lista de 1 a ${MAX_DESTINATIONS} destinos.`);
+  const seen = new Set();
+  return value.map((d, i) => {
+    if (!isObject(d)) throw invalid(`${label}: cada destino precisa ser um objeto.`);
+    noUnknownKeys(d, ["target", "cropX"], `${label}, destino`);
+    const target = typeof d.target === "string" ? targetFor(d.target) : null;
+    if (!target) throw invalid(`${label}: destino desconhecido em destinations.`);
+    if (seen.has(target.id)) throw invalid(`${label}: o destino ${target.id} aparece duas vezes.`);
+    seen.add(target.id);
+    if (i === 0 && target.id !== main) throw invalid(`${label}: o primeiro destino de destinations precisa ser o target.`);
+    if (d.cropX === undefined) return { target: target.id };
+    if (typeof d.cropX !== "number" || !(d.cropX >= 0 && d.cropX <= 1)) throw invalid(`${label}: cropX precisa ser um numero de 0 a 1.`);
+    if (!isVertical(target.size)) throw invalid(`${label}: cropX so vale para destino vertical (${target.id}).`);
+    return { target: target.id, cropX: d.cropX };
+  });
 }
 
 /** @param {unknown} item @param {number} position @param {number} durationMs @returns {Clip} */
@@ -83,7 +140,8 @@ function checkItem(item, position, durationMs) {
   if (typeof item.target !== "string" || !TARGETS.some((t) => t.id === item.target)) throw invalid(`${label}: destino desconhecido.`);
   if (typeof item.title !== "string" || item.title.length > MAX_TITLE) throw invalid(`${label}: o titulo precisa ser texto de ate ${MAX_TITLE} caracteres.`);
   const clean = { id: item.id, origin: item.origin, state: item.state, startMs: item.startMs, endMs: item.endMs, target: item.target, title: item.title };
-  return item.suggestion === undefined ? clean : { ...clean, suggestion: checkSuggestion(item.suggestion, label) };
+  const full = item.destinations === undefined ? clean : { ...clean, destinations: checkDestinations(item.destinations, item.target, label) };
+  return item.suggestion === undefined ? full : { ...full, suggestion: checkSuggestion(item.suggestion, label) };
 }
 
 /**
@@ -124,7 +182,8 @@ function keepProposals(items, stored) {
   return items.map((item) => {
     const old = stored.find((c) => c.id === item.id)?.suggestion;
     if (!old || old.proposedStartMs === undefined || !item.suggestion) return item;
-    return { ...item, suggestion: { ...item.suggestion, proposedStartMs: old.proposedStartMs, proposedEndMs: old.proposedEndMs } };
+    const { pulledBackMs: _drop, ...rest } = item.suggestion;
+    return { ...item, suggestion: { ...rest, proposedStartMs: old.proposedStartMs, proposedEndMs: old.proposedEndMs, ...(old.pulledBackMs ? { pulledBackMs: old.pulledBackMs } : {}) } };
   });
 }
 

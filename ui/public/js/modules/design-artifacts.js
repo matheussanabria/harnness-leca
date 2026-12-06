@@ -2,6 +2,7 @@
 import { $, esc } from "../shared/dom.js";
 import { bindPagers, pagedHtml, setPage } from "../shared/pagination.js";
 import { setupArtifactImport } from "./design-artifacts-import.js";
+import { setupDcNativeConvert } from "./design-artifacts-convert.js";
 import { setupArtifactAccess } from "./design-artifacts-access.js";
 import { setupArtifactPreview } from "./design-artifacts-preview.js";
 import { setupArtifactRelationships } from "./design-artifacts-relationships.js";
@@ -120,9 +121,13 @@ export async function renderArtifactsWorkspace(container, slug, data, onChanged)
         <button type="button" class="artifact-import-button" id="artifactImportFolder">
           <i class="fa-solid fa-folder-plus"></i> Importar pasta
         </button>
+        <button type="button" class="artifact-import-button" id="artifactConvertDc" title="Anexar um .dc.html e converter em protótipo nativo do Ateliê">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Converter DC em nativo
+        </button>
         <span class="artifact-total" id="artifactTotal">${summary.total}</span>
         <input id="artifactFileInput" type="file" multiple hidden>
         <input id="artifactFolderInput" type="file" webkitdirectory directory multiple hidden>
+        <input id="artifactConvertDcInput" type="file" accept=".html,.htm" hidden>
       </div>
     </header>
     ${data.warnings?.length ? `<div class="artifact-warning"><i class="fa-solid fa-triangle-exclamation"></i> ${data.warnings.map(esc).join(" ")}</div>` : ""}
@@ -224,6 +229,7 @@ export async function renderArtifactsWorkspace(container, slug, data, onChanged)
   });
   paint();
   setupArtifactImport(container, slug, onChanged);
+  setupDcNativeConvert(container, slug, onChanged);
   setupArtifactAccess(container, slug, onChanged);
   setupArtifactPreview(container, slug);
   setupArtifactRelationships(container, slug);

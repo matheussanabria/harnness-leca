@@ -244,3 +244,33 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Entity filter and tags (EP-35.02) */
+.vc-chips {
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.vc-chip {
+  border-radius: 999px;
+  min-height: 32px;
+  padding: 2px 12px;
+  font-size: 13px;
+}
+.vc-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.vc-ent {
+  display: inline-block;
+  margin: 0 6px 4px 0;
+  padding: 1px 8px;
+  border: 1px solid var(--border, currentColor);
+  border-radius: 999px;
+  font-size: 12px;
+}

@@ -33,7 +33,7 @@ const pct = (ms: number, startMs: number, span: number) => `${((ms - startMs) / 
 const height = (value: number) => `${Math.round(Math.max(0.04, value) * 100)}%`;
 
 /** `known` is how many bars have text: past it the speech row stays blank instead of looking silent. */
-function Row({ bars, kind, known = bars.length }: { bars: Bar[]; kind: "speech" | "loud"; known?: number }) {
+export function Row({ bars, kind, known = bars.length }: { bars: Bar[]; kind: "speech" | "loud"; known?: number }) {
   return (
     <div className={`vc-row ${kind === "loud" ? "vc-loud" : ""}`} aria-hidden="true">
       {bars.map((b, i) => (

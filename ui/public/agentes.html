@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness · Agentes</title>
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="/css/consumo.css">
+<link rel="stylesheet" href="/css/agentes.css">
+<link rel="stylesheet" href="/css/app-header.css">
+<link rel="stylesheet" href="/css/project-picker.css">
+<link rel="stylesheet" href="/css/app-shell.css">
+</head>
+<body>
+<header data-app-header data-current="agentes" data-app-shell></header>
+<main>
+  <h1>Agentes</h1>
+  <p class="sub">O que cada agente lembra. Essenciais irão sempre para a conversa quando essa injeção existir; hoje a marca só fica registrada. Uma lição só vale em outros projetos depois que você a aprova.</p>
+  <div class="ag-bar">
+    <label>Projeto <select id="agProject"></select></label>
+    <label>Agente <select id="agAgent"></select></label>
+  </div>
+  <p id="agMsg" class="ag-msg" role="status" aria-live="polite"></p>
+  <div id="agView"><p class="c-empty">Carregando...</p></div>
+</main>
+<script type="module">
+  import { startAgentesPage } from "/js/agentes/agentes-page.js";
+  startAgentesPage();
+</script>
+<script type="module" src="/js/shared/app-header.js"></script>
+</body>
+</html>

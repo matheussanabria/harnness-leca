@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "clip-suggestion@1 (subset of video-clips@1 item.suggestion)",
+  "type": "object",
+  "required": ["hook", "reason", "score", "engine", "model"],
+  "properties": {
+    "title": { "type": "string", "maxLength": 120 },
+    "category": { "type": "string", "maxLength": 80, "description": "catalog id and name, for example '3.7 Missoes e narrativa'" },
+    "hook": { "type": "string", "maxLength": 300 },
+    "reason": { "type": "string", "maxLength": 600, "description": "previous context, main event, following context, evidence level" },
+    "score": { "type": "number", "minimum": 0, "maximum": 10 },
+    "engine": { "type": "string", "maxLength": 40 },
+    "model": { "type": "string", "maxLength": 80 }
+  }
+}

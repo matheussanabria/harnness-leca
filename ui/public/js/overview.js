@@ -5,13 +5,11 @@ const dateBR = (iso) => { if (!iso) return ""; const [y, m, d] = iso.split("-");
 
 // Estado da tela persistido no servidor (EP-14.10); a URL não carrega mais filtros.
 const SIZES = [10, 25, 50];
-const SORT_FIELDS = ["lastChat", "chats", "memoryBytes", "slug"];
 let OV = {
   page: 1,
   pageSize: 10,
-  sortField: "lastChat",
+  sortField: "lastChat", // the page has no sort or search control (EP-22.06): the server order is shown, newest activity first
   sortAsc: false,
-  query: "",
   total: 0, pages: 1, projects: [],
 };
 $("selSize").value = String(OV.pageSize);
@@ -23,9 +21,6 @@ function normalizeOverviewState(raw) {
   return {
     page,
     pageSize: SIZES.includes(size) ? size : 10,
-    sortField: SORT_FIELDS.includes(value.sortField) ? value.sortField : "lastChat",
-    sortAsc: typeof value.sortAsc === "boolean" ? value.sortAsc : false,
-    query: typeof value.query === "string" ? value.query.slice(0, 200) : "",
   };
 }
 
@@ -33,9 +28,6 @@ function overviewStatePatch() {
   return {
     page: OV.page,
     pageSize: OV.pageSize,
-    sortField: OV.sortField,
-    sortAsc: OV.sortAsc,
-    query: OV.query,
   };
 }
 
@@ -79,12 +71,7 @@ function sortProjects(projects) {
 }
 
 function visibleProjects() {
-  let projects = OV.projects || [];
-  if (OV.query) {
-    const query = OV.query.toLowerCase();
-    projects = projects.filter(item => String(item.slug || "").toLowerCase().includes(query));
-  }
-  return sortProjects(projects);
+  return sortProjects(OV.projects || []);
 }
 
 // Estados da lista (loading, erro, vazio) vivem em #ovState; a lista some enquanto houver estado.

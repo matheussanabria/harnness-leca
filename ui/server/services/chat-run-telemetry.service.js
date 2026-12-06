@@ -11,6 +11,7 @@
 //     nativeSessionId (envelope) num session.updated, sem trocar a chave no meio da execucao.
 const os = require("os");
 const ingest = require("./events/event-ingest");
+const { toApiUsageEvent } = require("./usage-ingest/api-usage-event");
 
 const SLUG_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 const TRACE_PATTERN = /^[A-Za-z0-9._:-]{1,100}$/;
@@ -188,6 +189,8 @@ function createChatRunTracker({ slug, engine, runId, traceId, model, effort, ses
       },
       onDone: (data) => {
         observe(data);
+        const usageEvent = toApiUsageEvent(data?.usage, { engine, runId, sessionKey, host: os.hostname() });
+        if (!finished && usageEvent) publish(slug, usageEvent);
         finish("succeeded", { hiaRoute: clip(data?.hiaRoute, 40) || undefined });
         return sink.onDone(data);
       },

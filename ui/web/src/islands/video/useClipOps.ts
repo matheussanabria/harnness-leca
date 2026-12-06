@@ -29,7 +29,8 @@ interface Args {
   centerOn: (ms: number) => void;
 }
 
-const focusList = () => window.setTimeout(() => document.getElementById("vc-list-title")?.focus(), 0);
+const focusList = () =>
+  window.setTimeout(() => document.getElementById("vc-list-title")?.focus({ preventScroll: true }), 0);
 
 export function useClipOps({ data, player, totalMs, say, centerOn }: Args) {
   const { items, words, limitMs, setItems } = data;

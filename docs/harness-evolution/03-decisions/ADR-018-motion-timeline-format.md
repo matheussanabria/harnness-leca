@@ -54,3 +54,16 @@ The Atelier already renders prototype screens (HTML/CSS/SVG) in a sandboxed ifra
 - The encoder page is served only to the job's headless page through `page.route` on a localhost origin; it is not on the public static server. Frames go one at a time as PNG, so memory stays flat.
 - ffmpeg is not used. Decision 5 allowed it as an option; with H.264 available in WebCodecs it adds nothing, so it was left out (MP4 is simply not offered when the encoder lacks H.264).
 - Measured: 10 s, 30 fps, 1920x1080, 300 frames: 46 s to MP4 (0.67 MB), 48 s to WebM (0.45 MB); target was under 2 minutes.
+
+## Amendment 1 (2026-12-03, EP-30.15): richer easings and properties, bytes measured without indentation
+Approved as decision D3 of Motion 2.0. The change is additive: every motion@1 document already stored stays valid.
+- **Easings.** In addition to the keywords and `cubic-bezier(x1, y1, x2, y2)` (x in [0, 1], y unconstrained, so overshoot is allowed), a key may use `linear(<stop>, ...)` and `steps(n[, jump-*])`.
+  - `linear()`: 2 to 64 comma-separated stops, each a number optionally followed by up to two percentages from 0 to 100, at most 600 characters. Values may leave [0, 1] (overshoot curves). Curves are pre-computed tables; there is no physical spring with state.
+  - `steps(n[, jump-start | jump-end | jump-none | jump-both | start | end])`: n is an integer from 1 to 100; `jump-none` needs n >= 2.
+- **Properties.** `letter-spacing`, `text-shadow`, `mask-position` and `background-position` join the allow list (`filter` was already allowed and is unchanged). Each new property has a value rule on top of the existing "no markup, no `url()`" check:
+  - `letter-spacing`: `normal` or a length with a unit (`px`, `em`, `rem`); a bare number is rejected because CSS ignores it.
+  - `mask-position`, `background-position`: keywords, numbers, `%` and `px` only, up to 60 characters.
+  - `text-shadow`: offsets, blur and a colour only (letters, digits, `.%#(),` and spaces), up to 200 characters.
+- **Size budget.** The 64 KB limit and the 200 track limit do not change. The new tracks (one hold and exit track per block) count against both. The limit is still measured on the stored text (2-space indentation). Measuring without indentation is deferred: the first video (8 scenes, 35 s) compiles to 75 tracks and about 37 KB, well under the cap. If a video needs it, measure `JSON.stringify(doc)` in `motion-store.service.js` and in the compiler together.
+- **Out of scope.** No stateful spring, no new target kinds. `MAX_BYTES` is not raised by this amendment.
+- **Compatibility.** The runtime passes `ease` and property values to the Web Animations API unchanged, so `linear()` and `steps()` need no runtime change in Chromium, which is what the export uses.

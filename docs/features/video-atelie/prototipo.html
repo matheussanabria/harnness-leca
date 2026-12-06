@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>EP-30.12 - protótipo do Ateliê de vídeo</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:grid;grid-template:48px 1fr 190px/230px 1fr 290px;background:#161514;color:#e8e2d6;font:13px Inter,system-ui,sans-serif}
+header{grid-column:1/4;display:flex;align-items:center;gap:12px;padding:0 14px;background:#1f1d1b;border-bottom:1px solid #333}
+header b{margin-right:auto}button{background:#2b2825;color:inherit;border:1px solid #444;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}
+button.on,button:hover{border-color:#F08A5D;color:#F08A5D}.pri{background:#F08A5D;color:#1c1b1a;border-color:#F08A5D}
+aside{overflow:auto;padding:10px;border-right:1px solid #333}h4{margin:12px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9a9288}
+.sc{display:flex;gap:8px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;border:1px solid transparent}.sc:hover{background:#242220}.sc.sel{border-color:#F08A5D;background:#2a2321}
+.sc small{color:#9a9288;display:block}.sc i{color:#F08A5D;width:18px}
+main{display:grid;place-items:center;background:#0f0e0d;position:relative}
+.stage{width:270px;height:480px;background:#1C1B1A;border-radius:8px;position:relative;overflow:hidden;color:#F3ECE0;box-shadow:0 0 0 1px #444}
+.el{position:absolute;left:30px;right:30px;border:1px dashed transparent;padding:4px;cursor:move;text-align:center}.el:hover{border-color:#F08A5D88}.el.sel{border:1px solid #F08A5D}
+.el.sel::after{content:"";position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;background:#F08A5D}
+.t{top:70px;font:700 25px/1.1 Georgia,serif}.l{top:170px;text-align:left;padding-left:50px;font-weight:800;line-height:1.7}.l i{color:#F08A5D;width:22px}
+.badge{position:absolute;top:12px;right:12px;width:30px;height:30px;border:2px solid #F08A5D;border-radius:9px;display:grid;place-items:center;color:#F08A5D;font-size:14px}
+.guide{position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #F08A5D66}
+.bar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.insp{border-left:1px solid #333;border-right:0}.row{display:flex;align-items:center;gap:6px;margin:6px 0}.row label{width:78px;color:#9a9288}
+input,select,textarea{background:#242220;color:inherit;border:1px solid #444;border-radius:5px;padding:5px;font:inherit;width:100%}
+.seg{display:flex}.seg button{border-radius:0;flex:1}.tabs{display:flex;gap:4px;margin-bottom:8px}.tabs button{flex:1}
+.pane{display:none}.pane.on{display:block}
+footer{grid-column:1/4;border-top:1px solid #333;background:#1b1918;padding:8px 12px;overflow:auto}
+.track{display:flex;align-items:center;gap:8px;margin:4px 0;height:26px}.track span{width:86px;color:#9a9288}
+.lane{position:relative;flex:1;height:22px;background:#242220;border-radius:4px}.clip{position:absolute;top:2px;height:18px;border-radius:4px;background:#F08A5D;color:#1c1b1a;font-size:10px;padding:2px 6px;overflow:hidden;white-space:nowrap}
+.clip.v{background:#6fa8dc}.clip.m{background:#93c47d}.clip.f{background:#f6b26b}.head{position:absolute;top:0;bottom:0;left:30%;border-left:2px solid #fff}
+.cmp{display:flex;gap:8px;align-items:center;padding:7px;border:1px solid #444;border-radius:7px;margin:5px 0;cursor:pointer}.cmp i{color:#F08A5D;width:20px;text-align:center}
+.note{background:#2a2321;border:1px solid #F08A5D55;border-radius:6px;padding:8px;margin-top:10px;color:#cdb8a8}
+</style></head><body>
+<header><i class="fa-solid fa-film"></i><b>O que é uma skill explicada com 5W2H</b>
+<button><i class="fa-solid fa-rotate-left"></i></button><button><i class="fa-solid fa-rotate-right"></i></button>
+<button><i class="fa-solid fa-play"></i> Reproduzir</button><button class="pri"><i class="fa-solid fa-download"></i> Exportar MP4</button></header>
+<aside><h4>Cenas</h4><div id="scenes"></div><button style="width:100%;margin-top:8px"><i class="fa-solid fa-plus"></i> Nova cena</button>
+<div class="note"><i class="fa-solid fa-circle-info"></i> Editar um texto aqui conta como aprovação dele. O agente nunca desfaz um ajuste manual.</div></aside>
+<main><div class="stage" id="stage"><div class="guide"></div><div class="badge"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+<div class="el t sel" data-n="Título" onclick="pick(this)">O quê?<br><span style="color:#F08A5D;font-style:italic">Pasta com instruções</span></div>
+<div class="el l" data-n="Lista de ícones" onclick="pick(this)"><div><i class="fa-solid fa-file-lines"></i>SKILL.md</div><div><i class="fa-solid fa-file-code"></i>manifest.yaml</div><div><i class="fa-solid fa-folder"></i>references/</div></div></div>
+<div class="bar"><button title="Alinhar à esquerda"><i class="fa-solid fa-align-left"></i></button><button title="Centralizar"><i class="fa-solid fa-align-center"></i></button><button title="Alinhar à direita"><i class="fa-solid fa-align-right"></i></button><button title="Centralizar na vertical"><i class="fa-solid fa-arrows-up-down"></i></button><button title="Guias"><i class="fa-solid fa-ruler-combined"></i></button></div></main>
+<aside class="insp"><div class="tabs"><button class="on" data-p="p1">Elemento</button><button data-p="p2">Cena</button><button data-p="p3">Componentes</button></div>
+<div class="pane on" id="p1"><h4 id="sel">Título</h4>
+<div class="row"><label>Texto</label><textarea rows="2">O quê? Pasta com instruções</textarea></div>
+<div class="row"><label>Fonte</label><select><option>Fraunces (título)</option><option>Inter</option><option>JetBrains Mono</option></select></div>
+<div class="row"><label>Tamanho</label><input type="number" value="58"></div>
+<div class="row"><label>Alinhar</label><div class="seg"><button><i class="fa-solid fa-align-left"></i></button><button class="on"><i class="fa-solid fa-align-center"></i></button><button><i class="fa-solid fa-align-right"></i></button></div></div>
+<div class="row"><label>Posição X/Y</label><input value="0"><input value="+12"></div>
+<div class="row"><label>Entrada</label><select><option>subir com máscara</option><option>surgir</option><option>pular</option></select></div>
+<div class="row"><label>Aparece em</label><select><option>palavra falada: "quê"</option><option>tempo fixo</option></select></div>
+<div class="note"><i class="fa-solid fa-lock"></i> Ajustes manuais ficam guardados e sobrevivem a regerar a cena.</div></div>
+<div class="pane" id="p2"><h4>Cena 2: O quê</h4>
+<div class="row"><label>Duração</label><input value="4,6 s"></div><div class="row"><label>Fundo</label><select><option>creme (bg-b)</option><option>escuro</option><option>terracota</option></select></div>
+<div class="row"><label>Transição</label><select><option>whip-pan</option><option>corte</option></select></div>
+<div class="row"><label>Narração</label><textarea rows="3">O quê: uma skill é uma pasta com instruções.</textarea></div>
+<button class="pri" style="width:100%"><i class="fa-solid fa-microphone"></i> Narrar só esta cena</button>
+<button style="width:100%;margin-top:6px"><i class="fa-solid fa-wand-magic-sparkles"></i> Pedir ao agente para regerar</button></div>
+<div class="pane" id="p3"><h4>Componentes do vídeo</h4>
+<div class="cmp"><i class="fa-solid fa-window-maximize"></i><div>Janela de código<br><small>árvore ou arquivo</small></div></div>
+<div class="cmp"><i class="fa-solid fa-list-check"></i><div>Lista de ícones<br><small>acende na palavra</small></div></div>
+<div class="cmp"><i class="fa-solid fa-diagram-project"></i><div>Fluxo de ícones<br><small>nós e setas</small></div></div>
+<div class="cmp"><i class="fa-solid fa-star"></i><div>Selo do assunto<br><small>grande ou no canto</small></div></div>
+<button style="width:100%"><i class="fa-solid fa-floppy-disk"></i> Salvar elemento como componente</button>
+<div class="note">Arraste para a cena. Um componente salvo guarda estilo e animação e pode ser usado em outros vídeos.</div></div></aside>
+<footer><div class="track"><span><i class="fa-solid fa-microphone"></i> Voz</span><div class="lane"><div class="clip v" style="left:0;width:11%">abertura</div><div class="clip v" style="left:12%;width:10%">o quê</div><div class="clip v" style="left:23%;width:9%">por quê</div><div class="clip v" style="left:33%;width:9%">quem</div><div class="clip v" style="left:43%;width:11%">onde</div><div class="head"></div></div></div>
+<div class="track"><span><i class="fa-solid fa-bell"></i> Efeitos</span><div class="lane"><div class="clip f" style="left:1%;width:4%">pop</div><div class="clip f" style="left:12%;width:4%">whoosh</div><div class="clip f" style="left:24%;width:4%">pop</div><div class="clip f" style="left:44%;width:4%">click</div></div></div>
+<div class="track"><span><i class="fa-solid fa-music"></i> Música</span><div class="lane"><div class="clip m" style="left:0;width:80%">trilha própria (licença: own) - volume -18 dB, abaixa na voz</div></div></div>
+<div class="track"><span><i class="fa-solid fa-sliders"></i> Volume</span><div class="row" style="margin:0;flex:1"><input type="range" style="width:200px"> voz <input type="range" style="width:200px"> efeitos <input type="range" style="width:200px"> música</div></div></footer>
+<script>
+const S=[["abertura","O que é uma skill explicada com 5W2H","list-check"],["o-que","O quê","folder-tree"],["por-que","Por quê","bullseye"],["quem","Quem","users"],["quando","Quando","clock"],["onde","Onde","file-lines"],["como","Como","gears"],["quanto","Quanto","coins"],["exemplo","Exemplo","code"],["fim","Chamada final","comment"]];
+const box=document.getElementById("scenes");S.forEach((s,i)=>{const d=document.createElement("div");d.className="sc"+(i==1?" sel":"");d.innerHTML=`<i class="fa-solid fa-${s[2]}"></i><div>${i+1}. ${s[1]}<small>${s[0]} - 4,5 s</small></div>`;d.onclick=()=>{document.querySelectorAll(".sc").forEach(x=>x.classList.remove("sel"));d.classList.add("sel")};box.append(d)});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button,.pane").forEach(x=>x.classList.remove("on"));b.classList.add("on");document.getElementById(b.dataset.p).classList.add("on")});
+function pick(e){document.querySelectorAll(".el").forEach(x=>x.classList.remove("sel"));e.classList.add("sel");document.getElementById("sel").textContent=e.dataset.n;document.querySelector('.tabs button[data-p="p1"]').click()}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on")});
+</script></body></html>

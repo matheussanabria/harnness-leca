@@ -3,13 +3,14 @@ domain: process
 module: architecture
 feature: architecture-docs
 summary: Harness architecture docs - chat context per surface, hybrid project config, delivery pipeline, validation.
-paths: [docs/governance/*.md, docs/governance/rules/*.md, docs/architecture/*.md, docs/architecture/pt-BR/*.md, docs/PROJECT-BRIEF.md, docs/PROJECT-BRIEF.pt-BR.md, docs/harness-evolution/03-decisions/ADR-017-*.md]
-keywords: [governance, rules catalogue, architecture, adr-017, pointer, chat, context, surface, project, config, repo, hybrid, delivery, pipeline, validation, gates, mind map, layers map]
-updated: 2026-11-16
+paths: [docs/governance/*.md, docs/governance/rules/*.md, docs/architecture/*.md, docs/architecture/pt-BR/*.md, docs/PROJECT-BRIEF.md, docs/PROJECT-BRIEF.pt-BR.md, docs/harness-evolution/03-decisions/ADR-017-*.md, docs/provedores-llm-resumo-executivo.md]
+keywords: [governance, rules catalogue, architecture, adr-017, pointer, chat, context, surface, project, config, repo, hybrid, delivery, pipeline, validation, gates, mind map, layers map, llm, providers, provedores, 9router]
+updated: 2026-12-06
 ---
 
 | File | Responsibility |
 |---|---|
+| `docs/provedores-llm-resumo-executivo.md` | Portuguese executive snapshot (2026-11-30) of LLM engines, 9Router combos, routing, usage and gaps, written to brief an external LLM. |
 | `docs/architecture/PROJECT-STATUS.md` | Evidence-qualified architecture and planning brief; status discrepancies and proposed priorities. |
 | `docs/architecture/PROJECT-STATUS.pt-BR.md` | Portuguese counterpart of the architecture and planning decision brief. |
 | `docs/PROJECT-BRIEF.md` | Portable product and architecture brief for contributors and LLM reviewers, with current capabilities, boundaries and future white-paper scope. |

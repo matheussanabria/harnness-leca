@@ -23,6 +23,7 @@ export function renderPanel({ taxonomy = /** @type {any[]} */ ([]), category = /
   const chips = reduced ? "" : `<div class="hp-chips" role="group" aria-label="Categoria">${renderChips({ taxonomy, category })}</div>`;
   return `<div class="hp-search">${icon("fa-solid fa-magnifying-glass")}<input class="hp-input" type="text" role="combobox" aria-expanded="true" aria-controls="hp-list" aria-autocomplete="list" aria-label="Buscar projeto" placeholder="Buscar projeto ou tag…" autocomplete="off" spellcheck="false"><button type="button" class="hp-close" data-action="close" aria-label="Fechar">${icon("fa-solid fa-xmark")}</button></div>`
     + `${chips}<p class="hp-count" role="status" aria-live="polite"></p><div class="hp-body"></div>`
+    + `<a class="hp-all" href="/projetos">${icon("fa-solid fa-table-cells")} Ver todos os projetos</a>`
     + `<div class="hp-hints" aria-hidden="true"><span>${icon("fa-solid fa-arrow-up")} ${icon("fa-solid fa-arrow-down")} mover</span><span><kbd class="hp-kbd">Enter</kbd> abrir</span><span><kbd class="hp-kbd">Esc</kbd> fechar</span></div>`;
 }
 
@@ -59,7 +60,8 @@ export function renderBody(state) {
   }
   if (!sections.length) {
     const what = query ? `com “${esc(query)}”` : "nesta categoria";
-    return `${top}<div class="hp-state"><p>Nenhum projeto ${what}.</p><button type="button" class="hp-btn" data-action="clear">${icon("fa-solid fa-xmark")} Limpar busca</button></div>`;
+    const create = query.trim() ? `<button type="button" class="hp-btn" data-action="create">${icon("fa-solid fa-plus")} Criar projeto “${esc(query.trim())}”</button>` : "";
+    return `${top}<div class="hp-state"><p>Nenhum projeto ${what}.</p>${create}<button type="button" class="hp-btn" data-action="clear">${icon("fa-solid fa-xmark")} Limpar busca</button></div>`;
   }
   let index = 0;
   const groups = sections.map((/** @type {any} */ s) =>

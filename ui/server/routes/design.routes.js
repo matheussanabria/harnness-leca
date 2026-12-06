@@ -17,6 +17,7 @@ const {
   apiRegistryPreviewComponent,
   apiRegistryExtractPilot,
 } = require("../controllers/design-registry.controller");
+const { apiConvertDcNative } = require("../controllers/dc-native.controller");
 const { apiRegistryComponentSource, apiPrototypeComponents } = require("../controllers/prototype-components.controller");
 const {
   apiPrototypesList,
@@ -52,6 +53,10 @@ const {
 const { apiPrototypesAgentRun } = require("../controllers/atelier-agent-run.controller");
 const { apiMotionGet, apiMotionPut } = require("../controllers/motion.controller");
 const { apiMotionExportCreate, apiMotionExportStatus, apiMotionExportCancel, apiMotionExportFile, apiMotionExportFormats } = require("../controllers/motion-export.controller");
+const { apiVideoNarrationStart, apiVideoNarrationStatus, apiMotionMusicList } = require("../controllers/video-narration.controller");
+const { apiVideoScenesGet, apiVideoSceneEdit } = require("../controllers/video-scene-edit.controller");
+const { apiVideoComponentsList, apiVideoComponentSave, apiVideoComponentChange } = require("../controllers/video-components.controller");
+const { apiVideoAudioGet, apiVideoAudioSave, apiVideoAudioListen } = require("../controllers/video-audio.controller");
 const { apiHandoffExport } = require("../controllers/handoff-export.controller");
 const { apiProjectDesignStoryFiles } = require("../controllers/design-story-files.controller");
 const { apiProjectDesignStoryFeatures } = require("../controllers/design-story-features.controller");
@@ -77,6 +82,7 @@ const designRoutes = [
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/atelier\/quality-context$/, handler: apiAtelierQualityContext },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes$/, handler: apiPrototypesCreate },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/import-artifact\/([\w-]+)$/, handler: apiPrototypesImportArtifact },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/convert-dc-native$/, handler: apiConvertDcNative },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)$/, handler: apiPrototypesGet },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/components$/, handler: apiPrototypeComponents },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/render(?:\/([\w-]+))?$/, handler: apiPrototypesRender },
@@ -105,6 +111,17 @@ const designRoutes = [
   { method: "PUT", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/motion\/([\w-]+)$/, handler: apiMotionPut },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/motion\/([\w-]+)\/export$/, handler: apiMotionExportCreate },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/motion\/export-formats$/, handler: apiMotionExportFormats },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/motion\/music$/, handler: apiMotionMusicList },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/narration$/, handler: apiVideoNarrationStart },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/narration$/, handler: apiVideoNarrationStatus },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/video\/scenes$/, handler: apiVideoScenesGet },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/video\/audio$/, handler: apiVideoAudioGet },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/video\/audio$/, handler: apiVideoAudioSave },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/video\/audio\/listen$/, handler: apiVideoAudioListen },
+  { method: "PATCH", path: /^\/api\/project\/([\w-]+)\/design\/prototypes\/([\w-]+)\/video\/scenes\/([a-z0-9][a-z0-9-]{0,31})$/, handler: apiVideoSceneEdit },
+  { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/video\/components$/, handler: apiVideoComponentsList },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/video\/components$/, handler: apiVideoComponentSave },
+  { method: "POST", path: /^\/api\/project\/([\w-]+)\/design\/video\/components\/(c-[a-z0-9]{1,20})$/, handler: apiVideoComponentChange },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/motion\/export\/([0-9a-f]{12})$/, handler: apiMotionExportStatus },
   { method: "DELETE", path: /^\/api\/project\/([\w-]+)\/design\/motion\/export\/([0-9a-f]{12})$/, handler: apiMotionExportCancel },
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/design\/motion\/export\/([0-9a-f]{12})\/file$/, handler: apiMotionExportFile },

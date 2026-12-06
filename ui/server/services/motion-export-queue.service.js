@@ -16,7 +16,7 @@ const KEEP_FINISHED = 50;
 /**
  * @typedef {{ id: string, slug: string, protoId: string, screen: string, format: string, fps: number, scale: number,
  *   status: "queued" | "running" | "done" | "error" | "cancelled", frame: number, total: number, error?: string,
- *   file?: string, bytes?: number, mime?: string, createdAt: number, finishedAt?: number }} ExportJob
+ *   file?: string, bytes?: number, mime?: string, warnings?: string[], audio?: { codec: string | null, lufs: number | null, truePeakDb: number }, createdAt: number, finishedAt?: number }} ExportJob
  */
 
 /**
@@ -42,7 +42,7 @@ function cleanupExports(dir, now, maxAge = MAX_AGE_MS) {
 }
 
 /**
- * @param {{ run: (job: ExportJob, ctx: { signal: AbortSignal, onProgress: (f: number, n: number) => void }) => Promise<{ file: string, bytes: number, mime: string }>,
+ * @param {{ run: (job: ExportJob, ctx: { signal: AbortSignal, onProgress: (f: number, n: number) => void }) => Promise<{ file: string, bytes: number, mime: string, warnings?: string[], audio?: ExportJob["audio"] }>,
  *   now?: () => number, timeoutMs?: number }} deps
  */
 function createExportQueue(deps) {
@@ -76,7 +76,7 @@ function createExportQueue(deps) {
     timer.unref?.(); // the timeout must never keep the process alive on its own
     try {
       const result = await deps.run(job, { signal: controller.signal, onProgress: (f, n) => { job.frame = f; job.total = n; } });
-      finish(job, { status: "done", file: result.file, bytes: result.bytes, mime: result.mime });
+      finish(job, { status: "done", file: result.file, bytes: result.bytes, mime: result.mime, ...(result.warnings?.length ? { warnings: result.warnings } : {}), ...(result.audio ? { audio: result.audio } : {}) });
     } catch (err) {
       const reason = controller.signal.aborted ? String(controller.signal.reason || "cancelled") : "";
       if (reason === "cancelled") finish(job, { status: "cancelled" });

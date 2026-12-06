@@ -6,7 +6,8 @@
 //   3. entra arquivo novo e o MAPA.md nao foi atualizado no mesmo commit (e o arquivo, sua pasta ou seu nome nao aparecem no mapa);
 //   4. o check de sintaxe/JSON dos arquivos staged falha, ou os gates das ilhas React (Biome, tsc, npm audit) falham;
 //   5. os testes afetados pelos arquivos staged falham (EP-14.02). Commit só de documentação pula os testes,
-//      assim como HARNESS_SKIP_TESTS=1. A suíte completa roda no pre-push e no CI.
+//      assim como HARNESS_SKIP_TESTS=1. A suíte completa roda no pre-push e no CI;
+//   6. a staged file covered by the type check adds a type error that is not in quality/types-baseline.json.
 // Nunca imprime o segredo achado: só arquivo, linha e tipo.
 const { spawnSync } = require("child_process");
 const fs = require("fs");
@@ -15,6 +16,8 @@ const { findSecrets } = require("../tools/lib/redact");
 const { affectedTests } = require("./lib/affected-tests");
 const { readMapaText } = require("./lib/read-mapa");
 const { webGates } = require("./lib/web-gates");
+const { runTests } = require("./run-tests");
+const { mainProblems } = require("./lib/main-gate");
 
 // Dados locais que nunca devem ir para o repositório (o que o .gitignore já exclui; aqui vale mesmo com `git add -f`).
 function forbiddenPath(rel) {
@@ -34,6 +37,8 @@ const isMapFile = (p) => p === "MAPA.md" || /^docs\/mapa\/.+\.md$/.test(p.replac
 // commit, ou ele citar o caminho, o nome do arquivo ou uma das pastas do caminho. Ignora o próprio mapa, .gitkeep e os golden masters.
 function missingFromMapa(added, mapaText, mapaTouched) {
   if (mapaTouched) return [];
+  // Registros do log executivo (um arquivo por registro) não entram no mapa um a um.
+  added = added.filter((f) => !/^docs[\\/]executive[\\/]log[\\/]/.test(f));
   const mapa = mapaText.replace(/\\/g, "/");
   return added.map((f) => f.replace(/\\/g, "/")).filter((p) => {
     if (isMapFile(p) || p.endsWith(".gitkeep") || p.startsWith("tests/golden/")) return false;
@@ -64,6 +69,14 @@ function scanDiff(diff) {
     for (const hit of findSecrets(text)) found.push({ file, line, rule: hit.rule });
   }
   return found;
+}
+
+// Files the type check covers (jsconfig.json include).
+const isTyped = (rel) => /^((tools|ui\/server|ui\/public\/js)\/.+\.(js|d\.ts)|scripts\/[^/]+\.js|ui\/server\.js)$/.test(rel.replace(/\\/g, "/"));
+
+function typeGate(root, files) {
+  if (!files.some(isTyped)) return true;
+  return spawnSync(process.execPath, [path.join(root, "tools", "types-baseline.js")], { cwd: root, stdio: "inherit" }).status === 0;
 }
 
 // Mesmo check do `npm run check`, limitado aos arquivos staged: sintaxe dos .js e validade dos .json.
@@ -98,6 +111,7 @@ function main() {
   for (const s of scanDiff(git(["diff", "--cached", "-U0", "--no-color", "--diff-filter=ACMR"]))) {
     problems.push(`${s.file}:${s.line}: parece ${s.rule} (se for exemplo, acrescente "allow-secret" num comentário da linha)`);
   }
+  problems.push(...mainProblems(root));
   const added = git(["diff", "--cached", "--name-only", "--diff-filter=A", "-z"]).split("\0").filter(Boolean);
   const mapaTouched = git(["diff", "--cached", "--name-only", "-z"]).split("\0").some(isMapFile);
   const mapaText = readMapaText();
@@ -112,6 +126,8 @@ function main() {
     console.error("✖ check dos arquivos staged falhou:\n" + checkProblems.map((p) => `  - ${p}`).join("\n"));
     process.exit(1);
   }
+
+  if (!typeGate(root, staged)) { console.error("✖ commit barrado: erro de tipo novo"); process.exit(1); }
 
   if (process.env.HARNESS_SKIP_TESTS === "1") {
     console.log("(testes pulados: HARNESS_SKIP_TESTS=1)");
@@ -129,9 +145,8 @@ function main() {
   }
   if (affected.unmatched.length) console.log(`(sem mapa: ${affected.unmatched.join(", ")}; rodando contrato fixo)`);
   console.log(`(testes afetados: ${affected.tests.length})`);
-  const r = spawnSync(process.execPath, ["--test", ...affected.tests], { stdio: "inherit" });
-  if (r.status !== 0) { console.error("✖ testes afetados falharam"); process.exit(1); }
+  if (runTests(affected.tests) !== 0) { console.error("✖ testes afetados falharam"); process.exit(1); }
 }
 
-module.exports = { isMapFile, missingFromMapa, forbiddenPath, addedLines, scanDiff, checkStaged };
+module.exports = { isMapFile, missingFromMapa, forbiddenPath, addedLines, scanDiff, checkStaged, isTyped };
 if (require.main === module) main();

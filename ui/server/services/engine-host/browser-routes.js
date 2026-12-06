@@ -12,8 +12,9 @@ const crypto = require("crypto");
 const { validateBrowserJob } = require("../browser/browser-job-schema");
 const { redactStep } = require("../browser/browser-job-steps");
 const { createPolicy } = require("../browser/browser-policy");
+const { evidenceList, readEvidence } = require("../browser/browser-evidence");
 
-const JOB_PATH = /^\/browser\/jobs\/(bj-[a-f0-9]{16})(?:\/(events|cancel|step|finish))?$/;
+const JOB_PATH = /^\/browser\/jobs\/(bj-[a-f0-9]{16})(?:\/(events|cancel|step|finish|evidence(?:\/[^/]*)?))?$/;
 
 /** @param {any} job */
 function view(job) {
@@ -24,7 +25,7 @@ function view(job) {
 /**
  * @param {{ method: string, url: URL, req: import("http").IncomingMessage, res: import("http").ServerResponse,
  *   json: (res: import("http").ServerResponse, status: number, body: unknown) => void, body: (req: import("http").IncomingMessage) => Promise<any>,
- *   browser: { repo: any, worker: any, interactive?: any, policy?: ReturnType<typeof createPolicy> } | null | undefined, refusing: () => boolean }} c
+ *   browser: { repo: any, worker: any, interactive?: any, policy?: ReturnType<typeof createPolicy>, jobsDir?: string } | null | undefined, refusing: () => boolean }} c
  * @returns {Promise<boolean>} true when the route was handled
  */
 async function handleBrowserRoute({ method, url, req, res, json, body, browser, refusing }) {
@@ -60,6 +61,13 @@ async function handleBrowserRoute({ method, url, req, res, json, body, browser, 
   if (sub === "events" && method === "GET") {
     const from = Math.max(0, Number(url.searchParams.get("from")) || 0);
     json(res, 200, { events: repo.readEvents(id, from), lastSeq: repo.get(id).lastSeq });
+    return true;
+  }
+  if (sub && sub.startsWith("evidence") && method === "GET" && browser.jobsDir) {
+    const name = sub.length > "evidence".length ? decodeURIComponent(sub.slice("evidence/".length)) : "";
+    if (!name) { json(res, 200, { files: evidenceList(browser.jobsDir, id) }); return true; }
+    const r = readEvidence(browser.jobsDir, id, name);
+    json(res, r.ok ? 200 : /** @type {any} */ (r).code === "not_found" ? 404 : 400, r);
     return true;
   }
   if (sub === "cancel" && method === "POST") {

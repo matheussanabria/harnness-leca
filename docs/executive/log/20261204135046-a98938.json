@@ -1,0 +1,1 @@
+{"id":"L-20261204135046-a98938","ts":"2026-12-04T13:50:46.419Z","date":"2026-12-04","kind":"delivery","epic":"EP-33","title":"Descricao de memoria com # deixa de sumir","summary":"O leitor so ignora comentario nos demais campos; vale para memoria global, de projeto e de agente. Rota curta.","evidence":["tools/lib/memory/item.js"],"by":"claude"}

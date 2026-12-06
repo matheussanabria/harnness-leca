@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness · Projetos</title>
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="/css/projetos.css">
+<link rel="stylesheet" href="/css/app-header.css">
+<link rel="stylesheet" href="/css/project-picker.css">
+<link rel="stylesheet" href="/css/app-shell.css">
+</head>
+<body>
+<header data-app-header data-current="projetos" data-app-shell>
+</header>
+<main class="pj-page">
+  <div class="pj-head">
+    <div>
+      <h1>Projetos</h1>
+      <p class="pj-sub" id="pjSub">Carregando projetos…</p>
+    </div>
+    <div class="pj-actions">
+      <button type="button" class="pj-btn pj-btn--primary" id="pjNew"><i class="fa-solid fa-plus" aria-hidden="true"></i> Novo projeto</button>
+      <button type="button" class="pj-btn" id="pjRefresh"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Atualizar lista</button>
+    </div>
+  </div>
+
+  <div class="pj-toolbar">
+    <label class="pj-search">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" id="pjSearch" aria-label="Buscar projetos" aria-keyshortcuts="/" placeholder="Buscar por nome, categoria ou tag…" autocomplete="off" spellcheck="false" maxlength="200">
+      <kbd class="pj-kbd" aria-hidden="true">/</kbd>
+    </label>
+    <label class="pj-sort-select">Ordenar por
+      <select id="pjSort">
+        <option value="lastChatAt">Último chat</option>
+        <option value="slug">Nome</option>
+        <option value="chatCount">Conversas</option>
+        <option value="pendingReviews">Revisões pendentes</option>
+      </select>
+    </label>
+    <div class="pj-views" id="pjViews" role="group" aria-label="Visão">
+      <button type="button" class="pj-btn" data-view="table" aria-pressed="false"><i class="fa-solid fa-table-list" aria-hidden="true"></i> Tabela</button>
+      <button type="button" class="pj-btn" data-view="cards" aria-pressed="false"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Cards</button>
+    </div>
+    <button type="button" class="pj-btn pj-filters-btn" id="pjFiltersBtn" aria-haspopup="dialog"><i class="fa-solid fa-sliders" aria-hidden="true"></i> <span id="pjFiltersLabel">Filtros</span></button>
+  </div>
+
+  <section class="pj-filters" id="pjFilters" aria-label="Filtros"></section>
+  <div class="pj-active" id="pjActive"></div>
+  <p class="pj-count" id="pjCount" role="status" aria-live="polite"></p>
+  <div id="pjList" aria-busy="true"></div>
+  <p class="pj-notice" id="pjNotice" role="status"></p>
+</main>
+
+<dialog class="pj-sheet" id="pjSheet" aria-labelledby="pjSheetTitle">
+  <div class="pj-sheet__head">
+    <h2 id="pjSheetTitle">Filtros</h2>
+    <button type="button" class="pj-btn pj-btn--icon" id="pjSheetClose" aria-label="Fechar filtros"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+  </div>
+  <div class="pj-sheet__body" id="pjSheetBody"></div>
+  <div class="pj-sheet__foot"><button type="button" class="pj-btn pj-btn--primary" id="pjSheetDone">Ver resultados</button></div>
+</dialog>
+
+<script type="module">
+  import { startProjetosPage } from "/js/projetos.js";
+  startProjetosPage();
+</script>
+<script type="module" src="/js/shared/app-header.js"></script>
+</body>
+</html>

@@ -23,7 +23,7 @@ const { DatabaseSync } = require("node:sqlite");
 const { ROOT } = require("./lib/root");
 
 const { redact } = require("./lib/redact"); // redação de segredos comuns (heurística)
-const { slugify } = require("./lib/text");
+const { slugify, titleFrom } = require("./lib/text");
 const { stripEnvelope, isEnvelopeTitle } = require("./lib/envelope");
 const fingerprints = require("./lib/sync-fingerprint");
 const { renderChat } = require("./lib/chat-format");
@@ -111,7 +111,7 @@ function convert(db, session, withTools) {
   if (!turns.length) return null;
   let title = session.title;
   if (!title || /^New session\b/i.test(title)) {
-    title = firstUserText ? firstUserText.replace(/\s+/g, " ").slice(0, 70) : "Sem título";
+    title = titleFrom(firstUserText) || "Sem título";
   }
   return { title, directory: session.directory, first: session.timeCreated, last: session.timeUpdated, turns };
 }

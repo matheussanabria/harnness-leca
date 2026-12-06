@@ -8,6 +8,7 @@
  */
 const path = require("path");
 const { openSession } = require("./browser-session");
+const { safeAddress } = require("./browser-guard");
 const { validateStep, redactStep } = require("./browser-job-steps");
 
 const IDLE_MS = 5 * 60 * 1000;
@@ -118,7 +119,7 @@ function createInteractiveSessions(options) {
         if (data.name !== undefined) s.extracts[String(data.name)] = data.value;
         if (data.file) s.files.push(String(data.file));
         const snapshot = typeof data.snapshot === "string" ? data.snapshot.slice(0, MAX_EVENT_TEXT) : undefined;
-        emit(id, { type: "step", step: redactStep(st), ms: Date.now() - t0, ...(snapshot ? { snapshot } : {}), ...(data.file ? { file: data.file } : {}) });
+        emit(id, { type: "step", step: redactStep(st), url: safeAddress(s.session.url()), ms: Date.now() - t0, ...(snapshot ? { snapshot } : {}), ...(data.file ? { file: data.file } : {}) });
         return { ok: true, data, url: s.session.url() };
       } catch (error) {
         const e = /** @type {any} */ (error);

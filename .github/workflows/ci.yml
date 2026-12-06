@@ -40,3 +40,16 @@ jobs:
       # Instala o TypeScript numa pasta temporária; nada entra no package.json.
       - name: Checagem de tipos
         run: npm run types
+
+  browser:
+    name: Telas (navegador)
+    # Windows traz o Edge, que os testes usam; um teste de navegador pulado reprova o job.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+      - run: npm ci
+      - name: Testes de navegador
+        run: npm run test:browser

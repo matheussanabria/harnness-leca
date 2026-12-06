@@ -131,6 +131,11 @@ const SCREENS = [
     sortAsc: booleano(), page: inteiro(100000), pageSize: inteiro(100),
     allClosed: booleano(),
   }),
+  // EP-22.05: project list with filters; no legacy localStorage key to migrate.
+  tela("projetos", "Projetos", "global", "/projetos", "fa-folder-tree", {
+    query: texto(200), category: texto(32), tags: lista(8), showArchived: booleano(),
+    sortField: texto(32), sortAsc: booleano(), view: texto(8),
+  }),
 ];
 
 // Chaves de localStorage que não são estado de tela e por isso não migram.

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "source": "EP-22 spec 1.9, accepted by the user on 2026-11-26 (plataforma, openlab-2, lovable and cerebro-digital in plataforma-ia; inbox without category; saude-dispensacao-legado in trabalho); afiliacao-digital in negocios and ai-fluency-course in pessoal (user, 2026-12-02)",
+  "categories": {
+    "trabalho": [
+      "saude-dispensacao",
+      "saude-dispensacao-legado",
+      "saude-prontuario"
+    ],
+    "negocios": [
+      "57multimarcas",
+      "vale-do-aroma",
+      "meu-restaurante",
+      "meu-inventario",
+      "contabilidade",
+      "conversor-relatorio-maquininhas",
+      "conversor-relatorio-maquininhas-meu",
+      "afiliacao-digital"
+    ],
+    "pessoal": [
+      "meu-gtd",
+      "minha-agenda",
+      "minha-carteira",
+      "minha-dieta",
+      "minha-rotina",
+      "minha-saude",
+      "meus-treinos",
+      "ai-fluency-course"
+    ],
+    "plataforma-ia": [
+      "harness-leca",
+      "dai",
+      "framework-componentes",
+      "antigravity-llm",
+      "plataforma",
+      "openlab-2",
+      "lovable",
+      "cerebro-digital"
+    ]
+  },
+  "withoutCategory": [
+    "inbox"
+  ]
+}

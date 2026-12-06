@@ -24,7 +24,7 @@ function createVersionSnapshot(protoDir, versionNum, metadata = {}, deps = { fs,
 
   // Copia arquivos relevantes (screens, styles, scripts, MAPA.md, proto.json)
   const filesCopied = [];
-  const entriesToCopy = ["MAPA.md", "proto.json", "screens", "styles", "scripts", "data"];
+  const entriesToCopy = ["MAPA.md", "proto.json", "screens", "styles", "scripts", "data", "dc/template.html", "dc/logic.js"];
 
   for (const item of entriesToCopy) {
     const src = deps.path.join(protoDir, item);
@@ -37,6 +37,7 @@ function createVersionSnapshot(protoDir, versionNum, metadata = {}, deps = { fs,
         copyRecursive(src, dest, deps);
         filesCopied.push(`${item}/`);
       } else {
+        deps.fs.mkdirSync(deps.path.dirname(dest), { recursive: true });
         deps.fs.copyFileSync(src, dest);
         filesCopied.push(item);
       }
@@ -152,7 +153,7 @@ function restorePrototypeVersion(protoDir, targetVersion, deps = { fs, path }) {
   }
 
   // Copia os arquivos da versão para a raiz do protótipo
-  const entriesToRestore = ["MAPA.md", "proto.json", "screens", "styles", "scripts", "data"];
+  const entriesToRestore = ["MAPA.md", "proto.json", "screens", "styles", "scripts", "data", "dc/template.html", "dc/logic.js"];
   for (const item of entriesToRestore) {
     const src = deps.path.join(snapshotDir, item);
     if (!deps.fs.existsSync(src)) continue;

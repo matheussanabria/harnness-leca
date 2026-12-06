@@ -2,10 +2,11 @@
 // Runs INSIDE the headless browser of a motion export job (EP-24.05), never in Node and never on the public server:
 // motion-export-encode.service.js serves it, with mediabunny and gifenc, through page.route on a localhost origin
 // (WebCodecs needs a secure context). Frames arrive one at a time as base64 PNG, so memory stays flat.
-import { Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat, CanvasSource, QUALITY_HIGH, canEncodeVideo } from "./mediabunny.mjs";
+import { Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat, CanvasSource, AudioBufferSource, QUALITY_HIGH, canEncodeVideo, canEncodeAudio } from "./mediabunny.mjs";
 import { GIFEncoder, quantize, applyPalette } from "./gifenc.esm.js";
 
 const CODEC = { mp4: "avc", webm: "vp9" };
+const AUDIO_BITRATE = 96000; // mono voice and effects
 let job = null;
 
 function bytesFromBase64(b64) {
@@ -13,6 +14,12 @@ function bytesFromBase64(b64) {
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
   return out;
+}
+
+/** Float32 little-endian samples from base64. */
+function floatsFromBase64(b64) {
+  const bytes = bytesFromBase64(b64);
+  return new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
 }
 
 function base64FromBytes(bytes) {
@@ -32,7 +39,17 @@ window.__encoder = {
     return out;
   },
 
-  async start({ format, width, height, fps }) {
+  /** Which audio codecs this browser can encode (mono) at the mix rate: AAC for MP4, Opus for WebM (EP-30.09). */
+  async probeAudio(rate = 48000) {
+    const out = {};
+    for (const codec of ["aac", "opus"]) {
+      try { out[codec] = await canEncodeAudio(codec, { numberOfChannels: 1, sampleRate: rate, bitrate: AUDIO_BITRATE }); } catch { out[codec] = false; }
+    }
+    return out;
+  },
+
+  /** audio, when given, is { codec: "aac" | "opus", rate }: a mono track is added; its samples follow through audioChunk. */
+  async start({ format, width, height, fps, audio }) {
     const canvas = new OffscreenCanvas(width, height);
     const ctx = canvas.getContext("2d", { willReadFrequently: format === "gif" });
     job = { format, width, height, fps, canvas, ctx, frames: 0 };
@@ -48,6 +65,11 @@ window.__encoder = {
     });
     job.source = new CanvasSource(canvas, { codec: CODEC[format], bitrate: QUALITY_HIGH, keyFrameInterval: 2 });
     job.output.addVideoTrack(job.source, { frameRate: fps });
+    if (audio) {
+      job.audioRate = audio.rate;
+      job.audio = new AudioBufferSource({ codec: audio.codec, bitrate: AUDIO_BITRATE });
+      job.output.addAudioTrack(job.audio);
+    }
     await job.output.start();
   },
 
@@ -65,6 +87,15 @@ window.__encoder = {
     }
     job.frames += 1;
     return job.frames;
+  },
+
+  /** Next samples of the audio track (mono, little-endian float32 as base64), in time order. */
+  async audioChunk(b64) {
+    if (!job || !job.audio) throw new Error("audio track not started");
+    const data = floatsFromBase64(b64);
+    const buffer = new AudioBuffer({ length: data.length, numberOfChannels: 1, sampleRate: job.audioRate });
+    buffer.copyToChannel(data, 0);
+    await job.audio.add(buffer);
   },
 
   async finish() {
