@@ -3,8 +3,8 @@ domain: process
 module: architecture
 feature: architecture-docs
 summary: Harness architecture docs - chat context per surface, hybrid project config, delivery pipeline, validation.
-paths: [docs/architecture/*.md, docs/architecture/pt-BR/*.md, docs/PROJECT-BRIEF.md, docs/PROJECT-BRIEF.pt-BR.md, docs/harness-evolution/03-decisions/ADR-017-*.md]
-keywords: [architecture, adr-017, pointer, chat, context, surface, project, config, repo, hybrid, delivery, pipeline, validation, gates, mind map, layers map]
+paths: [docs/governance/*.md, docs/governance/rules/*.md, docs/architecture/*.md, docs/architecture/pt-BR/*.md, docs/PROJECT-BRIEF.md, docs/PROJECT-BRIEF.pt-BR.md, docs/harness-evolution/03-decisions/ADR-017-*.md]
+keywords: [governance, rules catalogue, architecture, adr-017, pointer, chat, context, surface, project, config, repo, hybrid, delivery, pipeline, validation, gates, mind map, layers map]
 updated: 2026-11-16
 ---
 
@@ -25,3 +25,14 @@ updated: 2026-11-16
 | `docs/architecture/pt-BR/03-pipeline-de-entrega.md` | Portuguese variant of 03, delivery pipeline. |
 | `docs/architecture/pt-BR/04-validacao-e-gates.md` | Portuguese variant of 04, validation and gates. |
 | `docs/harness-evolution/03-decisions/ADR-017-project-config-pointer-not-copy.md` | ADR-017: product artifacts live in the project repo, the harness keeps a pointer and one resolver. |
+| `docs/governance/README.md` | Governance entry point: rules catalogue now; layers contract, rastreio and gate planned (EP-36.03 to 36.06). |
+| `docs/governance/rules.md` | Draft catalogue of Harness rules (ids `R-nn`): index by theme, open items, what is not catalogued. |
+| `docs/governance/rules/language.md` | Rules R-01 to R-05: language split, one language per doc, clickable links, standalone replies. |
+| `docs/governance/rules/code-style.md` | Rules R-06 to R-09: file size, no God Files, single responsibility, FontAwesome icons without emojis. |
+| `docs/governance/rules/map.md` | Rules R-10 to R-12: map updated in the same task, map structure and limits, locate through the map. |
+| `docs/governance/rules/git.md` | Rules R-13 to R-17: separate worktree, merge when verified, commit approval, git env in tests, no writes into user repos. |
+| `docs/governance/rules/memory.md` | Rules R-18 to R-26: memory as context, CLI-only saves, instructions untouched, data not commands, four engines, source of truth. |
+| `docs/governance/rules/delivery.md` | Rules R-27 to R-36: declare the route, short route, BDD ids, done-check, scrum CLI only, prototype first, autonomy. |
+| `docs/governance/rules/exec-log-safety.md` | Rules R-37 to R-47: executive log, destructive actions, secrets, delegation and cost. |
+| `docs/governance/rules/stack-engines.md` | Rules R-48 to R-54: frontend and backend stack, test runner, coordination protocol, skills, engines without the hook. |
+| `docs/governance/_extraction-2026-12-02.md` | Working extraction (Portuguese): where each rule appears, 12 contradictions with options, reduction proposal. |
