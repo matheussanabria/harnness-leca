@@ -15,6 +15,9 @@ const { NARRATION_TOOL_DEFINITIONS, executeNarrationTool } = require("./video-na
 /**
  * Schemas canônicos das ferramentas do Ateliê (as de motion, EP-24.04, vêm de motion-tools.service).
  */
+const { DC_TOOL_DEFINITIONS, isDcTool, executeDcTool } = require("./atelier-dc.service");
+const { isDcProto, readProto } = require("./dc-source.service");
+
 const BASE_TOOL_DEFINITIONS = [
   {
     name: "atelier_plan",
@@ -103,7 +106,7 @@ const BASE_TOOL_DEFINITIONS = [
     },
   },
 ];
-const ATELIER_TOOL_DEFINITIONS = [...BASE_TOOL_DEFINITIONS, ...MOTION_TOOL_DEFINITIONS, ...VIDEO_TOOL_DEFINITIONS, ...NARRATION_TOOL_DEFINITIONS];
+const ATELIER_TOOL_DEFINITIONS = [...BASE_TOOL_DEFINITIONS, ...MOTION_TOOL_DEFINITIONS, ...VIDEO_TOOL_DEFINITIONS, ...NARRATION_TOOL_DEFINITIONS, ...DC_TOOL_DEFINITIONS];
 
 /**
  * Converte schemas para o formato FunctionDeclarations da API Gemini do Google AI Studio.
@@ -186,6 +189,7 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
         if (screenId === "video" && ["data/video-scenes.json", "data/video-script.json"].some((f) => deps.fs.existsSync(deps.path.join(protoDir, f)))) {
           return { ok: false, error: "A tela \"video\" deste protótipo é compilada das cenas e do roteiro aprovado. Para mudar o vídeo use video_scenes_write ou video_scenes_patch; HTML não é aceito aqui." };
         }
+        if (isDcProto(readProto(protoDir, deps))) return { ok: false, error: "Protótipo importado de .dc.html: screens/ não é exibida. Use atelier_dc_search e atelier_dc_replace." };
         const guardError = validateScreenHtml(htmlContent);
         if (guardError) return { ok: false, error: guardError };
         const dsError = dsGuardScreen(projectDir, protoDir, htmlContent, deps); // EP-15.06
@@ -258,6 +262,7 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
       }
 
       default:
+        if (isDcTool(toolName)) return executeDcTool(toolName, args, { projectDir, protoId }, deps);
         if (isMotionTool(toolName)) return executeMotionTool(toolName, args, { projectDir, protoId });
         if (isVideoTool(toolName)) return executeVideoTool(toolName, args, { projectDir, protoId, author: ctx.author }); // EP-30.05
         return { ok: false, error: `Ferramenta desconhecida: "${toolName}".` };

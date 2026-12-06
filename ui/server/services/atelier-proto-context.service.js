@@ -12,6 +12,9 @@ const { buildMotionContext } = require("./motion-context.service");
 const { buildVideoContext } = require("./video-scenes-context.service");
 const { dsGuideFor } = require("./atelier-ds-guard.service");
 
+const { buildDcContext } = require("./atelier-dc.service");
+const { isDcProto, readProto } = require("./dc-source.service");
+
 const MAX_SCREEN_CHARS = 7000;
 const MAX_CSS_CHARS = 9000;
 const MAX_TOTAL_CHARS = 45000;
@@ -67,6 +70,8 @@ function buildProtoBody({ projectDir, protoId, prompt = "" }) {
     /* sem telas ainda */
   }
   const css = readText(path.join(protoDir, "styles", "proto.css"));
+  const proto = readProto(protoDir, { fs, path });
+  if (isDcProto(proto)) return buildDcContext({ protoDir, proto, prompt, css }, { fs, path });
   if (!files.length && !css.trim()) return "";
 
   let registered = [];

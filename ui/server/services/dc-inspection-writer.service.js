@@ -85,6 +85,16 @@ function writeDcInspection(protoDir, parts, meta) {
 
   const dcDir = path.join(protoDir, "dc");
   fs.mkdirSync(dcDir, { recursive: true });
+  // The inspection copy is editable: keep hand/chat edits aside before the original overwrites them.
+  const edited = Object.values(existing?.parts || {}).filter((/** @type {any} */ p) => {
+    const file = path.join(protoDir, p.file);
+    return fs.existsSync(file) && sha256(fs.readFileSync(file, "utf8")) !== p.sha256;
+  });
+  const backup = edited.length ? `dc-backup/${new Date().toISOString().replace(/[:.]/g, "-")}` : "";
+  for (const p of /** @type {any[]} */ (edited)) {
+    fs.mkdirSync(path.join(protoDir, backup), { recursive: true });
+    fs.copyFileSync(path.join(protoDir, p.file), path.join(protoDir, backup, path.basename(p.file)));
+  }
   fs.rmSync(path.join(dcDir, "assets"), { recursive: true, force: true });
 
   const refs = findRelativeAssets(parts.template + "\n" + parts.helmet);
@@ -96,6 +106,7 @@ function writeDcInspection(protoDir, parts, meta) {
 
   const { screens, defaultScreen } = screensFromProps(parts.props);
   const warnings = [...validation.warnings];
+  if (backup) warnings.push(`Edições na cópia de inspeção foram salvas em ${backup} antes da reimportação.`);
   if (missing.length) warnings.push(`Assets ausentes na origem (imagens ficarão vazias): ${missing.join(", ")}`);
 
   const manifest = {

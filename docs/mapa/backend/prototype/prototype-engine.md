@@ -19,3 +19,7 @@ updated: 2026-10-30
 | `ui/server/services/prototype-reconstructor.service.js` | Full rebuild pipeline: emits `proto.json` v2.0.0, `screens/` and `data/` folders, and validates conformance. |
 | `ui/server/services/prototype-pilot-dis.service.js` | Idempotently rebuilds the three DIS pilot screens and navigation after semantic reconstruction. |
 | `ui/server/services/prototype-structural.service.js` | Structural edits on prototype screens with fingerprint check, unified diff and `data-pid` injection. |
+| `ui/server/services/dc-source.service.js` | Reads an imported `.dc.html` prototype source, detects it (`isDcProto`) and locates elements in template and logic. |
+| `ui/server/services/dc-edit.service.js` | Atomic write of DC template and logic edits, with history snapshot. |
+| `ui/server/services/atelier-dc.service.js` | Atelier agent tools for DC prototypes: search the source and replace exact snippets (template too large to rewrite). |
+| `tests/atelier-dc-edit.test.js` | DC source detection, search, exact replacement, blocked screen tools and controller guard. |

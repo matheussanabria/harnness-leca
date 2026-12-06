@@ -250,6 +250,8 @@ async function apiPrototypesEditStructural({ req, res, params: [slug, protoId] }
   try {
     const body = await readJsonBody(req);
     const screenFile = path.join(getPrototypesBaseDir(projectDir), protoId, "screens", `${body.screen || "home"}.html`);
+    const { isDcProto, readProto } = require("../services/dc-source.service");
+    if (isDcProto(readProto(path.join(getPrototypesBaseDir(projectDir), protoId), { fs, path }))) return send(res, 400, { error: "Mover, duplicar, excluir e agrupar ainda não são suportados em protótipos importados (.dc.html). Peça a alteração no chat." });
     if (!fs.existsSync(screenFile)) return send(res, 404, { error: "Tela não encontrada." });
     const { mutateStructuralHtml, nextPid, validateScreenHtml } = require("../services/prototype-structural.service");
     const result = History.withHistory(projectDir, protoId, { label: History.labelForStructuralOp(body.op), kind: body.op && (body.op.type === "group" || body.op.type === "ungroup") ? "group" : "structure", detail: `${body.pid || ""} @ ${body.screen || "home"}` }, () => {
