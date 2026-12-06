@@ -5,7 +5,7 @@
  * section 3). A scene says what it means (intent), which template lays it out (layout), what each block is (role,
  * slot) and where its text comes from (screen: an index into the approved script line); motion names recipes and is
  * optional. Visible text never comes free in a block, except short labels of role "label" (up to 24 characters).
- * Scenes upgraded from @1 (layout legacy-bands, primary recipe legacy) are checked by the @1 rules. Errors name the path.
+ * Scenes upgraded from v1 (layout legacy-bands, primary recipe legacy) are checked by the v1 rules. Errors name the path.
  */
 const { validateScenes, plainTextProblem, MIN_SCENE_MS, MAX_SCENE_MS, MAX_TOTAL_MS } = require("./video-scenes-schema.service");
 const { INTENTS, ROLES } = require("./video-script-v2.service");
@@ -36,7 +36,7 @@ const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 /** @param {Issue[]} list @param {string} path @param {string} code @param {string} message */
 const add = (list, path, code, message) => void list.push({ path, code, message });
 
-/** @param {any} scene @returns {boolean} the scene came from the @1 adapter and keeps the built-in block animation */
+/** @param {any} scene @returns {boolean} the scene came from the v1 adapter and keeps the built-in block animation */
 const isLegacy = (scene) => isObject(scene) && isObject(scene.motion) && scene.motion.primary === LEGACY;
 
 /** @param {Issue[]} errors @param {string} at @param {unknown} value a prop value: short label, number, boolean or short list */
@@ -126,14 +126,14 @@ function checkScene(errors, s, at, o) {
   checkSfx(errors, s.sfx, dur, `${at}.sfx`);
 }
 
-/** @param {any} s @returns {any} the @1 form of a legacy scene, for the @1 rules */
+/** @param {any} s @returns {any} the v1 form of a legacy scene, for the v1 rules */
 const downgrade = (s) => ({ id: s.id, dur: s.dur, background: s.background, ...(s.transition_in === undefined ? {} : { transition_in: s.transition_in }),
   blocks: (s.blocks || []).map((/** @type {any} */ b) => (b.props === undefined ? { type: b.type } : { type: b.type, props: b.props })),
   ...(s.sfx === undefined ? {} : { sfx: s.sfx.map((/** @type {any} */ c) => ({ t: c.at, cue: c.name })) }) });
 
 /**
  * @param {unknown} doc
- * @param {{ tokens?: Iterable<string>, script?: any }} [opts] profile tokens; the approved script read as @2 (video-script-v2 toV2)
+ * @param {{ tokens?: Iterable<string>, script?: any }} [opts] profile tokens; the approved script read as v2 (video-script-v2 toV2)
  * @returns {{ ok: boolean, errors: Issue[], totalDuration: number }}
  */
 function validateScenesV2(doc, opts = {}) {

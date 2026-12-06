@@ -138,3 +138,16 @@ test("Focus Manager - Foco ao clicar em janela (handlePointerDown)", async () =>
   assert.equal(windowManager.getState().activeWindowId, win1.id);
   assert.ok(win1.zIndex > win2.zIndex, "win1 deve ter zIndex superior após receber foco");
 });
+
+test("Focus Manager - a minimized window neither blocks navigation nor takes Escape", async () => {
+  const { FocusManager, handleNavigationKey } = await import("../ui/public/js/window-manager/focus-manager.js");
+  const closed = [];
+  const windowManager = /** @type {any} */ ({
+    getFocusedWindow: () => ({ id: "w1", visibility: "minimized" }),
+    close: (/** @type {string} */ id) => closed.push(id),
+  });
+
+  assert.equal(new FocusManager({ windowManager }).isBlocked(), false);
+  assert.deepEqual(handleNavigationKey({ code: "Escape" }, { windowManager }), { handled: false });
+  assert.deepEqual(closed, []);
+});

@@ -25,7 +25,7 @@ async function executeNarrationTool(ctx) {
 /** @param {Parameters<typeof executeNarrationTool>[0]} ctx @returns {ReturnType<typeof executeNarrationTool>} */
 async function narrate(ctx) {
   const started = startNarration(ctx.projectDir, ctx.protoId, { author: ctx.author || "agent", signal: ctx.signal });
-  if (!started.ok) return { ok: false, error: `${started.message} (${started.code})` };
+  if (!started.ok) return { ok: false, error: `${/** @type {any} */ (started).message} (${/** @type {any} */ (started).code})` };
   const result = await started.done;
   if (!result.ok) return { ok: false, error: `${result.error.message} (${result.error.code})` };
   const { scenes, voice } = narrationStatus(ctx.projectDir, ctx.protoId);

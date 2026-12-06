@@ -2,6 +2,7 @@
 // HTML of the scene editor panel (EP-30.22, approved prototype docs/features/video-atelie/prototipo.html). Pure functions.
 import { narrationLabel } from "./prototype-motion-export-audio.js";
 import { adjustHtml } from "./video-scenes-adjust-view.js";
+import { componentsHtml } from "./video-scenes-components-view.js";
 
 const esc = (/** @type {unknown} */ v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] || c);
 const seconds = (/** @type {number} */ ms) => `${(ms / 1000).toFixed(1).replace(".", ",")} s`;
@@ -50,7 +51,7 @@ function narrationHtml(n) {
 }
 
 /**
- * @param {{ data: any, selected: string, block: number, error: string, saving: boolean, narration: any }} m
+ * @param {{ data: any, selected: string, block: number, component: string, error: string, saving: boolean, narration: any }} m
  * @returns {string} the inside of the panel
  */
 export function panelHtml(m) {
@@ -60,6 +61,6 @@ export function panelHtml(m) {
   const alert = m.error ? `<div class="vs__alert" role="alert"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(m.error)}</div>` : "";
   return `<div class="vs__list"><h3><i class="fa-solid fa-film"></i> Cenas <small>${scenes.length} · ${seconds(m.data.totalMs)}</small></h3>
       <ol aria-label="Cenas do vídeo">${scenes.map((/** @type {any} */ s) => rowHtml(s, scenes.length, s.id === scene.id)).join("")}</ol></div>
-    <div class="vs__edit">${formHtml(scene, opts, scenes.length)}${adjustHtml(scene, m.block)}${alert}${narrationHtml(m.narration)}
+    <div class="vs__edit">${formHtml(scene, opts, scenes.length)}${adjustHtml(scene, m.block)}${scene.blocks.length ? componentsHtml(scene, m.data.components || [], m.component, scene.blocks.find((/** @type {any} */ b) => b.index === m.block)) : ""}${alert}${narrationHtml(m.narration)}
       <p class="vs__hint">O texto que você muda aqui vale como aprovação. Para voltar atrás, use as versões abaixo do preview.</p></div>`;
 }

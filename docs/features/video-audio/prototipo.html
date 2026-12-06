@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>EP-30.26 - protótipo das faixas de áudio</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template:44px 1fr/1fr 300px;background:#161514;color:#e8e2d6;font:13px Inter,system-ui,sans-serif}
+header{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 14px;background:#1f1d1b;border-bottom:1px solid #333}header b{margin-right:auto}
+button{background:#2b2825;color:inherit;border:1px solid #444;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}button:hover,button.on{border-color:#F08A5D;color:#F08A5D}button:disabled{opacity:.4;cursor:default}.pri{background:#F08A5D;color:#1c1b1a;border-color:#F08A5D}
+:focus-visible{outline:2px solid #F08A5D;outline-offset:2px}
+main{padding:14px;overflow:auto}h4{margin:14px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9a9288}
+.ruler{display:flex;margin-left:110px;color:#9a9288;font-size:10px;border-bottom:1px solid #333;padding-bottom:2px}.ruler span{flex:1}
+.track{display:flex;align-items:center;gap:8px;margin:6px 0;height:34px}.track>span{width:102px;color:#cdb8a8}.track>span i{color:#F08A5D;width:16px}
+.lane{position:relative;flex:1;height:30px;background:#242220;border-radius:5px;overflow:hidden}.lane.mute{opacity:.45}
+.clip{position:absolute;top:3px;height:24px;border-radius:4px;color:#1c1b1a;font-size:10px;padding:5px 6px;overflow:hidden;white-space:nowrap;border:0}
+.v{background:#6fa8dc}.f{background:#f6b26b;width:34px;padding:5px 3px;text-align:center;cursor:pointer;min-width:0}.f.sel{outline:2px solid #fff}.m{background:#93c47d}
+.head{position:absolute;top:0;bottom:0;border-left:2px solid #fff;left:0;pointer-events:none}
+.side{border-left:1px solid #333;padding:12px;overflow:auto}.row{margin:10px 0}.row label{display:flex;justify-content:space-between;color:#9a9288;margin-bottom:4px}.row output{color:#e8e2d6}
+input[type=range],select{width:100%}select,input[type=number]{background:#242220;color:inherit;border:1px solid #444;border-radius:5px;padding:5px;font:inherit}
+.err{background:#450a0a;border:1px solid #7f1d1d;color:#fecaca;border-radius:6px;padding:8px;margin:10px 0}.err[hidden]{display:none}
+.note{background:#2a2321;border:1px solid #F08A5D55;border-radius:6px;padding:8px;margin-top:10px;color:#cdb8a8}.hint{color:#9a9288;font-size:11px;margin-top:6px}
+</style></head><body>
+<header><i class="fa-solid fa-film"></i><b>O que é uma skill explicada com 5W2H <small style="color:#9a9288;font-weight:400">faixas de áudio · 40,0 s</small></b>
+<button id="undo" disabled aria-label="Desfazer"><i class="fa-solid fa-rotate-left"></i></button>
+<button class="pri" id="listen"><i class="fa-solid fa-play"></i> Ouvir mixagem</button></header>
+<main aria-label="Faixas de áudio">
+<div class="ruler" aria-hidden="true"><span>0 s</span><span>10 s</span><span>20 s</span><span>30 s</span><span>40 s</span></div>
+<div class="track"><span><i class="fa-solid fa-microphone"></i> Voz</span><div class="lane" id="voice"></div></div>
+<div class="track"><span><i class="fa-solid fa-bell"></i> Efeitos</span><div class="lane" id="sfx" tabindex="0" aria-label="Efeitos: clique para adicionar, Delete remove o selecionado"></div></div>
+<div class="track"><span><i class="fa-solid fa-music"></i> Música</span><div class="lane" id="music"><div class="clip m" style="left:0;width:96%" id="musicclip">trilha própria · licença: própria</div></div></div>
+<div class="hint">Clique na faixa de efeitos para adicionar um efeito nesse instante; selecione e use Delete para remover. Clique numa cena da voz para silenciá-la.</div>
+<div class="err" id="err" role="alert" hidden></div>
+<div class="note"><i class="fa-solid fa-circle-info"></i> A voz continua gerada pela narração. Aqui só o volume e silenciar a voz de uma cena. A música só entra com licença declarada.</div>
+<div id="player" class="hint" aria-live="polite"></div>
+</main>
+<aside class="side" aria-label="Mixagem">
+<h4>Volumes</h4>
+<div class="row"><label for="gv">Voz <output id="ov">0 dB</output></label><input id="gv" type="range" min="-60" max="12" value="0"></div>
+<div class="row"><label for="gs">Efeitos <output id="os">-6 dB</output></label><input id="gs" type="range" min="-60" max="12" value="-6"></div>
+<div class="row"><label for="gm">Música <output id="om">-18 dB</output></label><input id="gm" type="range" min="-60" max="12" value="-18"></div>
+<div class="row"><label for="gd">Rebaixo da música sob a voz <output id="od">-12 dB</output></label><input id="gd" type="range" min="-24" max="0" value="-12"></div>
+<h4>Música</h4>
+<div class="row"><label for="mf">Arquivo</label><select id="mf"><option value="">Sem música</option><option value="trilha.wav" selected>trilha.wav</option></select></div>
+<div class="row"><label for="ml">Licença</label><select id="ml"><option value="">Escolha</option><option value="own" selected>É minha</option><option value="cc0">Domínio público (CC0)</option><option value="generated">Gerada por mim</option></select></div>
+<h4>Efeito selecionado</h4>
+<div class="row"><label for="sn">Som</label><select id="sn"><option>pop</option><option>click</option><option>whoosh</option><option>typing</option><option>stamp</option></select></div>
+<div class="row"><label for="st">Instante (ms)</label><input id="st" type="number" min="0" max="40000" step="50" value="0" style="width:100%"></div>
+<button id="del" style="width:100%" disabled><i class="fa-solid fa-trash"></i> Remover efeito</button>
+</aside>
+<script>
+const $=id=>document.getElementById(id),TOTAL=40000,hist=[];
+const scenes=[["abertura",0,4400],["o quê",4400,4700],["por quê",9100,4500],["quem",13600,4100],["quando",17700,4500],["onde",22200,5300],["como",27500,4700],["quanto",32200,4300],["exemplo",36500,2500],["fim",39000,1000]].map(s=>({n:s[0],t:s[1],d:s[2],mute:false}));
+let cues=[{name:"pop",t:600},{name:"whoosh",t:4400},{name:"pop",t:9300},{name:"click",t:18000}],sel=-1;
+const pct=ms=>(ms/TOTAL*100).toFixed(2)+"%";
+function paint(){
+$("voice").innerHTML=scenes.map((s,i)=>`<button class="clip v" style="left:${pct(s.t)};width:${pct(s.d-100)};${s.mute?"opacity:.35;text-decoration:line-through":""}" data-i="${i}" aria-pressed="${s.mute}" title="Clique para ${s.mute?"reativar":"silenciar"} a voz">${s.n}</button>`).join("");
+$("sfx").innerHTML=cues.map((c,i)=>`<button class="clip f${i===sel?" sel":""}" style="left:${pct(c.t)}" data-c="${i}" aria-pressed="${i===sel}" title="${c.name} em ${c.t} ms"><i class="fa-solid fa-bell"></i></button>`).join("");
+document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const s=scenes[b.dataset.i];hist.push(JSON.stringify({scenes,cues}));s.mute=!s.mute;$("undo").disabled=false;paint()});
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=e=>{e.stopPropagation();sel=+b.dataset.c;$("sn").value=cues[sel].name;$("st").value=cues[sel].t;$("del").disabled=false;paint()});
+}
+$("sfx").onclick=e=>{if(e.target!==$("sfx"))return;const r=$("sfx").getBoundingClientRect(),t=Math.round((e.clientX-r.left)/r.width*TOTAL/50)*50;
+hist.push(JSON.stringify({scenes,cues}));cues.push({name:$("sn").value,t});sel=cues.length-1;$("st").value=t;$("del").disabled=false;$("undo").disabled=false;$("err").hidden=true;paint()};
+function remove(){if(sel<0)return;hist.push(JSON.stringify({scenes,cues}));cues.splice(sel,1);sel=-1;$("del").disabled=true;$("undo").disabled=false;paint()}
+$("del").onclick=remove;$("sfx").onkeydown=e=>{if(e.key==="Delete")remove()};
+$("st").onchange=()=>{if(sel<0)return;const t=+$("st").value;if(!(t>=0&&t<=TOTAL)){$("err").hidden=false;$("err").textContent="Instante fora do vídeo (0 a "+TOTAL+" ms). Nada foi gravado.";$("st").value=cues[sel].t;return}$("err").hidden=true;cues[sel].t=t;paint()};
+$("sn").onchange=()=>{if(sel>=0){cues[sel].name=$("sn").value;paint()}};
+[["gv","ov"],["gs","os"],["gm","om"],["gd","od"]].forEach(([i,o])=>$(i).oninput=()=>{$(o).textContent=$(i).value+" dB"});
+function music(){const ok=$("mf").value===""||$("ml").value!=="";$("musicclip").style.opacity=$("mf").value?1:.2;
+$("err").hidden=ok;$("err").textContent=ok?"":"Escolha a licença da música. Sem licença declarada ela não entra no vídeo."}
+$("mf").onchange=$("ml").onchange=music;
+$("undo").onclick=()=>{const s=JSON.parse(hist.pop());scenes.forEach((x,i)=>x.mute=s.scenes[i].mute);cues=s.cues;sel=-1;$("del").disabled=true;$("undo").disabled=!hist.length;paint()};
+$("listen").onclick=()=>{const bad=$("mf").value&&!$("ml").value;$("player").textContent=bad?"A música ficou de fora: falta a licença.":"Tocando a mixagem de 40,0 s a -16 LUFS (simulação do protótipo)."};
+paint();
+</script></body></html>

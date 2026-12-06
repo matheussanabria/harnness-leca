@@ -4,7 +4,7 @@
  * Registry of the animated blocks (EP-30.03). `renderBlock` is what the scene compiler (EP-30.04) calls.
  * BLOCK_TYPES must match the list the scene validator accepts (video-scenes-schema.service.js).
  * BLOCKS_V2 are the blocks of video-scenes@2 (EP-30.17): laid out by a template slot and moved by recipes
- * (contract in v2-common.js); the @2 validator and compiler read them from here.
+ * (contract in v2-common.js); the v2 validator and compiler read them from here.
  */
 const { BlockError, checkCtx } = require("./common");
 

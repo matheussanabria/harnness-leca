@@ -36,3 +36,23 @@ test("motor sem sessão recebe o histórico em texto e erro do motor vira exceç
   const bad = buildEngineModelTurn({ impl: { stream: (r) => r.onError(new Error("falhou")) }, engine: "codex", slug: "p" });
   await assert.rejects(() => bad([{ role: "user", text: "x" }]), /falhou/);
 });
+
+test("CP-01 e CP-02 (EP-15.10): Gemini e Ollama devolvem id de sessão mas recebem o histórico inteiro", async () => {
+  for (const [engine, id] of [["gemini", SID], ["ollama", "ollama-local"]]) {
+    const seen = [];
+    const impl = { stream: (req) => { seen.push(req.prompt); req.onDone({ sessionId: id, fullText: "ok" }); } };
+    const history = [{ role: "user", text: "PEDIDO-ORIGINAL" }];
+    const turn = buildEngineModelTurn({ impl, engine, slug: "p" });
+    await turn(history);
+    await turn([...history, { role: "model", text: "plano" }, { role: "tool", toolResults: [{ name: "a", result: "ok" }] }]);
+    assert.ok(seen[1].includes("PEDIDO-ORIGINAL"), `${engine} perdeu o pedido no segundo turno`);
+  }
+});
+
+test("CP-03 (EP-15.10): Codex com sessão continua recebendo só a última mensagem", async () => {
+  const seen = [];
+  const impl = { stream: (req) => { seen.push(req.prompt); req.onDone({ sessionId: SID, fullText: "ok" }); } };
+  const turn = buildEngineModelTurn({ impl, engine: "codex", slug: "p", sessionId: SID });
+  await turn([{ role: "user", text: "PEDIDO-ORIGINAL" }, { role: "model", text: "x" }, { role: "tool", toolResults: [] }]);
+  assert.ok(!seen[0].includes("PEDIDO-ORIGINAL"));
+});

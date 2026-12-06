@@ -2,10 +2,10 @@
 "use strict";
 /**
  * Adapter video-scenes@1 -> video-scenes@2 (EP-30.17, contracts section 4). Pure; applied on read, never written over
- * the @1 file. Every upgraded scene keeps its blocks, props and duration, gets layout "legacy-bands", intent null and
- * the recipe "legacy", so the @2 compiler renders it with the built-in animation of the first blocks: the timeline is
- * byte for byte the one of the @1 compiler (tests/video-scenes-upgrade.test.js).
- * The focal block is the one the @1 compiler already treats as focal (kinetic-caption when it carries the scene).
+ * the v1 file. Every upgraded scene keeps its blocks, props and duration, gets layout "legacy-bands", intent null and
+ * the recipe "legacy", so the v2 compiler renders it with the built-in animation of the first blocks: the timeline is
+ * byte for byte the one of the v1 compiler (tests/video-scenes-upgrade.test.js).
+ * The focal block is the one the v1 compiler already treats as focal (kinetic-caption when it carries the scene).
  */
 const { focalIndex } = require("./video-scenes-compile.service");
 const { LEGACY } = require("./video-recipes");
@@ -39,9 +39,9 @@ function upgradeScene(scene) {
 }
 
 /**
- * @param {any} doc1 a video-scenes@1 document (a @2 document is returned as is)
+ * @param {any} doc1 a video-scenes@1 document (a v2 document is returned as is)
  * @param {any} [script] the stored script (any schema); its hash binds the upgraded document to it
- * @returns {any} the @2 view of the document
+ * @returns {any} the v2 view of the document
  */
 function upgradeScenes(doc1, script) {
   if (!doc1 || doc1.schema === "video-scenes@2") return doc1;
