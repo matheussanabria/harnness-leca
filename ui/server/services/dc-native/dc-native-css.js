@@ -77,7 +77,6 @@ function ruleBody(styleText, rules) {
  * Replace each data URI longer than the limit by var(--asset-n); the same URI reuses the same variable.
  * @param {string} text html or css
  * @param {Map<string, string>} assets uri -> variable name, shared across screens
- * @param {{ bare?: boolean }} [opts] bare: inside an attribute, wrap as url(var()) is not possible, so only CSS text is replaced
  */
 function extractBigUris(text, assets) {
   return text.replace(DATA_URI, (uri) => {

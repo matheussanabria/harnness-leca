@@ -11,7 +11,7 @@
 function extractScreenInPage(opts) {
   const warnings = [];
   const interactions = [];
-  const live = document.getElementById("dc-root");
+  const live = /** @type {any} */ (document.getElementById("dc-root"));
   if (!live) return { html: "", rules: [], warnings: ["The DC runtime did not render (#dc-root missing)."], interactions, headStyles: [], headLinks: [], pidCount: 0, navCount: 0, navByLabel: 0 };
 
   // Form state lives in properties, not attributes: copy it to the live nodes before cloning.
@@ -23,7 +23,7 @@ function extractScreenInPage(opts) {
     else if (el.tagName === "SELECT") for (const o of el.options) { if (o.selected) o.setAttribute("selected", ""); else o.removeAttribute("selected"); }
     else if (el.tagName === "DETAILS") { if (el.open) el.setAttribute("open", ""); else el.removeAttribute("open"); }
   }
-  const root = live.cloneNode(true);
+  const root = /** @type {any} */ (live.cloneNode(true));
 
   // 1. Prototype chrome (device toggle, page switcher) is not part of the product screen.
   const words = opts.chromeWords || ["Desktop", "Mobile"];

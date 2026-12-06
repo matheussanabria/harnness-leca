@@ -10,7 +10,7 @@ function uniq(list) { return [...new Set(list.map((s) => s.trim()).filter(Boolea
 
 /**
  * @param {{ sourceId: string, targetId: string, title?: string, now?: string, activeScreen?: string,
- *   screens: Array<{ id: string, html: string, rules: Array<{pid:string,style:string}>, warnings: string[], interactions: string[], headStyles: string[], headLinks: string[], pidCount: number, navCount: number }> }} input
+ *   screens: Array<{ id: string, html: string, rules: Array<{pid:string,style:string}>, warnings: string[], interactions: string[], headStyles: string[], headLinks: string[], pidCount: number, navCount: number, navByLabel?: number }> }} input
  * @returns {{ files: Record<string, string>, report: any }}
  */
 function buildNativePrototype(input) {
@@ -21,6 +21,7 @@ function buildNativePrototype(input) {
   const helmetCss = allStyles.map((css) => resolveAssetMarkers(extractBigUris(css.replace(ATTR_RULE, ""), assets))).join("\n\n");
 
   const elementRules = [];
+  /** @type {Record<string, string>} */
   const files = {};
   const report = { screens: [], warnings: [], assets: 0 };
   for (const s of input.screens) {
