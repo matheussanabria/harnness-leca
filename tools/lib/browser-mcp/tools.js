@@ -3,7 +3,7 @@
 // Tools of the harness-browser MCP server (EP-31.05). Each one calls the engine host; the host validates everything
 // again (browser-job@1, steps, allow list), so these schemas only guide the model.
 const { callHost } = require("./host-client");
-const { fenceStep, fenceJob, fenceEvents, fenceList } = require("./fence-results");
+const { fenceStep, fenceJob, fenceEvents, fenceList, fenceEvidence } = require("./fence-results");
 
 const ID = { type: "string", description: "Job id returned by browser_start (bj-...)" };
 const TARGET = {
@@ -34,6 +34,8 @@ const TOOLS = [
   { name: "browser_status", description: "Status and result (extracted values, files) of a job.", inputSchema: { type: "object", properties: { id: ID }, required: ["id"] } },
   { name: "browser_events", description: "Journal of a job from a sequence number.", inputSchema: { type: "object", properties: { id: ID, from: { type: "integer" } }, required: ["id"] } },
   { name: "browser_finish", description: "End an interactive job as succeeded and keep its result.", inputSchema: { type: "object", properties: { id: ID }, required: ["id"] } },
+  { name: "browser_evidence", description: "Evidence kept for a job, also after the interface is closed. Without name: the list (screenshot, download, result.json, events.log, with size and hash). With name: that file; text is returned between PAGE_CONTENT markers, a small image as base64, anything larger as path and hash only.",
+    inputSchema: { type: "object", properties: { id: ID, name: { type: "string", description: "File name from the list, e.g. result.json" } }, required: ["id"] } },
   { name: "browser_cancel", description: "Cancel a queued or running job.", inputSchema: { type: "object", properties: { id: ID }, required: ["id"] } },
   { name: "browser_list", description: "Recent jobs, newest first.", inputSchema: { type: "object", properties: { status: { type: "string" }, project: { type: "string" }, limit: { type: "integer" } } } },
 ];
@@ -75,6 +77,7 @@ async function callTool(name, a = {}, env = process.env) {
     case "browser_start": {
       const job = { schema: "browser-job@1", mode: "interactive", ...a, requestedBy: requester(env) };
       if (job.mode === "interactive") delete job.steps;
+      if (env.HARNESS_BROWSER_PROJECT) job.project = env.HARNESS_BROWSER_PROJECT; // EP-31.11: evidence goes to the chat's project
       return toResult(await callHost("POST", "/browser/jobs", job));
     }
     case "browser_step": return stepResult(await callHost("POST", `/browser/jobs/${id}/step`, { step: a.step }));
@@ -86,6 +89,10 @@ async function callTool(name, a = {}, env = process.env) {
     }
     case "browser_events": return toResult(fenceEvents(await callHost("GET", `/browser/jobs/${id}/events?from=${Math.max(0, Number(a.from) || 0)}`)));
     case "browser_finish": return toResult(fenceStep(await callHost("POST", `/browser/jobs/${id}/finish`)));
+    case "browser_evidence": {
+      const path = a.name ? `/browser/jobs/${id}/evidence/${encodeURIComponent(String(a.name))}` : `/browser/jobs/${id}/evidence`;
+      return toResult(fenceEvidence(await callHost("GET", path)));
+    }
     case "browser_cancel": return toResult(await callHost("POST", `/browser/jobs/${id}/cancel`));
     case "browser_list": {
       const q = new URLSearchParams();

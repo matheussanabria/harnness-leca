@@ -1,0 +1,18 @@
+/* Agents page (EP-33.05). Colors and cards come from consumo.css. */
+.ag-bar,.ag-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#agView input,#agView textarea,.ag-bar select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px}
+#agView label{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:12.5px;color:var(--mute)}
+#agView .c-card{margin-bottom:12px}
+#agView .c-card h3{text-transform:none;flex-wrap:wrap}
+.ag-msg{min-height:1.5em;color:var(--ok)}
+.ag-msg.is-error,.ag-warn{color:var(--warn)}
+.ag-chip{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:1px 8px;margin:0 6px 6px 0;font-size:12px}
+.ag-table td{white-space:normal}
+.ag-list{padding-left:18px}
+.ag-list li{margin-bottom:6px;overflow-wrap:anywhere}
+.ag-filters input[type=search]{flex:1;min-width:220px}
+.ag-filters{margin-bottom:12px}
+.ag-item{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.ag-item p{margin:4px 0 0;overflow-wrap:anywhere}
+.btn-row[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#agView mark{background:var(--accent);color:#fff;border-radius:3px}

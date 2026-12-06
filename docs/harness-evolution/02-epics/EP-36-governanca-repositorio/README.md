@@ -33,6 +33,7 @@ O modelo é o projeto saude-dispensacao: `projects/saude-dispensacao/{instructio
 | [36.04](36.04-rastreio-do-harness.md) | Configuração de rastreio do Harness e adapter `node:test` | P1 | 36.02 |
 | [36.05](36.05-mapa-em-camadas-e-telas.md) | Inventário de telas, protótipos e mapa em camadas (piloto) | P1 | 36.01, 36.04 |
 | [36.06](36.06-gate-de-governanca.md) | Gate de governança no `done-check` | P2 | 36.02, 36.03 |
+| [36.07](36.07-main-livre-para-merge.md) | O main fica livre para merge com vários chats em paralelo | P0 | nenhuma |
 
 ## Fora do escopo
 - Mudar o caminho do Jira snapshot ou o resolver do Scrum.

@@ -10,6 +10,7 @@ const { NAV_RULES, navScreenLine } = require("./atelier-nav-contract.service");
 const { buildProtoMap } = require("./atelier-proto-map.service");
 const { buildMotionContext } = require("./motion-context.service");
 const { buildVideoContext } = require("./video-scenes-context.service");
+const { dsGuideFor } = require("./atelier-ds-guard.service");
 
 const MAX_SCREEN_CHARS = 7000;
 const MAX_CSS_CHARS = 9000;
@@ -50,6 +51,13 @@ function storageKeys(/** @type {string[]} */ htmls) {
  * @returns {string} bloco de texto para anteceder o pedido; vazio se o protótipo ainda não tem nada
  */
 function buildProtoContext({ projectDir, protoId, prompt = "" }) {
+  const guide = dsGuideFor(projectDir, path.join(projectDir, "design", "prototypes", protoId)); // EP-15.06: every engine, even an empty prototype
+  const body = buildProtoBody({ projectDir, protoId, prompt });
+  return [guide, body].filter(Boolean).join("\n\n");
+}
+
+/** @param {{ projectDir: string, protoId: string, prompt?: string }} ctx */
+function buildProtoBody({ projectDir, protoId, prompt = "" }) {
   const protoDir = path.join(projectDir, "design", "prototypes", protoId);
   const screensDir = path.join(protoDir, "screens");
   let files = [];

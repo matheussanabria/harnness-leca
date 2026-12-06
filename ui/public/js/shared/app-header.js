@@ -14,6 +14,7 @@ export const NAV_ITEMS = [
   { id: "conversas", href: "/conversas", icon: "fa-comments", label: "Conversas", title: "Gestor de conversas por projeto: triar e mover" },
   { id: "consumo", href: "/consumo", icon: "fa-gauge-high", label: "Consumo", title: "Cotas, 9Router por combo e OpenCode" },
   { id: "catalogo", href: "/catalogo", icon: "fa-layer-group", label: "Catálogo", title: "Skills e agentes por área" },
+  { id: "agentes", href: "/agentes", icon: "fa-user-gear", label: "Agentes", title: "Memória dos agentes e lições aguardando aprovação" },
   { id: "deploy", href: "/deploy", icon: "fa-rocket", label: "Deploy", title: "Deploys rápidos (Easypanel / Hostinger VPS)" },
   { id: "office", href: "/escritorio", icon: "fa-building", label: "Escritório", title: "Escritório virtual dos agentes" },
 ];

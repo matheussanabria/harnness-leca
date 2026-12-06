@@ -15,6 +15,7 @@ const { findSecrets } = require("../tools/lib/redact");
 const { affectedTests } = require("./lib/affected-tests");
 const { readMapaText } = require("./lib/read-mapa");
 const { webGates } = require("./lib/web-gates");
+const { mainProblems } = require("./lib/main-gate");
 
 // Dados locais que nunca devem ir para o repositório (o que o .gitignore já exclui; aqui vale mesmo com `git add -f`).
 function forbiddenPath(rel) {
@@ -34,6 +35,8 @@ const isMapFile = (p) => p === "MAPA.md" || /^docs\/mapa\/.+\.md$/.test(p.replac
 // commit, ou ele citar o caminho, o nome do arquivo ou uma das pastas do caminho. Ignora o próprio mapa, .gitkeep e os golden masters.
 function missingFromMapa(added, mapaText, mapaTouched) {
   if (mapaTouched) return [];
+  // Registros do log executivo (um arquivo por registro) não entram no mapa um a um.
+  added = added.filter((f) => !/^docs[\\/]executive[\\/]log[\\/]/.test(f));
   const mapa = mapaText.replace(/\\/g, "/");
   return added.map((f) => f.replace(/\\/g, "/")).filter((p) => {
     if (isMapFile(p) || p.endsWith(".gitkeep") || p.startsWith("tests/golden/")) return false;
@@ -98,6 +101,7 @@ function main() {
   for (const s of scanDiff(git(["diff", "--cached", "-U0", "--no-color", "--diff-filter=ACMR"]))) {
     problems.push(`${s.file}:${s.line}: parece ${s.rule} (se for exemplo, acrescente "allow-secret" num comentário da linha)`);
   }
+  problems.push(...mainProblems(root));
   const added = git(["diff", "--cached", "--name-only", "--diff-filter=A", "-z"]).split("\0").filter(Boolean);
   const mapaTouched = git(["diff", "--cached", "--name-only", "-z"]).split("\0").some(isMapFile);
   const mapaText = readMapaText();

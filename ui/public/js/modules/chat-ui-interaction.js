@@ -1,5 +1,6 @@
 // @ts-check
 // chat-ui-interaction.js — Interações de UI, Menus, Popovers e Compositor do Chat
+import { loadChatBrowserSwitch } from "./chat-browser-switch.js";
 import { $, autoGrow, showToast } from "../shared/dom.js";
 import { state, saveChatDraft, getChatDraft } from "../shared/state.js";
 import { ENGINES, switchEngine, setEffort, applyDaiWorkflow } from "./chat.js";
@@ -85,6 +86,7 @@ export function toggleChatSettingsPopover(force) {
   toggleMenu(chatMenuId("main", "settings"), force);
   const el = $(chatMenuId("main", "settings"));
   if (el && el.style.display !== "none") loadHiaPanel("hiaMetricsContainer");
+  if (el && el.style.display !== "none") loadChatBrowserSwitch();
 }
 export const toggleClaudeModelSheet = toggleChatSettingsPopover;
 

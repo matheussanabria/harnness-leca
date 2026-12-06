@@ -3,14 +3,19 @@ domain: backend
 module: atelier
 feature: atelier-tools
 summary: Atelier server services that inject prototype context into agent runs and parse model tool tags, with tests.
-paths: [ui/server/services/atelier-screen-map.service.js, ui/server/services/atelier-screen-map-disk.service.js, tests/atelier-screen-map.test.js, ui/server/services/atelier-proto-map.service.js, tests/atelier-proto-map.test.js, ui/server/services/atelier-proto-context.service.js, ui/server/services/atelier-nav-contract.service.js, ui/server/services/atelier-tool-tags.service.js, tests/atelier-proto-context.test.js, tests/atelier-nav-contract.test.js, tests/atelier-tool-tags.test.js, ui/server/services/atelier-engine-adapters.service.js, ui/server/services/prototype-sanitizer.service.js, ui/server/services/atelier-screen-guards.service.js, tests/atelier-screen-guards.test.js, tests/atelier-opencode-session-resume.test.js, tests/prototype-atelier.test.js]
-keywords: [atelier, prototype, context, tool tags, atelier_write_screen, atelier_patch_styles, navigation]
-updated: 2026-11-02
+paths: [ui/server/services/atelier-prompt-metrics.service.js, tests/atelier-prompt-metrics.test.js, ui/server/services/atelier-screen-map.service.js, ui/server/services/atelier-screen-map-disk.service.js, tests/atelier-screen-map.test.js, ui/server/services/atelier-proto-map.service.js, tests/atelier-proto-map.test.js, ui/server/services/atelier-proto-context.service.js, ui/server/services/atelier-nav-contract.service.js, ui/server/services/atelier-tool-tags.service.js, tests/atelier-proto-context.test.js, tests/atelier-nav-contract.test.js, tests/atelier-tool-tags.test.js, ui/server/services/atelier-engine-adapters.service.js, ui/server/services/prototype-sanitizer.service.js, ui/server/services/atelier-screen-guards.service.js, tests/atelier-screen-guards.test.js, ui/server/services/atelier-ds-context.service.js, ui/server/services/atelier-ds-sensor.service.js, ui/server/services/atelier-ds-guard.service.js, ui/server/services/atelier-layout-sensor.service.js, tests/atelier-ds-previsivel.test.js, tests/atelier-opencode-session-resume.test.js, tests/prototype-atelier.test.js]
+keywords: [atelier, design-system, sensor, guide, prototype, context, tool tags, atelier_write_screen, atelier_patch_styles, navigation]
+updated: 2026-12-05
 ---
 # Atelier Tools
 
 | File | Responsibility |
 |---|---|
+| `ui/server/services/atelier-ds-context.service.js` | EP-15.06: effective Design System (project's own or global codificadores), the guide text injected for every engine, the brand-identity rule and the guard activation (`metadata.dsComponents`, opt-out `atelier.dsGuard: false`). |
+| `ui/server/services/atelier-ds-sensor.service.js` | EP-15.06: sensor before a write: refuses form controls without the DS class and hardcoded colour or font (inline style, or patch outside `:root`), with a message the model can act on. |
+| `ui/server/services/atelier-ds-guard.service.js` | EP-15.06: glue for the write tools: flags a new prototype with `dsComponents`, runs the sensor while active, and gives the context builder the guide. |
+| `ui/server/services/atelier-layout-sensor.service.js` | EP-15.07: on `atelier_complete`, renders each screen at 1280 and 390 px in a real browser (motion forced visible) and reports content past the right edge; no browser means no check. |
+| `tests/atelier-ds-previsivel.test.js` | EP-15.06 CP-01 to CP-07 and EP-15.07 CP-09 to CP-11 (layout sensor): preview fallback to the global DS, guide in the context, sensor accept and refuse, existing prototypes and opt-out unchanged. |
 | `ui/server/services/atelier-screen-guards.service.js` | Pre-write check for `atelier_write_screen`: rejects leaked `<tool>` tags, duplicated `lp-app` roots and inline scripts with syntax errors. |
 | `tests/atelier-screen-guards.test.js` | Guard rules plus data-pid injection leaving script/style bodies untouched. |
 | `ui/server/services/atelier-proto-context.service.js` | Reads prototype state from disk on each agent run and builds the prompt block so stage 2 continues stage 1. |
@@ -31,3 +36,5 @@ updated: 2026-11-02
 | `tests/atelier-opencode-session-resume.test.js` | Session resume rules: 401/400 keep the session and emit `session_check_failed`, 404 creates a new one, healthy session is reused. |
 | `tests/prototype-atelier.test.js` | Sanitizer (scripts, handlers, iframes, forms kept and neutralized), data-pid injection, storage and versions. |
 | `tests/prototype-sanitizer-pid.test.js` | data-pid injection: slash after the id on self-closing SVG tags, void tags, repair of old malformed output, idempotence. |
+| `ui/server/services/atelier-prompt-metrics.service.js` | EP-15.08: characters per block of the Atelier prompt (instruction, guide, map, CSS, screens, rules, request) and the `agent-run` log line; sizes only, never content. |
+| `tests/atelier-prompt-metrics.test.js` | EP-15.08 CP-01 to CP-03. |
