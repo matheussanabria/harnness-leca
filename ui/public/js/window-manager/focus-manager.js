@@ -60,7 +60,7 @@ export function isNavigationBlocked(options = {}) {
  * Processador central de teclado para foco e atalhos de janela (como Escape).
  * @param {KeyboardEvent|{ code: string, key?: string }} event
  * @param {Object} [ctx]
- * @param {import("./window-manager.js").WindowManager} [ctx.windowManager]
+ * @param {typeof import("./window-manager.js").windowManager} [ctx.windowManager]
  * @param {() => boolean} [ctx.isPointerLocked]
  * @param {() => void} [ctx.exitPointerLock]
  * @param {() => void} [ctx.standUp]
@@ -75,7 +75,7 @@ export function handleNavigationKey(event, ctx = {}) {
     // 1. Se houver janela ativa aberta no WindowManager, fecha ou desfoca
     if (ctx.windowManager) {
       const activeWindow = ctx.windowManager.getFocusedWindow();
-      if (activeWindow && !activeWindow.isMinimized) {
+      if (activeWindow && activeWindow.visibility !== "minimized") {
         ctx.windowManager.close(activeWindow.id);
         return { handled: true, action: "close_window" };
       }
@@ -100,7 +100,7 @@ export function handleNavigationKey(event, ctx = {}) {
 export class FocusManager {
   /**
    * @param {Object} [options]
-   * @param {import("./window-manager.js").WindowManager} [options.windowManager]
+   * @param {typeof import("./window-manager.js").windowManager} [options.windowManager]
    */
   constructor(options = {}) {
     this.wm = options.windowManager || null;
@@ -122,7 +122,7 @@ export class FocusManager {
   isBlocked() {
     if (this._blockedManual) return true;
     const focused = this.wm ? this.wm.getFocusedWindow() : null;
-    const hasActive = !!(focused && !focused.isMinimized);
+    const hasActive = !!(focused && focused.visibility !== "minimized");
     return isNavigationBlocked({ hasActiveWindow: hasActive });
   }
 
