@@ -13,7 +13,7 @@ const { recordTiming, wavDurationMs } = require("./video-timing-store.service");
 /** @param {string} text @returns {string} */
 const flat = (text) => String(text ?? "").trim().replace(/\s+/g, " ");
 
-/** @param {any} script the script read as @2 @param {string} sceneId @returns {any | null} the line of a native video-script@2, or null (a @1 script keeps the caption behaviour) */
+/** @param {any} script the script read as v2 @param {string} sceneId @returns {any | null} the line of a native video-script@2, or null (a v1 script keeps the caption behaviour) */
 function lineFor(script, sceneId) {
   if (!script || script.source !== "video-script@2") return null;
   return (script.lines || []).find((/** @type {any} */ l) => l.id === sceneId) || null;

@@ -62,7 +62,7 @@ function render(input) {
   } else {
     inner = `<div style="white-space:nowrap;text-align:${align};">${s.lines.map((line) => line.split(" ").map(word).join(" ")).join("<br>")}</div>`;
   }
-  const html = `<div data-pid="${p}" data-role="${input.role}" style="${at(r)}${faceCss(ctx, s.face)}font-size:${s.size}px;line-height:${s.lineH}px;color:${ctx.colors.text};transform-origin:0% 50%;">${inner}</div>`;
+  const html = `<div data-pid="${p}" data-role="${input.role}" style="${at(r)}${faceCss(ctx, /** @type {any} */ (s.face))}font-size:${s.size}px;line-height:${s.lineH}px;color:${ctx.colors.text};transform-origin:0% 50%;">${inner}</div>`;
   const boxes = s.lines.map((line, k) => box(`${p}-line${k}`, line, "body", s.size, { x: r.x, y: r.y + k * s.lineH, w: Math.min(r.w, Math.ceil(line.length * s.size * 0.6)), h: s.lineH }));
   const beats = input.props.glow ? [{ at: 750, recipe: "glow", targets: [p], params: { color: ctx.colors.accent } }] : [];
   const count = s.unit === "lines" ? units.lines.length : s.unit === "words" ? units.words.length : 1;

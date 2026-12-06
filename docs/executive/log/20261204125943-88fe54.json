@@ -1,0 +1,1 @@
+{"id":"L-20261204125943-88fe54","ts":"2026-12-04T12:59:43.297Z","date":"2026-12-04","kind":"pending","epic":"EP-33","title":"Integracao do EP-33 na principal aguarda outra sessao","summary":"O checkout principal tem entradas sem gravar no registro executivo; os ids vao colidir e precisam ser renumerados.","evidence":["docs/executive/log.jsonl"],"by":"claude"}

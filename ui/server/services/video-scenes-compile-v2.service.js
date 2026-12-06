@@ -1,9 +1,9 @@
 // @ts-check
 "use strict";
 /**
- * Compiler of video-scenes@2 (EP-30.17): one Atelier screen (html with data-pid) plus a motion@1 timeline, like the @1
- * compiler, with templates, recipes and the motion grammar. Scenes upgraded from @1 (recipe "legacy") are rendered by
- * the first-library blocks exactly as the @1 compiler does, so an upgraded @1 document gives the same bytes.
+ * Compiler of video-scenes@2 (EP-30.17): one Atelier screen (html with data-pid) plus a motion@1 timeline, like the v1
+ * compiler, with templates, recipes and the motion grammar. Scenes upgraded from v1 (recipe "legacy") are rendered by
+ * the first-library blocks exactly as the v1 compiler does, so an upgraded v1 document gives the same bytes.
  * The track budget is counted per scene and the error names the first scene that passes it. Pure and deterministic.
  */
 const { validateScenesV2, isLegacy } = require("./video-scenes-schema-v2.service");
@@ -20,7 +20,7 @@ const { durationOf } = require("./video-scenes-duration.service");
 /** @typedef {{ path: string, code: string, message: string }} Issue */
 const REPEAT_RUN = 3;
 /**
- * Legacy scene: the @1 block rendering, unchanged (same prefix, role, exit and visibility track).
+ * Legacy scene: the v1 block rendering, unchanged (same prefix, role, exit and visibility track).
  * @param {any} scene @param {number} i @param {any} doc @param {any} profile @param {{ w: number, h: number }} size @param {number} start @param {number} dur
  */
 function legacyScene(scene, i, doc, profile, size, start, dur) {
@@ -52,7 +52,7 @@ function legacyScene(scene, i, doc, profile, size, start, dur) {
 
 /**
  * @param {unknown} doc a video-scenes@2 document
- * @param {{ script?: any, profile?: any }} [opts] script: the approved script read as @2 (texts by screen index); profile override (tests)
+ * @param {{ script?: any, profile?: any }} [opts] script: the approved script read as v2 (texts by screen index); profile override (tests)
  * @returns {{ ok: boolean, errors: Issue[], warnings: Issue[], html?: string, motion?: object, stats?: any }}
  */
 function compileScenesV2(doc, opts = {}) {
@@ -82,7 +82,7 @@ function compileScenesV2(doc, opts = {}) {
     const next = d.scenes[i + 1] || null;
     if (isLegacy(scene)) {
       const out = legacyScene(scene, i, d, profile, size, t0, dur);
-      for (const track of out.tracks) for (const k of track.keys) tl.key(track.target, k.t, k.props, k.ease);
+      for (const track of out.tracks) for (const k of track.keys) tl.key(track.target, k.t, /** @type {any} */ (k.props), k.ease);
       errors.push(...out.errors); warnings.push(...out.warnings); lintScenes.push(out.lint); sceneHtml.push(out.html); primaries.push("legacy");
     } else {
       const nextTransition = next ? next.transition_in || "cut" : null;

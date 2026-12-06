@@ -7,10 +7,11 @@ import { showToast } from "../shared/dom.js";
 import { refreshHistorySoon } from "./prototype-history-panel.js";
 import { loadScenes, editScene, narrationStatus, startNarration } from "./video-scenes-api.js";
 import { panelHtml } from "./video-scenes-view.js";
+import { componentClick, componentChange } from "./video-scenes-components.js";
 
 const HOST_ID = "atelierVideoScenes";
 const POLL_MS = 1500;
-const m = { open: false, data: /** @type {any} */ (null), selected: "", block: -1, error: "", saving: false, narration: /** @type {any} */ (null), timer: 0, installed: false };
+const m = { open: false, data: /** @type {any} */ (null), selected: "", block: -1, component: "", error: "", saving: false, narration: /** @type {any} */ (null), timer: 0, installed: false };
 
 const hostEl = () => document.getElementById(HOST_ID);
 const where = () => ({ slug: ctx.slug, protoId: ctx.protoId });
@@ -105,6 +106,9 @@ async function narrate() {
   scheduleNarration();
 }
 
+/** What the component actions need from the panel. */
+const ports = () => ({ m, root: hostEl(), where, save, reload: load, paint });
+
 /** Saves the adjustment of the selected element: one field changes, the others stay; "reset" restores the template layout. @param {string} key @param {string} [value] */
 function adjustBlock(key, value) {
   const scene = m.data.scenes.find((/** @type {any} */ s) => s.id === m.selected);
@@ -123,6 +127,7 @@ function onClick(e) {
   if (!hostEl()?.contains(target) || !m.data) return;
   const row = /** @type {HTMLElement | null} */ (target.closest("[data-vs-scene]"));
   if (row) { m.selected = row.dataset.vsScene || ""; m.block = -1; m.error = ""; return paint(); }
+  if (componentClick(target, ports())) return;
   const pick = /** @type {HTMLElement | null} */ (target.closest("[data-vs-block]"));
   if (pick) { m.block = Number(pick.dataset.vsBlock); m.error = ""; return paint(); }
   const adj = /** @type {HTMLElement | null} */ (target.closest("button[data-vs-adj]"));
@@ -143,6 +148,7 @@ function onSubmit(e) {
 /** @param {Event} e */
 function onChange(e) {
   const el = /** @type {HTMLInputElement} */ (e.target);
+  if (hostEl()?.contains(el) && componentChange(el, ports())) return;
   if (!hostEl()?.contains(el) || !el.dataset || !["dy", "scale", "font"].includes(el.dataset.vsAdj || "")) return;
   void adjustBlock(el.dataset.vsAdj || "", el.value);
 }

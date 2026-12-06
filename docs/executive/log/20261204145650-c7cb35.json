@@ -1,0 +1,1 @@
+{"id":"L-20261204145650-c7cb35","ts":"2026-12-04T14:56:50.768Z","date":"2026-12-04","kind":"pending","epic":"EP-33","title":"SSH da VPS bloqueado por mudanca de IP","summary":"O firewall libera um IP antigo; a regra SSH precisa do IP atual para baixar os artefatos do OpenBot.","evidence":["harness-dai vps-runbook/README.md"],"by":"claude"}

@@ -22,6 +22,15 @@ export const editScene = (where, sceneId, rev, changes) => fetch(base(where, `/v
   method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ rev, changes }),
 }).then(body);
 
+/** @param {{ slug: string }} where @param {string} [tail] */
+const project = (where, tail = "") => `/api/project/${encodeURIComponent(where.slug)}/design/video/components${tail}`;
+
+/** @param {{ slug: string, protoId: string }} where @param {string} sceneId @param {number} block @param {string} name */
+export const saveComponent = (where, sceneId, block, name) => fetch(project(where), { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ protoId: where.protoId, sceneId, block, name }) }).then(body);
+
+/** @param {{ slug: string }} where @param {string} id @param {{ action: "rename" | "delete", name?: string }} change */
+export const changeComponent = (where, id, change) => fetch(project(where, `/${encodeURIComponent(id)}`), { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(change) }).then(body);
+
 /** @param {{ slug: string, protoId: string }} where */
 export const narrationStatus = (where) => fetch(base(where, "/narration")).then(body);
 

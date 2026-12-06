@@ -5,7 +5,7 @@
  * SAPI voice, with the scene sound effects, exported through the real audio path (audio-mix@1 plan, offline mix at
  * -16 LUFS, AAC in the encoder page). No music (EP-30.18) and no external voice.
  * The narration is longer than the 20 s of the benchmark, so each scene lasts its narration plus a gap (never less than
- * the benchmark scene), as syncScenes does for @1: the video is as long as the speech needs, not sped up.
+ * the benchmark scene), as syncScenes does for v1: the video is as long as the speech needs, not sped up.
  *
  *   node tools/video-spike/marco-render.js     writes marco.mp4 and render.json in docs/.../marco-visual-e-som/ (about 5 minutes)
  *   node tools/video-spike/marco-measure.js    measures that MP4 (ffprobe, loudness, silences, one frame per scene)

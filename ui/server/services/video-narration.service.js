@@ -40,7 +40,7 @@ function snapshotTimings(dir) {
 
 /**
  * The export finds the voice of a scene through timing@1. The sync writes it only for a video-script@2, so the app adds it
- * for the scenes of a @1 script (the sync itself keeps its EP-30.16 behaviour).
+ * for the scenes of a v1 script (the sync itself keeps its EP-30.16 behaviour).
  * @param {string} audioDir @param {any[]} scenes report of the sync @param {string} aligner
  */
 function recordMissingTimings(audioDir, scenes, aligner) {
