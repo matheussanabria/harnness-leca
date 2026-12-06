@@ -71,6 +71,9 @@ Replicar o **estilo** (ritmo, tipo de cena, texto na tela, transicoes), nunca co
 | [30.21](30.21-elementos-que-ilustram-a-fala.md) | Cenas com elementos que ilustram a fala | P0 | 30.17, 30.20 | F6 |
 | [30.22](30.22-editar-cena-sem-o-chat.md) | Fase A do Atelie de video: editar cena sem o chat | P0 | 30.12, 30.21 | F7 |
 | [30.23](30.23-ajuste-direto-no-preview.md) | Fase B do Atelie de video: ajustar no preview | P1 | 30.22 | F7 |
+| [30.24](30.24-componentes-de-video.md) | Fase C do Atelie de video: componentes reutilizaveis | P1 | 30.22, 30.23 | F7 |
+| [30.25](30.25-biblioteca-versionada-de-componentes.md) | Biblioteca versionada de componentes (global e por projeto, todos os motores) | P1 | 30.24 | F7 |
+| [30.26](30.26-faixas-de-audio-do-video.md) | Faixas de áudio do vídeo (voz, efeitos, música, volumes, escuta) — fase D do Ateliê (implementada) | P1 | 30.22 | F7 |
 | [30.10](30.10-blocos-animados-lote-2.md) | Blocos novos como receitas e templates (6 blocos) | P1 | 30.17 | F6 |
 | [30.11](30.11-transicoes-de-camera.md) | Transicoes como valores de `transition_in` no `@2` | P1 | 30.17 | F6 |
 | [30.12](30.12-painel-de-cenas.md) | Editor no Atelier: painel de cenas, rotas, overrides, audio, portoes A2 e A3 | P2 | 30.17, 30.09 | F7 |

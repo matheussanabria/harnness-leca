@@ -8,12 +8,8 @@ const crypto = require("crypto");
 const { getProjects, send, postOk, readJsonBody } = require("../config");
 const { readMotion, MotionError } = require("../services/motion-store.service");
 const { readVideoScenes, compiledStatsOf, SCREEN: VIDEO_SCREEN } = require("../services/video-scenes-store.service");
+const { musicOf, savedMusicOf, audioSourceOf } = require("../services/video-audio-source.service");
 const { audioRefusal } = require("../services/video-narration.service");
-const { spokenScenes } = require("../services/video-narration-state.service");
-const { voiceFromStore } = require("../services/video-audio-mix-plan.service");
-const { validateMusic } = require("../services/video-music.service");
-const { speechFromStore } = require("../services/video-music-track.service");
-const { getPrototypesBaseDir } = require("../services/prototype-storage.service");
 const { createExportQueue, cleanupExports } = require("../services/motion-export-queue.service");
 const { runExport, availableFormats, EXTENSIONS } = require("../services/motion-export-run.service");
 
@@ -55,31 +51,6 @@ function exportOptions(body, doc) {
 }
 
 /**
- * The music of a request (EP-30.18), checked against the person's music folder: licence, file name and type, size.
- * @param {unknown} raw the `music` of the request body @returns {any} the validated track
- */
-function musicOf(raw) {
-  const checked = validateMusic(raw);
-  if (!checked.ok) throw new MotionError(400, "invalid_music", checked.errors.map((e) => `${e.path}: ${e.message}`).join("; "), { fields: checked.errors });
-  return checked.music;
-}
-
-/**
- * What the mix needs: the scenes of the video and the voice file of each. Only a video made from scenes has sound to mix.
- * @param {string} projectDir @param {string} protoId @param {string} screenId @param {any} [music] a validated music track (musicOf)
- */
-function audioSourceOf(projectDir, protoId, screenId, music) {
-  const stored = screenId === VIDEO_SCREEN ? readVideoScenes(projectDir, protoId) : null;
-  if (!stored) throw new MotionError(400, "audio_unavailable", "Audio is only available for a video made from scenes.");
-  const stats = compiledStatsOf(projectDir, protoId, stored.doc); // block anchors of the cues (focal-in, secondary-in:<n>) and the real durations
-  const doc = /** @type {any} */ (stored.doc);
-  const scenes = stats ? { ...doc, scenes: doc.scenes.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, dur: stats.durs[i] })) } : doc; // a scene without dur has its reading time
-  const protoDir = path.join(getPrototypesBaseDir(projectDir), protoId);
-  const spoken = { ...doc, scenes: spokenScenes(projectDir, protoId, doc) }; // a removed caption leaves no voice behind (EP-30.20)
-  return { scenes, voice: voiceFromStore(protoDir, spoken), ...(stats ? { entries: stats.entries } : {}), ...(music ? { music, speech: speechFromStore(protoDir, spoken) } : {}) };
-}
-
-/**
  * What the DOM lint needs (EP-30.17 F3b): the scenes with their start and duration. Only a video-scenes@2 video has it; any
  * other screen is exported as before, without the lint. A stored @2 document that no longer compiles is an error, never a skipped lint.
  * @param {string} projectDir @param {string} protoId @param {string} screenId @param {any} motion the stored timeline
@@ -112,7 +83,7 @@ async function apiMotionExportCreate({ req, res, params: [slug, protoId, screenI
     const enc = encodeURIComponent;
     // runSpec goes in with the job: enqueue may start it right away.
     const { audio, music, ...exportSpec } = opts;
-    const track = music === undefined ? undefined : musicOf(music); // refused here, before the job exists, with the path of the field
+    const track = music !== undefined ? musicOf(music) : audio && screenId === VIDEO_SCREEN ? savedMusicOf(projectDir, protoId) : undefined; // refused here, before the job exists, with the path of the field; without `music` in the request, the music saved in the Atelier (EP-30.26)
     const refused = audio && screenId === VIDEO_SCREEN ? audioRefusal(projectDir, protoId) : null; // EP-30.20: never a stale or unapproved voice
     if (refused) throw new MotionError(409, refused.code, refused.message);
     const lint = lintSpecOf(projectDir, protoId, screenId, doc);
