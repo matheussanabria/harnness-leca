@@ -67,3 +67,36 @@ export function setupDcNativeConvert(container, slug, onConverted) {
     }
   });
 }
+
+/**
+ * Convert button in the Atelier catalog header (shown only where a handler is wired).
+ * @param {Element} catalog
+ * @param {string} slug
+ * @param {(protoId: string) => void} onCreated
+ */
+export function setupCatalogConvert(catalog, slug, onCreated) {
+  const button = /** @type {HTMLButtonElement | null} */ (catalog.querySelector("[data-convert-dc]"));
+  const input = /** @type {HTMLInputElement | null} */ (catalog.querySelector("[data-convert-dc-input]"));
+  if (!button || !input) return;
+  button.hidden = false;
+  let busy = false;
+  button.addEventListener("click", (event) => { event.stopPropagation(); if (!busy) input.click(); });
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file || busy) return;
+    busy = true;
+    button.disabled = true;
+    showToast(`Convertendo ${file.name}... isso leva alguns segundos.`);
+    try {
+      const result = await sendForConversion(slug, file);
+      showToast(summarizeConversion(result));
+      onCreated(result.targetId);
+    } catch (err) {
+      showToast(`${file.name}: ${/** @type {Error} */ (err).message}`);
+    } finally {
+      busy = false;
+      button.disabled = false;
+    }
+  });
+}
