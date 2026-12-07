@@ -35,7 +35,7 @@ function setup(provider) {
   });
   return { db, call, done: () => { ctl.seam.db = null; ctl.seam.providers = null; ctl.resetEngine(); db.close(); } };
 }
-const scan = { lat: -23.5, lon: -46.6, radiusM: 1000, segment: "dentist", provider: "fake" };
+const scan = { lat: -23.5, lon: -46.6, radiusM: 1000, provider: "fake" };
 
 test("38.08 API CP-01: a scan is created, runs in the background and lists its places", async () => {
   const t = setup(fake());
@@ -90,11 +90,12 @@ test("38.08 API CP-03: duplicate suggestions are listed and a decision is applie
   } finally { t.done(); }
 });
 
-test("38.08 API: segments and providers are listed for the form", async () => {
+test("38.08 API: categories and providers are listed", async () => {
   const t = setup(fake());
   try {
-    const r = await t.call("GET", "/api/business/segments");
-    assert.ok(r.body.segments.some((s) => s.id === "dentist"));
+    const r = await t.call("GET", "/api/business/categories");
+    assert.ok(r.body.categories.some((s) => s.id === "dentist"));
+    assert.ok(r.body.categories.some((s) => s.id === "other"));
     assert.equal(r.body.providers[0].id, "fake");
   } finally { t.done(); }
 });

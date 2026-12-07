@@ -3,7 +3,7 @@
 const b = require("../controllers/business.controller");
 
 const businessRoutes = [
-  { method: "GET", path: "/api/business/segments", handler: b.apiBusinessSegments },
+  { method: "GET", path: "/api/business/categories", handler: b.apiBusinessCategories },
   { method: "POST", path: "/api/business/scans/estimate", handler: b.apiBusinessEstimate },
   { method: "POST", path: "/api/business/scans", handler: b.apiBusinessScanCreate },
   { method: "GET", path: "/api/business/scans", handler: b.apiBusinessScans },

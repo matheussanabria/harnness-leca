@@ -60,9 +60,9 @@ const post = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
-export const fetchSegments = (f: FetchLike = defaultFetch) =>
-  call<{ segments: { id: string; label: string }[]; providers: { id: string; label: string }[] }>(
-    "/api/business/segments",
+export const fetchCategories = (f: FetchLike = defaultFetch) =>
+  call<{ categories: { id: string; label: string }[]; providers: { id: string; label: string }[] }>(
+    "/api/business/categories",
     undefined,
     f,
   );

@@ -24,12 +24,13 @@ test("38.02 CP-03: an absent field is null and listed as missing, never false", 
 });
 
 test("38.02: the scan request is validated and caps get defaults", () => {
-  const ok = validateScanRequest({ lat: -23.5, lon: -46.6, radiusM: 1500, segment: "dentist" });
+  const ok = validateScanRequest({ lat: -23.5, lon: -46.6, radiusM: 1500 });
   assert.equal(ok.ok, true);
-  assert.equal(ok.value.caps.maxResults, 500);
+  assert.equal(ok.value.caps.maxResults, 2000);
+  assert.equal(ok.value.segment, "all", "the scan is by area; the category comes afterwards");
   assert.equal(ok.value.caps.maxCostUsd, 0);
-  const bad = validateScanRequest({ lat: 99, lon: -46.6, radiusM: 5, segment: "nope" });
-  assert.deepEqual(bad.problems.map((p) => p.code).sort(), ["invalid_lat", "invalid_radius", "unknown_segment"]);
+  const bad = validateScanRequest({ lat: 99, lon: -46.6, radiusM: 5 });
+  assert.deepEqual(bad.problems.map((p) => p.code).sort(), ["invalid_lat", "invalid_radius"]);
 });
 
 test("38.02 CP-02: a provider that fulfils the port runs the engine without the engine knowing it", async () => {

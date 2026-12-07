@@ -19,8 +19,8 @@ Route `/negocios` (static.controller.js), feature `negocios` in the manifest. Th
 | `ui/web/src/islands/negocios/main.tsx` | Island entry. |
 | `ui/web/src/islands/negocios/NegociosIsland.tsx` | Page: form, follow-up, results and duplicates review. |
 | `ui/web/src/islands/negocios/useScan.ts` | Starts a scan and polls it until it ends; cancel. |
-| `ui/web/src/islands/negocios/ScanForm.tsx` | Segment, coordinates and radius; estimate; confirmation when a source has a cost. |
-| `ui/web/src/islands/negocios/ResultsView.tsx` | Partial coverage notice, map, list and detail. |
+| `ui/web/src/islands/negocios/ScanForm.tsx` | Coordinates and radius (the search has no category); estimate; confirmation when a source has a cost. |
+| `ui/web/src/islands/negocios/ResultsView.tsx` | Category filter with counts, partial coverage notice, map, list and detail. |
 | `ui/web/src/islands/negocios/ScanMap.tsx` | Tile-less map with keyboard-reachable pins and data credit. |
 | `ui/web/src/islands/negocios/PlaceDetailCard.tsx` | Place fields (absent is "desconhecido") and origin, date and licence of each source. |
 | `ui/web/src/islands/negocios/DuplicatesPanel.tsx` | Pending pairs with evidence; merge, reject and undo. |

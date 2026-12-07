@@ -37,9 +37,9 @@ test("38.08: absent data reads as unknown, never as no", async () => {
 
 test("38.08: the form accepts comma decimals and names every problem", async () => {
   const { parseForm } = await load();
-  const ok = parseForm({ segment: "dentist", lat: "-22,7253", lon: "-47,6492", radiusM: "1500" });
+  const ok = parseForm({ lat: "-22,7253", lon: "-47,6492", radiusM: "1500" });
   assert.equal(ok.ok, true);
   assert.equal(ok.value.lat, -22.7253);
-  const bad = parseForm({ segment: "", lat: "x", lon: "300", radiusM: "5" });
-  assert.equal(bad.problems.length, 4);
+  const bad = parseForm({ lat: "x", lon: "300", radiusM: "5" });
+  assert.equal(bad.problems.length, 3);
 });

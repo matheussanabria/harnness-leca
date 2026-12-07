@@ -93,10 +93,10 @@ function createScanRunner({ repo, providers, sleep = (ms) => new Promise((r) => 
   }
 
   return {
-    /** Estimate shown to the person before any call (requests and cost). @param {string} providerId @param {any} area @param {string} segment */
-    estimate(providerId, area, segment) {
+    /** Estimate shown to the person before any call (requests and cost). @param {string} providerId  @param {any} area */
+    estimate(providerId, area) {
       const p = byId.get(providerId);
-      return p ? { ok: true, ...p.estimate(area, segment), license: p.license } : { ok: false };
+      return p ? { ok: true, ...p.estimate(area), license: p.license } : { ok: false };
     },
     /** Starts a pending scan in the background. @param {string} scanId */
     start(scanId) {
