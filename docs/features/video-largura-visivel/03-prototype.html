@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Largura visível do jogo (EP-37.07)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--bg:#1f1e1d;--panel:#262624;--soft:#30302e;--line:#3a3937;--text:#f0eee6;--mute:#9a978e;--accent:#d97757;--warn:#e0b050}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;min-height:36px}
+button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.demo{background:var(--soft);border-bottom:2px dashed var(--warn);padding:10px 16px;font-size:13px}
+.demo strong{color:var(--warn);text-transform:uppercase;font-size:12px}
+.page{padding:20px 28px;max-width:860px;display:grid;gap:16px}
+h1{font-size:20px;margin:0}.mute{color:var(--mute)}.small{font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:12px}
+.stage{display:grid;grid-template-columns:1fr 150px;gap:14px;align-items:start}
+.pic{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#3b4a3a,#2a3340);border-radius:8px;overflow:hidden}
+.pic .t{position:absolute;left:8px;top:8px;font-size:12px;color:#cfe}
+.frame{position:absolute;top:0;bottom:0;border:2px solid var(--accent);box-shadow:0 0 0 999px rgba(0,0,0,.6)}
+.frame.solid{box-shadow:0 0 0 999px #000}
+.frame span{position:absolute;left:6px;top:6px;font-size:12px;background:rgba(0,0,0,.7);padding:1px 6px;border-radius:6px;white-space:nowrap}
+.out{aspect-ratio:9/16;border-radius:8px;border:1px solid var(--line);background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.band{width:100%;background:linear-gradient(135deg,#3b5a46,#2a3340);display:grid;place-items:center;font-size:11px;color:#fff;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row input[type=range]{flex:1 1 180px;accent-color:var(--accent)}
+.row input[type=number]{width:4.5em;min-height:32px;padding:2px 6px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px}
+.check{display:flex;gap:8px;align-items:center}.check input{width:18px;height:18px;accent-color:var(--accent)}
+.note{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="demo"><strong>Protótipo</strong> dados de exemplo; nada é enviado. Mova o controle e veja o quadro sobre o vídeo e a prévia do vertical.</div>
+<main class="page">
+<h1>Largura visível do jogo</h1>
+<section class="card" aria-label="Layout do vertical">
+  <div class="row" role="group" aria-label="Atalhos">
+    <button type="button" id="pq" aria-pressed="false"><i class="fa-solid fa-crop-simple" aria-hidden="true"></i> Quadro (32%)</button>
+    <button type="button" id="pf" aria-pressed="false"><i class="fa-solid fa-expand" aria-hidden="true"></i> Jogo inteiro (100%)</button>
+  </div>
+  <div class="row">
+    <label for="rng"><b>Largura visível do jogo</b></label>
+    <input id="rng" type="range" min="32" max="100" step="1" value="60" aria-label="Largura visível do jogo em porcentagem">
+    <span><input id="num" type="number" min="32" max="100" step="1" value="60" aria-label="Porcentagem de largura visível"> %</span>
+  </div>
+  <div class="row" id="posrow">
+    <label for="pos"><b>Posição no jogo</b></label>
+    <input id="pos" type="range" min="0" max="100" step="1" value="50" aria-label="Posição do quadro em porcentagem">
+    <span class="mute small" id="posv">50%</span>
+  </div>
+  <div class="stage">
+    <div>
+      <div class="pic" id="pic"><span class="t">Vídeo de origem (16:9)</span>
+        <div class="frame" id="fr"><span id="frl"></span></div></div>
+      <label class="check" style="margin-top:8px"><input type="checkbox" id="solid"> Ver só o enquadramento</label>
+    </div>
+    <div class="out" id="out"><div class="band" id="band">jogo</div></div>
+  </div>
+  <p class="note" id="info"></p>
+  <p class="note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Com 100% o jogo aparece inteiro e a posição e os pontos de enquadramento ficam desligados, porque não há o que mover. A facecam pequena da 37.06 continua valendo em qualquer largura.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const MIN=32;
+function set(v){
+  v=Math.max(MIN,Math.min(100,Math.round(v)));
+  $('rng').value=v;$('num').value=v;
+  const f=v/100, slack=1-f, p=$('pos').value/100;
+  $('fr').style.width=v+'%';$('fr').style.left=(slack*p*100)+'%';$('frl').textContent='9:16 · '+v+'% da largura';
+  const h=Math.min(1,(1080*9/16/f)/1920);
+  $('band').style.height=(h*100)+'%';
+  const bars=Math.round((1920-h*1920));
+  $('info').textContent='Faixas pretas: '+bars+' px no total ('+Math.round((1-h)*100)+'% da altura). O jogo ocupa '+Math.round(h*1920)+' px da altura de 1920.';
+  $('pos').disabled=v===100;$('posrow').style.opacity=v===100?.55:1;
+  $('pq').setAttribute('aria-pressed',v===MIN);$('pf').setAttribute('aria-pressed',v===100);
+}
+$('rng').oninput=e=>set(+e.target.value);
+$('num').oninput=e=>{if(e.target.value!=='')set(+e.target.value)};
+$('pq').onclick=()=>set(MIN);$('pf').onclick=()=>set(100);
+$('pos').oninput=e=>{$('posv').textContent=e.target.value+'%';set(+$('rng').value)};
+$('solid').onchange=e=>$('fr').classList.toggle('solid',e.target.checked);
+set(60);
+</script>
+</body>
+</html>
