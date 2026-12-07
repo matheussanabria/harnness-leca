@@ -21,7 +21,7 @@ updated: 2026-11-30
 | `tests/video-panel-model.test.js` | Model and client unit tests. |
 | `scripts/e2e-video.js` | Browser run of CP-09 to CP-13 (`npm run e2e:video`). |
 | `ui/web/src/islands/video/CutsList.tsx` | List of removed stretches: play the join in the final video or the stretch in the recording. |
-| `ui/web/src/islands/video/InterruptedNotice.tsx` | Amber "Interrompido" notice of a job stopped by a restart (EP-28.09): kept windows, Tentar de novo and Descartar. |
+| `ui/web/src/islands/video/InterruptedNotice.tsx` | Notice of a job stopped by a restart (EP-28.09): kept windows, retry, discard. |
 | `ui/web/src/features/video/import-model.ts` | Pure rules of "Importar do disco" (EP-28.08): progress text, short sha256, name and size, error messages. |
 | `ui/web/src/islands/video/ImportCard.tsx` | Card "Importar do disco" in the upload step: path and name fields, progress in GB, cancel, errors (EP-28.08). |
 | `ui/web/src/islands/video/ImportNotice.tsx` | Error box of the import card: allowed folders, `.env` example for `HARNESS_VIDEO_IMPORT_ROOTS`. |
@@ -58,10 +58,11 @@ updated: 2026-11-30
 | `ui/web/src/islands/video/clips.css`, `clips-narrow.css` | Styles of the step; narrow layouts down to 320 px by container queries. |
 | `ui/web/src/islands/video/clips-list.css` | Styles of the clip list, footer and approval dialog of the "Recortes" step (EP-28.04). |
 | `docs/features/video-sugestao/` | Dossier, BDD and prototype of EP-28.03: clip suggestions. |
-| `ui/web/src/features/video/suggest-model.ts` | Pure rules of the suggestions (EP-28.03): engine grouping, consent, estimate, score label, reaction navigation, issue texts. |
+| `ui/web/src/features/video/suggest-model.ts` | Pure rules of the suggestions (EP-28.03, 35.06): engines, consent, estimate, score label, issue texts. |
 | `tests/video-suggest-model.test.js` | Unit tests of the suggestion rules and of the reactions, engines and suggest client calls. |
 | `ui/web/src/islands/video/useSuggest.ts` | Reactions, engines, the suggest job and its outcome (reloads the list when it ends). |
 | `ui/web/src/islands/video/SuggestPanel.tsx` | "Sugerir recortes" block of the list: button, progress with cancel, error box with "Tentar com outro modelo". |
+| `ui/web/src/islands/video/GameField.tsx` | EP-35.06: "Jogo" field of the suggest dialog. |
 | `ui/web/src/islands/video/SuggestDialog.tsx` | Dialog: engine and model, what is sent, consent (remote only), count, destination, estimate. |
 | `ui/web/src/islands/video/EngineChoice.tsx` | Radio group of engines and models: local first, remote second, "em breve" and unavailable disabled. |
 | `ui/web/src/islands/video/ReactionControls.tsx` | "Mostrar reações", "Reação anterior", "Próxima reação" and the legend. |

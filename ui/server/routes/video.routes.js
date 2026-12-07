@@ -32,6 +32,7 @@ const videoRoutes = [
   { method: "GET", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/reactions$/, handler: sg.apiVideoReactions },
   { method: "POST", path: /^\/api\/project\/([\w-]+)\/video\/([\w-]+)\/suggest$/, handler: sg.apiVideoSuggest },
   { method: "GET", path: "/api/video/suggest/engines", handler: sg.apiSuggestEngines },
+  { method: "GET", path: "/api/video/suggest/games", handler: sg.apiSuggestGames },
 ];
 
 module.exports = { videoRoutes };

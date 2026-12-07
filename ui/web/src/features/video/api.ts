@@ -3,7 +3,7 @@ import type { Batch } from "./batch-model.ts";
 import type { ClipsDoc } from "./clips-model.ts";
 import type { Overview } from "./clips-view.ts";
 import type { CheckItem, Step } from "./model.ts";
-import type { EngineInfo, ReactionMarker, SuggestRequest } from "./suggest-model.ts";
+import type { EngineInfo, GameInfo, ReactionMarker, SuggestRequest } from "./suggest-model.ts";
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 const defaultFetch: FetchLike = (input, init) => fetch(input, init);
@@ -122,6 +122,11 @@ export function createVideoApi(project: string, fetchImpl: FetchLike = defaultFe
     suggestEngines: async (): Promise<EngineInfo[]> => {
       const body = await answer<{ engines?: EngineInfo[] }>(await fetchImpl("/api/video/suggest/engines"));
       return Array.isArray(body.engines) ? body.engines : [];
+    },
+    /** Games that have a profile (global); the dialog works without them. */
+    suggestGames: async (): Promise<GameInfo[]> => {
+      const body = await answer<{ games?: GameInfo[] }>(await fetchImpl("/api/video/suggest/games"));
+      return Array.isArray(body.games) ? body.games : [];
     },
     suggest: async (id: string, request: SuggestRequest) =>
       (await answer<{ job: Job }>(await post(`${base(project)}/video/${id}/suggest`, request))).job,

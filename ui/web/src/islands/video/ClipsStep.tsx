@@ -192,6 +192,8 @@ export function ClipsStep({
         onClose={() => suggest.setOpen(false)}
         engines={suggest.engines}
         failed={suggest.enginesFailed}
+        games={suggest.games}
+        gamesFailed={suggest.gamesFailed}
         source={source}
         durationMs={totalMs}
         rerun={data.items.some((c) => c.origin === "suggested")}

@@ -16,12 +16,13 @@ const { selectClips } = require("./video-suggest-select.service");
 const { groupByEntity } = require("./video-suggest-entities.service");
 const { MAX_DENSE_MS } = require("./video-suggest-series.service");
 const { loadTitleExamples } = require("./video-suggest-titles.service");
+const { loadGame } = require("./video-suggest-game.service");
 const { readClips, saveClips, MAX_ITEMS, MAX_TITLE } = require("./video-clips.service");
 
 const seam = { callEngine, readReactions };
 const SAVE_TRIES = 3; // a save over a rev the panel just changed is read again and retried
 
-/** @typedef {{ engine: string, model: string, count: number, target: string, source: string, durationMs: number }} SuggestRequest */
+/** @typedef {{ engine: string, model: string, count: number, target: string, game?: string, source: string, durationMs: number }} SuggestRequest */
 
 /** Reaction markers, or none when the audio was not extracted yet. @param {string} dir */
 async function markersOf(dir) {
@@ -48,7 +49,7 @@ function writeSuggestions(dir, request, clips) {
     const added = clips.slice(0, Math.max(0, MAX_ITEMS - kept.length)).map((c) => ({
       id: freshId(taken), origin: /** @type {"suggested"} */ ("suggested"), state: /** @type {"pending"} */ ("pending"),
       startMs: c.startMs, endMs: c.endMs, target: c.target ?? request.target, title: (c.title || c.hook || "Sugestao").slice(0, MAX_TITLE),
-      suggestion: { ...(c.title ? { title: c.title.slice(0, MAX_TITLE) } : {}), hook: c.hook, reason: c.reason, score: c.score, engine: request.engine, model: request.model, proposedStartMs: c.startMs, proposedEndMs: c.endMs, ...(c.titleCheck ? { titleCheck: c.titleCheck } : {}), ...(c.pulledBackMs ? { pulledBackMs: c.pulledBackMs } : {}), ...(c.entities?.length ? { entities: c.entities } : {}), ...(c.series ? { seriesId: c.series.id, parts: c.series.parts, ...(c.series.part ? { part: c.series.part } : {}), ...(c.series.leftOut ? { partsLeftOut: c.series.leftOut } : {}) } : {}) },
+      suggestion: { ...(c.title ? { title: c.title.slice(0, MAX_TITLE) } : {}), hook: c.hook, reason: c.reason, score: c.score, engine: request.engine, model: request.model, proposedStartMs: c.startMs, proposedEndMs: c.endMs, ...(c.titleCheck ? { titleCheck: c.titleCheck } : {}), ...(c.category ? { category: c.category } : {}), ...(c.pulledBackMs ? { pulledBackMs: c.pulledBackMs } : {}), ...(c.entities?.length ? { entities: c.entities } : {}), ...(c.series ? { seriesId: c.series.id, parts: c.series.parts, ...(c.series.part ? { part: c.series.part } : {}), ...(c.series.leftOut ? { partsLeftOut: c.series.leftOut } : {}) } : {}) },
     }));
     try {
       saveClips(dir, { ...current, source: current.source ?? request.source, items: [...kept, ...added] }, { durationMs: request.durationMs });
@@ -66,6 +67,8 @@ async function runSuggestJob(job, ctx) {
   const { words } = readWords(dir);
   const chunks = buildChunks(words, await markersOf(dir), request.durationMs);
   const titleExamples = loadTitleExamples();
+  const game = request.game ? loadGame(request.game) : null;
+  if (request.game && !game) throw Object.assign(new Error("Perfil do jogo indisponivel."), { code: "game_unavailable" });
   /** @type {import("./video-suggest-select.service").Candidate[]} */ const found = [];
   let failed = 0;
   /** @type {any} */ let lastError = null;
@@ -73,8 +76,8 @@ async function runSuggestJob(job, ctx) {
     if (ctx.signal.aborted) throw new Error("aborted");
     ctx.onProgress({ step: `trecho ${i + 1} de ${chunks.length}`, percent: Math.min(98, Math.round((i / chunks.length) * 100)) });
     try {
-      const answer = await seam.callEngine({ engine: request.engine, model: request.model, prompt: buildPrompt(chunk, { titleExamples }) }, { signal: ctx.signal });
-      found.push(...parseAnswer(answer.text, chunk));
+      const answer = await seam.callEngine({ engine: request.engine, model: request.model, prompt: buildPrompt(chunk, { titleExamples, game }) }, { signal: ctx.signal });
+      found.push(...parseAnswer(answer.text, chunk, { game }));
     } catch (err) {
       const code = /** @type {any} */ (err)?.code;
       if (ctx.signal.aborted || code === "engine_timeout" || code === "engine_unavailable") throw err; // the person picks another engine

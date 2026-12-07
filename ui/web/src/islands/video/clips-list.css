@@ -69,6 +69,12 @@
   min-height: 36px;
   padding: 6px 8px;
 }
+.vc-game {
+  grid-column: 1 / -1;
+}
+.vc-game .vc-small {
+  margin-top: 6px;
+}
 .vc-warnline {
   color: var(--vp-warn);
   font-size: 13px;
