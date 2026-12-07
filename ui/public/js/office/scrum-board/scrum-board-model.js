@@ -1,6 +1,8 @@
 // @ts-check
 // Pure rules for the office Scrum board: lanes, the sprint view, allowed moves and sprint actions. No DOM, no network.
 
+import { carriedOver } from "../../modules/design-scrum-filters.js";
+
 export const ALL = "all";
 const DAY_MS = 86400000;
 
@@ -11,10 +13,28 @@ export function boardLanes(scrum) {
   return (scrum?.lanes || []).filter((lane) => lane.visible !== false && lane.active !== false).sort((a, b) => a.order - b.order);
 }
 
-/** @param {any} scrum @param {string} viewId */
+/** Stories that belong to one sprint (used by progress and close preview; never includes carried-over ones). */
+export function sprintStories(scrum, sprintId) {
+  return (scrum?.stories || []).filter((story) => story.sprintId === sprintId);
+}
+
+/**
+ * Stories drawn for a view. The active sprint also lists open stories of other sprints the tracker still marks active,
+ * tagged with `carryFrom`, so they do not vanish from the board.
+ * @param {any} scrum @param {string} viewId
+ */
 export function viewStories(scrum, viewId) {
   const stories = scrum?.stories || [];
-  return viewId === ALL ? stories : stories.filter((story) => story.sprintId === viewId);
+  if (viewId === ALL) return stories;
+  const own = sprintStories(scrum, viewId);
+  return viewId && viewId === scrum?.activeSprintId ? own.concat(carriedOver(stories, scrum, viewId)) : own;
+}
+
+/** Lanes to draw: configured-visible ones plus hidden lanes that hold stories of the view (tagged hidden by the view). */
+export function lanesForView(scrum, stories) {
+  return (scrum?.lanes || [])
+    .filter((lane) => lane.active !== false && (lane.visible !== false || stories.some((story) => story.laneId === lane.id)))
+    .sort((a, b) => a.order - b.order);
 }
 
 /** Saved view when it still exists, else the active sprint, else every story. */
@@ -47,7 +67,7 @@ export function canMoveTo(scrum, story, toLaneId) {
 
 /** @param {any} scrum @param {string} sprintId */
 export function sprintProgress(scrum, sprintId) {
-  const stories = viewStories(scrum, sprintId);
+  const stories = sprintStories(scrum, sprintId);
   const done = stories.filter((story) => story.laneId === "concluido");
   const points = sumPoints(stories);
   const donePoints = sumPoints(done);
@@ -80,7 +100,7 @@ export function sprintActions(scrum, sprint) {
 
 /** Preview of a close: what would be delivered and what would carry over. */
 export function closePreview(scrum, sprintId) {
-  const stories = viewStories(scrum, sprintId);
+  const stories = sprintStories(scrum, sprintId);
   const done = stories.filter((story) => story.laneId === "concluido");
   const carried = stories.filter((story) => story.laneId !== "concluido");
   return { doneStories: done.length, donePoints: sumPoints(done), carriedStories: carried.length, carriedPoints: sumPoints(carried) };

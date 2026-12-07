@@ -20,11 +20,11 @@ function closedSummary(sprint) {
   return `<p class="sb-note"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Entregue ${esc(String(s.completedPoints))} de ${esc(String(s.committedPoints))} pts; ${esc(String(s.carriedStories?.length || 0))} historia(s) voltaram para ${s.carryOver === "next" ? "a proxima sprint" : "o backlog"}.</p>`;
 }
 
-/** @param {{ scrum: any, viewId: string, busy: boolean, confirmClose: boolean, now?: number }} input */
-export function sprintBarHtml({ scrum, viewId, busy, confirmClose, now = Date.now() }) {
+/** @param {{ scrum: any, viewId: string, busy: boolean, confirmClose: boolean, now?: number, picker?: string }} input picker: markup of the sprint picker; without it the plain select is used */
+export function sprintBarHtml({ scrum, viewId, busy, confirmClose, now = Date.now(), picker }) {
   const options = [`<option value="${ALL}"${viewId === ALL ? " selected" : ""}>Todas as historias</option>`]
     .concat((scrum.sprints || []).map((sprint) => `<option value="${esc(sprint.id)}"${sprint.id === viewId ? " selected" : ""}>${esc(sprint.name)} (${esc(SPRINT_STATUS_LABEL[sprint.status] || sprint.status || "?")})</option>`));
-  const select = `<label class="sb-field"><span class="sb-sr">Sprint visualizada</span><select data-view aria-label="Sprint visualizada">${options.join("")}</select></label>`;
+  const select = picker || `<label class="sb-field"><span class="sb-sr">Sprint visualizada</span><select data-view aria-label="Sprint visualizada">${options.join("")}</select></label>`;
   const sprint = (scrum.sprints || []).find((item) => item.id === viewId);
   if (!sprint) return `<div class="sb-bar">${select}<span class="sb-note">Todas as sprints e o backlog.</span></div>`;
 
