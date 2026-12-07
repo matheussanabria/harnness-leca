@@ -1,7 +1,7 @@
 /* --- 46-atelier-drawer.css: bottom drawer of the Atelier preview column (timeline, scenes, audio) --- */
-/* The preview keeps a floor of height; the three panels share one capped, scrollable drawer. */
+/* The preview keeps a floor of height (the drawer cap shrinks on short windows); the three panels share one capped, scrollable drawer. */
 .proto-col-preview .proto-canvas-wrap { flex: 1 1 340px; min-height: 260px; }
-.proto-drawer { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; max-height: 42vh; border-top: 1px solid #334155; background: #0b1120; }
+.proto-drawer { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; max-height: clamp(160px, calc(100vh - 560px), 42vh); border-top: 1px solid #334155; background: #0b1120; }
 .proto-drawer:not(:has(> .proto-drawer__body > :not([hidden]))) { display: none; }
 .proto-drawer__handle { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; width: 100%; padding: 3px 10px; background: #111827; color: #94a3b8; border: 0; border-bottom: 1px solid #1e293b; font-size: 11px; cursor: pointer; text-align: left; }
 .proto-drawer__handle:hover { color: #e2e8f0; }

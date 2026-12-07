@@ -2,6 +2,7 @@
 // Scene editor of the video Atelier (EP-30.22, phase A): the Cenas button of the motion bar opens a panel under the
 // preview. The person edits text, duration, background, transition and order without asking the agent; the preview
 // reloads from the saved video and each save is one version of the prototype. State rules live on the server.
+import { pctToPx, pctLabel } from "./video-offset.js";
 import { ctx, host } from "./prototype-atelier-ctx.js";
 import { showToast } from "../shared/dom.js";
 import { refreshHistorySoon } from "./prototype-history-panel.js";
@@ -117,7 +118,7 @@ function adjustBlock(key, value) {
   if (key === "reset") return save({ adjust: { block: m.block, set: null } }, "Layout original restaurado.");
   const set = { ...block.adjust };
   const empty = value === "" || value === undefined || (key === "dy" && Number(value) === 0) || (key === "scale" && Number(value) === 100) || (key === "align" && set.align === value);
-  if (empty) delete set[key]; else set[key] = key === "scale" ? Number(value) / 100 : key === "dy" ? Number(value) : value;
+  if (empty) delete set[key]; else set[key] = key === "scale" ? Number(value) / 100 : key === "dy" ? pctToPx(Number(value)) : value;
   return save({ adjust: { block: m.block, set } }, "Ajuste salvo.");
 }
 
@@ -169,7 +170,7 @@ function onPreviewSelect(e) {
 function onInput(e) {
   const el = /** @type {HTMLTextAreaElement} */ (e.target);
   const shown = el?.dataset?.vsAdj && hostEl()?.querySelector(`[data-vs-out="${el.dataset.vsAdj}"]`);
-  if (shown) shown.textContent = el.dataset.vsAdj === "dy" ? `${el.value} px` : `${el.value}%`;
+  if (shown) shown.textContent = el.dataset.vsAdj === "dy" ? pctLabel(Number(el.value)) : `${el.value}%`;
   if (el?.dataset?.vsField !== "narration") return;
   const words = el.value.split(/\s+/).filter(Boolean).length;
   const out = hostEl()?.querySelector("[data-vs-words]");
