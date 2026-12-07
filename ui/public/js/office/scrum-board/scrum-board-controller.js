@@ -1,15 +1,20 @@
 // @ts-check
 // State and actions of the office Scrum board. The DOM glue renders `state` and calls these actions.
 import { ALL, canMoveTo, pickViewId } from "./scrum-board-model.js";
+import { createViewControls } from "./scrum-board-view-controls.js";
+import { normalizePrefs } from "../../modules/design-scrum-prefs-model.js";
 
 /**
  * @param {{
  *   api: ReturnType<typeof import("./scrum-board-api.js").createScrumApi>,
  *   publish?: (scrum: any) => void,
  *   storage?: { get: () => string | null, set: (value: string) => void },
+ *   prefsStore?: { get: () => any, set: (next: any) => void },
  * }} options
  */
-export function createBoardController({ api, publish = () => {}, storage }) {
+export function createBoardController({ api, publish = () => {}, storage, prefsStore }) {
+  let memoryPrefs = normalizePrefs(null);
+  const prefs = prefsStore || { get: () => memoryPrefs, set: (/** @type {any} */ next) => { memoryPrefs = next; } };
   const state = {
     /** @type {any} */ scrum: null,
     viewId: ALL,
@@ -51,10 +56,13 @@ export function createBoardController({ api, publish = () => {}, storage }) {
     return result.ok;
   }
 
+  const controls = createViewControls({ prefsStore: prefs, emit, laneIds: () => (state.scrum?.lanes || []).map((lane) => lane.id) });
+
   const storyOf = (/** @type {string} */ id) => state.scrum?.stories.find((story) => story.id === id) || null;
 
   return {
     state,
+    controls,
     subscribe(/** @type {() => void} */ listener) { listeners.add(listener); return () => listeners.delete(listener); },
 
     async load() {
@@ -81,6 +89,8 @@ export function createBoardController({ api, publish = () => {}, storage }) {
     selectView(/** @type {string} */ viewId) {
       state.viewId = pickViewId(state.scrum, viewId);
       state.confirmClose = false;
+      controls.view.pickerOpen = false;
+      controls.view.pickerQuery = "";
       storage?.set(state.viewId);
       emit();
     },
