@@ -3,7 +3,7 @@ domain: frontend
 module: web
 feature: video-clip-editor
 summary: Editor inside an open clip card of /video: video, strips with draggable handles, transcript (EP-37.02, 37.04).
-paths: [ui/web/src/features/video/layout.ts, ui/web/src/islands/video/LayoutPanel.tsx, ui/web/src/islands/video/FacecamPreview.tsx, ui/web/src/islands/video/ReelsPreview.tsx, ui/web/src/islands/video/reels-preview.css, ui/web/src/features/video/compose-preview.ts, tests/video-compose-preview.test.js, tests/video-visible-width-ui.test.js, ui/web/src/islands/video/FacecamBox.tsx, tests/video-layout-ui.test.js, docs/features/video-layout-vertical/**, ui/web/src/features/video/crop-keys.ts, ui/web/src/islands/video/CropKeysPanel.tsx, tests/video-crop-keys-ui.test.js, docs/features/video-enquadramento-tempo/**, ui/web/src/features/video/clip-editor.ts, ui/web/src/islands/video/ClipEditor.tsx, ui/web/src/islands/video/EditorZoomStrip.tsx, ui/web/src/islands/video/EditorText.tsx, ui/web/src/islands/video/useEditorPlayer.ts, ui/web/src/features/video/destinations.ts, ui/web/src/islands/video/DestinationPanel.tsx, ui/web/src/islands/video/CropFrame.tsx, tests/video-destinations-ui.test.js, ui/web/src/islands/video/clip-editor.css, tests/video-clip-editor-model.test.js, docs/features/video-editor-card/**, docs/harness-evolution/02-epics/EP-37-editor-de-recorte-no-card/**]
+paths: [ui/web/src/features/video/layout.ts, ui/web/src/islands/video/LayoutPanel.tsx, ui/web/src/islands/video/FacecamPreview.tsx, ui/web/src/islands/video/ReelsPreview.tsx, ui/web/src/islands/video/reels-preview.css, ui/web/src/features/video/compose-preview.ts, tests/video-compose-preview.test.js, tests/video-visible-width-ui.test.js, tests/video-unified-strips.test.js, docs/features/video-faixas-unificadas/**, ui/web/src/islands/video/FacecamBox.tsx, tests/video-layout-ui.test.js, docs/features/video-layout-vertical/**, ui/web/src/features/video/crop-keys.ts, ui/web/src/islands/video/CropKeysPanel.tsx, tests/video-crop-keys-ui.test.js, docs/features/video-enquadramento-tempo/**, ui/web/src/features/video/clip-editor.ts, ui/web/src/islands/video/ClipEditor.tsx, ui/web/src/islands/video/EditorZoomStrip.tsx, ui/web/src/islands/video/EditorText.tsx, ui/web/src/islands/video/useEditorPlayer.ts, ui/web/src/features/video/destinations.ts, ui/web/src/islands/video/DestinationPanel.tsx, ui/web/src/islands/video/CropFrame.tsx, tests/video-destinations-ui.test.js, ui/web/src/islands/video/clip-editor.css, tests/video-clip-editor-model.test.js, docs/features/video-editor-card/**, docs/harness-evolution/02-epics/EP-37-editor-de-recorte-no-card/**]
 keywords: [editor, card, recorte, faixa, alca, handle, zoom, transcricao, video, EP-37]
 updated: 2026-12-02
 ---
@@ -13,8 +13,8 @@ updated: 2026-12-02
 |---|---|
 | `ui/web/src/features/video/clip-editor.ts` | Pure rules: one open card, zoom window and its walk, an edge from a pointer or a key, words of the clip. |
 | `ui/web/src/islands/video/ClipEditor.tsx` | The editor of an open card: own video, controls, overview strip, window buttons, zoom strip and transcript. |
-| `ui/web/src/islands/video/EditorZoomStrip.tsx` | Zoom strip: start and end handles to drag, window walk by drag, wheel and keys, click to seek. |
-| `ui/web/src/islands/video/EditorText.tsx` | Transcript of the clip with the clip words highlighted; a click goes to the word. |
+| `ui/web/src/islands/video/EditorZoomStrip.tsx` | EP-37.08: the clip strip: white line of the video time (drag, or press the background), orange line per frame key (drag), green edge handles, wheel walks the window, arrow keys on lines and handles. |
+| `ui/web/src/islands/video/EditorText.tsx` | Transcript of the clip with the clip words highlighted; a click goes to the word; can be minimised (EP-37.08). |
 | `ui/web/src/islands/video/useEditorPlayer.ts` | Own `<video>` of the open card; plays the clip and stops at its end; speed. |
 | `ui/web/src/features/video/destinations.ts` | EP-37.03: pure rules: list of destinations (up to 4, the last stays), crop on the vertical ones, length warnings. |
 | `ui/web/src/islands/video/DestinationPanel.tsx` | EP-37.03: tabs Vertical and Horizontal, destination chips, count of files and length warnings. |
@@ -35,3 +35,4 @@ updated: 2026-12-02
 | `ui/web/src/islands/video/ReelsPreview.tsx`, `reels-preview.css` | EP-37.07: live preview of the vertical (game at the chosen width with bars, facecam window with shape and border), with the Reels interface of the Atelier prototype as an option. |
 | `ui/web/src/features/video/compose-preview.ts` | Geometry of that preview, same rules as the render. |
 | `tests/video-compose-preview.test.js` | Geometry of the preview against the render rules. |
+| `tests/video-unified-strips.test.js` | EP-37.08 CP-01 to CP-03: move a key in time, walk the overview window, time under the pointer. |

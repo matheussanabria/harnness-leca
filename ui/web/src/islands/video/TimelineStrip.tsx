@@ -17,6 +17,8 @@ interface Props {
   onSeek: (ms: number) => void;
   /** The ampliada strip: drag to seek. Otherwise one click seeks. */
   drag?: boolean;
+  /** The overview strip: press or drag anywhere (also the window box) to walk the zoom window there (EP-37.08). */
+  dragWindow?: boolean;
   /** Region of the whole recording shown by the zoom strip. */
   box?: { startMs: number; endMs: number };
   /** Reaction markers to draw (empty when hidden). Clicking one seeks to it. */
@@ -78,11 +80,11 @@ export function TimelineStrip(p: Props) {
     <div
       ref={ref}
       {...a11y}
-      className={`vc-tl ${p.drag ? "vc-zoomed" : ""} ${p.className ?? ""}`}
+      className={`vc-tl ${p.drag ? "vc-zoomed" : ""} ${p.dragWindow ? "vce-overview" : ""} ${p.className ?? ""}`}
       onPointerDown={(e) => {
         const hit = (e.target as HTMLElement).closest<HTMLElement>("[data-rx]");
         if (hit) return p.onSeek(Number(hit.dataset.rx));
-        if (p.drag) {
+        if (p.drag || p.dragWindow) {
           dragging.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
         }

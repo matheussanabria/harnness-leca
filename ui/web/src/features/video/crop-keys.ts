@@ -54,6 +54,20 @@ function withKeys(clip: Clip, keys: CropKey[]): DestinationPatch {
   );
 }
 
+/**
+ * Moves the key at `fromMs` to `toMs` (EP-37.08), kept from 0 to the end of the clip and in time order. Null when nothing
+ * changes: the key does not exist, it stays where it is, or another key already sits at that time.
+ */
+export function moveKey(clip: Clip, fromMs: number, toMs: number): DestinationPatch | null {
+  const keys = keysOf(clip);
+  const at = Math.round(Math.min(Math.max(0, toMs), Math.max(0, clip.endMs - clip.startMs - 1)));
+  if (at === fromMs || !keys.some((k) => k.atMs === fromMs) || keys.some((k) => k.atMs === at)) return null;
+  return withKeys(
+    clip,
+    keys.map((k) => (k.atMs === fromMs ? { ...k, atMs: at } : k)).sort((a, b) => a.atMs - b.atMs),
+  );
+}
+
 /** Adds a key at `atMs` (a key already at that time is moved). Null at 8 keys. */
 export function addKey(clip: Clip, atMs: number, x: number): DestinationPatch | null {
   const t = Math.max(0, Math.round(atMs));

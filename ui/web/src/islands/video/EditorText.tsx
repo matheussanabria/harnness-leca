@@ -8,17 +8,27 @@ interface Props {
   words: Word[];
   timeMs: number;
   onSeek: (ms: number) => void;
+  /** The transcript can be minimised (EP-37.08). */
+  open: boolean;
+  onToggle: () => void;
 }
 
-export function EditorText({ clip, words, timeMs, onSeek }: Props) {
+export function EditorText({ clip, words, timeMs, onSeek, open, onToggle }: Props) {
   const list = useMemo(() => wordsAround(words, clip), [words, clip.startMs, clip.endMs]);
   const now = wordAt(list, timeMs);
   return (
-    <div className="vce-text">
-      <h3>
-        <i className="fa-regular fa-closed-captioning" aria-hidden="true" /> Transcrição do trecho (clique numa palavra)
+    <div className={`vce-text${open ? "" : " vce-text-min"}`}>
+      <h3 className="vce-text-head">
+        <span>
+          <i className="fa-regular fa-closed-captioning" aria-hidden="true" /> Transcrição do trecho
+          {open ? " (clique numa palavra)" : ""}
+        </span>
+        <button type="button" aria-expanded={open} onClick={onToggle}>
+          <i className={`fa-solid ${open ? "fa-chevron-up" : "fa-chevron-down"}`} aria-hidden="true" />{" "}
+          {open ? "Minimizar" : "Mostrar"}
+        </button>
       </h3>
-      {list.length === 0 ? (
+      {!open ? null : list.length === 0 ? (
         <p className="vp-mute vc-small">Sem texto neste trecho (ainda não transcrito, ou sem fala).</p>
       ) : (
         <p className="vce-words">

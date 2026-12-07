@@ -8,8 +8,8 @@ import { framePositionAt } from "../../features/video/crop-keys.ts";
 import { facecamOf, viewOf } from "../../features/video/layout.ts";
 import "./reels-preview.css";
 
-const W = 270;
-const H = 480;
+const W = 360;
+const H = 640;
 
 interface Props {
   clip: Clip;
@@ -19,11 +19,24 @@ interface Props {
 
 export function ReelsPreview({ clip, timeMs, video }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
   const [chrome, setChrome] = useState(true);
   const [ready, setReady] = useState(false);
   const view = viewOf(clip);
   const cam = facecamOf(clip);
   const position = framePositionAt(clip, timeMs);
+
+  useEffect(() => {
+    const onChange = () => setFull(document.fullscreenElement === screen.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFull = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void screen.current?.requestFullscreen?.();
+  };
 
   useEffect(() => {
     const v = video.current;
@@ -64,7 +77,7 @@ export function ReelsPreview({ clip, timeMs, video }: Props) {
 
   return (
     <figure className="vce-reels">
-      <div className="vce-reels-screen">
+      <div className="vce-reels-screen" ref={screen}>
         <canvas
           ref={canvas}
           width={W}
@@ -106,6 +119,10 @@ export function ReelsPreview({ clip, timeMs, video }: Props) {
         )}
       </div>
       <figcaption>
+        <button type="button" onClick={toggleFull} aria-pressed={full}>
+          <i className={`fa-solid ${full ? "fa-compress" : "fa-expand"}`} aria-hidden="true" />{" "}
+          {full ? "Sair da tela cheia" : "Tela cheia"}
+        </button>
         <label className="vc-check">
           <input type="checkbox" checked={chrome} onChange={(e) => setChrome(e.target.checked)} />
           Mostrar a interface do Reels

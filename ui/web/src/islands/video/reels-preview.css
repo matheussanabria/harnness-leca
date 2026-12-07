@@ -74,3 +74,15 @@
   padding: 0 2cqw;
   font-size: 3.4cqw;
 }
+.vce-reels-screen:fullscreen {
+  height: 100vh;
+  width: auto;
+  aspect-ratio: 9 / 16;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+}
+.vce-reels figcaption {
+  display: grid;
+  gap: 6px;
+}
