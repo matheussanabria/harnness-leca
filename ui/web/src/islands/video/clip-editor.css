@@ -147,3 +147,59 @@
   border-radius: 6px;
   white-space: nowrap;
 }
+.vce-keys {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.vce-keystrip {
+  position: relative;
+  height: 28px;
+  background: var(--vp-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.vce-keydot {
+  position: absolute;
+  top: 4px;
+  width: 10px;
+  height: 18px;
+  margin-left: -5px;
+  background: var(--accent);
+  border-radius: 4px;
+}
+.vce-keyhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+}
+.vce-keyrows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.vce-keyrows li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  background: var(--vp-soft);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.vce-seg {
+  display: inline-flex;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.vce-seg button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--panel);
+}

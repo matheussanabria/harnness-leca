@@ -19,8 +19,8 @@ export function destinationsOf(clip: Clip): Destination[] {
   return clip.destinations?.length ? clip.destinations : [{ target: clip.target }];
 }
 
-function patchFrom(list: Destination[]): DestinationPatch {
-  const single = list.length === 1 && list[0]?.cropX === undefined;
+export function patchFrom(list: Destination[]): DestinationPatch {
+  const single = list.length === 1 && list[0]?.cropX === undefined && list[0]?.cropKeys === undefined;
   return { target: (list[0] as Destination).target, destinations: single ? undefined : list };
 }
 
@@ -36,7 +36,12 @@ export function toggleDestination(clip: Clip, id: string): DestinationPatch | nu
   if (at >= 0) return list.length === 1 ? null : patchFrom(list.filter((_, i) => i !== at));
   if (list.length >= MAX_DESTINATIONS) return null;
   const crop = list.some((d) => d.cropX !== undefined) ? cropOf(clip) : undefined;
-  return patchFrom([...list, isHorizontal(id) || crop === undefined ? { target: id } : { target: id, cropX: crop }]);
+  const keys = list.find((d) => !isHorizontal(d.target) && d.cropKeys)?.cropKeys;
+  const next: Destination =
+    isHorizontal(id) || (crop === undefined && !keys)
+      ? { target: id }
+      : { target: id, ...(crop === undefined ? {} : { cropX: crop }), ...(keys ? { cropKeys: keys } : {}) };
+  return patchFrom([...list, next]);
 }
 
 /** Makes `id` the main destination (the select of the closed card); the other destinations stay. */

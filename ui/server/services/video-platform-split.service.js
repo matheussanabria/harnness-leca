@@ -8,8 +8,9 @@
  */
 const { MAX_PARTS } = require("./video-suggest-series.service");
 const { targetFor, isVertical } = require("./video-targets");
+const { keysForPart } = require("./video-crop-keys.service");
 
-/** @typedef {{ id: string, parentId?: string, title: string, target: string, startMs: number, endMs: number, cropX?: number }} Unit */
+/** @typedef {{ id: string, parentId?: string, title: string, target: string, startMs: number, endMs: number, cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[] }} Unit */
 /** @typedef {{ startMs: number, endMs: number, text?: string }} Word */
 
 const MAX_TITLE = 120;
@@ -75,7 +76,11 @@ function splitUnit(unit, words = []) {
   const parentId = unit.parentId ?? unit.id;
   return {
     leftOut,
-    units: spans.map((s, i) => ({ ...unit, id: `${unit.id}-p${i + 1}`, parentId, title: tagged(unit.title, i + 1, spans.length), startMs: s.startMs, endMs: s.endMs })),
+    units: spans.map((s, i) => {
+      const { cropKeys: _keys, cropX: _base, ...rest } = unit;
+      const framing = unit.cropKeys ? keysForPart(unit.cropX, unit.cropKeys, s.startMs - unit.startMs, s.endMs - unit.startMs) : { cropX: unit.cropX, cropKeys: [] };
+      return { ...rest, id: `${unit.id}-p${i + 1}`, parentId, title: tagged(unit.title, i + 1, spans.length), startMs: s.startMs, endMs: s.endMs, ...(framing.cropX === undefined ? {} : { cropX: framing.cropX }), ...(framing.cropKeys.length ? { cropKeys: framing.cropKeys } : {}) };
+    }),
   };
 }
 

@@ -2,14 +2,17 @@
 // picture for a horizontal one. The area outside the frame is darkened.
 import { type KeyboardEvent, type PointerEvent, useRef } from "react";
 import type { Clip } from "../../features/video/clips-model.ts";
-import { cropOf, FRAME_SHARE, setCrop } from "../../features/video/destinations.ts";
+import { framePositionAt, movePositionAt } from "../../features/video/crop-keys.ts";
+import { FRAME_SHARE } from "../../features/video/destinations.ts";
 import type { Kind } from "./DestinationPanel.tsx";
 import type { ClipOps } from "./useClipOps.ts";
 
-export function CropFrame({ clip, kind, ops }: { clip: Clip; kind: Kind; ops: ClipOps }) {
+/** `timeMs` is the player time in the source: the frame follows the keys while the clip plays. */
+export function CropFrame({ clip, kind, ops, timeMs }: { clip: Clip; kind: Kind; ops: ClipOps; timeMs: number }) {
   const drag = useRef<{ x: number; crop: number; width: number } | null>(null);
   const vertical = kind === "v";
-  const crop = cropOf(clip);
+  const crop = framePositionAt(clip, timeMs);
+  const at = Math.max(0, timeMs - clip.startMs);
   const percent = Math.round(crop * 100);
 
   const down = (e: PointerEvent<HTMLDivElement>) => {
@@ -20,13 +23,13 @@ export function CropFrame({ clip, kind, ops }: { clip: Clip; kind: Kind; ops: Cl
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (d) ops.patch(clip.id, setCrop(clip, d.crop + (e.clientX - d.x) / d.width));
+    if (d) ops.patch(clip.id, movePositionAt(clip, at, d.crop + (e.clientX - d.x) / d.width));
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.key === "ArrowLeft" ? -0.05 : e.key === "ArrowRight" ? 0.05 : 0;
     if (!vertical || !step) return;
     e.preventDefault();
-    ops.patch(clip.id, setCrop(clip, crop + step));
+    ops.patch(clip.id, movePositionAt(clip, at, crop + step));
   };
   const style = vertical ? { left: `${crop * (1 - FRAME_SHARE) * 100}%`, width: `${FRAME_SHARE * 100}%` } : undefined;
   const label = vertical ? `9:16 · enquadramento ${percent}%` : "16:9 · quadro inteiro";

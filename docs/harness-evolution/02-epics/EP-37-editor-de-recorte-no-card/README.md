@@ -31,6 +31,7 @@ Retorno da pessoa em 2026-12-02, depois de avaliar os cortes sugeridos da live o
 | [37.02](37.02-editor-dentro-do-card.md) | Player, controles, faixas e transcricao dentro do card | P1 | EP-27.11, 37.01 |
 | [37.03](37.03-enquadramento-e-destinos.md) | Enquadramento no formato do destino, varios destinos e abas por tipo | P1 | 37.02 |
 | [37.04](37.04-controle-pelas-faixas.md) | Arrastar inicio e fim nas faixas e andar a faixa de zoom | P1 | 37.02 |
+| [37.05](37.05-enquadramento-no-tempo.md) | Enquadramento que muda ao longo do corte (pontos no tempo) | P1 | 37.03, 35.07 |
 
 Ordem sugerida: 37.01 (pequena, entrega ja), 37.02 (base das outras), depois 37.04 e 37.03.
 

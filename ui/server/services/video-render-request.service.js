@@ -12,6 +12,7 @@ const { buildCaptions } = require("./video-captions-layout.service");
 const { STYLE_PRESETS } = require("./video-captions-style");
 const { readCuts } = require("./video-cuts.service");
 const { RenderError } = require("./video-render.service");
+const { cropKeysProblem } = require("./video-crop-keys.service");
 const { validateVideoEdit } = require("./video-schema.service");
 const { writeRenderOptions } = require("./video-render-files.service");
 const { resolveInside } = require("../../../tools/lib/video/paths");
@@ -21,7 +22,7 @@ const { targetFor, isVertical } = require("./video-targets");
 /**
  * @typedef {{ source: string, style?: string, captions?: boolean, autoCuts?: boolean, keep?: { from: number, to: number }[],
  *   fit?: string, fps?: number, position?: string, font?: string, fontSize?: number, music?: string, musicGainDb?: number,
- *   loudnorm?: boolean, target?: string, cropX?: number }} RenderRequest
+ *   loudnorm?: boolean, target?: string, cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[] }} RenderRequest
  */
 
 /** Refuses a request that cannot start, before anything is queued or written. @param {RenderRequest} request */
@@ -32,6 +33,10 @@ function checkRequest(request) {
   }
   if (!targetFor(request.target)) throw new RenderError("invalid_target", "Destino desconhecido. Use reels, tiktok, shorts ou youtube.");
   if (request.cropX !== undefined && !(typeof request.cropX === "number" && request.cropX >= 0 && request.cropX <= 1)) throw new RenderError("invalid_crop", "cropX precisa ser um numero de 0 a 1.");
+  if (request.cropKeys !== undefined) {
+    const why = cropKeysProblem(request.cropKeys, Number.MAX_SAFE_INTEGER);
+    if (why) throw new RenderError("invalid_crop_keys", why);
+  }
   if (request.autoCuts && request.keep) throw new RenderError("conflicting_cuts", "Use os cortes automaticos ou os trechos manuais, nao os dois.");
 }
 
@@ -48,6 +53,7 @@ async function prepareEdit(dir, request) {
   const keep = request.autoCuts ? readCuts(dir, source) : request.keep;
   /** @type {any} */ const edit = { schema: "video-edit@1", fps, size: { ...target.size }, source, fit: request.fit || "cover" };
   if (request.cropX !== undefined) edit.cropX = request.cropX;
+  if (request.cropKeys !== undefined) edit.cropKeys = request.cropKeys;
   if (keep) edit.cuts = { mode: "manual", keep };
   if (request.music !== undefined) edit.music = { file: request.music, gainDb: request.musicGainDb ?? -22 };
   const { probe } = await probeVideo(dir, source);

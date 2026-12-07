@@ -7,13 +7,14 @@
  */
 const zlib = require("zlib");
 const { outputFrames } = require("./video-timeline.service");
+const { positionExpression } = require("./video-crop-keys.service");
 
 const SAMPLE_RATE = 48000;
 const LOUDNESS = "loudnorm=I=-16:TP=-1.5:LRA=11";
 
 /** @typedef {import("./video-timeline.service").Segment} Segment */
 /**
- * @typedef {{ segments: Segment[], sourceFrames: number, fps: number, size: { w: number, h: number }, fit: "cover" | "contain", cropX?: number,
+ * @typedef {{ segments: Segment[], sourceFrames: number, fps: number, size: { w: number, h: number }, fit: "cover" | "contain", cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[],
  *   hasAudio: boolean, captions: boolean, music: { gainDb: number } | null, loudnorm: boolean }} PlanSpec
  */
 
@@ -34,6 +35,12 @@ function keepExpression(/** @type {Segment[]} */ segments, /** @type {number} */
 /** Non-square source pixels become square before framing, or the picture would come out stretched. */
 const SQUARE_PIXELS = "scale=w='trunc(iw*sar/2)*2':h=ih";
 
+/** The x and y of the crop: fixed as before, or moving with the keys of EP-37.05 (time `t` of the output, quoted because of the commas). @param {PlanSpec} spec */
+function cropPosition(spec) {
+  if (spec.cropKeys?.length) return `:'(iw-ow)*(${positionExpression(spec.cropX, spec.cropKeys)})':(ih-oh)/2`;
+  return spec.cropX === undefined ? "" : `:(iw-ow)*${spec.cropX}:(ih-oh)/2`;
+}
+
 /** @param {PlanSpec} spec */
 function buildFilter(spec) {
   const { fps, size, segments } = spec;
@@ -41,7 +48,7 @@ function buildFilter(spec) {
   const duration = seconds(outputFrames(segments) / fps);
   const frame = spec.fit === "contain"
     ? `scale=${size.w}:${size.h}:force_original_aspect_ratio=decrease,pad=${size.w}:${size.h}:(ow-iw)/2:(oh-ih)/2:color=black`
-    : `scale=${size.w}:${size.h}:force_original_aspect_ratio=increase,crop=${size.w}:${size.h}${spec.cropX === undefined ? "" : `:(iw-ow)*${spec.cropX}:(ih-oh)/2`}`;
+    : `scale=${size.w}:${size.h}:force_original_aspect_ratio=increase,crop=${size.w}:${size.h}${cropPosition(spec)}`;
   const video = [`fps=${fps}:start_time=0`, ...(whole ? [] : [`select='${keepExpression(segments, fps)}'`]), `setpts=N/(${fps}*TB)`, SQUARE_PIXELS, frame, "setsar=1"];
   /** @type {string[]} */ const chains = [];
   chains.push(`[0:v:0]${video.join(",")}${spec.captions ? "[base]" : ",format=yuv420p[v]"}`);

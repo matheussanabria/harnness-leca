@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { VideoApiError } from "../../features/video/api.ts";
 import { type Clip, type ClipsDoc, sortClips } from "../../features/video/clips-model.ts";
+import { fitCropKeys } from "../../features/video/crop-keys.ts";
 import type { TranscriptText } from "./useTranscriptText.ts";
 import type { VideoModel } from "./useVideo.ts";
 
@@ -58,7 +59,11 @@ export function useClips(m: VideoModel, text: TranscriptText) {
     dirty.current = false;
     setSave("saving");
     try {
-      const saved = await api.saveClips(videoId, { ...current, source: source ?? current.source });
+      const saved = await api.saveClips(videoId, {
+        ...current,
+        items: fitCropKeys(current.items),
+        source: source ?? current.source,
+      });
       const latest = docRef.current ?? current;
       // Edits made while saving stay; only the rev moves on.
       docRef.current = dirty.current ? { ...latest, rev: saved.rev } : saved;

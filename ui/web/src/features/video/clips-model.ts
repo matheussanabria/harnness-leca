@@ -33,6 +33,8 @@ export interface Entity {
 export interface Destination {
   target: string;
   cropX?: number;
+  /** Frame positions over the clip (EP-37.05): from `atMs`, counted from the clip start, the frame sits at `x`. */
+  cropKeys?: { atMs: number; x: number }[];
 }
 
 export interface Clip {
