@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { BusinessApiError, type Estimate, fetchEstimate } from "../../features/business/api.ts";
+import { useEffect, useState } from "react";
+import { BusinessApiError, type Estimate, fetchCategories, fetchEstimate } from "../../features/business/api.ts";
 import { parseForm } from "../../features/business/model.ts";
 
 interface Props {
@@ -11,6 +11,14 @@ export function ScanForm({ busy, onStart }: Props) {
   const [form, setForm] = useState({ lat: "", lon: "", radiusM: "1500" });
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
+
+  // The server lists the preferred source first.
+  const [source, setSource] = useState({ id: "overpass", label: "OpenStreetMap (Overpass)" });
+  useEffect(() => {
+    fetchCategories()
+      .then((a) => a.providers[0] && setSource(a.providers[0]))
+      .catch(() => {});
+  }, []);
 
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -25,7 +33,7 @@ export function ScanForm({ busy, onStart }: Props) {
     }
     setProblems([]);
     try {
-      const est = await fetchEstimate({ ...parsed.value, provider: "overpass" });
+      const est = await fetchEstimate({ ...parsed.value, provider: source.id });
       setEstimate(est);
       return { parsed: parsed.value, est };
     } catch (e) {
@@ -43,12 +51,13 @@ export function ScanForm({ busy, onStart }: Props) {
       !window.confirm(`Esta busca custa cerca de US$ ${got.est.costUsd.toFixed(2)}. Confirmar?`)
     )
       return;
-    await onStart({ ...got.parsed, provider: "overpass", confirmedCostUsd: got.est.costUsd });
+    await onStart({ ...got.parsed, provider: source.id, confirmedCostUsd: got.est.costUsd });
   };
 
   return (
     <section className="neg-card" aria-labelledby="neg-config">
       <h2 id="neg-config">Buscar negócios da região</h2>
+      <p className="neg-mute">Fonte: {source.label}</p>
       <div className="neg-form">
         <label>
           Latitude

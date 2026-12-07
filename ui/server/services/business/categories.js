@@ -28,11 +28,45 @@ function classify(tags) {
   return (CATEGORIES.find((c) => c.match(t)) || OTHER).id;
 }
 
+/** Overture taxonomy to the same catalog. First matching rule wins. @type {[string, (basic: string, top: string) => boolean][]} */
+const OVERTURE_RULES = [
+  ["dentist", (b) => b.includes("dental") || b.includes("dentist")],
+  ["health", (b, top) => top === "health_care" || /pharmacy|veterinar|hospital/.test(b)],
+  ["car", (b) => /automotive|auto_|vehicle|gas_station|motorcycle|tire|car_/.test(b)],
+  ["beauty", (b) => /beauty|wellness|gym|fitness/.test(b)],
+  ["food", (b, top) => top === "food_and_drink" || b === "food_and_beverage_store"],
+  ["education", (b, top) => top === "education" || b === "place_of_learning"],
+  ["lodging", (_b, top) => top === "lodging"],
+  ["finance", (b) => /financ|bank|insurance|accountant/.test(b)],
+  ["retail", (b, top) => top === "shopping" || b.endsWith("_store")],
+  ["services", (_b, top) => top === "services_and_business" || top === "lifestyle_services"],
+];
+
+/** @param {any} p Overture place properties @returns {string} category id */
+function classifyOverture(p) {
+  const basic = String(p?.basic_category || p?.taxonomy?.primary || "");
+  const top = String(p?.taxonomy?.hierarchy?.[0] || "");
+  return OVERTURE_RULES.find(([, match]) => match(basic, top))?.[0] || OTHER.id;
+}
+
+/** Temples, monuments, parks and geographic features are places, not businesses. @param {any} p */
+function isOvertureBusiness(p) {
+  const top = p?.taxonomy?.hierarchy?.[0];
+  const basic = String(p?.basic_category || "");
+  return top !== "cultural_and_historic" && top !== "geographic_entities" && !/worship|religious|(^|_)park$|playground/.test(basic);
+}
+
 /** @param {string | null | undefined} id */
 function categoryLabel(id) {
   return (CATEGORIES.find((c) => c.id === id) || OTHER).label;
 }
 
+/** OpenStreetMap leisure and tourism mix businesses with parks and monuments: only these values are asked for. */
+const ONLY_VALUES = {
+  leisure: "fitness_centre|sports_centre|bowling_alley|amusement_arcade|dance|escape_game|adult_gaming_centre",
+  tourism: "hotel|hostel|guest_house|motel|apartment|chalet|camp_site",
+};
+
 const list = () => [...CATEGORIES.map(({ id, label }) => ({ id, label })), OTHER];
 
-module.exports = { CATEGORIES, classify, categoryLabel, list, NOT_BUSINESS, BUSINESS_KEYS };
+module.exports = { CATEGORIES, classify, classifyOverture, isOvertureBusiness, categoryLabel, list, NOT_BUSINESS, BUSINESS_KEYS, ONLY_VALUES };

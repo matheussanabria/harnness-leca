@@ -5,6 +5,7 @@ interface Props {
   names: Record<string, string>;
   selected: string | null;
   onSelect: (id: string) => void;
+  credit: string;
 }
 
 const W = 400;
@@ -14,7 +15,7 @@ const H = 340;
  * Plain map with no tiles: no extra dependency and no tile-server licence. The dashed circle is the search area (drawn
  * in SVG, decorative); every place is a real button positioned over it, so mouse and keyboard work the same way.
  */
-export function ScanMap({ points, names, selected, onSelect }: Props) {
+export function ScanMap({ points, names, selected, onSelect, credit }: Props) {
   return (
     <div>
       <fieldset className="neg-map" aria-label={`Mapa com ${points.length} lugares`}>
@@ -33,7 +34,7 @@ export function ScanMap({ points, names, selected, onSelect }: Props) {
           />
         ))}
       </fieldset>
-      <p className="neg-credit">Mapa simples, sem imagens de fundo. Dados © OpenStreetMap contributors (ODbL).</p>
+      <p className="neg-credit">Mapa simples, sem imagens de fundo. Dados: {credit}.</p>
     </div>
   );
 }

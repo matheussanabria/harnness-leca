@@ -6,6 +6,7 @@ const { getDb } = require("../db/connection");
 const { createBusinessScanRepo } = require("../db/repos/business-scan.repo");
 const { createScanRunner } = require("../services/business/scan-runner.service");
 const { createOverpassProvider } = require("../services/business/providers/overpass.provider");
+const { createOvertureProvider, findOvertureCli } = require("../services/business/providers/overture.provider");
 const { validateScanRequest } = require("../services/business/scan-contracts");
 const categories = require("../services/business/categories");
 const { listSuggestions, decide } = require("../services/business/duplicates");
@@ -18,10 +19,16 @@ function engineOf() {
   if (engine) return engine;
   const repo = createBusinessScanRepo(seam.db || getDb());
   repo.recoverInterrupted();
-  engine = { repo, runner: createScanRunner({ repo, providers: seam.providers || [createOverpassProvider()] }) };
+  engine = { repo, runner: createScanRunner({ repo, providers: seam.providers || defaultProviders() }) };
   return engine;
 }
 /** Test hook: forgets the singleton so the next call rebuilds it with the seam values. */
+/** The first one is what the screen uses: Overture when its CLI is installed, else Overpass. */
+function defaultProviders() {
+  const cli = findOvertureCli();
+  return [...(cli ? [createOvertureProvider({ cli })] : []), createOverpassProvider()];
+}
+
 const resetEngine = () => { engine = null; };
 
 /** @param {import("node:http").ServerResponse} res @param {number} status @param {string} code @param {string} message @param {any} [extra] */
