@@ -129,6 +129,25 @@
   touch-action: none;
   z-index: 1;
 }
+.vce-crop-solid {
+  box-shadow: 0 0 0 999px #000;
+}
+.vce-pct-range {
+  flex: 1 1 90px;
+  min-width: 70px;
+  accent-color: var(--accent);
+}
+.vce-pct {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+}
+.vce-pct input {
+  width: 4.2em;
+  min-height: 32px;
+  padding: 2px 6px;
+}
 .vce-crop-full {
   left: 0;
   right: 0;
