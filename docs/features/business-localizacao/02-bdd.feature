@@ -2,7 +2,7 @@
 Funcionalidade: Motor de localizacao (EP-38)
 
   @auto
-  Cenario: CP-01 busca por area e segmento mostra origem e data
+  Cenario: CP-01 busca por area mostra origem e data
     Dado um scan concluido com lugares
     Quando a pessoa abre um lugar
     Entao ve a fonte, a data da coleta e a licenca de cada dado
@@ -42,3 +42,21 @@ Funcionalidade: Motor de localizacao (EP-38)
     Dado a tela do motor aberta
     Quando a pessoa navega so por teclado
     Entao alcanca formulario, pinos, lista, detalhe e decisoes de duplicidade
+
+  @auto
+  Cenario: CP-08 a busca traz todos os negocios da regiao, sem escolher categoria
+    Dado uma area com centro e raio
+    Quando a pessoa busca
+    Entao a consulta a fonte nao filtra por categoria e traz todo negocio com nome no raio
+
+  @auto
+  Cenario: CP-09 cada negocio e categorizado depois da busca
+    Dado os negocios encontrados com suas etiquetas do mapa
+    Quando o resultado e gravado
+    Entao cada um recebe uma categoria e o que nao se encaixa fica em Outros
+
+  @manual
+  Cenario: CP-10 a pessoa filtra o resultado por categoria
+    Dado um resultado com varias categorias
+    Quando a pessoa escolhe uma categoria
+    Entao mapa e lista mostram so ela e cada categoria exibe a contagem

@@ -3,15 +3,17 @@
 // (ADR-028, decision of 2026-12-07: free providers only). Data is ODbL: attribution is kept in the provenance and,
 // by the pilot rule, stored data never leaves the installation. The request carries no personal data.
 const { ProviderError } = require("../scan-contracts");
-const { SEGMENTS } = require("../segments");
+const { classify, NOT_BUSINESS, BUSINESS_KEYS } = require("../categories");
 
 // Public servers, tried in order: the main one is often overloaded (502, timeouts, HTML error pages), so a retryable failure moves on to the next.
 const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const USER_AGENT = "harness-business/1.0 (self-hosted location engine)";
 
-/** @param {{ lat: number, lon: number, radiusM: number }} area @param {string} segment @param {number} limit */
-function buildQuery(area, segment, limit) {
-  const filters = SEGMENTS[segment].tags.map(([k, v]) => `nwr(around:${Math.round(area.radiusM)},${area.lat},${area.lon})["${k}"="${v}"];`).join("");
+/** Every named place with a business tag in the area; the category is decided afterwards, from the tags.
+ * @param {{ lat: number, lon: number, radiusM: number }} area @param {number} limit */
+function buildQuery(area, limit) {
+  const around = `around:${Math.round(area.radiusM)},${area.lat},${area.lon}`;
+  const filters = BUSINESS_KEYS.map((k) => `nwr(${around})["name"]["${k}"]${k === "amenity" ? `["amenity"!~"^(${NOT_BUSINESS})$"]` : ""};`).join("");
   return `[out:json][timeout:25];(${filters});out center tags ${Math.max(1, Math.floor(limit))};`;
 }
 
@@ -22,14 +24,14 @@ function addressOf(tags) {
   return parts.length ? parts.join(" - ") : null;
 }
 
-/** @param {any} el @param {string} segment @param {number} fetchedAt */
-function toRecord(el, segment, fetchedAt) {
+/** @param {any} el @param {number} fetchedAt */
+function toRecord(el, fetchedAt) {
   const tags = el.tags || {};
   const lat = el.lat ?? el.center?.lat;
   const lon = el.lon ?? el.center?.lon;
   return {
     provider: "overpass", externalId: `${el.type}/${el.id}`, name: tags.name || "", lat, lon,
-    address: addressOf(tags), category: segment, phone: tags.phone || tags["contact:phone"] || null,
+    address: addressOf(tags), category: classify(tags), phone: tags.phone || tags["contact:phone"] || null,
     website: tags.website || tags["contact:website"] || null,
     provenance: { source: "openstreetmap-overpass", fetchedAt, method: "overpass-around", license: "ODbL-1.0", attribution: "© OpenStreetMap contributors", retainUntil: null },
   };
@@ -49,13 +51,13 @@ function createOverpassProvider(opts = {}) {
     estimate() {
       return { requests: 1, costUsd: 0 };
     },
-    /** @param {{ lat: number, lon: number, radiusM: number }} area @param {string} segment @param {{ limit?: number }} [o] */
-    async search(area, segment, o = {}) {
+    /** The second argument (the old segment) is ignored: the search is by area only. @param {{ lat: number, lon: number, radiusM: number }} area @param {unknown} _unused @param {{ limit?: number }} [o] */
+    async search(area, _unused, o = {}) {
       /** @type {any} */
       let last = null;
       for (const endpoint of endpoints) {
         try {
-          return await searchOne(endpoint, area, segment, o);
+          return await searchOne(endpoint, area, o);
         } catch (error) {
           last = error;
           if (!(error instanceof ProviderError) || !error.retryable) throw error;
@@ -65,15 +67,15 @@ function createOverpassProvider(opts = {}) {
     },
   };
 
-  /** @param {string} endpoint @param {{ lat: number, lon: number, radiusM: number }} area @param {string} segment @param {{ limit?: number }} o */
-  async function searchOne(endpoint, area, segment, o) {
+  /** @param {string} endpoint @param {{ lat: number, lon: number, radiusM: number }} area @param {{ limit?: number }} o */
+  async function searchOne(endpoint, area, o) {
     {
       let res;
       try {
         res = await fetchImpl(endpoint, {
           method: "POST",
           headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": USER_AGENT },
-          body: `data=${encodeURIComponent(buildQuery(area, segment, o.limit ?? 500))}`,
+          body: `data=${encodeURIComponent(buildQuery(area, o.limit ?? 2000))}`,
           signal: AbortSignal.timeout(timeoutMs),
         });
       } catch (error) {
@@ -93,7 +95,7 @@ function createOverpassProvider(opts = {}) {
       }
       if (!json || !Array.isArray(json.elements)) throw new ProviderError("bad_response", "Resposta do Overpass sem elements.", false);
       const fetchedAt = now();
-      const records = json.elements.map((/** @type {any} */ el) => toRecord(el, segment, fetchedAt));
+      const records = json.elements.map((/** @type {any} */ el) => toRecord(el, fetchedAt));
       return { records, nextPage: null, requestsUsed: 1, costUsd: 0 };
     }
   }

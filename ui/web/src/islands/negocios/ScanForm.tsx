@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { BusinessApiError, type Estimate, fetchEstimate, fetchSegments } from "../../features/business/api.ts";
+import { useState } from "react";
+import { BusinessApiError, type Estimate, fetchEstimate } from "../../features/business/api.ts";
 import { parseForm } from "../../features/business/model.ts";
 
 interface Props {
@@ -8,19 +8,9 @@ interface Props {
 }
 
 export function ScanForm({ busy, onStart }: Props) {
-  const [segments, setSegments] = useState<{ id: string; label: string }[]>([]);
-  const [form, setForm] = useState({ segment: "", lat: "", lon: "", radiusM: "1500" });
+  const [form, setForm] = useState({ lat: "", lon: "", radiusM: "1500" });
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
-
-  useEffect(() => {
-    fetchSegments()
-      .then((a) => {
-        setSegments(a.segments);
-        setForm((f) => ({ ...f, segment: f.segment || a.segments[0]?.id || "" }));
-      })
-      .catch(() => setProblems(["Não foi possível carregar os segmentos."]));
-  }, []);
 
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -58,18 +48,8 @@ export function ScanForm({ busy, onStart }: Props) {
 
   return (
     <section className="neg-card" aria-labelledby="neg-config">
-      <h2 id="neg-config">Configurar a busca</h2>
+      <h2 id="neg-config">Buscar negócios da região</h2>
       <div className="neg-form">
-        <label>
-          Segmento
-          <select value={form.segment} onChange={set("segment")}>
-            {segments.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </label>
         <label>
           Latitude
           <input value={form.lat} onChange={set("lat")} inputMode="decimal" placeholder="-22.7253" />

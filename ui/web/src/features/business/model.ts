@@ -29,6 +29,27 @@ export interface Place {
   lat: number;
   lon: number;
 }
+export interface CategoryCount {
+  id: string;
+  label: string;
+  count: number;
+}
+
+/** The catalog id of a place; anything the catalog does not know falls under "other". */
+export function categoryOf(place: Place, catalog: { id: string }[]): string {
+  return place.category && catalog.some((c) => c.id === place.category) ? place.category : "other";
+}
+
+/** Counts places per category, largest first, with the catalog labels. */
+export function countByCategory(places: Place[], catalog: { id: string; label: string }[]): CategoryCount[] {
+  const counts = new Map<string, number>();
+  for (const p of places) counts.set(categoryOf(p, catalog), (counts.get(categoryOf(p, catalog)) ?? 0) + 1);
+  const labels = new Map(catalog.map((c) => [c.id, c.label]));
+  return [...counts]
+    .map(([id, count]) => ({ id, label: labels.get(id) ?? "Outros", count }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+}
+
 export interface MapPoint {
   id: string;
   x: number;
@@ -85,7 +106,6 @@ export const circleRadiusPx = (size = { width: 400, height: 340, pad: 24 }): num
   Math.min(size.width, size.height) / 2 - size.pad;
 
 export interface FormValues {
-  segment: string;
   lat: string;
   lon: string;
   radiusM: string;
@@ -94,18 +114,15 @@ export interface FormValues {
 /** Accepts comma decimals ("-22,7253"). Returns the parsed request or the problems in plain words. */
 export function parseForm(
   v: FormValues,
-):
-  | { ok: true; value: { segment: string; lat: number; lon: number; radiusM: number } }
-  | { ok: false; problems: string[] } {
+): { ok: true; value: { lat: number; lon: number; radiusM: number } } | { ok: false; problems: string[] } {
   const num = (text: string) => Number(text.trim().replace(",", "."));
   const lat = num(v.lat);
   const lon = num(v.lon);
   const radiusM = num(v.radiusM);
   const problems: string[] = [];
-  if (!v.segment) problems.push("Escolha um segmento.");
   if (!Number.isFinite(lat) || lat < -90 || lat > 90) problems.push("Latitude deve ficar entre -90 e 90.");
   if (!Number.isFinite(lon) || lon < -180 || lon > 180) problems.push("Longitude deve ficar entre -180 e 180.");
   if (!Number.isFinite(radiusM) || radiusM < 100 || radiusM > 10000)
     problems.push("O raio deve ficar entre 100 e 10000 metros.");
-  return problems.length ? { ok: false, problems } : { ok: true, value: { segment: v.segment, lat, lon, radiusM } };
+  return problems.length ? { ok: false, problems } : { ok: true, value: { lat, lon, radiusM } };
 }

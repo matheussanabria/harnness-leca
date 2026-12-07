@@ -166,3 +166,26 @@ fieldset.neg-list {
   font-size: 13px;
   color: var(--mute);
 }
+
+.neg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+.neg-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--border, #d0d5dd);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.neg-chip[aria-pressed="true"] {
+  border-color: var(--accent, #2563eb);
+  background: color-mix(in srgb, var(--accent, #2563eb) 14%, transparent);
+}

@@ -7,7 +7,7 @@ const { createBusinessScanRepo } = require("../db/repos/business-scan.repo");
 const { createScanRunner } = require("../services/business/scan-runner.service");
 const { createOverpassProvider } = require("../services/business/providers/overpass.provider");
 const { validateScanRequest } = require("../services/business/scan-contracts");
-const { SEGMENTS } = require("../services/business/segments");
+const categories = require("../services/business/categories");
 const { listSuggestions, decide } = require("../services/business/duplicates");
 
 const seam = { /** @type {any[] | null} */ providers: null, /** @type {any} */ db: null };
@@ -29,9 +29,9 @@ const fail = (res, status, code, message, extra = {}) => send(res, status, { err
 /** @param {import("node:http").IncomingMessage} req @param {import("node:http").ServerResponse} res */
 const writeGuard = (req, res) => (postOk(req) ? true : (fail(res, 403, "forbidden", "Origem não permitida."), false));
 
-function apiBusinessSegments({ res }) {
+function apiBusinessCategories({ res }) {
   const { runner } = engineOf();
-  send(res, 200, { segments: Object.entries(SEGMENTS).map(([id, s]) => ({ id, label: s.label })), providers: runner.providers() });
+  send(res, 200, { categories: categories.list(), providers: runner.providers() });
 }
 
 /** Estimate shown before any call: requests and cost. */
@@ -39,7 +39,7 @@ async function apiBusinessEstimate({ req, res }) {
   if (!writeGuard(req, res)) return;
   const checked = validateScanRequest(await readJsonBody(req).catch(() => ({})));
   if (!checked.ok) return fail(res, 400, "invalid_scan", "Pedido de scan inválido.", { problems: /** @type {any} */ (checked).problems });
-  const est = engineOf().runner.estimate(checked.value.provider, checked.value, checked.value.segment);
+  const est = engineOf().runner.estimate(checked.value.provider, checked.value);
   return est.ok ? send(res, 200, est) : fail(res, 400, "unknown_provider", "Provedor desconhecido.");
 }
 
@@ -49,12 +49,12 @@ async function apiBusinessScanCreate({ req, res }) {
   if (!checked.ok) return fail(res, 400, "invalid_scan", "Pedido de scan inválido.", { problems: /** @type {any} */ (checked).problems });
   const v = checked.value;
   const { repo, runner } = engineOf();
-  const est = runner.estimate(v.provider, v, v.segment);
+  const est = runner.estimate(v.provider, v);
   if (!est.ok) return fail(res, 400, "unknown_provider", "Provedor desconhecido.");
   if (est.costUsd > 0 && v.confirmedCostUsd < est.costUsd) {
     return fail(res, 409, "cost_confirmation_required", "Este scan tem custo: confirme o valor estimado.", { estimate: est });
   }
-  const name = v.name || `${SEGMENTS[v.segment].label} - ${v.lat.toFixed(4)}, ${v.lon.toFixed(4)}`;
+  const name = v.name || `Negócios - ${v.lat.toFixed(4)}, ${v.lon.toFixed(4)}`;
   const id = repo.createScan({ area: { name, lat: v.lat, lon: v.lon, radiusM: v.radiusM }, segment: v.segment, provider: v.provider, params: { caps: v.caps, estimate: est } });
   runner.start(id);
   return send(res, 202, repo.getScan(id));
@@ -100,6 +100,6 @@ async function apiBusinessDuplicateDecision({ req, res, params: [id] }) {
 }
 
 module.exports = {
-  seam, resetEngine, apiBusinessSegments, apiBusinessEstimate, apiBusinessScanCreate, apiBusinessScans, apiBusinessScan,
+  seam, resetEngine, apiBusinessCategories, apiBusinessEstimate, apiBusinessScanCreate, apiBusinessScans, apiBusinessScan,
   apiBusinessScanCancel, apiBusinessEstablishment, apiBusinessDuplicates, apiBusinessDuplicateDecision,
 };

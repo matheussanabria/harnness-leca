@@ -2,11 +2,10 @@
 // Contracts of the location engine (EP-38.02, ADR-028): scan-job@1, place-record@1 and the provider port.
 // Validators are pure; problems are { path, code, message }. A field the source did not give is `null` and listed in
 // `missing`; it is never `false` (absence is unknown, not a fact).
-const { SEGMENTS } = require("./segments");
 
 const MAX_RADIUS_M = 10000;
 const MIN_RADIUS_M = 100;
-const DEFAULT_CAPS = { maxResults: 500, maxRequests: 20, maxCostUsd: 0 };
+const DEFAULT_CAPS = { maxResults: 2000, maxRequests: 20, maxCostUsd: 0 };
 const OPTIONAL_FIELDS = ["address", "category", "phone", "website"];
 
 /** @typedef {{ path: string, code: string, message: string }} Problem */
@@ -29,7 +28,6 @@ function validateScanRequest(input) {
   if (!isNum(src.radiusM) || src.radiusM < MIN_RADIUS_M || src.radiusM > MAX_RADIUS_M) {
     add("radiusM", "invalid_radius", `O raio deve ficar entre ${MIN_RADIUS_M} e ${MAX_RADIUS_M} metros.`);
   }
-  if (!isText(src.segment) || !SEGMENTS[src.segment]) add("segment", "unknown_segment", "Segmento desconhecido.");
   const caps = { ...DEFAULT_CAPS };
   for (const key of Object.keys(DEFAULT_CAPS)) {
     const given = src.caps?.[key];
@@ -42,7 +40,7 @@ function validateScanRequest(input) {
     ok: true,
     value: {
       name: isText(src.name) ? String(src.name).trim().slice(0, 120) : "",
-      lat: src.lat, lon: src.lon, radiusM: src.radiusM, segment: src.segment,
+      lat: src.lat, lon: src.lon, radiusM: src.radiusM, segment: "all",
       provider: isText(src.provider) ? String(src.provider) : "overpass",
       caps, confirmedCostUsd: isNum(src.confirmedCostUsd) ? src.confirmedCostUsd : 0,
     },
