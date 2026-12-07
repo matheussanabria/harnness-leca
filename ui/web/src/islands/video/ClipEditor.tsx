@@ -5,6 +5,7 @@ import { halfWindow, panWindow, setEdge, windowOfClip } from "../../features/vid
 import type { Clip, Edge, Word } from "../../features/video/clips-model.ts";
 import { stamp } from "../../features/video/clips-model.ts";
 import type { Overview } from "../../features/video/clips-view.ts";
+import { moveKey } from "../../features/video/crop-keys.ts";
 import { viewOf } from "../../features/video/layout.ts";
 import { TARGETS } from "../../features/video/model.ts";
 import { CropFrame } from "./CropFrame.tsx";
@@ -36,6 +37,7 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
   const player = useEditorPlayer(clip);
   const [win, setWin] = useState(() => windowOfClip(clip, totalMs));
   const [onlyFrame, setOnlyFrame] = useState(false);
+  const [textOpen, setTextOpen] = useState(true);
   const [kind, setKind] = useState<Kind>(() => (isHorizontal(clip.target) ? "h" : "v"));
   useEffect(() => {
     onOpen();
@@ -49,7 +51,7 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
   return (
     <section className="vce" aria-label="Editor do recorte">
       <DestinationPanel clip={clip} kind={kind} onKind={setKind} ops={ops} />
-      <div className="vce-top">
+      <div className={`vce-top${textOpen ? "" : " vce-solo"}`}>
         <div>
           <div className="vc-player">
             <video {...player.bind} src={src} preload="metadata" aria-label="Vídeo do recorte" />
@@ -98,17 +100,15 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
             </label>
           </div>
         </div>
-        <EditorText clip={clip} words={words} timeMs={player.timeMs} onSeek={player.seek} />
+        <EditorText
+          clip={clip}
+          words={words}
+          timeMs={player.timeMs}
+          onSeek={player.seek}
+          open={textOpen}
+          onToggle={() => setTextOpen((o) => !o)}
+        />
       </div>
-      {kind === "v" && <LayoutPanel clip={clip} ops={ops} timeMs={player.timeMs} video={player.bind.ref} />}
-      {kind === "v" && viewOf(clip) < 1 && <CropKeysPanel clip={clip} timeMs={player.timeMs} ops={ops} />}
-      {kind === "v" && viewOf(clip) >= 1 && (
-        <p className="vp-mute vc-small" role="note">
-          <i className="fa-solid fa-lock" aria-hidden="true" /> Enquadramento no tempo: desligado com 100% da largura,
-          porque a imagem aparece inteira e não há o que mover.
-        </p>
-      )}
-
       <h3 className="vce-h">Faixa geral</h3>
       <TimelineStrip
         overview={overview}
@@ -121,7 +121,8 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
         timeMs={player.timeMs}
         onSeek={(ms) => setWin(windowOfClip({ ...clip, startMs: ms, endMs: ms }, totalMs))}
         box={win}
-        label="Faixa geral do vídeo: clique para levar a janela de zoom até lá"
+        dragWindow
+        label="Faixa geral do vídeo: arraste o retângulo escuro ou clique para levar a janela de zoom até lá"
       />
       <fieldset className="vc-zoomctl vce-pan" aria-label="Andar a faixa ampliada">
         <button type="button" onClick={() => walk(-halfWindow(win))}>
@@ -148,11 +149,26 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
         onRelease={(edge) => ops.snap(clip.id, edge)}
         onNudge={(edge, delta) => ops.move(clip.id, edge, delta)}
         onSeek={player.seek}
+        onKeyMove={(from, to) => {
+          const patch = moveKey(clip, from, to);
+          if (patch) ops.patch(clip.id, patch);
+          return !!patch;
+        }}
       />
       <p className="vp-mute vc-small">
-        Arraste uma alça verde para mudar o início ou o fim (ao soltar, encaixa na palavra). Arraste o fundo, use a roda
-        do mouse ou os botões para andar a faixa. Com uma alça em foco, as setas movem 1 s e Shift+seta 10 s.
+        Arraste a linha branca (ou clique no fundo) para levar o vídeo, uma linha laranja para mudar o ponto de
+        enquadramento e uma alça verde para mudar o início ou o fim (ao soltar, encaixa na palavra). A roda do mouse e
+        os botões andam a faixa. Com uma linha ou alça em foco, as setas movem 1 s e Shift+seta 10 s.
       </p>
+
+      {kind === "v" && viewOf(clip) < 1 && <CropKeysPanel clip={clip} timeMs={player.timeMs} ops={ops} />}
+      {kind === "v" && viewOf(clip) >= 1 && (
+        <p className="vp-mute vc-small" role="note">
+          <i className="fa-solid fa-lock" aria-hidden="true" /> Enquadramento no tempo: desligado com 100% da largura,
+          porque a imagem aparece inteira e não há o que mover.
+        </p>
+      )}
+      {kind === "v" && <LayoutPanel clip={clip} ops={ops} timeMs={player.timeMs} video={player.bind.ref} />}
     </section>
   );
 }

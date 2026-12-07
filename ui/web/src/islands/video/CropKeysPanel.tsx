@@ -32,17 +32,6 @@ export function CropKeysPanel({ clip, timeMs, ops }: Props) {
   return (
     <section className="vce-keys" aria-label="Enquadramento no tempo">
       <h3 className="vce-h">Enquadramento no tempo</h3>
-      <div className="vce-keystrip" aria-hidden="true">
-        {keys.map((k) => (
-          <span
-            key={k.atMs}
-            className="vce-keydot"
-            style={{ left: `${(k.atMs / length) * 100}%` }}
-            title={`${keyTime(k.atMs)}, ${Math.round(k.x * 100)}%`}
-          />
-        ))}
-        <span className="vce-keyhead" style={{ left: `${(now / length) * 100}%` }} aria-hidden="true" />
-      </div>
       {keys.length === 0 ? (
         <p className="vp-mute vc-small">
           Sem pontos: o quadro fica parado em {Math.round(framePositionAt(clip, timeMs) * 100)}%. Adicione um ponto para

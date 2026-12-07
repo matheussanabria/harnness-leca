@@ -1,9 +1,12 @@
-// Zoom strip of an open clip card (EP-37.04): drag the start and end handles, drag the background or use the wheel to
-// walk the window, a click seeks. Handles answer to the arrow keys (1 s, Shift 10 s).
-import { useEffect, useMemo, useRef } from "react";
+// Zoom strip of an open clip card (EP-37.04, EP-37.08): the clip on the recording, with the white line of the video time and
+// an orange line for each frame key (EP-37.05). Drag the white line or press the background to move the video, drag an
+// orange line to move its key, drag a green handle to change the clip edge. Only the wheel (and the buttons) walk the
+// window. Lines and handles answer to the arrow keys (1 s, Shift 10 s).
+import { type PointerEvent as ReactPointer, useEffect, useMemo, useRef } from "react";
 import { keyStep, panWindow, timeAt, type Win } from "../../features/video/clip-editor.ts";
 import { type Clip, type Edge, stamp } from "../../features/video/clips-model.ts";
 import { barsFor, type Overview } from "../../features/video/clips-view.ts";
+import { keysOf } from "../../features/video/crop-keys.ts";
 import { Row } from "./TimelineStrip.tsx";
 
 interface Props {
@@ -19,10 +22,11 @@ interface Props {
   onRelease: (edge: Edge) => void;
   onNudge: (edge: Edge, deltaMs: number) => void;
   onSeek: (ms: number) => void;
+  /** A frame key is dragged: its time counted from the clip start. False when the move was refused. */
+  onKeyMove: (fromMs: number, toMs: number) => boolean;
 }
 
 const BARS = 80;
-const CLICK_PX = 4;
 const pct = (ms: number, win: Win) => `${((ms - win.startMs) / (win.endMs - win.startMs)) * 100}%`;
 const NAMES: Record<Edge, string> = { start: "Início", end: "Fim" };
 
@@ -48,27 +52,31 @@ export function EditorZoomStrip(p: Props) {
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
-  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  const onDown = (e: ReactPointer<HTMLDivElement>) => {
     const el = e.currentTarget;
-    const edge = (e.target as HTMLElement).closest<HTMLElement>("[data-edge]")?.dataset.edge as Edge | undefined;
+    const target = e.target as HTMLElement;
+    const edge = target.closest<HTMLElement>("[data-edge]")?.dataset.edge as Edge | undefined;
+    const keyAt = target.closest<HTMLElement>("[data-key]")?.dataset.key;
     const rect = el.getBoundingClientRect();
-    const first = live.current.win;
-    const x0 = e.clientX;
-    let moved = false;
+    let key = keyAt === undefined ? null : Number(keyAt);
     el.setPointerCapture(e.pointerId);
+    if (!edge && key === null) live.current.onSeek(timeAt(e.clientX, rect, live.current.win));
     const move = (m: PointerEvent) => {
       const now = live.current;
-      if (edge) return now.onEdge(edge, timeAt(m.clientX, rect, now.win));
-      if (Math.abs(m.clientX - x0) > CLICK_PX) moved = true;
-      const span = first.endMs - first.startMs;
-      now.onWin(panWindow(first, -((m.clientX - x0) / rect.width) * span, now.totalMs));
+      const ms = timeAt(m.clientX, rect, now.win);
+      if (edge) return now.onEdge(edge, ms);
+      if (key !== null) {
+        const to = ms - now.clip.startMs;
+        if (now.onKeyMove(key, to)) key = Math.round(Math.min(Math.max(0, to), now.clip.endMs - now.clip.startMs - 1));
+        return;
+      }
+      now.onSeek(ms);
     };
-    const up = (u: PointerEvent) => {
+    const up = () => {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
       if (edge) live.current.onRelease(edge);
-      else if (!moved) live.current.onSeek(timeAt(u.clientX, rect, live.current.win));
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
@@ -78,11 +86,17 @@ export function EditorZoomStrip(p: Props) {
   const inside = (ms: number) => ms >= p.win.startMs && ms <= p.win.endMs;
   const from = Math.max(p.clip.startMs, p.win.startMs);
   const to = Math.min(p.clip.endMs, p.win.endMs);
+  const arrows = (apply: (step: number) => void) => (e: React.KeyboardEvent) => {
+    const step = keyStep(e.key, e.shiftKey);
+    if (step === null) return;
+    e.preventDefault();
+    apply(step);
+  };
   return (
     <section
       ref={ref}
       className="vc-tl vc-zoomed vce-zoom"
-      aria-label="Faixa ampliada do recorte: arraste as alças verdes ou o fundo"
+      aria-label="Faixa do recorte: a linha branca é o vídeo, as laranja são os pontos de enquadramento, as alças verdes são o início e o fim"
       onPointerDown={onDown}
     >
       <Row bars={bars} kind="speech" />
@@ -94,7 +108,40 @@ export function EditorZoomStrip(p: Props) {
           aria-hidden="true"
         />
       )}
-      {inside(p.timeMs) && <div className="vc-head" style={{ left: pct(p.timeMs, p.win) }} aria-hidden="true" />}
+      {keysOf(p.clip).map((k) => {
+        const ms = p.clip.startMs + k.atMs;
+        if (!inside(ms)) return null;
+        return (
+          <button
+            key={k.atMs}
+            type="button"
+            role="slider"
+            className="vce-keyline"
+            data-key={k.atMs}
+            style={{ left: pct(ms, p.win) }}
+            aria-label={`Ponto de enquadramento em ${stamp(k.atMs).slice(0, -2)}`}
+            aria-valuemin={0}
+            aria-valuemax={Math.round((p.clip.endMs - p.clip.startMs) / 1000)}
+            aria-valuenow={Math.round(k.atMs / 1000)}
+            aria-valuetext={`${stamp(k.atMs).slice(0, -2)}, posição ${Math.round(k.x * 100)}%`}
+            onKeyDown={arrows((step) => p.onKeyMove(k.atMs, k.atMs + step))}
+          />
+        );
+      })}
+      {inside(p.timeMs) && (
+        <button
+          type="button"
+          role="slider"
+          className="vce-playhead"
+          style={{ left: pct(p.timeMs, p.win) }}
+          aria-label="Posição do vídeo"
+          aria-valuemin={0}
+          aria-valuemax={Math.round(p.totalMs / 1000)}
+          aria-valuenow={Math.round(p.timeMs / 1000)}
+          aria-valuetext={stamp(p.timeMs)}
+          onKeyDown={arrows((step) => p.onSeek(p.timeMs + step))}
+        />
+      )}
       {(["start", "end"] as const).map((edge) => {
         const ms = edge === "start" ? p.clip.startMs : p.clip.endMs;
         if (!inside(ms)) return null;
@@ -111,12 +158,7 @@ export function EditorZoomStrip(p: Props) {
             aria-valuemax={Math.round(p.totalMs / 1000)}
             aria-valuenow={Math.round(ms / 1000)}
             aria-valuetext={stamp(ms)}
-            onKeyDown={(e) => {
-              const step = keyStep(e.key, e.shiftKey);
-              if (step === null) return;
-              e.preventDefault();
-              p.onNudge(edge, step);
-            }}
+            onKeyDown={arrows((step) => p.onNudge(edge, step))}
           />
         );
       })}

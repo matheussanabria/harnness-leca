@@ -144,11 +144,6 @@
   gap: 2px;
   font-size: 13px;
 }
-.vce-pct input {
-  width: 4.2em;
-  min-height: 32px;
-  padding: 2px 6px;
-}
 .vce-crop-full {
   left: 0;
   right: 0;
@@ -171,29 +166,6 @@
   display: grid;
   gap: 8px;
   margin-top: 12px;
-}
-.vce-keystrip {
-  position: relative;
-  height: 28px;
-  background: var(--vp-soft);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-.vce-keydot {
-  position: absolute;
-  top: 4px;
-  width: 10px;
-  height: 18px;
-  margin-left: -5px;
-  background: var(--accent);
-  border-radius: 4px;
-}
-.vce-keyhead {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--text);
 }
 .vce-keyrows {
   list-style: none;
@@ -307,4 +279,101 @@
   background: var(--accent);
   border-radius: 3px;
   cursor: nwse-resize;
+}
+
+/* EP-37.08: draggable lines on the clip strip, the overview window, collapsible transcript, the % field */
+.vce-zoom {
+  cursor: pointer;
+}
+.vp .vce-playhead,
+.vp .vce-keyline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  min-height: 0;
+  margin-left: -9px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: ew-resize;
+  z-index: 2;
+}
+.vp .vce-playhead::before,
+.vp .vce-keyline::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--bg);
+}
+.vp .vce-playhead::after,
+.vp .vce-keyline::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: -1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--text);
+}
+.vp .vce-keyline {
+  z-index: 1;
+}
+.vp .vce-keyline::before,
+.vp .vce-keyline::after {
+  background: var(--accent);
+}
+.vp .vce-keyline::after {
+  top: auto;
+  bottom: -1px;
+}
+.vp .vce-playhead:focus-visible,
+.vp .vce-keyline:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.vce-overview {
+  cursor: grab;
+}
+.vce-overview .vc-box {
+  pointer-events: none;
+}
+.vce-top.vce-solo {
+  grid-template-columns: 1fr;
+}
+.vce-text-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.vp .vce-text-head button {
+  min-height: 30px;
+  padding: 2px 10px;
+  font-size: 13px;
+}
+.vce-text.vce-text-min {
+  max-height: none;
+  overflow: visible;
+}
+.vp .vce-pct {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-size: 13px;
+}
+.vp .vce-pct input[type="number"] {
+  box-sizing: border-box;
+  width: 5.6em;
+  min-width: 5.6em;
+  flex: none;
+  min-height: 32px;
+  padding: 2px 8px;
 }
