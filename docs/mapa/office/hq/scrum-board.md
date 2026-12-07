@@ -3,7 +3,7 @@ domain: office
 module: hq
 feature: scrum-board
 summary: Interactive Scrum board in the office: move stories between lanes, open details, switch sprint, start and close it.
-paths: [ui/public/js/office/scrum-board/*.js, ui/public/css/office/21-scrum-board.css, ui/public/css/office/22-scrum-board-ux.css, tests/office-scrum-board.test.js, tests/office-scrum-board-ux.test.js]
+paths: [ui/public/js/office/scrum-board/*.js, ui/public/css/office/21-scrum-board.css, ui/public/css/office/22-scrum-board-ux.css, tests/office-scrum-board.test.js, tests/office-scrum-board-ux.test.js, ui/public/js/shared/jira-markup.js, tests/office-scrum-story-detail.test.js]
 keywords: [office, scrum, kanban, sprint, drawer, window, war-screen, drag, interactive]
 updated: 2026-12-07
 ---
@@ -28,5 +28,8 @@ Opened by the war screen on the `kanban` preset (descriptor `moduleByPreset: { k
 | `ui/public/js/office/scrum-board/scrum-board-view-events.js` | Click, change and input routing of those controls. |
 | `ui/public/css/office/22-scrum-board-ux.css` | Styles of the above, including the stacked Studio column. |
 | `tests/office-scrum-board-ux.test.js` | Hidden lane and carry-over (DIS-443), lane and card collapse, picker, filters, persistence. |
+| `ui/public/js/office/scrum-board/scrum-board-comments-view.js` | Story comments in the detail panel: latest open, earlier folded; author and date only (no e-mail). |
+| `ui/public/js/shared/jira-markup.js` | Jira wiki markup to Markdown (bold, rules, code, mentions, attachments, images) and `mdJira`. |
+| `tests/office-scrum-story-detail.test.js` | Markup conversion and the detail panel with comments. |
 
 Display preferences (collapsed lanes, card mode, density, picker order) are shared with the Scrum tab through `ds.viewPrefs` and the persisted `scrum` screen state; they log no audit action. The active sprint view also lists open stories of other still-active sprints ("veio da Sprint N") and draws hidden lanes that hold stories (tag "Oculta"); progress and close preview count only the sprint's own stories.
