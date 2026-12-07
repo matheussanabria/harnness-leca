@@ -63,7 +63,7 @@
   margin: 6px 0 2px;
   font-size: 13px;
 }
-.vc .vc-fields input,
+.vc .vc-fields input:not([type="radio"], [type="checkbox"]),
 .vc .vc-fields select {
   width: 100%;
   min-height: 36px;
