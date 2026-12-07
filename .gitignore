@@ -58,3 +58,6 @@ global/browser-policy.json
 global/agents/*/memory/
 global/agents/*/memory.md
 global/agents/*/lessons/
+
+# Links de compartilhamento de prototipos (tokens locais)
+global/prototype-shares.json

@@ -3,11 +3,16 @@ const { PIN, send, getActiveAppUrl, sendPinLoginPage } = require("./config");
 const netLib = require("../../tools/lib/network");
 const { serveStatic } = require("./controllers/static.controller");
 const { ROUTES } = require("./routes");
+const { servePublicShare } = require("./controllers/prototype-share.controller");
 
 async function handle(req, res) {
   const url = new URL(req.url, "http://x");
   const p = decodeURIComponent(url.pathname);
   if (p.includes("\0")) return send(res, 400, { error: "requisição inválida" });
+
+  // 0. Link de compartilhamento (somente leitura): o token na URL é a credencial, então passa antes do PIN.
+  // Só entrega um protótipo; nenhuma outra rota do Harness fica acessível por ele.
+  if (p.startsWith("/s/")) return servePublicShare(req, res, p);
 
   // 1. PIN de Acesso Remoto: só o loopback direto passa livre; proxy/túnel e rede exigem sessão ou PIN.
   // O envio do PIN pelo formulário (POST /api/remote/pin) é autorizado e limitado pelo próprio controller.

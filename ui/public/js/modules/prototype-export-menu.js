@@ -1,5 +1,6 @@
 // @ts-check
 import { $, showToast } from "../shared/dom.js";
+import { mountShareMenu } from "./prototype-share-menu.js";
 
 /**
  * Exportar pacote do Ateliê: ZIP com protótipos, design system, servidor MCP e guias (MAPA.md, AGENTS.md, .mcp.json),
@@ -68,6 +69,7 @@ const checked = (id) => Boolean(/** @type {HTMLInputElement | null} */ ($(id))?.
  * @param {{ slug: string, protoId: string }} context
  */
 export function mountExportMenu(context) {
+  mountShareMenu(context); // the share panel sits beside this one in the toolbar and shares its lifecycle
   const button = $("btnAtelierExport");
   const panel = $("atelierExportPanel");
   if (!button || !panel) return;
