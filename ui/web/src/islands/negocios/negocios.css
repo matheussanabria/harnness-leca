@@ -152,6 +152,8 @@ fieldset.neg-list {
 }
 .neg-page .neg-item[aria-pressed="true"] {
   border-color: var(--ok, #6fbf8b);
+  border-left-width: 5px;
+  background: color-mix(in srgb, var(--ok, #6fbf8b) 18%, transparent);
 }
 .neg-table {
   width: 100%;
@@ -196,6 +198,27 @@ fieldset.neg-list {
 
 .neg-map {
   overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+.neg-map:active {
+  cursor: grabbing;
+}
+.neg-tiles {
+  pointer-events: none;
+}
+.neg-page .neg-zoom {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+}
+.neg-page .neg-zoom button {
+  width: 34px;
+  padding: 0;
+  cursor: pointer;
 }
 .neg-tiles img {
   position: absolute;

@@ -102,3 +102,21 @@ Funcionalidade: Motor de localizacao (EP-38)
     Dado um resultado com dados do Censo
     Quando a pessoa le o cartao Quem mora no raio
     Entao ve cada categoria com a contagem e a taxa por mil habitantes
+
+  @manual
+  Cenario: CP-18 o negocio escolhido no mapa fica destacado na lista
+    Dado um resultado com muitos negocios
+    Quando a pessoa clica num ponto do mapa
+    Entao o item correspondente fica destacado e visivel na lista
+
+  @auto
+  Cenario: CP-19 o mapa aproxima, afasta e se move mantendo pontos e circulo na mesma escala
+    Dado o mapa no zoom inicial
+    Quando a pessoa aproxima, afasta ou arrasta o mapa
+    Entao pontos, ruas e o circulo da busca andam juntos e o zoom tem limites
+
+  @manual
+  Cenario: CP-20 escolher na lista um negocio fora da vista centraliza o mapa nele
+    Dado o mapa aproximado
+    Quando a pessoa escolhe na lista um negocio fora da area visivel
+    Entao o mapa se move para mostra-lo
