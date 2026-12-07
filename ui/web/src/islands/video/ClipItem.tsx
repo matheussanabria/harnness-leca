@@ -5,6 +5,7 @@ import { TARGETS, targetRangeText } from "../../features/video/model.ts";
 import { afterLimit } from "../../features/video/partial-model.ts";
 import { ClipEditor, type EditorSource } from "./ClipEditor.tsx";
 import { ClipNudges } from "./ClipNudges.tsx";
+import { PlatformOutputs } from "./PlatformOutputs.tsx";
 import { SuggestedItem } from "./SuggestedItem.tsx";
 import { SuggestedNote } from "./SuggestedNote.tsx";
 import type { ClipOps } from "./useClipOps.ts";
@@ -85,6 +86,7 @@ export function ClipItem({ clip, n, all, ops, previewing, limitMs = null, editor
           <span>{w.message}</span>
         </div>
       ))}
+      <PlatformOutputs clip={clip} />
       {clip.suggestion && <SuggestedNote s={clip.suggestion} />}
       <ClipNudges clipId={clip.id} onMove={ops.move} onSnap={ops.snap} />
       {open && editor && <ClipEditor clip={clip} source={editor} ops={ops} />}

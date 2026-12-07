@@ -9,6 +9,8 @@ const fs = require("fs");
 const path = require("path");
 const { readClips, ClipsError } = require("./video-clips.service");
 const { targetFor, isVertical } = require("./video-targets");
+const { splitUnit } = require("./video-platform-split.service");
+const { readWords } = require("./video-panel-state.service");
 const { resolveInside } = require("../../../tools/lib/video/paths");
 
 const SCHEMA = "video-batch@1";
@@ -85,19 +87,39 @@ function patchItem(dir, clipId, patch) {
   return patchBatch(dir, (doc) => { const item = doc.items.find((i) => i.clipId === clipId); if (item) Object.assign(item, patch); });
 }
 
+/** Words of the transcription, or none when the video was not transcribed: the split then falls back to equal shares. @param {string} dir */
+function wordsOf(dir) {
+  try { return readWords(dir).words; } catch { return []; }
+}
+
+/**
+ * Splits each output that is longer than the limit of its destination into parts (EP-35.07).
+ * @param {BatchClip[]} units @param {string} dir @returns {{ clips: BatchClip[], leftOut: { clipId: string, target: string, parts: number }[] }}
+ */
+function splitByPlatform(units, dir) {
+  const words = units.some((u) => (targetFor(u.target)?.maxSeconds ?? Infinity) * 1000 < u.endMs - u.startMs) ? wordsOf(dir) : [];
+  /** @type {{ clipId: string, target: string, parts: number }[]} */ const leftOut = [];
+  const clips = units.flatMap((u) => {
+    const r = splitUnit(u, words);
+    if (r.leftOut) leftOut.push({ clipId: u.id, target: u.target, parts: r.leftOut });
+    return r.units;
+  });
+  return { clips, leftOut };
+}
+
 /**
  * What a batch would render, or the reason it cannot start. The list must be the one the person approved (`rev`) and
  * only accepted clips are taken, in list order; pending suggestions stay out.
- * @param {string} dir @param {unknown} rev @returns {{ source: string, clips: BatchClip[] }}
+ * @param {string} dir @param {unknown} rev @returns {{ source: string, clips: BatchClip[], leftOut: { clipId: string, target: string, parts: number }[] }} `leftOut`: parts beyond the limit that were not planned (EP-35.07)
  */
 function planBatch(dir, rev) {
   if (!Number.isInteger(rev)) throw new ClipsError(400, "invalid_rev", "Informe o rev da lista aprovada.");
   const doc = readClips(dir);
   if (rev !== doc.rev) throw new ClipsError(409, "stale_clips", "A lista mudou desde que voce a abriu. Recarregue para ver a versao atual.");
-  const clips = doc.items.filter((c) => c.state === "accepted").flatMap(unitsOf);
+  const { clips, leftOut } = splitByPlatform(doc.items.filter((c) => c.state === "accepted").flatMap(unitsOf), dir);
   if (!clips.length) throw new ClipsError(400, "no_clips", "Nenhum recorte aceito na lista. Aceite ao menos um para renderizar.");
   if (!doc.source) throw new ClipsError(400, "no_source", "A lista nao tem video de origem.");
-  return { source: doc.source, clips };
+  return { source: doc.source, clips, leftOut };
 }
 
 /** A fresh state for an approved plan: every clip queued. @param {BatchClip[]} clips @param {{ rev: number, by: string, at: string, source?: string }} approval @returns {BatchDoc} */
