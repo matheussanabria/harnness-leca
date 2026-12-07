@@ -14,6 +14,9 @@ const { watchChallenges } = require("./browser-challenge");
 const { createPolicy } = require("./browser-policy");
 
 const STEP_TIMEOUT_MS = 30_000;
+// The AI snapshot waits for the page to go quiet, and with no timeout it waits for ever on a page that never does
+// (an autoplay carousel): the step then hangs until the job timeout. With a limit it returns the full snapshot.
+const SNAPSHOT_SETTLE_MS = 3_000;
 const SAFE_EXT_RE = /^\.[a-z0-9]{1,8}$/i;
 // A refusal triggered by the last step (a new window, a redirect) may arrive just after it.
 const SETTLE_MS = 300;
@@ -143,7 +146,7 @@ async function openSession({ context, allowDomains, dir, stepTimeoutMs = STEP_TI
           return {};
         }
         case "snapshot": {
-          const body = await page.locator("body").ariaSnapshot({ mode: "ai" });
+          const body = await page.locator("body").ariaSnapshot({ mode: "ai", timeout: SNAPSHOT_SETTLE_MS });
           // The title is page text too, so it goes inside the fence.
           const title = (await page.title()).replace(/s+/g, " ").slice(0, 200);
           return { snapshot: fence(new URL(page.url()).origin, `page title: ${title}

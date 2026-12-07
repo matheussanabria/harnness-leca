@@ -54,3 +54,13 @@ Funcionalidade: Executor de automacoes de navegador
   Cenario: CP-10 Retrato da pagina cercado
     Quando um passo snapshot roda
     Entao o texto volta entre marcas com nonce e origem e os refs funcionam nos passos seguintes
+
+  @auto
+  Cenario: CP-11 Retrato de pagina que nunca fica quieta
+    Quando um passo snapshot roda numa pagina cujo conteudo embutido muda sem parar
+    Entao o passo volta com o retrato e os refs em poucos segundos, sem ficar pendurado ate o tempo do job
+
+  @auto
+  Cenario: CP-12 Frame sem documento nao trava a checagem de desafios
+    Quando um passo roda numa pagina com um iframe de terceiro que o guard recusou
+    Entao a checagem de CAPTCHA e login responde sem esperar esse frame e um CAPTCHA visivel ainda para o job

@@ -17,6 +17,9 @@ const CAPTCHA = [
   ".cf-turnstile",
 ].join(", ");
 const PASSWORD = 'input[type="password"]';
+// A frame whose document was refused by the guard (a third-party map) has no execution context, and a locator count()
+// on it never answers. Such a frame cannot show a CAPTCHA or a login, so each check is limited and gives up as "no".
+const FRAME_CHECK_MS = 2_000;
 const MESSAGES = {
   auth_challenge: "the server asks for HTTP authentication",
   captcha_detected: "the page shows a CAPTCHA challenge",
@@ -43,12 +46,21 @@ function watchChallenges(page, options = {}) {
   /** @param {keyof typeof MESSAGES} code */
   const found = (code) => ({ code, message: `${MESSAGES[code]} at ${safeAddress(page.url())}`, url: safeAddress(page.url()) });
 
+  /** @param {import("playwright-core").Locator} locator @param {number} ms @returns {Promise<number>} 0 when it does not answer in time */
+  function countWithin(locator, ms) {
+    /** @type {NodeJS.Timeout | undefined} */
+    let timer;
+    const giveUp = new Promise((resolve) => { timer = setTimeout(() => resolve(0), ms); });
+    return Promise.race([locator.count(), giveUp]).finally(() => clearTimeout(timer));
+  }
+
   /** @param {string} selector @param {(url: string) => boolean} [skip] */
   async function visible(selector, skip) {
     for (const frame of page.frames()) {
-      if (frame.isDetached() || skip?.(frame === page.mainFrame() ? page.url() : frame.url())) continue;
+      const isMain = frame === page.mainFrame();
+      if (frame.isDetached() || (!isMain && !frame.url()) || skip?.(isMain ? page.url() : frame.url())) continue;
       try {
-        if (await frame.locator(selector).filter({ visible: true }).count()) return true;
+        if (await countWithin(frame.locator(selector).filter({ visible: true }), FRAME_CHECK_MS)) return true;
       } catch (error) {
         if (!frame.isDetached() && !/context was destroyed|navigat/i.test(String(error))) throw error;
       }
