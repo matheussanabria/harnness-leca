@@ -100,7 +100,7 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
         </div>
         <EditorText clip={clip} words={words} timeMs={player.timeMs} onSeek={player.seek} />
       </div>
-      {kind === "v" && <LayoutPanel clip={clip} ops={ops} />}
+      {kind === "v" && <LayoutPanel clip={clip} ops={ops} timeMs={player.timeMs} video={player.bind.ref} />}
       {kind === "v" && viewOf(clip) < 1 && <CropKeysPanel clip={clip} timeMs={player.timeMs} ops={ops} />}
       {kind === "v" && viewOf(clip) >= 1 && (
         <p className="vp-mute vc-small" role="note">

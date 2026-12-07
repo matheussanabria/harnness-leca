@@ -230,7 +230,7 @@
 }
 .vce-layout-body {
   display: grid;
-  grid-template-columns: 1fr 120px;
+  grid-template-columns: 1fr minmax(150px, 210px);
   gap: 14px;
   align-items: start;
 }
@@ -257,22 +257,6 @@
   gap: 8px;
   margin: 8px 0;
 }
-.vce-prev {
-  position: relative;
-  aspect-ratio: 9 / 16;
-  background: #16181c;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.vce-prev-game {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  background: #3b5a46;
-}
 .vce-view {
   display: flex;
   flex-wrap: wrap;
@@ -288,11 +272,6 @@
   width: 4.2em;
   min-height: 32px;
   padding: 2px 6px;
-}
-.vce-prev-cam {
-  position: absolute;
-  background: #7a6a5a;
-  box-sizing: border-box;
 }
 .vce-camprev {
   position: absolute;

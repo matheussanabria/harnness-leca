@@ -1,0 +1,76 @@
+/* Live preview of the vertical with the Reels interface laid over it (EP-37.07). Layout from the template-instagram prototype. */
+.vce-reels {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.vce-reels-screen {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  color: #fff;
+  container-type: inline-size;
+}
+.vce-reels-screen canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.vce-reels-actions {
+  position: absolute;
+  right: 4cqw;
+  bottom: 6cqw;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5cqw;
+  text-align: center;
+  font-size: 4cqw;
+  text-shadow: 0 1px 3px #000;
+}
+.vce-reels-actions i {
+  display: block;
+  font-size: 7cqw;
+  margin-bottom: 1cqw;
+}
+.vce-reels-info {
+  position: absolute;
+  left: 0;
+  right: 14cqw;
+  bottom: 0;
+  padding: 14cqw 4cqw 4cqw;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+  font-size: 4cqw;
+  line-height: 1.35;
+  text-shadow: 0 1px 3px #000;
+}
+.vce-reels-info > div {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+}
+.vce-reels-info p {
+  margin: 1.5cqw 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.vce-reels-avatar {
+  width: 7cqw;
+  height: 7cqw;
+  border-radius: 50%;
+  background: #7a6a5a;
+  border: 1px solid #fff;
+}
+.vce-reels-follow {
+  border: 1px solid #fff;
+  border-radius: 6px;
+  padding: 0 2cqw;
+  font-size: 3.4cqw;
+}
