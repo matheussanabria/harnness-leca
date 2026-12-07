@@ -42,3 +42,14 @@ test("the facecam window has the size, corner, radius and border of the render",
   near(circle.to.x, (24 / 1080) * 270);
   assert.equal(facecamRects({ ...cam, shape: "rect" }, SRC, OUT).radius, 0);
 });
+
+test("the blurred copy shows the middle of the visible part, with the proportion of the screen", async () => {
+  const { coverRect } = await load();
+  const wide = coverRect({ x: 768, y: 0, w: 1152, h: 1080 }, OUT);
+  near(wide.w / wide.h, 270 / 480);
+  near(wide.h, 1080);
+  near(wide.x + wide.w / 2, 768 + 576);
+  const tall = coverRect({ x: 0, y: 0, w: 400, h: 1000 }, OUT);
+  near(tall.w, 400);
+  near(tall.y + tall.h / 2, 500);
+});

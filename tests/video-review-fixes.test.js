@@ -54,12 +54,15 @@ test("review: more than 100 kept segments render with real ffmpeg", REAL, async 
 });
 
 test("review: non-square pixels are not stretched", REAL, async () => {
-  const dir = video(1, ["-vf", "negate,setsar=2/1"]); // white 270x480 shown as 540x480
+  const dir = video(1, ["-vf", "negate,drawbox=x=0:y=0:w=iw:h=ih:t=12:color=black,setsar=2/1"]); // white 270x480 with a black edge, shown as 540x480
   try {
     await renderVideo(dir, { ...base, fit: "contain" }, { loudnorm: false });
-    const bright = spawnSync(/** @type {string} */ (ffmpeg), ["-v", "info", "-i", path.join(dir, "saida", "final.mp4"), "-vf", "cropdetect=limit=100:round=2:reset=0", "-frames:v", "10", "-f", "null", "-"], { encoding: "utf8", windowsHide: true }).stderr;
-    assert.match(bright, /crop=1080:960:/); // 540x480 inside 1080x1920 keeps 1080x960
-    assert.equal((await probeFile(path.join(dir, "saida", "final.mp4"))).probe.width, 1080);
+    const output = path.join(dir, "saida", "final.mp4");
+    // 540x480 inside 1080x1920 keeps 1080x960, so the black edge of the picture sits at y 480 (stretched, it would be at y 0).
+    const grey = (/** @type {number} */ y) => spawnSync(/** @type {string} */ (ffmpeg), ["-v", "error", "-i", output, "-vf", `crop=200:12:440:${y},scale=1:1:flags=area`, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"], { windowsHide: true }).stdout[0];
+    assert.ok(grey(486) < 60, `edge of the picture: ${grey(486)}`);
+    assert.ok(grey(600) > 200, `inside the picture: ${grey(600)}`);
+    assert.equal((await probeFile(output)).probe.width, 1080);
   } finally { clean(dir); }
 });
 

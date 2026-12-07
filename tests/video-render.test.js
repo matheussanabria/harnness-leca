@@ -79,8 +79,8 @@ test("CP-02: the plan cuts picture and sound with the same ranges and passes an 
   assert.deepEqual(args.slice(args.indexOf("-safe"), args.indexOf("-safe") + 5), ["-safe", "0", "-f", "concat", "-i"]);
   assert.deepEqual([args[args.indexOf("-frames:v") + 1], args[args.indexOf("-t") + 1], args.at(-1)], ["120", "4.000000", "o.tmp"]);
   const plain = buildFilter({ ...spec, segments: [{ from: 0, to: 180 }], captions: false, music: null, hasAudio: false, loudnorm: false, fit: "contain" });
-  assert.doesNotMatch(plain.script, /select=|overlay|\[a\]/);
-  assert.match(plain.script, /pad=1080:1920/);
+  assert.doesNotMatch(plain.script, /select=|\[cap\]|\[a\]/);
+  assert.match(plain.script, /gblur=[^;]*\[bg\];\n\[fgsrc\]scale=1080:1920:force_original_aspect_ratio=decrease\[fg\]/);
   assert.equal(plain.hasSound, false);
 });
 
@@ -194,14 +194,15 @@ test("CP-08: music is mixed in, loudness is raised and a silent source stays wit
   }
 });
 
-test("CP-09: a landscape source is cropped with a warning or kept whole with bars", REAL, async () => {
+test("CP-09: a landscape source is cropped with a warning or kept whole over a blurred copy", REAL, async () => {
   const dir = folder();
   try {
     make(["-f", "lavfi", "-i", "color=red:size=640x360:rate=30:duration=1", "-c:v", "libx264", "-pix_fmt", "yuv420p", path.join(dir, "bruto", "a.mp4")]);
     const cover = await renderVideo(dir, edit({ fit: "cover" }));
     const contain = await renderVideo(dir, edit({ fit: "contain" }));
     assert.ok(colourAt(cover.file, 5, "200:100:440:40")[0] > 200);
-    assert.ok(colourAt(contain.file, 5, "200:100:440:40").every((c) => c < 20));
+    const top = colourAt(contain.file, 5, "200:100:440:40");
+    assert.ok(top[0] > 150 && top[1] < 60, `the bar shows the picture blurred, not black: ${top}`);
     assert.ok(colourAt(contain.file, 5, "200:100:440:910")[0] > 200);
     assert.deepEqual([cover.warnings.some((w) => w.code === "cropped"), contain.warnings.some((w) => w.code === "cropped")], [true, false]);
   } finally {

@@ -54,7 +54,7 @@ test("CP-03: without layout and facecam, or with frame, the video filter is the 
   assert.equal(buildFilter(spec({ facecam: undefined })).script, plain);
 });
 
-test("CP-04: layout fit asks for contain and the picture sits in the width with black bars", () => {
+test("CP-04: layout fit asks for contain and the picture sits in the width over a blurred copy", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "harness layout fit "));
   try {
     fs.mkdirSync(path.join(dir, "bruto"), { recursive: true });
@@ -64,7 +64,7 @@ test("CP-04: layout fit asks for contain and the picture sits in the width with 
     assert.equal(batch.clipRequest(plan.clips[0], plan.source).fit, "contain");
     assert.equal(batch.clipRequest({ ...plan.clips[0], layout: "frame" }, plan.source).fit, undefined);
   } finally { removeDir(dir); }
-  assert.match(buildFilter(spec({ fit: "contain" })).script, /scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:\(ow-iw\)\/2:\(oh-ih\)\/2:color=black/);
+  assert.match(buildFilter(spec({ fit: "contain" })).script, /gblur=[\s\S]*\[fgsrc\]scale=1080:1920:force_original_aspect_ratio=decrease\[fg\];\n\[bg\]\[fg\]overlay=/);
 });
 
 test("CP-05: the facecam becomes a small window in the corner, 24 px from the edges, in both layouts", () => {
@@ -74,7 +74,7 @@ test("CP-05: the facecam becomes a small window in the corner, 24 px from the ed
     assert.match(script, /crop='iw\*0\.2':'ih\*0\.36':'iw\*0\.76':'ih\*0\.34'/);
     assert.match(script, /scale=302:302/, "28% of 1080, even");
     assert.match(script, /overlay=W-w-24:24:format=auto,setsar=1,format=yuv420p\[v\]/);
-    assert.match(script, /\[main0\]scale=/);
+    assert.match(script, /\[main0\](scale=|split=2)/);
   }
   const at = (/** @type {string} */ corner) => facecamFilter({ ...cam, corner }, { w: 1080, h: 1920 }).position;
   assert.deepEqual(["tr", "tl", "br", "bl"].map(at), ["W-w-24:24", "24:24", "W-w-24:H-h-24", "24:H-h-24"]);

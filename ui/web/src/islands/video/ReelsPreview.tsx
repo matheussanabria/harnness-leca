@@ -3,10 +3,12 @@
 // column and caption, as in the template-instagram prototype of the Atelier) can be laid over it to see what it covers.
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { Clip } from "../../features/video/clips-model.ts";
-import { facecamRects, gameRects } from "../../features/video/compose-preview.ts";
 import { framePositionAt } from "../../features/video/crop-keys.ts";
 import { facecamOf, viewOf } from "../../features/video/layout.ts";
+import { drawVertical } from "./draw-vertical.ts";
+import { InstagramSim } from "./InstagramSim.tsx";
 import "./reels-preview.css";
+import "./instagram-sim.css";
 
 const W = 360;
 const H = 640;
@@ -19,24 +21,12 @@ interface Props {
 
 export function ReelsPreview({ clip, timeMs, video }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const screen = useRef<HTMLDivElement>(null);
-  const [full, setFull] = useState(false);
+  const [sim, setSim] = useState(false);
   const [chrome, setChrome] = useState(true);
   const [ready, setReady] = useState(false);
   const view = viewOf(clip);
   const cam = facecamOf(clip);
   const position = framePositionAt(clip, timeMs);
-
-  useEffect(() => {
-    const onChange = () => setFull(document.fullscreenElement === screen.current);
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-
-  const toggleFull = () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void screen.current?.requestFullscreen?.();
-  };
 
   useEffect(() => {
     const v = video.current;
@@ -49,35 +39,13 @@ export function ReelsPreview({ clip, timeMs, video }: Props) {
 
   // Redraws on every player time change (timeMs) and when a setting of the clip changes.
   useEffect(() => {
-    const v = video.current;
     const ctx = canvas.current?.getContext("2d");
-    if (!v || !ctx || !v.videoWidth) return;
-    const source = { w: v.videoWidth, h: v.videoHeight };
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, W, H);
-    const { from, to } = gameRects(view, position, source, { w: W, h: H });
-    ctx.drawImage(v, from.x, from.y, from.w, from.h, to.x, to.y, to.w, to.h);
-    if (!cam) return;
-    const c = facecamRects(cam, source, { w: W, h: H });
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(c.to.x, c.to.y, c.to.w, c.to.h, c.radius);
-    ctx.clip();
-    ctx.drawImage(v, c.from.x, c.from.y, c.from.w, c.from.h, c.to.x, c.to.y, c.to.w, c.to.h);
-    ctx.restore();
-    if (c.border > 0) {
-      const half = c.border / 2;
-      ctx.beginPath();
-      ctx.roundRect(c.to.x + half, c.to.y + half, c.to.w - c.border, c.to.h - c.border, Math.max(0, c.radius - half));
-      ctx.lineWidth = c.border;
-      ctx.strokeStyle = cam.borderColor ?? "#ffffff";
-      ctx.stroke();
-    }
+    if (ctx && video.current) drawVertical(ctx, video.current, { view, position, cam });
   }, [video, view, position, cam, timeMs, ready]);
 
   return (
     <figure className="vce-reels">
-      <div className="vce-reels-screen" ref={screen}>
+      <div className="vce-reels-screen">
         <canvas
           ref={canvas}
           width={W}
@@ -119,15 +87,23 @@ export function ReelsPreview({ clip, timeMs, video }: Props) {
         )}
       </div>
       <figcaption>
-        <button type="button" onClick={toggleFull} aria-pressed={full}>
-          <i className={`fa-solid ${full ? "fa-compress" : "fa-expand"}`} aria-hidden="true" />{" "}
-          {full ? "Sair da tela cheia" : "Tela cheia"}
+        <button type="button" onClick={() => setSim(true)}>
+          <i className="fa-solid fa-mobile-screen" aria-hidden="true" /> Simular no Instagram
         </button>
         <label className="vc-check">
           <input type="checkbox" checked={chrome} onChange={(e) => setChrome(e.target.checked)} />
           Mostrar a interface do Reels
         </label>
       </figcaption>
+      {sim && (
+        <InstagramSim
+          clip={clip}
+          comp={{ view, position, cam }}
+          video={video.current}
+          timeMs={timeMs}
+          onClose={() => setSim(false)}
+        />
+      )}
     </figure>
   );
 }

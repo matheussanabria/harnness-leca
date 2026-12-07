@@ -24,6 +24,14 @@ export function gameRects(
   return { from, to: { x: (out.w - w) / 2, y: (out.h - h) / 2, w, h } };
 }
 
+/** The middle of `from` with the proportion of the canvas: what an enlarged copy that covers the canvas shows. */
+export function coverRect(from: Rect, out: { w: number; h: number }): Rect {
+  const wide = from.w / from.h > out.w / out.h;
+  const w = wide ? (from.h * out.w) / out.h : from.w;
+  const h = wide ? from.h : (from.w * out.h) / out.w;
+  return { x: from.x + (from.w - w) / 2, y: from.y + (from.h - h) / 2, w, h };
+}
+
 /** Where the facecam is cut from (source pixels), where it goes, its corner radius and border, in a canvas of width `out.w`. */
 export function facecamRects(
   cam: Facecam,
