@@ -31,6 +31,13 @@ const OWNERS = {
   // the web server and the MCP server ask the host's API.
   browser_jobs: "host",
   browser_job_events: "host",
+  // 031-business-scan (EP-38.03, ADR-028): the web server runs the scan in-process and is the only writer.
+  business_areas: "web",
+  business_scans: "web",
+  business_provider_records: "web",
+  business_establishments: "web",
+  business_establishment_sources: "web",
+  business_duplicate_suggestions: "web",
 };
 
 /**
