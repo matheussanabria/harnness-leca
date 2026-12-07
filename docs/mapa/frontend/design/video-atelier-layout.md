@@ -3,7 +3,7 @@ domain: frontend
 module: design
 feature: video-atelier-layout
 summary: Video Atelier layout: bottom drawer, reliable element selection, 12-column grid and the Inspector/Cenas edit split.
-paths: [ui/public/js/modules/prototype-atelier-drawer.js, ui/public/js/modules/prototype-bridge-pick.js, ui/public/js/modules/prototype-bridge-grid.js, ui/public/js/modules/video-grid-model.js, ui/public/js/modules/video-grid-toggle.js, ui/public/js/modules/video-edit-split.js, ui/public/css/design/46-atelier-drawer.css, tests/prototype-bridge-pick.test.js, tests/video-grid-model.test.js]
+paths: [ui/public/js/modules/video-offset.js, tests/video-offset.test.js, ui/public/js/modules/prototype-atelier-drawer.js, ui/public/js/modules/prototype-bridge-pick.js, ui/public/js/modules/prototype-bridge-grid.js, ui/public/js/modules/video-grid-model.js, ui/public/js/modules/video-grid-toggle.js, ui/public/js/modules/video-edit-split.js, ui/public/css/design/46-atelier-drawer.css, tests/prototype-bridge-pick.test.js, tests/video-grid-model.test.js]
 keywords: [video, atelier, drawer, grid, grade, selection, inspector, cenas, snap, reel]
 updated: 2026-12-07
 ---
@@ -20,3 +20,5 @@ updated: 2026-12-07
 | `ui/public/js/modules/video-edit-split.js` | Rule: Cenas edits content, Inspector edits shape; Inspector note and "Abrir Cenas". |
 | `tests/prototype-bridge-pick.test.js` | CP-pick: transparent full-frame layer, empty backdrop, fallback. |
 | `tests/video-grid-model.test.js` | CP-grid-01 to CP-grid-03. |
+| `ui/public/js/modules/video-offset.js` | Vertical shift of a block: stored in px (-200..200), shown and edited in % of the 1920 frame height. |
+| `tests/video-offset.test.js` | CP-offset-01 to CP-offset-03. |
