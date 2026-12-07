@@ -13,6 +13,7 @@ const { STYLE_PRESETS } = require("./video-captions-style");
 const { readCuts } = require("./video-cuts.service");
 const { RenderError } = require("./video-render.service");
 const { cropKeysProblem } = require("./video-crop-keys.service");
+const { facecamProblem } = require("./video-facecam.service");
 const { validateVideoEdit } = require("./video-schema.service");
 const { writeRenderOptions } = require("./video-render-files.service");
 const { resolveInside } = require("../../../tools/lib/video/paths");
@@ -22,7 +23,7 @@ const { targetFor, isVertical } = require("./video-targets");
 /**
  * @typedef {{ source: string, style?: string, captions?: boolean, autoCuts?: boolean, keep?: { from: number, to: number }[],
  *   fit?: string, fps?: number, position?: string, font?: string, fontSize?: number, music?: string, musicGainDb?: number,
- *   loudnorm?: boolean, target?: string, cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[] }} RenderRequest
+ *   loudnorm?: boolean, target?: string, cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[], facecam?: import("./video-facecam.service").Facecam }} RenderRequest
  */
 
 /** Refuses a request that cannot start, before anything is queued or written. @param {RenderRequest} request */
@@ -36,6 +37,10 @@ function checkRequest(request) {
   if (request.cropKeys !== undefined) {
     const why = cropKeysProblem(request.cropKeys, Number.MAX_SAFE_INTEGER);
     if (why) throw new RenderError("invalid_crop_keys", why);
+  }
+  if (request.facecam !== undefined) {
+    const why = facecamProblem(request.facecam);
+    if (why) throw new RenderError("invalid_facecam", why);
   }
   if (request.autoCuts && request.keep) throw new RenderError("conflicting_cuts", "Use os cortes automaticos ou os trechos manuais, nao os dois.");
 }
@@ -54,6 +59,7 @@ async function prepareEdit(dir, request) {
   /** @type {any} */ const edit = { schema: "video-edit@1", fps, size: { ...target.size }, source, fit: request.fit || "cover" };
   if (request.cropX !== undefined) edit.cropX = request.cropX;
   if (request.cropKeys !== undefined) edit.cropKeys = request.cropKeys;
+  if (request.facecam !== undefined) edit.facecam = request.facecam;
   if (keep) edit.cuts = { mode: "manual", keep };
   if (request.music !== undefined) edit.music = { file: request.music, gainDb: request.musicGainDb ?? -22 };
   const { probe } = await probeVideo(dir, source);

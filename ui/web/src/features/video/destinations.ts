@@ -20,7 +20,12 @@ export function destinationsOf(clip: Clip): Destination[] {
 }
 
 export function patchFrom(list: Destination[]): DestinationPatch {
-  const single = list.length === 1 && list[0]?.cropX === undefined && list[0]?.cropKeys === undefined;
+  const single =
+    list.length === 1 &&
+    list[0]?.cropX === undefined &&
+    list[0]?.cropKeys === undefined &&
+    list[0]?.layout === undefined &&
+    list[0]?.facecam === undefined;
   return { target: (list[0] as Destination).target, destinations: single ? undefined : list };
 }
 
@@ -36,11 +41,18 @@ export function toggleDestination(clip: Clip, id: string): DestinationPatch | nu
   if (at >= 0) return list.length === 1 ? null : patchFrom(list.filter((_, i) => i !== at));
   if (list.length >= MAX_DESTINATIONS) return null;
   const crop = list.some((d) => d.cropX !== undefined) ? cropOf(clip) : undefined;
-  const keys = list.find((d) => !isHorizontal(d.target) && d.cropKeys)?.cropKeys;
+  const model = list.find((d) => !isHorizontal(d.target));
+  const { cropKeys, layout, facecam } = model ?? {};
   const next: Destination =
-    isHorizontal(id) || (crop === undefined && !keys)
+    isHorizontal(id) || (crop === undefined && !cropKeys && !layout && !facecam)
       ? { target: id }
-      : { target: id, ...(crop === undefined ? {} : { cropX: crop }), ...(keys ? { cropKeys: keys } : {}) };
+      : {
+          target: id,
+          ...(crop === undefined ? {} : { cropX: crop }),
+          ...(cropKeys ? { cropKeys } : {}),
+          ...(layout ? { layout } : {}),
+          ...(facecam ? { facecam } : {}),
+        };
   return patchFrom([...list, next]);
 }
 

@@ -5,13 +5,13 @@ Funcionalidade: Layout do video vertical e facecam pequena
 
   @auto
   Cenario: CP-01 Layout e facecam sao salvos e lidos de volta
-    Dado um corte com destino TikTok, layout fit e facecam com retangulo, canto tr e tamanho 0,28
+    Dado um corte com destino TikTok, layout fit e facecam com retangulo, canto tr, tamanho 0,28, forma circle, borda 4 e cor #ffcc00
     Quando a lista e salva e lida de novo
     Entao o layout e a facecam continuam no destino
 
   @auto
   Cenario: CP-02 Combinacoes invalidas sao recusadas
-    Dado layout desconhecido, retangulo fora da imagem ou menor que 0,05, canto desconhecido, tamanho fora de 0,15 a 0,4, layout ou facecam em destino horizontal, ou cropX e cropKeys com layout fit
+    Dado layout desconhecido, retangulo fora da imagem ou menor que 0,05, canto desconhecido, tamanho fora de 0,15 a 0,4, forma desconhecida, borda fora de 0 a 8, cor que nao e #rrggbb, layout ou facecam em destino horizontal, ou cropX e cropKeys com layout fit
     Quando a lista e salva
     Entao cada caso e recusado com a mensagem do motivo
 
@@ -32,6 +32,12 @@ Funcionalidade: Layout do video vertical e facecam pequena
     Dado um corte com facecam no canto tr e tamanho 0,28, em frame e em fit
     Quando o filtro de video e montado
     Entao o filtro recorta o retangulo da facecam, escala para 28 por cento da largura (302 px), poe a 24 px do canto superior direito e o resultado continua em 1080 x 1920
+
+  @auto
+  Cenario: CP-09 Moldura da janela
+    Dado uma facecam com forma rounded, circle ou rect e borda de 4 px na cor #ffcc00
+    Quando o filtro de video e montado
+    Entao o filtro usa uma mascara com cantos de 12 por cento da largura, ou circular, desenha a borda na cor e na espessura pedidas, e sem borda (0) nao pinta nada
 
   @auto
   Cenario: CP-06 O lote leva layout e facecam de cada destino

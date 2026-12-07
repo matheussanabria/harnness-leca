@@ -44,6 +44,7 @@ h1{font-size:20px;margin:0}h2{font-size:15px;margin:0}.mute{color:var(--mute)}.s
 .out .top{position:relative}.mini{background:#7a6a5a;border:1px solid #c9b8a6;border-radius:4px;font-size:9px;padding:6px 4px;width:30%;display:inline-block}
 .out .top .mini{position:absolute;right:6px;top:6px}
 .out.frame{grid-template-rows:1fr}.out .full{position:relative}.out .full .tr{position:absolute;right:6px;top:6px}
+.ex{display:grid;place-items:center;width:84px;height:84px;background:#7a6a5a;color:#fff;font-size:11px;border:3px solid #fff}.ex.rect{border-radius:0}.ex.round{border-radius:12%}.ex.circ{border-radius:50%}
 </style>
 </head>
 <body>
@@ -67,6 +68,17 @@ h1{font-size:20px;margin:0}h2{font-size:15px;margin:0}.mute{color:var(--mute)}.s
       <button type="button" aria-pressed="false">Inferior direito</button><button type="button" aria-pressed="false">Inferior esquerdo</button></fieldset>
     <label class="small">Tamanho <input type="range" min="15" max="40" value="28" aria-valuetext="28% da largura"> <span class="mute">28% da largura (máx. 40%)</span></label>
   </div>
+</div></section>
+
+<section aria-labelledby="s1b"><p class="cap" id="s1b">1b. Moldura da facecam (aparece com "Facecam pequena" ligada)</p>
+<div class="card">
+  <div class="row">
+    <fieldset class="seg" aria-label="Forma da facecam"><legend class="small mute">Forma</legend>
+      <button type="button" aria-pressed="false"><i class="fa-regular fa-square" aria-hidden="true"></i> Retângulo</button><button type="button" aria-pressed="true"><i class="fa-regular fa-square-full" aria-hidden="true"></i> Cantos arredondados</button><button type="button" aria-pressed="false"><i class="fa-regular fa-circle" aria-hidden="true"></i> Círculo</button></fieldset>
+    <label class="small">Borda <input type="range" min="0" max="8" value="3" aria-valuetext="3 pixels"> <span class="mute">3 px (0 = sem borda)</span></label>
+    <label class="small">Cor da borda <input type="color" value="#ffffff" aria-label="Cor da borda"> <span class="mute">#ffffff</span></label>
+  </div>
+  <div class="row"><span class="ex rect" aria-hidden="true">facecam</span><span class="ex round" aria-hidden="true">facecam</span><span class="ex circ" aria-hidden="true">facecam</span><span class="mute small">As três formas, com borda branca de 3 px.</span></div>
 </div></section>
 
 <section aria-labelledby="s2"><p class="cap" id="s2">2. Marcar a facecam sobre a imagem e ver o resultado</p>
