@@ -60,3 +60,15 @@ Funcionalidade: Motor de localizacao (EP-38)
     Dado um resultado com varias categorias
     Quando a pessoa escolhe uma categoria
     Entao mapa e lista mostram so ela e cada categoria exibe a contagem
+
+  @auto
+  Cenario: CP-11 com o Overture instalado a busca usa a fonte mais completa
+    Dado o cliente do Overture instalado nesta maquina
+    Quando a pessoa busca uma area
+    Entao vem so os negocios dentro do raio com confianca suficiente e a fonte e creditada
+
+  @manual
+  Cenario: CP-12 a lista mostra categoria e endereco sem corte
+    Dado um resultado com muitos negocios
+    Quando a pessoa rola a lista
+    Entao cada item mostra nome, categoria e endereco inteiros e nenhum ponto fica fora do mapa

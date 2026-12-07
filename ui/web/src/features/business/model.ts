@@ -56,6 +56,13 @@ export interface MapPoint {
   y: number;
 }
 
+const CREDITS: Record<string, string> = {
+  overpass: "© OpenStreetMap contributors (ODbL)",
+  overture: "Overture Maps Foundation (CDLA-Permissive-2.0)",
+};
+/** Attribution of the source of a scan. */
+export const sourceCredit = (provider: string): string => CREDITS[provider] ?? provider;
+
 const FINAL = new Set(["completed", "partially_completed", "failed", "cancelled"]);
 const LABELS: Record<string, string> = {
   pending: "Na fila",

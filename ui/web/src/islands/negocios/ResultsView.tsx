@@ -7,6 +7,7 @@ import {
   type Place,
   projectPoints,
   type Scan,
+  sourceCredit,
 } from "../../features/business/model.ts";
 import { PlaceDetailCard } from "./PlaceDetailCard.tsx";
 import { ScanMap } from "./ScanMap.tsx";
@@ -65,7 +66,13 @@ export function ResultsView({ scan, places: all }: { scan: Scan; places: Place[]
         <p className="neg-mute">Nenhum negócio encontrado nesta área{category ? " nesta categoria" : ""}.</p>
       ) : (
         <div className="neg-split">
-          <ScanMap points={points} names={names} selected={selected} onSelect={setSelected} />
+          <ScanMap
+            points={points}
+            names={names}
+            selected={selected}
+            onSelect={setSelected}
+            credit={sourceCredit(scan.provider)}
+          />
           <fieldset className="neg-list" aria-label="Lista de negócios">
             {places.map((p) => (
               <button

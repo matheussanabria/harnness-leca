@@ -136,17 +136,21 @@ fieldset.neg-list {
   margin: 0;
   min-width: 0;
   display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
   gap: 6px;
   max-height: 340px;
   overflow: auto;
 }
-.neg-item {
+.neg-page .neg-item {
+  height: auto;
+  flex-shrink: 0;
   display: grid;
   gap: 2px;
   text-align: left;
   width: 100%;
 }
-.neg-item[aria-pressed="true"] {
+.neg-page .neg-item[aria-pressed="true"] {
   border-color: var(--ok, #6fbf8b);
 }
 .neg-table {

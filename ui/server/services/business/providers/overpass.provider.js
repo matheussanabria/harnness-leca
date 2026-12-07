@@ -3,7 +3,8 @@
 // (ADR-028, decision of 2026-12-07: free providers only). Data is ODbL: attribution is kept in the provenance and,
 // by the pilot rule, stored data never leaves the installation. The request carries no personal data.
 const { ProviderError } = require("../scan-contracts");
-const { classify, NOT_BUSINESS, BUSINESS_KEYS } = require("../categories");
+const { classify, NOT_BUSINESS, BUSINESS_KEYS, ONLY_VALUES } = require("../categories");
+const { distanceM } = require("../geo");
 
 // Public servers, tried in order: the main one is often overloaded (502, timeouts, HTML error pages), so a retryable failure moves on to the next.
 const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
@@ -13,7 +14,9 @@ const USER_AGENT = "harness-business/1.0 (self-hosted location engine)";
  * @param {{ lat: number, lon: number, radiusM: number }} area @param {number} limit */
 function buildQuery(area, limit) {
   const around = `around:${Math.round(area.radiusM)},${area.lat},${area.lon}`;
-  const filters = BUSINESS_KEYS.map((k) => `nwr(${around})["name"]["${k}"]${k === "amenity" ? `["amenity"!~"^(${NOT_BUSINESS})$"]` : ""};`).join("");
+  const only = /** @type {Record<string, string>} */ (ONLY_VALUES);
+  const narrow = (/** @type {string} */ k) => (k === "amenity" ? `["amenity"!~"^(${NOT_BUSINESS})$"]` : only[k] ? `["${k}"~"^(${only[k]})$"]` : "");
+  const filters = BUSINESS_KEYS.map((k) => `nwr(${around})["name"]["${k}"]${narrow(k)};`).join("");
   return `[out:json][timeout:25];(${filters});out center tags ${Math.max(1, Math.floor(limit))};`;
 }
 
@@ -95,7 +98,7 @@ function createOverpassProvider(opts = {}) {
       }
       if (!json || !Array.isArray(json.elements)) throw new ProviderError("bad_response", "Resposta do Overpass sem elements.", false);
       const fetchedAt = now();
-      const records = json.elements.map((/** @type {any} */ el) => toRecord(el, fetchedAt));
+      const records = json.elements.map((/** @type {any} */ el) => toRecord(el, fetchedAt)).filter((/** @type {any} */ r) => !(distanceM(area, r) > area.radiusM));
       return { records, nextPage: null, requestsUsed: 1, costUsd: 0 };
     }
   }
