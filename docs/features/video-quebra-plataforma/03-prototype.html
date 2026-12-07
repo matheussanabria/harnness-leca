@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Quebra do corte pelo limite de cada plataforma (EP-35.07)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Same tokens as the approved prototypes of EP-28.03. Demo data; nothing is sent anywhere. */
+:root{--bg:#1f1e1d;--panel:#262624;--soft:#30302e;--line:#3a3937;--text:#f0eee6;--mute:#9a978e;--accent:#d97757;--ok:#6fbf8b;--warn:#e0b050;--on-accent:#1f1e1d}
+:root[data-theme="light"]{--bg:#faf9f5;--panel:#fff;--soft:#f0eee6;--line:#e3e0d5;--text:#1f1e1d;--mute:#6f6c63;--accent:#a94f31;--ok:#256b41;--warn:#7a5a0b;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;min-height:36px}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.demo{background:var(--soft);border-bottom:2px dashed var(--warn);padding:10px 16px;font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.demo strong{color:var(--warn);text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.page{padding:20px 28px;max-width:760px;display:grid;gap:18px}
+h1{font-size:20px;margin:0}.mute{color:var(--mute)}.small{font-size:12px}
+.cap{font-weight:600;color:var(--accent);margin:0 0 6px}
+.clip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--accent);color:var(--accent)}
+.dest{display:grid;gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--soft);border-radius:8px;padding:8px 10px}
+.row b{min-width:110px}
+.out{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
+.out.split{border-color:var(--warn);color:var(--warn)}
+.parts{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.part{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
+.note{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px}
+.note i{color:var(--warn)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="demo"><strong>Protótipo</strong> Dados de exemplo; nenhum botão envia nada. Tema:
+  <button type="button" id="theme" aria-pressed="false"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> Alternar claro/escuro</button></div>
+<main class="page">
+<h1>Destinos de um corte e o que cada um gera</h1>
+<p class="mute">Só a área de destinos do card é nova. Cada destino mostra quantos vídeos vai gerar; quando o corte passa do limite da plataforma, ele é dividido em partes e as partes aparecem na hora, antes de renderizar.</p>
+
+<section aria-labelledby="s1"><p class="cap" id="s1">1. Corte de 2 min 50 s: Reels cabe inteiro, TikTok vira 3 partes</p>
+<div class="clip">
+  <div class="head"><span class="badge">Sugerido</span><b>O dia em que a Lucia se jogou da moto</b><span class="mute">06:53:11 – 06:56:01 · 2 min 50 s</span></div>
+  <div class="dest" role="list" aria-label="Destinos do corte">
+    <div class="row" role="listitem"><b><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> Reels</b>
+      <span class="out"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 1 vídeo · 2 min 50 s</span><span class="mute small">limite 3 min</span></div>
+    <div class="row" role="listitem"><b><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> TikTok</b>
+      <span class="out split"><i class="fa-solid fa-scissors" aria-hidden="true"></i> 3 partes de até 60 s</span><span class="mute small">limite 1 min</span>
+      <div class="parts" aria-label="Partes do TikTok">
+        <span class="part">Parte 1 · 57 s</span><span class="part">Parte 2 · 58 s</span><span class="part">Parte 3 · 55 s</span></div></div>
+  </div>
+  <div class="note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Os cortes das partes caem no fim de uma frase, nunca no meio de uma palavra. Confira no player antes de aprovar.</div>
+  <div class="acts"><button type="button" class="primary"><i class="fa-solid fa-check" aria-hidden="true"></i> Aceitar</button>
+    <button type="button"><i class="fa-solid fa-play" aria-hidden="true"></i> Pré-visualizar partes</button></div>
+</div></section>
+
+<section aria-labelledby="s2"><p class="cap" id="s2">2. Corte de 45 s: nada muda</p>
+<div class="clip">
+  <div class="head"><span class="badge">Sugerido</span><b>Reta final em horizontal</b><span class="mute">02:10:05 – 02:10:50 · 45 s</span></div>
+  <div class="dest" role="list" aria-label="Destinos do corte">
+    <div class="row" role="listitem"><b><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> Reels</b><span class="out"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 1 vídeo · 45 s</span></div>
+    <div class="row" role="listitem"><b><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> TikTok</b><span class="out"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 1 vídeo · 45 s</span></div>
+  </div>
+</div></section>
+
+<section aria-labelledby="s3"><p class="cap" id="s3">3. Corte muito longo: máximo de 6 partes, com aviso</p>
+<div class="clip">
+  <div class="head"><span class="badge">Sugerido</span><b>Missão que tranca o mapa</b><span class="mute">05:10:00 – 05:17:30 · 7 min 30 s</span></div>
+  <div class="dest" role="list" aria-label="Destinos do corte">
+    <div class="row" role="listitem"><b><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> TikTok</b>
+      <span class="out split"><i class="fa-solid fa-scissors" aria-hidden="true"></i> 6 partes de até 60 s</span>
+      <span class="mute small"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Sobram cerca de 1 min 30 s; encurte o corte ou escolha outro destino.</span></div>
+    <div class="row" role="listitem"><b><i class="fa-solid fa-desktop" aria-hidden="true"></i> YouTube</b><span class="out"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 1 vídeo · 7 min 30 s</span><span class="mute small">horizontal não é dividido</span></div>
+  </div>
+</div></section>
+</main>
+<script>
+const b=document.getElementById("theme");
+b.addEventListener("click",()=>{const r=document.documentElement,l=r.dataset.theme==="light";if(l)delete r.dataset.theme;else r.dataset.theme="light";b.setAttribute("aria-pressed",String(!l))});
+</script>
+</body>
+</html>
