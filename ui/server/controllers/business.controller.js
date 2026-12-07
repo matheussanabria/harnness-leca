@@ -1,0 +1,105 @@
+// @ts-check
+// Location engine HTTP API (EP-38.08, ADR-028). Same-origin guard on every POST; answers carry no absolute paths.
+// The runner is a lazy singleton; boot recovery runs once, when it is first created. Tests replace `seam.providers`.
+const { send, readJsonBody, postOk } = require("../config");
+const { getDb } = require("../db/connection");
+const { createBusinessScanRepo } = require("../db/repos/business-scan.repo");
+const { createScanRunner } = require("../services/business/scan-runner.service");
+const { createOverpassProvider } = require("../services/business/providers/overpass.provider");
+const { validateScanRequest } = require("../services/business/scan-contracts");
+const { SEGMENTS } = require("../services/business/segments");
+const { listSuggestions, decide } = require("../services/business/duplicates");
+
+const seam = { /** @type {any[] | null} */ providers: null, /** @type {any} */ db: null };
+/** @type {{ repo: any, runner: any } | null} */
+let engine = null;
+
+function engineOf() {
+  if (engine) return engine;
+  const repo = createBusinessScanRepo(seam.db || getDb());
+  repo.recoverInterrupted();
+  engine = { repo, runner: createScanRunner({ repo, providers: seam.providers || [createOverpassProvider()] }) };
+  return engine;
+}
+/** Test hook: forgets the singleton so the next call rebuilds it with the seam values. */
+const resetEngine = () => { engine = null; };
+
+/** @param {import("node:http").ServerResponse} res @param {number} status @param {string} code @param {string} message @param {any} [extra] */
+const fail = (res, status, code, message, extra = {}) => send(res, status, { error: message, code, ...extra });
+/** @param {import("node:http").IncomingMessage} req @param {import("node:http").ServerResponse} res */
+const writeGuard = (req, res) => (postOk(req) ? true : (fail(res, 403, "forbidden", "Origem não permitida."), false));
+
+function apiBusinessSegments({ res }) {
+  const { runner } = engineOf();
+  send(res, 200, { segments: Object.entries(SEGMENTS).map(([id, s]) => ({ id, label: s.label })), providers: runner.providers() });
+}
+
+/** Estimate shown before any call: requests and cost. */
+async function apiBusinessEstimate({ req, res }) {
+  if (!writeGuard(req, res)) return;
+  const checked = validateScanRequest(await readJsonBody(req).catch(() => ({})));
+  if (!checked.ok) return fail(res, 400, "invalid_scan", "Pedido de scan inválido.", { problems: /** @type {any} */ (checked).problems });
+  const est = engineOf().runner.estimate(checked.value.provider, checked.value, checked.value.segment);
+  return est.ok ? send(res, 200, est) : fail(res, 400, "unknown_provider", "Provedor desconhecido.");
+}
+
+async function apiBusinessScanCreate({ req, res }) {
+  if (!writeGuard(req, res)) return;
+  const checked = validateScanRequest(await readJsonBody(req).catch(() => ({})));
+  if (!checked.ok) return fail(res, 400, "invalid_scan", "Pedido de scan inválido.", { problems: /** @type {any} */ (checked).problems });
+  const v = checked.value;
+  const { repo, runner } = engineOf();
+  const est = runner.estimate(v.provider, v, v.segment);
+  if (!est.ok) return fail(res, 400, "unknown_provider", "Provedor desconhecido.");
+  if (est.costUsd > 0 && v.confirmedCostUsd < est.costUsd) {
+    return fail(res, 409, "cost_confirmation_required", "Este scan tem custo: confirme o valor estimado.", { estimate: est });
+  }
+  const name = v.name || `${SEGMENTS[v.segment].label} - ${v.lat.toFixed(4)}, ${v.lon.toFixed(4)}`;
+  const id = repo.createScan({ area: { name, lat: v.lat, lon: v.lon, radiusM: v.radiusM }, segment: v.segment, provider: v.provider, params: { caps: v.caps, estimate: est } });
+  runner.start(id);
+  return send(res, 202, repo.getScan(id));
+}
+
+function apiBusinessScans({ res }) {
+  send(res, 200, { scans: engineOf().repo.listScans() });
+}
+
+/** @param {{ res: any, params: string[] }} ctx */
+function apiBusinessScan({ res, params: [id] }) {
+  const { repo } = engineOf();
+  const scan = repo.getScan(id);
+  return scan ? send(res, 200, { scan, places: repo.listByScan(id) }) : fail(res, 404, "not_found", "Scan não encontrado.");
+}
+
+/** @param {{ req: any, res: any, params: string[] }} ctx */
+function apiBusinessScanCancel({ req, res, params: [id] }) {
+  if (!writeGuard(req, res)) return;
+  const { repo, runner } = engineOf();
+  if (!repo.getScan(id)) return fail(res, 404, "not_found", "Scan não encontrado.");
+  return runner.cancel(id) ? send(res, 200, repo.getScan(id)) : fail(res, 409, "not_cancellable", "O scan já terminou.");
+}
+
+/** @param {{ res: any, params: string[] }} ctx */
+function apiBusinessEstablishment({ res, params: [id] }) {
+  const est = engineOf().repo.getEstablishment(id);
+  return est ? send(res, 200, est) : fail(res, 404, "not_found", "Estabelecimento não encontrado.");
+}
+
+function apiBusinessDuplicates({ res, url }) {
+  const status = url?.searchParams?.get("status") || "pending";
+  send(res, 200, { duplicates: listSuggestions(engineOf().repo, ["pending", "merged", "rejected"].includes(status) ? status : "pending") });
+}
+
+/** @param {{ req: any, res: any, params: string[] }} ctx */
+async function apiBusinessDuplicateDecision({ req, res, params: [id] }) {
+  if (!writeGuard(req, res)) return;
+  const body = await readJsonBody(req).catch(() => ({}));
+  if (!["merge", "reject", "undo"].includes(body?.decision)) return fail(res, 400, "invalid_decision", "Decisão deve ser merge, reject ou undo.");
+  const r = decide(engineOf().repo, id, body.decision, "pessoa");
+  return r.ok ? send(res, 200, { ok: true }) : fail(res, r.code === "not_found" ? 404 : 409, r.code || "failed", "Não foi possível aplicar a decisão.");
+}
+
+module.exports = {
+  seam, resetEngine, apiBusinessSegments, apiBusinessEstimate, apiBusinessScanCreate, apiBusinessScans, apiBusinessScan,
+  apiBusinessScanCancel, apiBusinessEstablishment, apiBusinessDuplicates, apiBusinessDuplicateDecision,
+};

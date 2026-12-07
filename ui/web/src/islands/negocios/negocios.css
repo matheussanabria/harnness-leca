@@ -1,0 +1,168 @@
+/* Location engine island (EP-38.08). Tokens come from base.css; same look as the approved prototype. */
+.neg-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 28px;
+  color: var(--text);
+}
+.neg-page h1 {
+  font-size: 20px;
+  margin: 0 0 4px;
+}
+.neg-page h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.neg-mute {
+  color: var(--mute);
+}
+.neg-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+}
+.neg-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.neg-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.neg-page input,
+.neg-page select,
+.neg-page button {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 4px 10px;
+  min-height: 34px;
+}
+.neg-page button {
+  cursor: pointer;
+}
+.neg-page button:hover {
+  border-color: var(--accent);
+}
+.neg-page :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.neg-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+.neg-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.neg-notice {
+  border: 1px solid var(--warn, #e0b050);
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin: 10px 0;
+  color: var(--warn, #e0b050);
+  list-style: none;
+}
+.neg-ok {
+  color: var(--ok, #6fbf8b);
+}
+.neg-badge {
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--mute);
+}
+.neg-split {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .neg-split {
+    grid-template-columns: 1fr;
+  }
+}
+.neg-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 400 / 340;
+  background: var(--panel2, var(--panel));
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.neg-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.neg-page .neg-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}
+.neg-page .neg-pin.sel {
+  width: 22px;
+  height: 22px;
+  background: var(--ok, #6fbf8b);
+}
+.neg-credit {
+  font-size: 12px;
+  color: var(--mute);
+  margin-top: 6px;
+}
+fieldset.neg-list {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 340px;
+  overflow: auto;
+}
+.neg-item {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  width: 100%;
+}
+.neg-item[aria-pressed="true"] {
+  border-color: var(--ok, #6fbf8b);
+}
+.neg-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.neg-table th,
+.neg-table td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.neg-sources {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--mute);
+}

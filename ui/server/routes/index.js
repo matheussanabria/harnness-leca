@@ -39,6 +39,7 @@ const { projectDocsRoutes } = require("./project-docs.routes");
 const { dbRoutes } = require("./db.routes");
 const { hostsRoutes } = require("./hosts.routes");
 const { videoRoutes } = require("./video.routes");
+const { businessRoutes } = require("./business.routes");
 
 // method + path (exact text or RegExp). HEAD uses the GET route.
 const ROUTES = [
@@ -78,6 +79,7 @@ const ROUTES = [
   ...dbRoutes,
   ...hostsRoutes,
   ...videoRoutes,
+  ...businessRoutes,
 ];
 
 module.exports = { ROUTES };
