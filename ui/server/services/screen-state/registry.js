@@ -145,6 +145,7 @@ const EXCLUSOES = Object.freeze([
   Object.freeze({ chave: "harness_active_project", motivo: "Seleção de projeto anterior a qualquer tela; permanece como reserva offline compartilhada." }),
   Object.freeze({ chave: "harness_chat_open", motivo: "Sinal efêmero da mini conversa, apenas removido; não guarda estado a restaurar." }),
   Object.freeze({ chave: "harness_active_chat_*", motivo: "Conteúdo da conversa em andamento; volumoso demais para o limite de 64 KB do estado de tela, permanece no localStorage." }),
+  Object.freeze({ chave: "harness.videoGrid", motivo: "Preferência de exibir a grade de layout do vídeo neste navegador; não é estado de tela." }),
   Object.freeze({ chave: "hia_tokens_saved", motivo: "Contador local de telemetria HIA; não é estado de tela." }),
   Object.freeze({ chave: "harness.claudeAiExportPath", motivo: "Conveniência do diálogo Importar claude.ai (última pasta do export neste navegador); não é estado de tela." }),
   Object.freeze({ chave: "harness_owned", motivo: "Valor do campo trust dos eventos da Central, não uma chave de localStorage; o scanner o casa por engano." }),

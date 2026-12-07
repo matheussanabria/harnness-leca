@@ -13,6 +13,8 @@ import { ctx, host } from "./prototype-atelier-ctx.js";
 import { applyEdit } from "./prototype-edit-api.js";
 import { onMultiClick, setMulti, paintSelectionBar, runBatch, runGroupAction } from "./prototype-atelier-multi.js";
 import { setupMotionPlayer } from "./prototype-motion-player.js";
+import { paintGrid } from "./video-grid-toggle.js";
+import { bindAtelierDrawer } from "./prototype-atelier-drawer.js";
 
 let listenerInstalled = false;
 
@@ -59,6 +61,8 @@ function handleBridgeMessage(event) {
   } else if (data.type === "HARNESS_PROTO_READY") {
     if (!isInspectorOn()) host.post({ type: "HARNESS_PROTO_MODE", mode: singleScreenMode() });
     host.post({ type: "HARNESS_PROTO_REQUEST_TREE" });
+    bindAtelierDrawer(); // binds once per render (guarded)
+    paintGrid(); // the grid overlay lives in the iframe and is gone after a reload
     if (ctx.pendingPid) {
       const pid = ctx.pendingPid;
       ctx.pendingPid = "";

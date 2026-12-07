@@ -1,6 +1,8 @@
 // @ts-check
 import { showToast } from "../shared/dom.js";
 import { applyEdit } from "./prototype-edit-api.js";
+import { videoScenesHint, openScenes } from "./video-edit-split.js";
+import { snapOffset } from "./video-grid-toggle.js";
 import { alignPatch, blurPatch, opacityPatch, radiusPatch, rotatePatch, ruleToLines, shadowPatch, sizePatch, STROKE_CLEAR, stepValue, strokePatch, toCss, translatePatch } from "./prototype-props-model.js";
 import { fontFamilyPatch, letterSpacingPatch, lineHeightPatch } from "./prototype-props-type-model.js";
 import { createCodeTabs } from "./prototype-props-code.js";
@@ -39,7 +41,7 @@ export function mountPropsPanel(host, ctx) {
   const code = createCodeTabs({ slug: ctx.slug, protoId: ctx.protoId, getScreen: ctx.getScreen, pid });
   const paintCode = () => code.setRule(clsName, ruleText);
   const render = () => {
-    host.innerHTML = renderPropsHtml(node);
+    host.innerHTML = videoScenesHint() + renderPropsHtml(node);
     code.attach(/** @type {HTMLElement | null} */ (host.querySelector("[data-pp-code]")));
     code.setRule(clsName, ruleText);
     if (current) current.structure = structureOf(node);
@@ -73,7 +75,7 @@ export function mountPropsPanel(host, ctx) {
 
   /** Traduz um campo do painel em declarações CSS. */
   function patchForField(prop, value) {
-    if (prop === "translate-x" || prop === "translate-y") return translatePatch(val("translate-x"), val("translate-y"));
+    if (prop === "translate-x" || prop === "translate-y") return translatePatch(snapOffset(val("translate-x")), snapOffset(val("translate-y")));
     if (prop === "rotate") return rotatePatch(value);
     if (prop === "opacity") return opacityPatch(value);
     if (prop === "border-radius") return radiusPatch(value);
@@ -126,6 +128,7 @@ export function mountPropsPanel(host, ctx) {
     const btn = /** @type {HTMLElement} */ (e.target).closest?.("[data-px-act]");
     const act = btn?.getAttribute("data-px-act") || "";
     if (!btn || btn.tagName !== "BUTTON") return;
+    if (act === "open-scenes") { openScenes(); return; }
     if (act === "copy-rule") { copyRule(ruleText); return; }
     if (ACTIONS[act]) { setStyles(ACTIONS[act](btn), true); return; }
     const patch = alignPatch(/** @type {any} */ (act), node.parent);

@@ -92,9 +92,14 @@ export function renderAtelierHtml(model) {
           </div>
         </div>
         <div id="atelierMotionBar" class="proto-motion" hidden></div>
-        <section id="atelierMotionTimeline" class="motion-tl" aria-label="Timeline de keyframes" hidden></section>
-        <section id="atelierVideoScenes" class="vs" aria-label="Editar as cenas do vídeo" hidden></section>
-        <section id="atelierVideoAudio" class="va" aria-label="Faixas de áudio do vídeo" hidden></section>
+        <div id="atelierDrawer" class="proto-drawer">
+          <button type="button" id="atelierDrawerToggle" class="proto-drawer__handle" aria-expanded="true" aria-controls="atelierDrawerBody" title="Recolher ou abrir os painéis de baixo"><i class="fa-solid fa-chevron-down"></i> Painéis</button>
+          <div id="atelierDrawerBody" class="proto-drawer__body">
+            <section id="atelierMotionTimeline" class="motion-tl" aria-label="Timeline de keyframes" hidden></section>
+            <section id="atelierVideoScenes" class="vs" aria-label="Editar as cenas do vídeo" hidden></section>
+            <section id="atelierVideoAudio" class="va" aria-label="Faixas de áudio do vídeo" hidden></section>
+          </div>
+        </div>
         <div id="atelierCanvasHost" class="proto-canvas-host" hidden></div>
         <div class="proto-versions-bar">
           <span><i class="fa-solid fa-clock-rotate-left"></i> Versões:</span>

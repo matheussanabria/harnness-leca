@@ -10,6 +10,7 @@ import { exportDialogHtml, bindExportDialog, toggleExportDialog } from "./protot
 import { setupTimelinePanel, setTimelineAvailable, toggleTimeline } from "./motion-timeline-panel.js";
 import { fitMotionFrame } from "./prototype-motion-fit.js";
 import { setupScenesPanel, setScenesAvailable, toggleScenes } from "./video-scenes-panel.js";
+import { toggleGrid, paintGrid } from "./video-grid-toggle.js";
 import { setupAudioPanel, setAudioAvailable, toggleAudio } from "./video-audio-panel.js";
 
 const IFRAME_ID = "atelierIframe";
@@ -42,6 +43,7 @@ function barTemplate() {
       </div>
       <button type="button" class="btn-proto-vp" data-motion="scenes" title="Editar as cenas do vídeo" aria-pressed="false" aria-controls="atelierVideoScenes" hidden><i class="fa-solid fa-clapperboard"></i> Cenas</button>
       <button type="button" class="btn-proto-vp" data-motion="audio" title="Faixas de áudio do vídeo" aria-pressed="false" aria-controls="atelierVideoAudio" hidden><i class="fa-solid fa-wave-square"></i> Áudio</button>
+      <button type="button" class="btn-proto-vp" data-motion="grid" title="Mostrar a grade: 12 colunas, margens e faixas seguras. Com ela ligada, X e Y do Inspetor encaixam em múltiplos de 8." aria-pressed="false" hidden><i class="fa-solid fa-table-cells"></i> Grade</button>
       <button type="button" class="btn-proto-vp" data-motion="timeline" title="Mostrar o painel de keyframes" aria-pressed="false" aria-controls="atelierMotionTimeline"><i class="fa-solid fa-timeline"></i> Timeline</button>
       <span class="proto-motion__sep"></span>
       <span class="proto-motion__meta" data-motion="meta"></span>
@@ -75,6 +77,7 @@ export function paintMotion() {
     bar.dataset.built = "1";
   }
   setScenesAvailable();
+  paintGrid();
   setAudioAvailable();
   bar.classList.toggle("is-empty", !s.has);
   part(bar, "empty").hidden = s.has;
@@ -137,6 +140,7 @@ function runAction(action) {
   else if (action === "timeline") toggleTimeline();
   else if (action === "scenes") toggleScenes();
   else if (action === "audio") toggleAudio();
+  else if (action === "grid") toggleGrid();
   else if (action === "export") {
     if (s.playing) pause();
     const open = document.getElementById("atelierMotionExport")?.hidden !== false;

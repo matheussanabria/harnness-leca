@@ -109,10 +109,14 @@
     return (clone.outerHTML || "").slice(0, 20000);
   }
 
+  /** Sibling bridge scripts (pick, drag, multi) register their hooks here. @returns {any} */
+  const sibling = () => /** @type {any} */ (window).__harnessBridge;
+
   function selectElement(targetEl) {
     if (!targetEl) return;
     document.querySelectorAll(".harness-highlight").forEach((el) => el.classList.remove("harness-highlight"));
     targetEl.classList.add("harness-highlight");
+    sibling()?.mark?.(targetEl); // visible box even when the CSS outline is clipped or the layer is transparent
 
     const nodeId = targetEl.getAttribute("data-node-id") || targetEl.getAttribute("data-pid") || "";
     const pid = targetEl.getAttribute("data-pid") || nodeId;
@@ -179,7 +183,7 @@
       }
     }
 
-    const nodeEl = mode === "play" ? null : target.closest("[data-node-id], [data-pid]");
+    const nodeEl = mode === "play" ? null : (sibling()?.pick?.(e, target) || target).closest("[data-node-id], [data-pid]");
     if (!nodeEl) return;
     e.preventDefault();
     e.stopPropagation();
@@ -214,7 +218,7 @@
   }
 
   // Interface para scripts irmãos (arrastar para reordenar, seleção múltipla)
-  window.__harnessBridge = { send: sendToParent, mode: () => mode, select: selectElement, find: findElementById, sendTree: sendFullTree };
+  /** @type {any} */ (window).__harnessBridge = { ...(sibling() || {}), send: sendToParent, mode: () => mode, select: selectElement, find: findElementById, sendTree: sendFullTree };
 
   // Notifica que a ponte está ativa e envia a árvore de elementos
   sendToParent("HARNESS_PROTO_READY", {
