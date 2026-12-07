@@ -135,3 +135,28 @@ test("CP-10: a snapshot is fenced with a nonce and its refs drive the next step"
     await lease.release();
   }
 });
+
+test("CP-11: the snapshot always runs with a short settle limit, so a page that never goes quiet cannot hang the step", async (t) => {
+  if (!available) return t.skip("no Chrome or Edge available");
+  const lease = await pool.newContext();
+  try {
+    const s = await openSession({ context: lease.context, allowDomains: ["127.0.0.1"], dir: jobsDir });
+    // Without a limit Playwright waits for ever for a page whose embedded content keeps changing (a third-party map).
+    const calls = [];
+    const locator = s.page.locator.bind(s.page);
+    s.page.locator = (...args) => {
+      const l = locator(...args);
+      const aria = l.ariaSnapshot.bind(l);
+      l.ariaSnapshot = (options) => { calls.push(options); return aria(options); };
+      return l;
+    };
+    await s.run({ op: "goto", url: `${fx.base}/form.html` });
+    const { snapshot } = await s.run({ op: "snapshot" });
+    assert.match(snapshot, /[ref=ed+]/, "the snapshot still carries refs");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].mode, "ai");
+    assert.ok(Number.isInteger(calls[0].timeout) && calls[0].timeout > 0 && calls[0].timeout <= 5000, `settle limit is ${calls[0].timeout}`);
+  } finally {
+    await lease.release();
+  }
+});
