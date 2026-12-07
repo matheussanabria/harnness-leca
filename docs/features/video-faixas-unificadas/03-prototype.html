@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Faixas unificadas (EP-37.08)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--bg:#1f1e1d;--panel:#262624;--soft:#30302e;--line:#3a3937;--text:#f0eee6;--mute:#9a978e;--accent:#d97757;--ok:#3b5a46;--warn:#e0b050}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;min-height:36px}
+button:hover{border-color:var(--accent)}button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.demo{background:var(--soft);border-bottom:2px dashed var(--warn);padding:10px 16px;font-size:13px}
+.demo strong{color:var(--warn);text-transform:uppercase;font-size:12px}
+.page{padding:16px 24px;max-width:900px;display:grid;gap:12px}
+.mute{color:var(--mute)}.small{font-size:12px}h3{font-size:13px;margin:6px 0 0}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.top.solo{grid-template-columns:1fr}
+.video{aspect-ratio:16/9;background:linear-gradient(135deg,#3b4a3a,#2a3340);border-radius:10px;display:grid;place-items:center;color:#cfe;position:relative}
+.time{position:absolute;right:8px;bottom:6px;font-size:12px;background:#000a;padding:1px 8px;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tx{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-height:240px;overflow:auto}
+.tx header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}
+.strip{position:relative;height:44px;background:var(--panel);border:1px solid var(--line);border-radius:8px;touch-action:none;user-select:none}
+.strip.zoom{height:84px;background:var(--ok);border:2px solid var(--accent)}
+.win{position:absolute;top:0;bottom:0;background:#000a;border:1px solid #fff4;border-radius:4px;cursor:grab}
+.head{position:absolute;top:0;bottom:0;width:2px;background:#fff;cursor:ew-resize}
+.head::before,.key::before{content:"";position:absolute;left:50%;top:-1px;width:14px;height:14px;margin-left:-7px;border-radius:4px}
+.head::before{background:#fff}
+.key{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);cursor:ew-resize}
+.key::before{background:var(--accent);top:auto;bottom:-1px}
+.hit{position:absolute;top:0;bottom:0;width:18px;margin-left:-9px;cursor:ew-resize}
+.rows{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.rows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--soft);border-radius:8px;padding:6px 10px}
+.rows input[type=range]{flex:1 1 120px;accent-color:var(--accent)}
+.rows input[type=number]{width:5.2em;min-height:32px;padding:2px 8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px}
+.prev{display:grid;grid-template-columns:1fr 200px;gap:14px;align-items:start}
+.screen{aspect-ratio:9/16;background:#000;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;color:var(--mute);position:relative}
+.screen:fullscreen{border-radius:0;max-height:100vh;aspect-ratio:9/16;margin:auto}
+.note{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="demo"><strong>Protótipo</strong> dados de exemplo. Arraste a linha branca, as linhas laranja e o retângulo escuro; gire a roda sobre a faixa verde; minimize a transcrição; use Tela cheia na prévia.</div>
+<main class="page">
+<div class="top" id="top">
+  <div>
+    <div class="video">Vídeo do recorte<span class="time" id="clock">0:00</span></div>
+    <div class="row" style="margin-top:8px">
+      <button type="button" style="background:var(--accent);color:#1f1e1d"><i class="fa-solid fa-play" aria-hidden="true"></i> Tocar recorte</button>
+      <button type="button"><i class="fa-solid fa-backward" aria-hidden="true"></i> 5 s</button>
+      <button type="button">5 s <i class="fa-solid fa-forward" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <div class="tx" id="tx">
+    <header><span>Transcrição do trecho</span><button type="button" id="txbtn" aria-expanded="true"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i> Minimizar</button></header>
+    <div id="txbody" class="mute">Cara, esse, esse lance. O meu cadolhinho, hein? Vamos, pode, chegou o mercado de limbo de manhã, hein? Muito bom, que foi. Foi entregador, catôs, Lexpa, sem, vambora.</div>
+  </div>
+</div>
+
+<h3>Faixa geral</h3>
+<div class="strip" id="over" aria-label="Faixa geral"><div class="win" id="win"></div></div>
+<div class="row">
+  <button type="button" id="back"><i class="fa-solid fa-angles-left" aria-hidden="true"></i> Voltar meia janela</button>
+  <button type="button" id="fwd">Avançar meia janela <i class="fa-solid fa-angles-right" aria-hidden="true"></i></button>
+  <span class="mute small" id="winl"></span>
+</div>
+
+<h3>Faixa do recorte e enquadramento no tempo</h3>
+<div class="strip zoom" id="zoom" aria-label="Faixa ampliada: linha branca é a posição atual, linhas laranja são os pontos de enquadramento"></div>
+<p class="mute small"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Linha branca: posição do vídeo (arraste). Linhas laranja: pontos de enquadramento (arraste). A roda do mouse anda a janela; arrastar o fundo não move mais nada. Clique no fundo leva o vídeo até ali.</p>
+
+<h3>Pontos de enquadramento</h3>
+<ul class="rows" id="rows"></ul>
+<div class="row"><button type="button" style="background:var(--accent);color:#1f1e1d" id="add"><i class="fa-solid fa-plus" aria-hidden="true"></i> Adicionar ponto na linha branca</button></div>
+
+<h3>Layout do vertical e prévia</h3>
+<div class="prev">
+  <div class="note">Largura visível do jogo, facecam e as demais opções ficam aqui, como hoje.</div>
+  <figure style="margin:0;display:grid;gap:6px">
+    <div class="screen" id="screen">Prévia 9:16</div>
+    <button type="button" id="fs"><i class="fa-solid fa-expand" aria-hidden="true"></i> Tela cheia</button>
+  </figure>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const TOTAL=9*3600*1000, CLIP={s:11*60000+19000,e:12*60000+19000}, LEN=CLIP.e-CLIP.s;
+let win={s:CLIP.s-60000,e:CLIP.e+60000}, now=CLIP.s+20000, keys=[{t:1000,x:.5},{t:23000,x:.2},{t:50000,x:.9}];
+const span=()=>win.e-win.s, pctw=ms=>((ms-win.s)/span()*100);
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const pan=(s,d)=>{const w=span();s=clamp(s+d,0,TOTAL-w);return{s,e:s+w}};
+function drag(el,onMove){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);const mv=m=>onMove(m);const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up)};el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)})}
+const zoomT=e=>{const r=$('zoom').getBoundingClientRect();return win.s+clamp((e.clientX-r.left)/r.width,0,1)*span()};
+function render(){
+  $('win').style.left=(win.s/TOTAL*100)+'%';$('win').style.width=Math.max(1.2,span()/TOTAL*100)+'%';
+  $('winl').textContent='Janela: '+fmt(win.s)+' a '+fmt(win.e);
+  $('clock').textContent=fmt(now);
+  const z=$('zoom');z.innerHTML='';
+  const reg=document.createElement('div');reg.style.cssText='position:absolute;top:0;bottom:0;background:#fff1;left:'+pctw(CLIP.s)+'%;width:'+(LEN/span()*100)+'%';z.appendChild(reg);
+  keys.forEach((k,i)=>{const at=CLIP.s+k.t;if(at<win.s||at>win.e)return;const d=document.createElement('div');d.className='key';d.style.left=pctw(at)+'%';d.title='Ponto '+fmt(k.t)+' · '+Math.round(k.x*100)+'%';d.innerHTML='<span class="hit"></span>';
+    drag(d,m=>{const t=clamp(Math.round(zoomT(m)-CLIP.s),0,LEN-1);if(!keys.some((o,j)=>j!==i&&o.t===t)){k.t=t;keys.sort((a,b)=>a.t-b.t);render()}});z.appendChild(d)});
+  const h=document.createElement('div');h.className='head';h.style.left=pctw(now)+'%';h.innerHTML='<span class="hit"></span>';drag(h,m=>{now=clamp(zoomT(m),0,TOTAL);render()});z.appendChild(h);
+  $('rows').innerHTML=keys.map((k,i)=>`<li><b>${fmt(k.t)}</b><span class="mute small">muda para</span><input type="range" min="0" max="100" value="${Math.round(k.x*100)}" data-i="${i}" aria-label="Posição do ponto ${fmt(k.t)}"><input type="number" min="0" max="100" value="${Math.round(k.x*100)}" data-i="${i}" aria-label="Porcentagem do ponto ${fmt(k.t)}"><span>%</span><button type="button" data-del="${i}" aria-label="Remover ponto"><i class="fa-solid fa-trash"></i></button></li>`).join('');
+}
+$('rows').oninput=e=>{const i=e.target.dataset.i;if(i===undefined||e.target.value==='')return;keys[i].x=clamp(+e.target.value,0,100)/100;[...$('rows').querySelectorAll('[data-i="'+i+'"]')].forEach(n=>{if(n!==e.target)n.value=Math.round(keys[i].x*100)})};
+$('rows').onclick=e=>{const b=e.target.closest('[data-del]');if(b){keys.splice(+b.dataset.del,1);render()}};
+$('add').onclick=()=>{const t=clamp(now-CLIP.s,0,LEN-1);if(!keys.some(k=>k.t===t)){keys.push({t,x:.5});keys.sort((a,b)=>a.t-b.t);render()}};
+$('zoom').addEventListener('pointerdown',e=>{now=zoomT(e);render()});
+$('zoom').addEventListener('wheel',e=>{e.preventDefault();win=pan(win.s,Math.sign(e.deltaY)*10000);render()},{passive:false});
+$('back').onclick=()=>{win=pan(win.s,-span()/2);render()};$('fwd').onclick=()=>{win=pan(win.s,span()/2);render()};
+drag($('win'),m=>{const r=$('over').getBoundingClientRect();const c=clamp((m.clientX-r.left)/r.width,0,1)*TOTAL;win=pan(0,0);const w=span();const s=clamp(c-w/2,0,TOTAL-w);win={s,e:s+w};render()});
+$('over').addEventListener('pointerdown',e=>{if(e.target.id==='win')return;const r=$('over').getBoundingClientRect();const c=clamp((e.clientX-r.left)/r.width,0,1)*TOTAL;const w=span();const s=clamp(c-w/2,0,TOTAL-w);win={s,e:s+w};render()});
+$('txbtn').onclick=()=>{const open=$('txbtn').getAttribute('aria-expanded')==='true';$('txbtn').setAttribute('aria-expanded',!open);$('txbody').hidden=open;$('txbtn').innerHTML=open?'<i class="fa-solid fa-chevron-down" aria-hidden="true"></i> Mostrar':'<i class="fa-solid fa-chevron-up" aria-hidden="true"></i> Minimizar';$('top').classList.toggle('solo',open)};
+$('fs').onclick=()=>{const s=$('screen');if(document.fullscreenElement)document.exitFullscreen();else s.requestFullscreen?.()};
+render();
+</script>
+</body>
+</html>
