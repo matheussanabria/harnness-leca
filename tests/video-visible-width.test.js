@@ -21,7 +21,9 @@ const refuse = (/** @type {any} */ target, /** @type {any} */ dest, /** @type {R
 
 test("CP-01: a view crops that share of the width, scales it to the width and centres it with bars", () => {
   const { script } = buildFilter(spec({ view: 0.6 }));
-  assert.match(script, /crop='trunc\(iw\*0\.6\/2\)\*2':ih,scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:\(ow-iw\)\/2:\(oh-ih\)\/2:color=black/);
+  assert.match(script, /crop='trunc\(iw\*0\.6\/2\)\*2':ih,split=2\[bgsrc\]\[fgsrc\]/);
+  assert.match(script, /\[bgsrc\][^;]*gblur[^;]*\[bg\];\n\[fgsrc\]scale=1080:1920:force_original_aspect_ratio=decrease\[fg\];\n\[bg\]\[fg\]overlay=\(W-w\)\/2:\(H-h\)\/2/);
+  assert.doesNotMatch(script, /color=black/);
   assert.doesNotMatch(script, /crop=1080:1920/);
 });
 

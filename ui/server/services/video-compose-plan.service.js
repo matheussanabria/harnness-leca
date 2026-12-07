@@ -42,21 +42,45 @@ function cropPosition(spec) {
   return spec.cropX === undefined ? "" : `:(iw-ow)*${spec.cropX}:(ih-oh)/2`;
 }
 
+/**
+ * The picture fitted in the frame over a blurred, enlarged copy of itself (EP-37.09): the copy is made small first (an
+ * eighth of the size) and blown up again, which is cheap and looks the same as a heavy blur.
+ * @param {string} from @param {string} to @param {{ w: number, h: number }} size @param {string | null} crop crop of the visible part, or null for the whole picture
+ * @returns {string[]}
+ */
+function backdropChains(from, to, size, crop) {
+  const bw = Math.max(2, Math.round(size.w / 16) * 2);
+  const bh = Math.max(2, Math.round(size.h / 16) * 2);
+  const head = crop ? `[${from}]${crop},split=2[bgsrc][fgsrc]` : `[${from}]split=2[bgsrc][fgsrc]`;
+  return [
+    head,
+    `[bgsrc]scale=${bw}:${bh}:force_original_aspect_ratio=increase,crop=${bw}:${bh},gblur=sigma=3,scale=${size.w}:${size.h}:flags=bicubic[bg]`,
+    `[fgsrc]scale=${size.w}:${size.h}:force_original_aspect_ratio=decrease[fg]`,
+    `[bg][fg]overlay=(W-w)/2:(H-h)/2[${to}]`,
+  ];
+}
+
 /** @param {PlanSpec} spec */
 function buildFilter(spec) {
   const { fps, size, segments } = spec;
   const whole = isWhole(spec);
   const duration = seconds(outputFrames(segments) / fps);
-  // Visible width (EP-37.07): crop that share of the picture width (at the position) and fit it in the frame, bars above and below.
-  const frame = spec.view !== undefined && spec.view < 1
-    ? `crop='trunc(iw*${spec.view}/2)*2':ih${cropPosition(spec)},scale=${size.w}:${size.h}:force_original_aspect_ratio=decrease,pad=${size.w}:${size.h}:(ow-iw)/2:(oh-ih)/2:color=black`
-    : spec.fit === "contain"
-    ? `scale=${size.w}:${size.h}:force_original_aspect_ratio=decrease,pad=${size.w}:${size.h}:(ow-iw)/2:(oh-ih)/2:color=black`
-    : `scale=${size.w}:${size.h}:force_original_aspect_ratio=increase,crop=${size.w}:${size.h}${cropPosition(spec)}`;
+  // Visible width (EP-37.07): crop that share of the picture width (at the position) and fit it in the frame; the bars above and
+  // below show the same picture enlarged and blurred (EP-37.09).
+  const narrow = spec.view !== undefined && spec.view < 1;
+  const barred = narrow || spec.fit === "contain";
+  const frame = `scale=${size.w}:${size.h}:force_original_aspect_ratio=increase,crop=${size.w}:${size.h}${cropPosition(spec)}`;
   const pre = [`fps=${fps}:start_time=0`, ...(whole ? [] : [`select='${keepExpression(segments, fps)}'`]), `setpts=N/(${fps}*TB)`, SQUARE_PIXELS];
   const end = spec.captions ? "[base]" : ",format=yuv420p[v]";
   /** @type {string[]} */ const chains = [];
-  if (spec.facecam) {
+  if (barred) {
+    const cam = spec.facecam ? facecamFilter(spec.facecam, size) : null;
+    const input = `[0:v:0]${pre.join(",")}`;
+    chains.push(cam ? `${input},split=2[main0][cam0]` : `${input}[main0]`);
+    chains.push(...backdropChains("main0", "main1", size, narrow ? `crop='trunc(iw*${spec.view}/2)*2':ih${cropPosition(spec)}` : null));
+    if (cam) chains.push(`[cam0]${cam.window}[cam]`, `[main1][cam]overlay=${cam.position}:format=auto,setsar=1${end}`);
+    else chains.push(`[main1]setsar=1${end}`);
+  } else if (spec.facecam) {
     // The small facecam window (EP-37.06): the picture is used twice, the frame as always and a crop of the facecam laid over it.
     const cam = facecamFilter(spec.facecam, size);
     chains.push(`[0:v:0]${pre.join(",")},split=2[main0][cam0]`, `[main0]${frame}[main1]`, `[cam0]${cam.window}[cam]`, `[main1][cam]overlay=${cam.position}:format=auto,setsar=1${end}`);
