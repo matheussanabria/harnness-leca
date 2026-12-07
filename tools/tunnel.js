@@ -8,6 +8,7 @@ const os = require("os");
 const http = require("http");
 const { randomInt } = require("crypto");
 const netLib = require("./lib/network");
+const { findCloudflaredBinary } = require("./lib/cloudflared");
 
 const PORT = Number(process.env.PORT) || 4321;
 // PIN pedido para um servidor que ainda vai subir; o valor efetivo vem do servidor (ele recusa PIN curto).
@@ -38,32 +39,6 @@ async function isServerRunning(port) {
     req.on("error", () => resolve(false));
     req.setTimeout(1000, () => { req.destroy(); resolve(false); });
   });
-}
-
-/**
- * Localiza binário nativo do cloudflared pré-existente no PATH ou em cache
- * @returns {string|null}
- */
-function findCloudflaredBinary() {
-  // 1. Verifica no PATH do sistema
-  try {
-    const cmd = process.platform === "win32" ? "where cloudflared" : "which cloudflared";
-    const out = execSync(cmd, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-    if (out) return out.split(/\r?\n/)[0];
-  } catch {}
-
-  // 2. Verifica se o untun já baixou em tmpdir/node-untun
-  const tmpUntun = path.join(os.tmpdir(), "node-untun");
-  if (fs.existsSync(tmpUntun)) {
-    try {
-      const files = fs.readdirSync(tmpUntun);
-      const isWin = process.platform === "win32";
-      const exe = files.find((f) => f.startsWith("cloudflared") && (isWin ? f.endsWith(".exe") : true));
-      if (exe) return path.join(tmpUntun, exe);
-    } catch {}
-  }
-
-  return null;
 }
 
 async function main() {

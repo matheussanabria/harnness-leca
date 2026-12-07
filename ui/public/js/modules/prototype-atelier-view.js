@@ -2,6 +2,7 @@
 import { esc } from "../shared/dom.js";
 import { renderPrototypeCatalog } from "./prototype-catalog.js";
 import { renderExportMenu, renderExportPanel } from "./prototype-export-menu.js";
+import { renderShareMenu, renderSharePanel } from "./prototype-share-menu.js";
 
 export function renderScreenOptions(screens, activeScreen) {
   return screens
@@ -68,11 +69,13 @@ export function renderAtelierHtml(model) {
             <button type="button" id="btnAtelierPlay" class="btn-proto-vp" title="Iniciar a navegação (cada tela vira um quadro do canvas)"><i class="fa-solid fa-play"></i> Iniciar</button>
             ${model.prototype?.metadata?.site ? '<button type="button" id="btnAtelierRun" class="btn-proto-vp" title="Executar o site com scripts e dados de exemplo (nada é salvo)" aria-pressed="false"><i class="fa-solid fa-circle-play"></i> Executar</button>' : ""}
             <button type="button" id="btnAtelierMotion" class="btn-proto-vp" title="Mostrar o player da animação desta tela" aria-pressed="false" aria-controls="atelierMotionBar" hidden><i class="fa-solid fa-film"></i> Motion</button>
+            ${renderShareMenu()}
             ${renderExportMenu()}
             <button type="button" id="btnReloadProtoFrame" class="btn-proto-vp" title="Recarregar tela"><i class="fa-solid fa-rotate"></i></button>
           </div>
         </div>
         ${renderExportPanel()}
+        ${renderSharePanel()}
         <div id="atelierHistoryPanel" class="proto-history" hidden>
           <div class="proto-history__head"><i class="fa-solid fa-clock-rotate-left"></i> Histórico <small>mais recente primeiro</small><button type="button" class="btn-proto-vp" data-history-mark title="Marcar o estado atual com um nome; nunca é apagado do histórico"><i class="fa-solid fa-star"></i> Marcar ponto</button><button type="button" class="proto-panel-action-btn" data-history-close title="Fechar"><i class="fa-solid fa-xmark"></i></button></div>
           <ul id="atelierHistoryList" class="proto-history__list"></ul>

@@ -52,3 +52,4 @@
 /* Cards de diagrama Mermaid do leitor de documentacao (mesmos do chat e do catalogo) */
 @import "./chat/05-chat-code-cards.css";
 @import "./shared/mermaid.css";
+@import "./design/46-prototype-share.css";
