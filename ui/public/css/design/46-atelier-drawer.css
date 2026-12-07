@@ -1,0 +1,18 @@
+/* --- 46-atelier-drawer.css: bottom drawer of the Atelier preview column (timeline, scenes, audio) --- */
+/* The preview keeps a floor of height; the three panels share one capped, scrollable drawer. */
+.proto-col-preview .proto-canvas-wrap { flex: 1 1 340px; min-height: 260px; }
+.proto-drawer { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; max-height: 42vh; border-top: 1px solid #334155; background: #0b1120; }
+.proto-drawer:not(:has(> .proto-drawer__body > :not([hidden]))) { display: none; }
+.proto-drawer__handle { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; width: 100%; padding: 3px 10px; background: #111827; color: #94a3b8; border: 0; border-bottom: 1px solid #1e293b; font-size: 11px; cursor: pointer; text-align: left; }
+.proto-drawer__handle:hover { color: #e2e8f0; }
+.proto-drawer__handle i { transition: transform 0.15s; }
+.proto-drawer.is-collapsed .proto-drawer__handle i { transform: rotate(180deg); }
+.proto-drawer.is-collapsed .proto-drawer__body { display: none; }
+.proto-drawer__body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.proto-drawer__body > .motion-tl, .proto-drawer__body > .vs, .proto-drawer__body > .va { max-height: none; overflow: visible; }
+.proto-drawer__body > .motion-tl:not([hidden]) { max-height: 260px; overflow: auto; }
+
+/* Where each thing is edited (video): hint in the Inspector and in Cenas */
+.pp-hint { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; margin: 8px; padding: 8px; border: 1px solid #334155; border-radius: 6px; background: #111827; color: #cbd5e1; font-size: 11px; }
+.pp-hint .btn-proto-vp { grid-column: 1 / -1; justify-self: start; }
+.vs__hint { display: flex; gap: 6px; align-items: flex-start; margin: 4px 0 8px; color: #94a3b8; font-size: 11px; }

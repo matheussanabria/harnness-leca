@@ -24,6 +24,7 @@ function formHtml(scene, opts, total) {
       <input type="text" data-vs-field="screen" data-vs-index="${k}" value="${esc(t.text)}" maxlength="80" /></label>`).join("");
   return `<form class="vs__form" data-vs-form aria-label="Editar a cena ${scene.index + 1}">
     <h3><i class="fa-solid fa-pen-to-square"></i> Cena ${scene.index + 1} de ${total} <small>${esc(scene.id)}</small></h3>
+    <p class="vs__hint"><i class="fa-solid fa-sliders"></i> Aqui: texto, narração, duração, fundo e transição. Posição, tamanho e cor: selecione o elemento no preview e use o Inspetor.</p>
     <label class="vs__field"><span>Narração <small data-vs-words>${scene.words} palavras</small></span>
       <textarea data-vs-field="narration" rows="3">${esc(scene.narration)}</textarea></label>
     ${screens}

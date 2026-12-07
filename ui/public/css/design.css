@@ -49,6 +49,7 @@
 @import "./design/43-video-scenes.css";
 @import "./design/44-video-audio.css";
 @import "./design/45-scrum-board-ux.css";
+@import "./design/46-atelier-drawer.css";
 /* Cards de diagrama Mermaid do leitor de documentacao (mesmos do chat e do catalogo) */
 @import "./chat/05-chat-code-cards.css";
 @import "./shared/mermaid.css";
