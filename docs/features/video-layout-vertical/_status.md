@@ -13,8 +13,8 @@ Started on 2026-12-06 at the user's request ("expandir o frame para ver mais con
 |---|---|---|---|---|
 | Start (start) | done | | this file | worktree `.claude/worktrees/video-layout-vertical`, branch `feat/video-vertical-layout` |
 | Story (story) | done | | the story above | |
-| BDD (bdd) | done | | `02-bdd.feature` | CP-01 to CP-07 automatic, CP-08 manual |
-| Prototype (prototype) | open | | `03-prototype.html` | awaiting the person approval |
+| BDD (bdd) | done | | `02-bdd.feature` | CP-01 to CP-07 automatic, CP-08 manual; revised on 2026-12-07 |
+| Prototype (prototype) | open | | `03-prototype.html` | revised on 2026-12-07 (small facecam in a corner, not a layout); awaiting the person approval |
 | Modeling (modeling) | skipped | Optional fields over the contract of 37.03 | | |
 | Development (dev) | open | | | |
 | Tests (tests) | open | | | |

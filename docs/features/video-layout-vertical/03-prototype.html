@@ -31,48 +31,67 @@ h1{font-size:20px;margin:0}h2{font-size:15px;margin:0}.mute{color:var(--mute)}.s
 .pic .game{position:absolute;left:8%;top:20%;color:#cfe;font-size:12px}
 .cam{position:absolute;left:76%;top:34%;width:20%;height:36%;border:2px dashed var(--accent);background:rgba(217,119,87,.18);display:grid;place-items:center;font-size:11px;color:#fff;cursor:move}
 .cam::after{content:"";position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;background:var(--accent);border-radius:3px}
-.out{aspect-ratio:9/16;border-radius:8px;border:1px solid var(--line);display:grid;grid-template-rows:52% 32% 1fr;overflow:hidden;font-size:11px;color:#fff;text-align:center}
+.out{aspect-ratio:9/16;border-radius:8px;border:1px solid var(--line);display:grid;grid-template-rows:30% 34% 1fr;overflow:hidden;font-size:11px;color:#fff;text-align:center}
 .out .f{background:#7a6a5a;display:grid;place-items:center}.out .g{background:#3b5a46;display:grid;place-items:center}.out .b{background:#1d2a22;display:grid;place-items:center;color:var(--mute)}
 .note{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px}
 .note i{color:var(--warn)}
 .off{opacity:.55}
+.layouts.two{grid-template-columns:repeat(2,1fr)}
+.check{display:flex;gap:8px;align-items:center}.check input{width:18px;height:18px;accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:4px;border:0;padding:0;margin:0}.seg legend{width:100%}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.out .top{position:relative}.mini{background:#7a6a5a;border:1px solid #c9b8a6;border-radius:4px;font-size:9px;padding:6px 4px;width:30%;display:inline-block}
+.out .top .mini{position:absolute;right:6px;top:6px}
+.out.frame{grid-template-rows:1fr}.out .full{position:relative}.out .full .tr{position:absolute;right:6px;top:6px}
 </style>
 </head>
 <body>
 <div class="demo"><strong>Protótipo</strong> Dados de exemplo; nenhum botão envia nada. Tema:
   <button type="button" id="theme" aria-pressed="false"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> Alternar claro/escuro</button></div>
 <main class="page">
-<h1>Layout do vertical no editor do card</h1>
-<p class="mute">Novo bloco "Layout do vertical", acima do bloco de enquadramento. Três opções; a de hoje continua sendo a padrão.</p>
+<h1>Layout do vertical e facecam pequena, no editor do card</h1>
+<p class="mute">Novo bloco "Layout do vertical". O foco é o jogo: a facecam é só uma janela pequena num canto, no máximo 40% da largura, nunca a tela toda nem metade dela.</p>
 
-<section aria-labelledby="s1"><p class="cap" id="s1">1. Escolha do layout (Facecam e jogo selecionado)</p>
+<section aria-labelledby="s1"><p class="cap" id="s1">1. Layout e facecam</p>
 <div class="card">
   <h2>Layout do vertical · TikTok</h2>
-  <ul class="layouts" aria-label="Layouts do vertical">
-    <li><button type="button" class="opt" aria-pressed="false"><span class="phone l-frame" aria-hidden="true"><span class="g"></span></span><b>Quadro</b><span class="mute small">Recorta um pedaço da imagem. É o de hoje.</span></button></li>
-    <li><button type="button" class="opt" aria-pressed="false"><span class="phone l-fit" aria-hidden="true"><span class="b"></span><span class="g"></span><span class="b"></span></span><b>Jogo inteiro</b><span class="mute small">A imagem toda na largura, com faixas em cima e embaixo.</span></button></li>
-    <li><button type="button" class="opt" aria-pressed="true"><span class="phone l-cam" aria-hidden="true"><span class="f"></span><span class="g"></span><span class="b"></span></span><b>Facecam e jogo</b><span class="mute small">Facecam em cima, jogo inteiro embaixo.</span></button></li>
+  <ul class="layouts two" aria-label="Layouts do vertical">
+    <li><button type="button" class="opt" aria-pressed="false"><span class="phone" aria-hidden="true"><span class="g"></span></span><b>Quadro</b><span class="mute small">Recorta um pedaço da imagem. É o de hoje.</span></button></li>
+    <li><button type="button" class="opt" aria-pressed="true"><span class="phone l-fit" aria-hidden="true"><span class="b"></span><span class="g"></span><span class="b"></span></span><b>Jogo inteiro</b><span class="mute small">A imagem toda na largura, com faixas em cima e embaixo.</span></button></li>
   </ul>
+  <label class="check"><input type="checkbox" checked> <b>Facecam pequena</b> <span class="mute small">uma janela num canto, por cima do vídeo</span></label>
+  <div class="row">
+    <fieldset class="seg" aria-label="Canto da facecam"><legend class="small mute">Canto</legend>
+      <button type="button" aria-pressed="true">Superior direito</button><button type="button" aria-pressed="false">Superior esquerdo</button>
+      <button type="button" aria-pressed="false">Inferior direito</button><button type="button" aria-pressed="false">Inferior esquerdo</button></fieldset>
+    <label class="small">Tamanho <input type="range" min="15" max="40" value="28" aria-valuetext="28% da largura"> <span class="mute">28% da largura (máx. 40%)</span></label>
+  </div>
 </div></section>
 
-<section aria-labelledby="s2"><p class="cap" id="s2">2. Marcar a facecam sobre a imagem</p>
+<section aria-labelledby="s2"><p class="cap" id="s2">2. Marcar a facecam sobre a imagem e ver o resultado</p>
 <div class="card">
   <div class="stage">
     <div class="pic" aria-label="Imagem da live com o retângulo da facecam"><span class="game">Jogo</span>
       <div class="cam" role="group" aria-label="Retângulo da facecam: arraste para mover, use a alça para mudar o tamanho">facecam</div></div>
-    <div class="out" aria-label="Como o vídeo vertical fica"><span class="f">facecam</span><span class="g">jogo inteiro</span><span class="b">fundo desfocado<br>e legendas</span></div>
+    <div class="out" aria-label="Como o vídeo vertical fica"><span class="b top"><span class="mini">facecam</span></span><span class="g">jogo inteiro</span><span class="b"></span></div>
   </div>
-  <div class="note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> O retângulo começa no meio da tela, à direita, onde a facecam costuma ficar. Arraste sobre a sua facecam e puxe a alça para ajustar o tamanho. A facecam aparece ampliada no alto; facecam pequena na live fica com menos nitidez.</div>
-  <div class="note off"><i class="fa-solid fa-lock" aria-hidden="true"></i> <b>Enquadramento no tempo:</b> desligado neste layout, porque a imagem aparece inteira na largura e não há o que mover.</div>
+  <div class="note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> O retângulo começa no meio da tela, à direita, onde a facecam costuma ficar. Arraste sobre a sua facecam e puxe a alça para ajustar. No "Jogo inteiro" a janelinha cai na faixa de cima e não cobre o jogo; no "Quadro" ela fica sobre o jogo.</div>
+  <div class="note off"><i class="fa-solid fa-lock" aria-hidden="true"></i> <b>Enquadramento no tempo:</b> desligado no Jogo inteiro, porque a imagem aparece inteira na largura e não há o que mover.</div>
 </div></section>
 
-<section aria-labelledby="s3"><p class="cap" id="s3">3. Estados</p>
+<section aria-labelledby="s3"><p class="cap" id="s3">3. Quadro com facecam pequena (o jogo recortado, a janelinha sobre ele)</p>
+<div class="card"><div class="stage">
+  <p class="mute">Com "Quadro", o enquadramento no tempo continua valendo e a facecam pequena fica sobre o jogo, no canto escolhido.</p>
+  <div class="out frame" aria-label="Quadro com facecam pequena no canto superior direito"><span class="g full"><span class="mini tr">facecam</span>jogo</span></div>
+</div></div></section>
+
+<section aria-labelledby="s4"><p class="cap" id="s4">4. Estados</p>
 <div class="card">
-  <p><b>Quadro:</b> tudo como hoje, com o bloco de enquadramento no tempo ligado.</p>
-  <p><b>Jogo inteiro:</b> sem retângulo; o aviso explica que o enquadramento no tempo está desligado.</p>
-  <p><b>Facecam sem retângulo marcado:</b> o botão de aceitar o layout fica desligado e diz "Marque a facecam na imagem".</p>
-  <p><b>Destino horizontal (YouTube):</b> o bloco não aparece; o layout só vale para vertical.</p>
-  <p><b>Várias plataformas:</b> o layout escolhido vale para todos os destinos verticais do corte, como o enquadramento de hoje.</p>
+  <p><b>Facecam desligada:</b> nada muda no vídeo e os controles de canto e tamanho somem.</p>
+  <p><b>Facecam ligada sem retângulo marcado:</b> o retângulo aparece no meio, à direita, para ajustar.</p>
+  <p><b>Destino horizontal (YouTube):</b> o bloco não aparece; vale só para vertical.</p>
+  <p><b>Várias plataformas:</b> o layout e a facecam valem para todos os destinos verticais do corte, como o enquadramento de hoje.</p>
 </div></section>
 </main>
 <script>
