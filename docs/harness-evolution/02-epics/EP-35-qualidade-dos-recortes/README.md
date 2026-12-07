@@ -37,6 +37,7 @@ Os quatro criterios abaixo foram aceitos e viram este epico, separado da EP-28 p
 | [35.03](35.03-inicio-com-premissa.md) | Inicio do corte recua para incluir a pergunta ou a premissa | P1 | EP-28.03 |
 | [35.04](35.04-titulo-gancho.md) | Titulo gancho junto com cada corte | P2 | EP-28.03 |
 | [35.05](35.05-ajuste-da-pessoa-como-sinal.md) | O ajuste que a pessoa faz no corte vira medida e exemplo | P1 | EP-28.03, EP-28.04 |
+| [35.06](35.06-perfil-de-jogo-no-pedido.md) | Perfil de jogo no pedido: catalogo, regras e Content Score calculado pelo servidor | P1 | EP-28.03, EP-35.04 |
 
 Ordem sugerida: 35.05 primeiro (cria a medida para comparar as demais), 35.04 e 35.03 (mexem so no pedido e na validacao), depois 35.02 e por ultimo 35.01 (aproveita o resultado das duas).
 
