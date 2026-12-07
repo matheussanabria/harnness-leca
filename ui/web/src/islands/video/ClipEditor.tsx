@@ -7,6 +7,7 @@ import { stamp } from "../../features/video/clips-model.ts";
 import type { Overview } from "../../features/video/clips-view.ts";
 import { TARGETS } from "../../features/video/model.ts";
 import { CropFrame } from "./CropFrame.tsx";
+import { CropKeysPanel } from "./CropKeysPanel.tsx";
 import { DestinationPanel, type Kind } from "./DestinationPanel.tsx";
 import { EditorText } from "./EditorText.tsx";
 import { EditorZoomStrip } from "./EditorZoomStrip.tsx";
@@ -48,7 +49,7 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
         <div>
           <div className="vc-player">
             <video {...player.bind} src={src} preload="metadata" aria-label="Vídeo do recorte" />
-            <CropFrame clip={clip} kind={kind} ops={ops} />
+            <CropFrame clip={clip} kind={kind} ops={ops} timeMs={player.timeMs} />
             <span className="vc-time" aria-hidden="true">
               {stamp(player.timeMs)} / {stamp(totalMs)}
             </span>
@@ -86,6 +87,7 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
         </div>
         <EditorText clip={clip} words={words} timeMs={player.timeMs} onSeek={player.seek} />
       </div>
+      {kind === "v" && <CropKeysPanel clip={clip} timeMs={player.timeMs} ops={ops} />}
 
       <h3 className="vce-h">Faixa geral</h3>
       <TimelineStrip
