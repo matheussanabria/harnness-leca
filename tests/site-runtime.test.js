@@ -77,3 +77,15 @@ test("CP-24: in a sandboxed iframe the site runs its modules with in-memory stor
     srv.close();
   }
 });
+
+test("CP-26: the server accepts Origin null only for GET of the kept site files", () => {
+  const { hostOk } = require("../ui/server/config.js");
+  const req = (method, url, origin = "null", host = "127.0.0.1:4321") => ({ method, url, headers: { host, origin } });
+  const site = "/api/project/p/design/prototypes/demo-nativo/site/js/main.js";
+  assert.equal(hostOk(req("GET", site)), true);
+  assert.equal(hostOk(req("POST", site)), false);
+  assert.equal(hostOk(req("GET", "/api/project/p/design/prototypes/demo-nativo")), false);
+  assert.equal(hostOk(req("GET", "/api/project/p/chats")), false);
+  assert.equal(hostOk(req("GET", site, "null", "evil.example")), false);
+  assert.equal(hostOk(req("GET", site, "http://evil.example")), false);
+});

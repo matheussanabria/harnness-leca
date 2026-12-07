@@ -61,3 +61,9 @@ Funcionalidade: Converter a pasta de um site estatico em prototipo nativo
     Dado o catalogo de Prototipos do Atelier
     Quando o usuario escolhe a pasta do site
     Entao aparece o aviso de conversao e o prototipo criado e aberto
+
+  @auto
+  Cenario: CP-26 O servidor aceita Origin null so para os arquivos do site guardado
+    Dado um iframe sandbox com origem opaca que carrega modulos do site
+    Quando a requisicao chega com Origin null
+    Entao so o GET em .../site/... passa; POST, outras rotas e hosts estranhos continuam recusados

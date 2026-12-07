@@ -114,11 +114,17 @@ function readJsonBody(req) {
   });
 }
 
+/** Files of a site kept in a prototype (run mode): GET /api/project/:slug/design/prototypes/:id/site/... */
+const SITE_RUN_PATH = /^\/api\/project\/[\w-]+\/design\/prototypes\/[\w-]+\/site\//;
+
 const hostOk = (req) => {
   const h = req.headers.host || "";
   if (!netLib.isAllowedHost(h)) return false;
   const origin = req.headers.origin;
   if (!origin) return true;
+  // A sandboxed prototype frame has an opaque origin and sends `Origin: null` when it loads module scripts and fonts of
+  // the site it runs. Only the read-only site files may be fetched that way; the Host check above still applies.
+  if (origin === "null" && req.method === "GET" && SITE_RUN_PATH.test(req.url || "")) return true;
   const cleanOrigin = origin.replace(/^https?:\/\//i, "").toLowerCase();
   return netLib.isAllowedHost(cleanOrigin);
 };
