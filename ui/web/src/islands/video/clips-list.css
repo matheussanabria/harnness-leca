@@ -69,6 +69,38 @@
   min-height: 36px;
   padding: 6px 8px;
 }
+.vc-outs {
+  margin: 8px 0;
+}
+.vc-outs ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.vc-out {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  background: var(--vp-soft);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.vc-out > b {
+  min-width: 70px;
+}
+.vc-out-tag {
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+.vc-out-split {
+  border-color: var(--vp-warn);
+  color: var(--vp-warn);
+}
 .vc-game {
   grid-column: 1 / -1;
 }
