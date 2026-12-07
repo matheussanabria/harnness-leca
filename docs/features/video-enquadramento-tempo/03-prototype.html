@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Pontos de enquadramento no tempo (EP-37.05)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Same tokens as the approved EP-28.03 prototype. Demo data; nothing is sent anywhere. */
+:root{--bg:#1f1e1d;--panel:#262624;--soft:#30302e;--line:#3a3937;--text:#f0eee6;--mute:#9a978e;--accent:#d97757;--ok:#6fbf8b;--warn:#e0b050;--on-accent:#1f1e1d}
+:root[data-theme="light"]{--bg:#faf9f5;--panel:#fff;--soft:#f0eee6;--line:#e3e0d5;--text:#1f1e1d;--mute:#6f6c63;--accent:#a94f31;--ok:#256b41;--warn:#7a5a0b;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;min-height:36px}
+button:hover{border-color:var(--accent)}button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.demo{background:var(--soft);border-bottom:2px dashed var(--warn);padding:10px 16px;font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.demo strong{color:var(--warn);text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.page{padding:20px 28px;max-width:820px;display:grid;gap:18px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0}.mute{color:var(--mute)}.small{font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:12px}
+.stage{display:grid;grid-template-columns:1fr 150px;gap:14px;align-items:start}
+.pic{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#3b4a3a,#2a3340);border-radius:8px;overflow:hidden}
+.pic .face{position:absolute;right:3%;top:38%;width:17%;aspect-ratio:1;border-radius:50%;background:#7a6a5a;border:2px solid #c9b8a6;display:grid;place-items:center;font-size:11px;color:#fff}
+.pic .game{position:absolute;left:10%;top:25%;color:#cfe;font-size:12px}
+.frame{position:absolute;top:0;bottom:0;width:31.64%;border:2px solid var(--accent);background:rgba(217,119,87,.12);transition:left .4s linear}
+.out{aspect-ratio:9/16;background:var(--soft);border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mute);padding:6px}
+.strip{position:relative;height:38px;background:var(--soft);border-radius:8px;border:1px solid var(--line)}
+.key{position:absolute;top:4px;width:12px;height:28px;margin-left:-6px;background:var(--accent);border-radius:4px;border:0;padding:0;min-height:0}
+.head{position:absolute;top:0;bottom:0;width:2px;background:var(--text)}
+.rows{display:grid;gap:6px;list-style:none;margin:0;padding:0}
+.rows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--soft);border-radius:8px;padding:6px 10px}
+.rows b{min-width:64px}
+.seg{display:inline-flex;gap:4px}
+.note{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px}
+.note i{color:var(--warn)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.cap{font-weight:600;color:var(--accent);margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="demo"><strong>Protótipo</strong> Dados de exemplo; nenhum botão envia nada. Tema:
+  <button type="button" id="theme" aria-pressed="false"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> Alternar claro/escuro</button></div>
+<main class="page">
+<h1>Pontos de enquadramento dentro do editor do card</h1>
+<p class="mute">Novo bloco "Enquadramento no tempo" no editor do corte, para o destino vertical aberto. O quadro 9:16 (laranja) muda de posição nos pontos marcados; entre um ponto e outro ele fica parado.</p>
+
+<section aria-labelledby="s1"><p class="cap" id="s1">Corte de 2 min 50 s, destino TikTok, três pontos</p>
+<div class="card">
+  <h2>Enquadramento no tempo · TikTok</h2>
+  <div class="stage">
+    <div class="pic" aria-label="Imagem da live com o quadro vertical na posição do ponto atual">
+      <span class="game">Jogo</span><span class="face">facecam</span>
+      <div class="frame" id="frame" style="left:68.36%"></div></div>
+    <div class="out" aria-label="Como o vídeo vertical fica agora"><span>Resultado vertical<br>no ponto atual</span></div>
+  </div>
+  <div class="strip" role="group" aria-label="Linha do tempo do corte com os pontos">
+    <button type="button" class="key" style="left:0%" aria-label="Ponto em 0:00, esquerda"></button>
+    <button type="button" class="key" style="left:35%" aria-label="Ponto em 1:30, 38%"></button>
+    <button type="button" class="key" style="left:70%" aria-label="Ponto em 2:00, direita"></button>
+    <span class="head" style="left:52%" aria-hidden="true"></span>
+  </div>
+  <ul class="rows" aria-label="Pontos de enquadramento">
+    <li><b>0:00</b><span class="mute small">começa em</span><div class="seg" role="group" aria-label="Posição do ponto 0:00">
+      <button type="button" aria-pressed="true">Esquerda</button><button type="button" aria-pressed="false">Centro</button><button type="button" aria-pressed="false">Direita</button></div></li>
+    <li><b>1:30</b><span class="mute small">muda para</span><div class="seg" role="group" aria-label="Posição do ponto 1:30">
+      <button type="button" aria-pressed="false">Esquerda</button><button type="button" aria-pressed="true">Centro</button><button type="button" aria-pressed="false">Direita</button></div>
+      <button type="button" aria-label="Remover ponto 1:30"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></li>
+    <li><b>2:00</b><span class="mute small">muda para</span><div class="seg" role="group" aria-label="Posição do ponto 2:00">
+      <button type="button" aria-pressed="false">Esquerda</button><button type="button" aria-pressed="false">Centro</button><button type="button" aria-pressed="true">Direita</button></div>
+      <button type="button" aria-label="Remover ponto 2:00"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></li>
+  </ul>
+  <div class="acts">
+    <button type="button" class="primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Adicionar ponto em 1:45</button>
+    <button type="button"><i class="fa-solid fa-video" aria-hidden="true"></i> Facecam neste ponto</button></div>
+  <div class="note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> "Facecam" coloca o quadro à direita, onde a facecam costuma ficar. Se a sua live tiver outro layout, arraste o quadro na imagem. A mudança de posição leva menos de meio segundo.</div>
+</div></section>
+
+<section aria-labelledby="s2"><p class="cap" id="s2">Estados</p>
+<div class="card">
+  <p><b>Sem pontos:</b> o bloco mostra só "Adicionar ponto em 0:00" e o quadro fixo de hoje. Nada muda no vídeo.</p>
+  <p><b>Limite:</b> com 8 pontos o botão de adicionar fica desligado e diz "Máximo de 8 pontos".</p>
+  <p><b>Mesmo tempo:</b> adicionar onde já existe um ponto move o ponto existente, não cria outro.</p>
+  <p><b>Corte dividido em partes (TikTok):</b> cada parte usa os pontos que caem nela; a parte começa na posição que valia naquele instante.</p>
+</div></section>
+</main>
+<script>
+const b=document.getElementById("theme");
+b.addEventListener("click",()=>{const r=document.documentElement,l=r.dataset.theme==="light";if(l)delete r.dataset.theme;else r.dataset.theme="light";b.setAttribute("aria-pressed",String(!l))});
+</script>
+</body>
+</html>
