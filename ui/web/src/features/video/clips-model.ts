@@ -35,6 +35,23 @@ export interface Destination {
   cropX?: number;
   /** Frame positions over the clip (EP-37.05): from `atMs`, counted from the clip start, the frame sits at `x`. */
   cropKeys?: { atMs: number; x: number }[];
+  /** Vertical picture (EP-37.06): `frame` crops a 9:16 frame (default), `fit` shows the whole picture with bars. */
+  layout?: "frame" | "fit";
+  /** Small facecam window over the video (EP-37.06). */
+  facecam?: Facecam;
+}
+
+/** Where the facecam is on the picture (fractions 0 to 1) and how the window shows in the vertical video. */
+export interface Facecam {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  corner?: "tr" | "tl" | "br" | "bl";
+  size?: number;
+  shape?: "rect" | "rounded" | "circle";
+  borderWidth?: number;
+  borderColor?: string;
 }
 
 export interface Clip {

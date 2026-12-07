@@ -203,3 +203,86 @@
   border-color: var(--accent);
   background: var(--panel);
 }
+.vce-layout {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.vce-layout-body {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  gap: 14px;
+  align-items: start;
+}
+.vce-layouts {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.vce-layouts button {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  width: 100%;
+}
+.vce-layouts button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--vp-soft);
+}
+.vce-camopts {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+.vce-prev {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  background: #16181c;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.vce-prev-frame {
+  position: absolute;
+  inset: 0;
+  background: #3b5a46;
+}
+.vce-prev-fit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36%;
+  height: 28%;
+  background: #3b5a46;
+}
+.vce-prev-cam {
+  position: absolute;
+  background: #7a6a5a;
+  box-sizing: border-box;
+}
+.vce-cam {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  border: 2px dashed var(--accent);
+  background: rgba(217, 119, 87, 0.18);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: #fff;
+  cursor: move;
+  touch-action: none;
+}
+.vce-cam-handle {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border-radius: 3px;
+  cursor: nwse-resize;
+}

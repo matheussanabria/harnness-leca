@@ -5,12 +5,15 @@ import { halfWindow, panWindow, setEdge, windowOfClip } from "../../features/vid
 import type { Clip, Edge, Word } from "../../features/video/clips-model.ts";
 import { stamp } from "../../features/video/clips-model.ts";
 import type { Overview } from "../../features/video/clips-view.ts";
+import { layoutOf } from "../../features/video/layout.ts";
 import { TARGETS } from "../../features/video/model.ts";
 import { CropFrame } from "./CropFrame.tsx";
 import { CropKeysPanel } from "./CropKeysPanel.tsx";
 import { DestinationPanel, type Kind } from "./DestinationPanel.tsx";
 import { EditorText } from "./EditorText.tsx";
 import { EditorZoomStrip } from "./EditorZoomStrip.tsx";
+import { FacecamBox } from "./FacecamBox.tsx";
+import { LayoutPanel } from "./LayoutPanel.tsx";
 import { TimelineStrip } from "./TimelineStrip.tsx";
 import type { ClipOps } from "./useClipOps.ts";
 import { SPEEDS, useEditorPlayer } from "./useEditorPlayer.ts";
@@ -49,7 +52,10 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
         <div>
           <div className="vc-player">
             <video {...player.bind} src={src} preload="metadata" aria-label="Vídeo do recorte" />
-            <CropFrame clip={clip} kind={kind} ops={ops} timeMs={player.timeMs} />
+            {(kind === "h" || layoutOf(clip) === "frame") && (
+              <CropFrame clip={clip} kind={kind} ops={ops} timeMs={player.timeMs} />
+            )}
+            {kind === "v" && <FacecamBox clip={clip} ops={ops} />}
             <span className="vc-time" aria-hidden="true">
               {stamp(player.timeMs)} / {stamp(totalMs)}
             </span>
@@ -87,7 +93,14 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
         </div>
         <EditorText clip={clip} words={words} timeMs={player.timeMs} onSeek={player.seek} />
       </div>
-      {kind === "v" && <CropKeysPanel clip={clip} timeMs={player.timeMs} ops={ops} />}
+      {kind === "v" && <LayoutPanel clip={clip} ops={ops} />}
+      {kind === "v" && layoutOf(clip) === "frame" && <CropKeysPanel clip={clip} timeMs={player.timeMs} ops={ops} />}
+      {kind === "v" && layoutOf(clip) === "fit" && (
+        <p className="vp-mute vc-small" role="note">
+          <i className="fa-solid fa-lock" aria-hidden="true" /> Enquadramento no tempo: desligado no Jogo inteiro,
+          porque a imagem aparece inteira na largura e não há o que mover.
+        </p>
+      )}
 
       <h3 className="vce-h">Faixa geral</h3>
       <TimelineStrip

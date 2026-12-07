@@ -8,13 +8,14 @@
 const zlib = require("zlib");
 const { outputFrames } = require("./video-timeline.service");
 const { positionExpression } = require("./video-crop-keys.service");
+const { facecamFilter } = require("./video-facecam.service");
 
 const SAMPLE_RATE = 48000;
 const LOUDNESS = "loudnorm=I=-16:TP=-1.5:LRA=11";
 
 /** @typedef {import("./video-timeline.service").Segment} Segment */
 /**
- * @typedef {{ segments: Segment[], sourceFrames: number, fps: number, size: { w: number, h: number }, fit: "cover" | "contain", cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[],
+ * @typedef {{ segments: Segment[], sourceFrames: number, fps: number, size: { w: number, h: number }, fit: "cover" | "contain", cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[], facecam?: import("./video-facecam.service").Facecam,
  *   hasAudio: boolean, captions: boolean, music: { gainDb: number } | null, loudnorm: boolean }} PlanSpec
  */
 
@@ -49,9 +50,16 @@ function buildFilter(spec) {
   const frame = spec.fit === "contain"
     ? `scale=${size.w}:${size.h}:force_original_aspect_ratio=decrease,pad=${size.w}:${size.h}:(ow-iw)/2:(oh-ih)/2:color=black`
     : `scale=${size.w}:${size.h}:force_original_aspect_ratio=increase,crop=${size.w}:${size.h}${cropPosition(spec)}`;
-  const video = [`fps=${fps}:start_time=0`, ...(whole ? [] : [`select='${keepExpression(segments, fps)}'`]), `setpts=N/(${fps}*TB)`, SQUARE_PIXELS, frame, "setsar=1"];
+  const pre = [`fps=${fps}:start_time=0`, ...(whole ? [] : [`select='${keepExpression(segments, fps)}'`]), `setpts=N/(${fps}*TB)`, SQUARE_PIXELS];
+  const end = spec.captions ? "[base]" : ",format=yuv420p[v]";
   /** @type {string[]} */ const chains = [];
-  chains.push(`[0:v:0]${video.join(",")}${spec.captions ? "[base]" : ",format=yuv420p[v]"}`);
+  if (spec.facecam) {
+    // The small facecam window (EP-37.06): the picture is used twice, the frame as always and a crop of the facecam laid over it.
+    const cam = facecamFilter(spec.facecam, size);
+    chains.push(`[0:v:0]${pre.join(",")},split=2[main0][cam0]`, `[main0]${frame}[main1]`, `[cam0]${cam.window}[cam]`, `[main1][cam]overlay=${cam.position}:format=auto,setsar=1${end}`);
+  } else {
+    chains.push(`[0:v:0]${[...pre, frame, "setsar=1"].join(",")}${end}`);
+  }
   if (spec.captions) {
     chains.push(`[1:v:0]fps=${fps},format=rgba[cap]`);
     chains.push("[base][cap]overlay=0:0:format=auto:eof_action=pass,format=yuv420p[v]");
