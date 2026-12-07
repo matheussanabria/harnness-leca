@@ -10,16 +10,20 @@ import {
   defaultChoice,
   type EngineInfo,
   estimate,
+  type GameInfo,
   resolveChoice,
   type SuggestRequest,
 } from "../../features/video/suggest-model.ts";
 import { EngineChoice } from "./EngineChoice.tsx";
+import { GameField } from "./GameField.tsx";
 
 interface Props {
   open: boolean;
   onClose: () => void;
   engines: EngineInfo[] | null;
   failed: boolean;
+  games: GameInfo[] | null;
+  gamesFailed: boolean;
   source: string;
   durationMs: number;
   rerun: boolean;
@@ -27,12 +31,25 @@ interface Props {
   onRun: (request: SuggestRequest, label: string) => void;
 }
 
-export function SuggestDialog({ open, onClose, engines, failed, source, durationMs, rerun, busy, onRun }: Props) {
+export function SuggestDialog({
+  open,
+  onClose,
+  engines,
+  failed,
+  games,
+  gamesFailed,
+  source,
+  durationMs,
+  rerun,
+  busy,
+  onRun,
+}: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [choice, setChoice] = useState<Choice | null>(null);
   const [consent, setConsent] = useState(false);
   const [count, setCount] = useState<5 | 10>(5);
   const [target, setTarget] = useState("reels");
+  const [game, setGame] = useState("");
   const picked = engines ? resolveChoice(engines, choice) : null;
   const remote = picked?.engine.where === "remote";
   const ready = canRun(picked?.engine ?? null, consent);
@@ -62,7 +79,14 @@ export function SuggestDialog({ open, onClose, engines, failed, source, duration
   const run = () =>
     picked &&
     onRun(
-      { engine: picked.engine.id, model: picked.model.id, count, target, consent: remote ? consent : false },
+      {
+        engine: picked.engine.id,
+        model: picked.model.id,
+        count,
+        target,
+        ...(game ? { game } : {}),
+        consent: remote ? consent : false,
+      },
       choiceLabel(picked.engine, picked.model),
     );
   return (
@@ -121,6 +145,7 @@ export function SuggestDialog({ open, onClose, engines, failed, source, duration
             ))}
           </select>
         </div>
+        <GameField games={games} failed={gamesFailed} value={game} onChange={setGame} />
       </div>
       <div className="vc-est" aria-live="polite">
         {est ? (

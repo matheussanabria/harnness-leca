@@ -16,7 +16,7 @@ Started on 2026-12-06. Story: `../../harness-evolution/02-epics/EP-35-qualidade-
 | BDD (bdd) | done | | `02-bdd.feature` | CP-01 to CP-09 automatic, CP-10 manual |
 | Prototype (prototype) | done | | `03-prototype.html` | approved by the person on 2026-12-06 |
 | Modeling (modeling) | skipped | Small pure functions over an existing contract | | |
-| Development (dev) | open | | | |
-| Tests (tests) | open | | | |
+| Development (dev) | done | | `ui/server/services/video-suggest-{game,game-prompt,score}.service.js`, `video-suggest-prompt.service.js`, `video-suggest-job.service.js`, `ui/server/controllers/video-suggest.controller.js`, `ui/web/src/islands/video/GameField.tsx`, `SuggestDialog.tsx` | `category` was already a stored suggestion key; notes, priority and the visual flag go into `reason` |
+| Tests (tests) | done | | `tests/video-suggest-game.test.js` | CP-01 to CP-09; full suite 4344 tests, 0 failures. CP-10 (manual) not yet checked in a real browser |
 | Review (review) | open | | | |
 | Commit and PR (commit-pr) | open | | | |

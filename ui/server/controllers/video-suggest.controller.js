@@ -9,6 +9,7 @@ const { HttpError, fail, checkWrite, checkProject, queue, view } = require("./vi
 const { sourceDurationMs, SOURCE_RE } = require("./video-clips.controller");
 const { readReactions } = require("../services/video-reactions.service");
 const { listEngines } = require("../services/video-suggest-engines.service");
+const { listGames, loadGame } = require("../services/video-suggest-game.service");
 const { readWords } = require("../services/video-panel-state.service");
 const { targetFor } = require("../services/video-targets");
 const { videoDir, resolveInside } = require("../../../tools/lib/video/paths");
@@ -28,16 +29,17 @@ function sourceOf(dir) {
   return `bruto/${names[0]}`;
 }
 
-/** @param {any} body @returns {{ engine: string, model: string, count: number, target: string, consent: boolean }} */
+/** @param {any} body @returns {{ engine: string, model: string, count: number, target: string, game?: string, consent: boolean }} */
 function checkBody(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "invalid_json", "O corpo precisa ser um objeto JSON.");
-  const { engine, model, count, target, consent } = body;
+  const { engine, model, count, target, consent, game } = body;
   if (typeof engine !== "string" || !/^[a-z]{1,20}$/.test(engine)) throw new HttpError(400, "invalid_field", "Campo invalido: engine.");
   if (typeof model !== "string" || !model || model.length > 100) throw new HttpError(400, "invalid_field", "Campo invalido: model.");
   if (count !== 5 && count !== 10) throw new HttpError(400, "invalid_field", "count precisa ser 5 ou 10.");
   if (target !== undefined && (typeof target !== "string" || !targetFor(target))) throw new HttpError(400, "invalid_field", "Campo invalido: target.");
+  if (game !== undefined && game !== null && game !== "" && (typeof game !== "string" || !loadGame(game))) throw new HttpError(400, "invalid_field", "Campo invalido: game.");
   if (consent !== undefined && typeof consent !== "boolean") throw new HttpError(400, "invalid_field", "Campo invalido: consent.");
-  return { engine, model, count, target: target ?? "reels", consent: consent === true };
+  return { engine, model, count, target: target ?? "reels", ...(typeof game === "string" && game ? { game } : {}), consent: consent === true };
 }
 
 /** GET /api/video/suggest/engines */
@@ -45,12 +47,17 @@ async function apiSuggestEngines({ res }) {
   try { return send(res, 200, { ok: true, engines: await listEngines(seam.probes) }); } catch (err) { return fail(res, err); }
 }
 
+/** GET /api/video/suggest/games: the games that have a profile, id and name only */
+async function apiSuggestGames({ res }) {
+  try { return send(res, 200, { ok: true, games: listGames() }); } catch (err) { return fail(res, err); }
+}
+
 /** GET /api/project/:slug/video/:id/reactions */
 async function apiVideoReactions({ res, params: [slug, id] }) {
   try { checkProject(slug); return send(res, 200, { ok: true, reactions: await readReactions(videoDir(getProjects(), slug, id)) }); } catch (err) { return fail(res, err); }
 }
 
-/** POST /api/project/:slug/video/:id/suggest  { engine, model, count: 5|10, target?, consent? } */
+/** POST /api/project/:slug/video/:id/suggest  { engine, model, count: 5|10, target?, game?, consent? } */
 async function apiVideoSuggest({ req, res, params: [slug, id] }) {
   try {
     checkWrite(req); checkProject(slug);
@@ -65,10 +72,10 @@ async function apiVideoSuggest({ req, res, params: [slug, id] }) {
     const dir = videoDir(getProjects(), slug, id);
     readWords(dir); // 404 no_transcription
     if (queue.busyWith(slug, id)) throw new HttpError(409, "video_busy", "Ja ha um trabalho em andamento neste video.");
-    const request = { engine: input.engine, model: input.model, count: input.count, target: input.target, source: sourceOf(dir), durationMs: await sourceDurationMs(dir) };
+    const request = { engine: input.engine, model: input.model, count: input.count, target: input.target, ...(input.game ? { game: input.game } : {}), source: sourceOf(dir), durationMs: await sourceDurationMs(dir) };
     const job = queue.enqueue({ slug, videoId: id, spec: { dir, kind: "suggest", request }, timeoutMs: SUGGEST_TIMEOUT_MS });
     return send(res, 202, { ok: true, job: view(job) });
   } catch (err) { return fail(res, err); }
 }
 
-module.exports = { apiSuggestEngines, apiVideoReactions, apiVideoSuggest, seam };
+module.exports = { apiSuggestEngines, apiSuggestGames, apiVideoReactions, apiVideoSuggest, seam };

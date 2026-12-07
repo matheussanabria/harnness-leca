@@ -4,6 +4,7 @@ import { VideoApiError } from "../../features/video/api.ts";
 import {
   doneText,
   type EngineInfo,
+  type GameInfo,
   type Issue,
   issueFor,
   type ReactionMarker,
@@ -23,6 +24,8 @@ export function useSuggest(m: VideoModel, data: ClipsData, say: Say) {
   const [show, setShow] = useState(true);
   const [engines, setEngines] = useState<EngineInfo[] | null>(null);
   const [enginesFailed, setEnginesFailed] = useState(false);
+  const [games, setGames] = useState<GameInfo[] | null>(null);
+  const [gamesFailed, setGamesFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [issue, setIssue] = useState<Issue | null>(null);
@@ -51,6 +54,11 @@ export function useSuggest(m: VideoModel, data: ClipsData, say: Say) {
       .suggestEngines()
       .then(setEngines)
       .catch(() => setEnginesFailed(true));
+    setGamesFailed(false);
+    api
+      .suggestGames()
+      .then(setGames)
+      .catch(() => setGamesFailed(true));
   }, [api]);
 
   const job = m.jobKind === "suggest" ? m.job : null;
@@ -109,6 +117,8 @@ export function useSuggest(m: VideoModel, data: ClipsData, say: Say) {
     setShow,
     engines,
     enginesFailed,
+    games,
+    gamesFailed,
     open,
     setOpen,
     openDialog,

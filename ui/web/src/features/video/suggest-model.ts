@@ -29,11 +29,19 @@ export interface Choice {
   modelId: string;
 }
 
+/** A game that has a profile (EP-35.06). */
+export interface GameInfo {
+  id: string;
+  name: string;
+}
+
 export interface SuggestRequest {
   engine: string;
   model: string;
   count: 5 | 10;
   target: string;
+  /** Game profile id; absent keeps the generic request. */
+  game?: string;
   consent: boolean;
 }
 

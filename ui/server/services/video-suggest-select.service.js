@@ -15,7 +15,7 @@ const MIN_MS = 20 * 1000;
 const MAX_MS = 3 * 60 * 1000;
 const DEFAULT_MIN_SCORE = 3; // the spike scale: Haiku gave 2 to 6
 
-/** @typedef {{ startMs: number, endMs: number, title: string, hook: string, reason: string, score: number, premiseMs?: number, pulledBackMs?: number, entities?: { name: string, type: string }[], titleCheck?: "ok" | "revisar", parts?: Span[], target?: string, series?: { id: string, part?: number, parts: number, leftOut?: number } }} Candidate `parts`: what the engine listed for a dense moment; `target` and `series` come from the series plan */
+/** @typedef {{ startMs: number, endMs: number, title: string, hook: string, reason: string, score: number, category?: string, premiseMs?: number, pulledBackMs?: number, entities?: { name: string, type: string }[], titleCheck?: "ok" | "revisar", parts?: Span[], target?: string, series?: { id: string, part?: number, parts: number, leftOut?: number } }} Candidate `parts`: what the engine listed for a dense moment; `target` and `series` come from the series plan */
 /** @typedef {{ startMs: number, endMs: number }} Span */
 
 /** The value of `xs` (ascending) nearest to `x`. @param {number[]} xs @param {number} x */
