@@ -100,17 +100,54 @@ function offsetM(area: Area, lat: number, lon: number): { east: number; north: n
   return { east, north };
 }
 
+/** One coordinate in the map box (the radius of `area` fits the box). y grows downward. */
+export function projectPoint(
+  lat: number,
+  lon: number,
+  area: Area,
+  size = { width: 400, height: 340, pad: 24 },
+): { x: number; y: number } {
+  const scale = (Math.min(size.width, size.height) / 2 - size.pad) / Math.max(1, area.radiusM);
+  const { east, north } = offsetM(area, lat, lon);
+  return { x: size.width / 2 + east * scale, y: size.height / 2 - north * scale };
+}
+
 /** Projects places into an SVG box so the search circle always fits. y grows downward. */
 export function projectPoints(places: Place[], area: Area, size = { width: 400, height: 340, pad: 24 }): MapPoint[] {
-  const scale = (Math.min(size.width, size.height) / 2 - size.pad) / Math.max(1, area.radiusM);
-  return places.map((p) => {
-    const { east, north } = offsetM(area, p.lat, p.lon);
-    return { id: p.id, x: size.width / 2 + east * scale, y: size.height / 2 - north * scale };
-  });
+  return places.map((p) => ({ id: p.id, ...projectPoint(p.lat, p.lon, area, size) }));
 }
 
 export const circleRadiusPx = (size = { width: 400, height: 340, pad: 24 }): number =>
   Math.min(size.width, size.height) / 2 - size.pad;
+
+export const MIN_ZOOM = 0.5;
+export const MAX_ZOOM = 16;
+export const clampZoom = (zoom: number): number => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+
+/** What the map box shows: the search center at zoom 1; a smaller radius (closer) when zoomed in or moved. */
+export function viewArea(area: Area, zoom: number, center: { lat: number; lon: number }): Area {
+  return { ...area, lat: center.lat, lon: center.lon, radiusM: area.radiusM / clampZoom(zoom) };
+}
+
+/** The search circle as drawn in the box of a view: center and radius in box units. */
+export function circleOnView(area: Area, view: Area): { cx: number; cy: number; r: number } {
+  const c = projectPoint(area.lat, area.lon, view);
+  return { cx: c.x, cy: c.y, r: (circleRadiusPx() * area.radiusM) / view.radiusM };
+}
+
+/** New view center after dragging the map by dx, dy box units (the map follows the pointer). */
+export function panCenter(view: Area, dx: number, dy: number): { lat: number; lon: number } {
+  const scale = circleRadiusPx() / Math.max(1, view.radiusM);
+  const lat = view.lat + dy / scale / 110540;
+  const lon = view.lon - dx / scale / (111320 * Math.cos((view.lat * Math.PI) / 180));
+  return { lat, lon };
+}
+
+/** Whether a coordinate is visible in the box of a view, with a margin in box units. */
+export function inView(lat: number, lon: number, view: Area, margin = 12): boolean {
+  const { x, y } = projectPoint(lat, lon, view);
+  return x >= margin && x <= 400 - margin && y >= margin && y <= 340 - margin;
+}
 
 export interface Tile {
   key: string;

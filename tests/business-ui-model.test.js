@@ -65,3 +65,28 @@ test("38.12: businesses per thousand residents, and nothing when nobody lives th
   assert.match(perThousand(12, 33910), /^0[,.]4$/);
   assert.equal(perThousand(5, 0), null);
 });
+
+test("38.13 CP-01: zoom keeps the circle and the pins on one scale, and the circle grows when zoomed in", async () => {
+  const { viewArea, circleOnView, projectPoint, circleRadiusPx } = await load();
+  const center = { lat: area.lat, lon: area.lon };
+  const home = circleOnView(area, viewArea(area, 1, center));
+  assert.deepEqual([Math.round(home.cx), Math.round(home.cy), Math.round(home.r)], [200, 170, circleRadiusPx()]);
+  const zoomed = viewArea(area, 2, center);
+  assert.equal(zoomed.radiusM, area.radiusM / 2);
+  assert.equal(Math.round(circleOnView(area, zoomed).r), circleRadiusPx() * 2);
+  const east = projectPoint(area.lat, area.lon + 750 / (111320 * Math.cos((area.lat * Math.PI) / 180)), zoomed);
+  assert.equal(Math.round(east.x - 200), circleRadiusPx(), "750 m is one half radius, which at zoom 2 reaches the old edge");
+});
+
+test("38.13 CP-02: zoom has limits, dragging moves the map with the pointer and a hidden place is found", async () => {
+  const { clampZoom, MIN_ZOOM, MAX_ZOOM, viewArea, panCenter, inView, projectPoint } = await load();
+  assert.equal(clampZoom(99), MAX_ZOOM);
+  assert.equal(clampZoom(0.01), MIN_ZOOM);
+  const view = viewArea(area, 1, { lat: area.lat, lon: area.lon });
+  const before = projectPoint(area.lat, area.lon, view);
+  const moved = viewArea(area, 1, panCenter(view, 50, -30));
+  const after = projectPoint(area.lat, area.lon, moved);
+  assert.ok(Math.abs(after.x - before.x - 50) < 0.01 && Math.abs(after.y - before.y + 30) < 0.01, "what was at the center follows the drag");
+  assert.equal(inView(area.lat, area.lon, view), true);
+  assert.equal(inView(area.lat + 0.05, area.lon, view), false);
+});

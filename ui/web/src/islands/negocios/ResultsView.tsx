@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchCategories } from "../../features/business/api.ts";
 import {
   categoryOf,
+  circleOnView,
   countByCategory,
   coverageNotice,
   isFinal,
@@ -14,6 +15,7 @@ import {
 import { DemographicsCard } from "./DemographicsCard.tsx";
 import { PlaceDetailCard } from "./PlaceDetailCard.tsx";
 import { ScanMap } from "./ScanMap.tsx";
+import { useMapView } from "./useMapView.ts";
 
 type Catalog = { id: string; label: string }[];
 
@@ -33,9 +35,24 @@ export function ResultsView({ scan, places: all }: { scan: Scan; places: Place[]
     () => (category ? all.filter((p) => categoryOf(p, catalog) === category) : all),
     [all, category, catalog],
   );
-  const points = useMemo(() => projectPoints(places, scan.area), [places, scan.area]);
+  const map = useMapView(scan.area);
+  const points = useMemo(() => projectPoints(places, map.view), [places, map.view]);
   const names = useMemo(() => Object.fromEntries(places.map((p) => [p.id, p.name])), [places]);
-  const tiles = useMemo(() => (streets ? tilesFor(scan.area) : []), [streets, scan.area]);
+  const tiles = useMemo(() => (streets ? tilesFor(map.view) : []), [streets, map.view]);
+  const circle = useMemo(() => circleOnView(scan.area, map.view), [scan.area, map.view]);
+  const { reveal } = map;
+  const select = useCallback(
+    (id: string) => {
+      setSelected(id);
+      const place = all.find((p) => p.id === id);
+      if (place) reveal(place.lat, place.lon);
+    },
+    [all, reveal],
+  );
+  // The list follows the selection, whichever side it came from (map pin or list).
+  useEffect(() => {
+    if (selected) document.getElementById(`neg-item-${selected}`)?.scrollIntoView({ block: "nearest" });
+  }, [selected]);
   const notice = coverageNotice(scan);
 
   return (
@@ -78,18 +95,24 @@ export function ResultsView({ scan, places: all }: { scan: Scan; places: Place[]
             points={points}
             names={names}
             selected={selected}
-            onSelect={setSelected}
+            onSelect={select}
             credit={sourceCredit(scan.provider)}
             tiles={tiles}
+            circle={circle}
+            zoom={map.zoom}
+            onZoom={map.zoomBy}
+            onPan={map.panBy}
+            onReset={map.reset}
           />
           <fieldset className="neg-list" aria-label="Lista de negócios">
             {places.map((p) => (
               <button
                 key={p.id}
+                id={`neg-item-${p.id}`}
                 type="button"
                 className="neg-item"
                 aria-pressed={selected === p.id}
-                onClick={() => setSelected(p.id)}
+                onClick={() => select(p.id)}
               >
                 <strong>{p.name}</strong>
                 <span className="neg-mute">
