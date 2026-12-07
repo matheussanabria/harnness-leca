@@ -1,7 +1,8 @@
 // @ts-check
 // Markup of the sprint bar (selector, progress, start and close) and of the story detail. Pure and escaped.
 import { esc } from "../../shared/dom.js";
-import { md } from "../../shared/markdown.js";
+import { mdJira } from "../../shared/jira-markup.js";
+import { commentsHtml } from "./scrum-board-comments-view.js";
 import { traceBodyHtml, traceErrorHtml, traceLoadingHtml } from "../../modules/design-scrum-story-trace-view.js";
 import { ALL, SPRINT_STATUS_LABEL, closePreview, daysLeft, sprintActions, sprintProgress } from "./scrum-board-model.js";
 
@@ -65,7 +66,7 @@ function closeConfirmHtml(scrum, sprint, actions, busy) {
 function criterionHtml(item, index) {
   const label = typeof item === "string" ? `Criterio ${index + 1}` : item.label || `Criterio ${index + 1}`;
   const content = typeof item === "string" ? item : item.content || "";
-  return `<article class="sb-criterion"><strong>${esc(label)}</strong><div class="sb-md">${md(content)}</div></article>`;
+  return `<article class="sb-criterion"><strong>${esc(label)}</strong><div class="sb-md">${mdJira(content)}</div></article>`;
 }
 
 /** Optional shortcuts that exist only where the host provides them (Studio column). */
@@ -91,9 +92,10 @@ export function detailHtml(scrum, story, trace, form, busy, actions) {
       <button type="button" class="sb-btn" data-story-close="1" aria-label="Fechar detalhes"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
     <dl>${row("Raia", lane?.name || story.laneId)}${row("Sprint", sprint?.name || "Backlog")}${row("Epico", epic?.title || "Sem epico")}${row("Pontos", story.points != null ? String(story.points) : "-")}${row("Prioridade", story.priority || "-")}</dl>
     ${actionsHtml(actions)}
-    ${story.description ? `<h4>Descricao</h4><div class="sb-md">${md(story.description)}</div>` : ""}
-    ${story.userStory ? `<h4>Historia de usuario</h4><div class="sb-md">${md(story.userStory)}</div>` : ""}
+    ${story.description ? `<h4>Descricao</h4><div class="sb-md">${mdJira(story.description)}</div>` : ""}
+    ${story.userStory ? `<h4>Historia de usuario</h4><div class="sb-md">${mdJira(story.userStory)}</div>` : ""}
     ${criteria ? `<h4>Criterios de aceite</h4>${criteria}` : ""}
+    ${commentsHtml(story.comments)}
     <div class="sb-impediment">${blocked
       ? `<p class="sb-note is-danger"><i class="fa-solid fa-ban" aria-hidden="true"></i> Impedida: ${esc(story.impediment.reason)}</p><button type="button" class="sb-btn" data-impediment-resolve="1"${busy ? " disabled" : ""}><i class="fa-solid fa-check" aria-hidden="true"></i> Resolver impedimento</button>`
       : form
