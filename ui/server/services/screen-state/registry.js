@@ -66,6 +66,7 @@ const SCREENS = [
     sprint: texto(120), filter: texto(120), selectedStory: texto(120),
     tab: texto(32), sortField: texto(32), sortAsc: booleano(),
     epicFilter: texto(120), assigneeFilter: texto(120), onlyImpediments: booleano(),
+    priorityFilter: texto(60), laneFilter: texto(120), prefs: objeto(16384),
   }),
   tela("layers", "Mapa em Camadas", "projeto", "/?p=<slug>#/layers", "fa-layer-group", {
     componentFilter: texto(120), selectedLayer: texto(120), tab: texto(32),

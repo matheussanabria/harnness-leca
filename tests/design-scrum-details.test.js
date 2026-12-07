@@ -32,7 +32,8 @@ test("drawer renderiza conteudo seguro, criterios, cenarios, secoes documentadas
 test("kanban suporta selecao de todas as sprints e sincronizacao de sprint ativa", () => {
   const sprint = read("ui/public/js/modules/design-scrum-sprint.js");
   const actions = read("ui/public/js/modules/design-scrum-actions.js");
-  assert.match(sprint, /value="all"/);
+  const picker = read("ui/public/js/modules/design-scrum-sprint-picker.js");
+  assert.match(picker, /pickScrumSprint\('all'\)/);
   assert.match(sprint, /currentFilter === "all"/);
   assert.match(actions, /ds\.selectedSprintFilter/);
 });

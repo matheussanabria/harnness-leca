@@ -63,7 +63,7 @@ test("estado do Scrum hidrata, aplica e persiste filtros e selecao", async () =>
 
   assert.equal(mod.applyScrumState({ tab: "invalida" }), false);
   const snapshot = mod.scrumStateFromStore();
-  assert.deepEqual(Object.keys(snapshot).sort(), ["assigneeFilter", "epicFilter", "filter", "onlyImpediments", "selectedStory", "sprint", "tab"]);
+  assert.deepEqual(Object.keys(snapshot).sort(), ["assigneeFilter", "epicFilter", "filter", "laneFilter", "onlyImpediments", "prefs", "priorityFilter", "selectedStory", "sprint", "tab"]);
 
   await adapter.persist({ filter: "pagamento" });
   assert.equal(client.calls.patches.at(-1).id, "scrum");
