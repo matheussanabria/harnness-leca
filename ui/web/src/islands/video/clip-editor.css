@@ -264,18 +264,29 @@
   border-radius: 8px;
   overflow: hidden;
 }
-.vce-prev-frame {
-  position: absolute;
-  inset: 0;
-  background: #3b5a46;
-}
-.vce-prev-fit {
+.vce-prev-game {
   position: absolute;
   left: 0;
   right: 0;
-  top: 36%;
-  height: 28%;
+  top: 50%;
+  transform: translateY(-50%);
   background: #3b5a46;
+}
+.vce-view {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.vce-view input[type="range"] {
+  flex: 1 1 120px;
+  accent-color: var(--accent);
+}
+.vce-view input[type="number"] {
+  width: 4.2em;
+  min-height: 32px;
+  padding: 2px 6px;
 }
 .vce-prev-cam {
   position: absolute;

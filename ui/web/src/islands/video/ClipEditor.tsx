@@ -5,7 +5,7 @@ import { halfWindow, panWindow, setEdge, windowOfClip } from "../../features/vid
 import type { Clip, Edge, Word } from "../../features/video/clips-model.ts";
 import { stamp } from "../../features/video/clips-model.ts";
 import type { Overview } from "../../features/video/clips-view.ts";
-import { layoutOf } from "../../features/video/layout.ts";
+import { viewOf } from "../../features/video/layout.ts";
 import { TARGETS } from "../../features/video/model.ts";
 import { CropFrame } from "./CropFrame.tsx";
 import { CropKeysPanel } from "./CropKeysPanel.tsx";
@@ -53,7 +53,7 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
         <div>
           <div className="vc-player">
             <video {...player.bind} src={src} preload="metadata" aria-label="Vídeo do recorte" />
-            {(kind === "h" || layoutOf(clip) === "frame") && (
+            {(kind === "h" || viewOf(clip) < 1) && (
               <CropFrame clip={clip} kind={kind} ops={ops} timeMs={player.timeMs} solid={onlyFrame && kind === "v"} />
             )}
             {kind === "v" && <FacecamBox clip={clip} ops={ops} />}
@@ -80,7 +80,7 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
             <button type="button" aria-label="Avançar 5 segundos" onClick={() => player.seek(player.timeMs + 5000)}>
               5 s <i className="fa-solid fa-forward" aria-hidden="true" />
             </button>
-            {kind === "v" && layoutOf(clip) === "frame" && (
+            {kind === "v" && viewOf(clip) < 1 && (
               <label className="vc-check vce-only">
                 <input type="checkbox" checked={onlyFrame} onChange={(e) => setOnlyFrame(e.target.checked)} />
                 Ver só o enquadramento
@@ -101,11 +101,11 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
         <EditorText clip={clip} words={words} timeMs={player.timeMs} onSeek={player.seek} />
       </div>
       {kind === "v" && <LayoutPanel clip={clip} ops={ops} />}
-      {kind === "v" && layoutOf(clip) === "frame" && <CropKeysPanel clip={clip} timeMs={player.timeMs} ops={ops} />}
-      {kind === "v" && layoutOf(clip) === "fit" && (
+      {kind === "v" && viewOf(clip) < 1 && <CropKeysPanel clip={clip} timeMs={player.timeMs} ops={ops} />}
+      {kind === "v" && viewOf(clip) >= 1 && (
         <p className="vp-mute vc-small" role="note">
-          <i className="fa-solid fa-lock" aria-hidden="true" /> Enquadramento no tempo: desligado no Jogo inteiro,
-          porque a imagem aparece inteira na largura e não há o que mover.
+          <i className="fa-solid fa-lock" aria-hidden="true" /> Enquadramento no tempo: desligado com 100% da largura,
+          porque a imagem aparece inteira e não há o que mover.
         </p>
       )}
 

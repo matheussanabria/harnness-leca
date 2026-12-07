@@ -6,25 +6,30 @@ import {
   DEFAULT_FACECAM,
   facecamOf,
   type Layout,
-  layoutOf,
   MAX_BORDER,
   MAX_SIZE,
+  MAX_VIEW,
   MIN_SIZE,
+  MIN_VIEW,
   patchFacecam,
   SHAPES,
   setFacecamOn,
   setLayout,
+  setView,
+  viewOf,
 } from "../../features/video/layout.ts";
 import { LayoutPreview } from "./LayoutPreview.tsx";
 import type { ClipOps } from "./useClipOps.ts";
 
 const LAYOUTS: { id: Layout; label: string; text: string }[] = [
-  { id: "frame", label: "Quadro", text: "Recorta um pedaço da imagem. É o de hoje." },
-  { id: "fit", label: "Jogo inteiro", text: "A imagem toda na largura, com faixas em cima e embaixo." },
+  { id: "frame", label: "Quadro (32%)", text: "Recorta um pedaço da imagem, sem faixas." },
+  { id: "fit", label: "Jogo inteiro (100%)", text: "A imagem toda na largura, com faixas em cima e embaixo." },
 ];
 
 export function LayoutPanel({ clip, ops }: { clip: Clip; ops: ClipOps }) {
-  const layout = layoutOf(clip);
+  const view = viewOf(clip);
+  const percent = Math.round(view * 100);
+  const preset: Layout | null = view >= MAX_VIEW ? "fit" : view < MIN_VIEW ? "frame" : null;
   const cam = facecamOf(clip);
   const change = (c: Parameters<typeof patchFacecam>[1]) => {
     const patch = patchFacecam(clip, c);
@@ -40,7 +45,7 @@ export function LayoutPanel({ clip, ops }: { clip: Clip; ops: ClipOps }) {
               <li key={l.id}>
                 <button
                   type="button"
-                  aria-pressed={layout === l.id}
+                  aria-pressed={preset === l.id}
                   onClick={() => ops.patch(clip.id, setLayout(clip, l.id))}
                 >
                   <b>{l.label}</b>
@@ -49,6 +54,33 @@ export function LayoutPanel({ clip, ops }: { clip: Clip; ops: ClipOps }) {
               </li>
             ))}
           </ul>
+          <div className="vce-view">
+            <label htmlFor={`view-${clip.id}`}>
+              <b>Largura visível do jogo</b>
+            </label>
+            <input
+              id={`view-${clip.id}`}
+              type="range"
+              min={MIN_VIEW * 100}
+              max={MAX_VIEW * 100}
+              step={1}
+              value={percent}
+              aria-label="Largura visível do jogo em porcentagem"
+              onChange={(e) => ops.patch(clip.id, setView(clip, Number(e.target.value) / 100))}
+            />
+            <input
+              type="number"
+              min={MIN_VIEW * 100}
+              max={MAX_VIEW * 100}
+              step={1}
+              value={percent}
+              aria-label="Porcentagem de largura visível"
+              onChange={(e) => {
+                if (e.target.value !== "") ops.patch(clip.id, setView(clip, Number(e.target.value) / 100));
+              }}
+            />
+            <span aria-hidden="true">%</span>
+          </div>
           <label className="vc-check">
             <input
               type="checkbox"
@@ -122,11 +154,11 @@ export function LayoutPanel({ clip, ops }: { clip: Clip; ops: ClipOps }) {
           )}
           <p className="vp-mute vc-small">
             <i className="fa-solid fa-circle-info" aria-hidden="true" /> O retângulo da facecam começa no meio da tela,
-            à direita. Arraste sobre a sua facecam no vídeo e puxe a alça para ajustar. No "Jogo inteiro" a janelinha
-            cai na faixa de cima e não cobre o jogo.
+            à direita. Arraste sobre a sua facecam no vídeo e puxe a alça para ajustar. Com faixas, a janelinha cai na
+            faixa de cima quando couber.
           </p>
         </div>
-        <LayoutPreview layout={layout} cam={cam} />
+        <LayoutPreview view={view} cam={cam} />
       </div>
     </section>
   );

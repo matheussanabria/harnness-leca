@@ -22,7 +22,7 @@ const BATCH_DIR = "saida/recortes";
  * @typedef {{ clipId: string, parentId?: string, title: string, target: string, folder: string, status: "queued" | "running" | "done" | "error" | "cancelled",
  *   output: string | null, check: { status: string, report: string | null, sheet: string | null, problems: unknown[] } | null,
  *   error: string | null, code: string | null, durationMs: number | null }} BatchItem
- * @typedef {{ id: string, parentId?: string, title: string, target: string, startMs: number, endMs: number, cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[], layout?: "frame" | "fit", facecam?: import("./video-facecam.service").Facecam }} BatchClip what the runner needs of one output of an accepted clip: one per destination (EP-37.03); `id` is the clip id for the first destination and `<id>-<target>` for the others, which also carry `parentId`
+ * @typedef {{ id: string, parentId?: string, title: string, target: string, startMs: number, endMs: number, cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[], layout?: "frame" | "fit", view?: number, facecam?: import("./video-facecam.service").Facecam }} BatchClip what the runner needs of one output of an accepted clip: one per destination (EP-37.03); `id` is the clip id for the first destination and `<id>-<target>` for the others, which also carry `parentId`
  * @typedef {{ schema: "video-batch@1", approvedRev: number, approvedAt: string, approvedBy: string, jobId: string | null, items: BatchItem[],
  *   snapshot?: { source: string, clips: BatchClip[] } }} BatchDoc `snapshot` is the approved list a retry runs over; it is not sent to the panel
  */
@@ -47,7 +47,7 @@ function unitsOf(clip) {
   const { id, title, target, startMs, endMs } = clip;
   const list = clip.destinations ?? [{ target }];
   return list.map((d, i) => ({
-    id: i === 0 ? id : `${id}-${d.target}`, ...(i === 0 ? {} : { parentId: id }), title, target: d.target, startMs, endMs, ...(d.cropX === undefined ? {} : { cropX: d.cropX }), ...(d.cropKeys ? { cropKeys: d.cropKeys } : {}), ...(d.layout ? { layout: d.layout } : {}), ...(d.facecam ? { facecam: d.facecam } : {}),
+    id: i === 0 ? id : `${id}-${d.target}`, ...(i === 0 ? {} : { parentId: id }), title, target: d.target, startMs, endMs, ...(d.cropX === undefined ? {} : { cropX: d.cropX }), ...(d.cropKeys ? { cropKeys: d.cropKeys } : {}), ...(d.layout ? { layout: d.layout } : {}), ...(d.view === undefined ? {} : { view: d.view }), ...(d.facecam ? { facecam: d.facecam } : {}),
   }));
 }
 
@@ -141,7 +141,7 @@ function queuedItem(clip) {
  */
 function clipRequest(clip, source) {
   const target = /** @type {import("./video-targets").Target} */ (targetFor(clip.target));
-  return { source, keep: [{ from: clip.startMs, to: clip.endMs }], target: clip.target, style: DEFAULT_STYLE, captions: isVertical(target.size), ...(clip.layout === "fit" ? { fit: "contain" } : {}), ...(clip.cropX === undefined ? {} : { cropX: clip.cropX }), ...(clip.cropKeys ? { cropKeys: clip.cropKeys } : {}), ...(clip.facecam ? { facecam: clip.facecam } : {}) };
+  return { source, keep: [{ from: clip.startMs, to: clip.endMs }], target: clip.target, style: DEFAULT_STYLE, captions: isVertical(target.size), ...(clip.layout === "fit" || clip.view === 1 ? { fit: "contain" } : {}), ...(clip.view !== undefined && clip.view < 1 ? { view: clip.view } : {}), ...(clip.cropX === undefined ? {} : { cropX: clip.cropX }), ...(clip.cropKeys ? { cropKeys: clip.cropKeys } : {}), ...(clip.facecam ? { facecam: clip.facecam } : {}) };
 }
 
 module.exports = { SCHEMA, slugify, folderFor, unitsOf, outputDirFor, readBatch, writeBatch, patchBatch, patchItem, planBatch, newBatch, queuedItem, clipRequest };

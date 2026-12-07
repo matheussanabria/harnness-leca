@@ -10,7 +10,7 @@ const { MAX_PARTS } = require("./video-suggest-series.service");
 const { targetFor, isVertical } = require("./video-targets");
 const { keysForPart } = require("./video-crop-keys.service");
 
-/** @typedef {{ id: string, parentId?: string, title: string, target: string, startMs: number, endMs: number, cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[], layout?: "frame" | "fit", facecam?: import("./video-facecam.service").Facecam }} Unit */
+/** @typedef {{ id: string, parentId?: string, title: string, target: string, startMs: number, endMs: number, cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[], layout?: "frame" | "fit", view?: number, facecam?: import("./video-facecam.service").Facecam }} Unit */
 /** @typedef {{ startMs: number, endMs: number, text?: string }} Word */
 
 const MAX_TITLE = 120;
