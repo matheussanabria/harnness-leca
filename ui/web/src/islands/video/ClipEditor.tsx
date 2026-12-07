@@ -35,6 +35,7 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
   const { src, words, overview, totalMs, onOpen } = source;
   const player = useEditorPlayer(clip);
   const [win, setWin] = useState(() => windowOfClip(clip, totalMs));
+  const [onlyFrame, setOnlyFrame] = useState(false);
   const [kind, setKind] = useState<Kind>(() => (isHorizontal(clip.target) ? "h" : "v"));
   useEffect(() => {
     onOpen();
@@ -53,7 +54,7 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
           <div className="vc-player">
             <video {...player.bind} src={src} preload="metadata" aria-label="Vídeo do recorte" />
             {(kind === "h" || layoutOf(clip) === "frame") && (
-              <CropFrame clip={clip} kind={kind} ops={ops} timeMs={player.timeMs} />
+              <CropFrame clip={clip} kind={kind} ops={ops} timeMs={player.timeMs} solid={onlyFrame && kind === "v"} />
             )}
             {kind === "v" && <FacecamBox clip={clip} ops={ops} />}
             <span className="vc-time" aria-hidden="true">
@@ -79,6 +80,12 @@ export function ClipEditor({ clip, source, ops }: { clip: Clip; source: EditorSo
             <button type="button" aria-label="Avançar 5 segundos" onClick={() => player.seek(player.timeMs + 5000)}>
               5 s <i className="fa-solid fa-forward" aria-hidden="true" />
             </button>
+            {kind === "v" && layoutOf(clip) === "frame" && (
+              <label className="vc-check vce-only">
+                <input type="checkbox" checked={onlyFrame} onChange={(e) => setOnlyFrame(e.target.checked)} />
+                Ver só o enquadramento
+              </label>
+            )}
             <label className="vp-mute vce-speed">
               Velocidade{" "}
               <select value={player.speed} onChange={(e) => player.setSpeed(Number(e.target.value))}>

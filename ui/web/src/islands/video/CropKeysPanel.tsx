@@ -66,7 +66,33 @@ export function CropKeysPanel({ clip, timeMs, ops }: Props) {
                   </button>
                 ))}
               </fieldset>
-              <span className="vp-mute vc-small">{Math.round(k.x * 100)}%</span>
+              <input
+                type="range"
+                className="vce-pct-range"
+                min={0}
+                max={100}
+                step={1}
+                value={Math.round(k.x * 100)}
+                aria-label={`Posição do ponto ${keyTime(k.atMs)} em porcentagem`}
+                onChange={(e) => ops.patch(clip.id, setKeyX(clip, k.atMs, Number(e.target.value) / 100))}
+              />
+              <label className="vce-pct">
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(k.x * 100)}
+                  aria-label={`Porcentagem do ponto ${keyTime(k.atMs)}`}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    if (e.target.value !== "" && Number.isFinite(v)) {
+                      ops.patch(clip.id, setKeyX(clip, k.atMs, Math.min(100, Math.max(0, v)) / 100));
+                    }
+                  }}
+                />
+                <span aria-hidden="true">%</span>
+              </label>
               <button
                 type="button"
                 aria-label={`Remover ponto ${keyTime(k.atMs)}`}

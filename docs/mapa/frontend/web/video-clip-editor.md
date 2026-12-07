@@ -19,13 +19,13 @@ updated: 2026-12-02
 | `ui/web/src/features/video/destinations.ts` | EP-37.03: pure rules: list of destinations (up to 4, the last stays), crop on the vertical ones, length warnings. |
 | `ui/web/src/islands/video/DestinationPanel.tsx` | EP-37.03: tabs Vertical and Horizontal, destination chips, count of files and length warnings. |
 | `ui/web/src/features/video/crop-keys.ts` | EP-37.05: pure rules of the frame position keys (add, move, remove, curve, fit before saving); same curve as the render. |
-| `ui/web/src/islands/video/CropKeysPanel.tsx` | EP-37.05: "Enquadramento no tempo" block of the editor: points at the player time, Esquerda/Centro/Direita, Facecam, remove. |
+| `ui/web/src/islands/video/CropKeysPanel.tsx` | EP-37.05: "Enquadramento no tempo" block of the editor: points at the player time, Esquerda/Centro/Direita, slider and typed % per point, Facecam, remove. |
 | `tests/video-crop-keys-ui.test.js` | EP-37.05: editor rules and agreement with the server curve. |
 | `ui/web/src/features/video/layout.ts` | EP-37.06: pure rules of the vertical layout (frame or fit) and the small facecam window; same limits as the server. |
 | `ui/web/src/islands/video/LayoutPanel.tsx` | EP-37.06: "Layout do vertical" block: Quadro or Jogo inteiro, facecam on, corner, size, shape, border. |
 | `ui/web/src/islands/video/LayoutPreview.tsx`, `FacecamBox.tsx` | EP-37.06: schematic of the result; the facecam rectangle over the player (drag, handle, arrows). |
 | `tests/video-layout-ui.test.js` | EP-37.06: editor rules, and what they write the server accepts. |
-| `ui/web/src/islands/video/CropFrame.tsx` | EP-37.03: the 9:16 frame over the video, draggable (or arrow keys); the whole picture for a horizontal one. |
+| `ui/web/src/islands/video/CropFrame.tsx` | EP-37.03: the 9:16 frame over the video, draggable (or arrow keys); the whole picture for a horizontal one; `solid` hides the outside ("Ver só o enquadramento"). |
 | `tests/video-destinations-ui.test.js` | EP-37.03 CP-01 to CP-05 (pure rules). |
 | `ui/web/src/islands/video/clip-editor.css` | Styles of the editor in the card. |
 | `tests/video-clip-editor-model.test.js` | Tests of the pure rules (CP-02, CP-03 of 37.02; CP-01 to CP-04 of 37.04). |

@@ -8,7 +8,20 @@ import type { Kind } from "./DestinationPanel.tsx";
 import type { ClipOps } from "./useClipOps.ts";
 
 /** `timeMs` is the player time in the source: the frame follows the keys while the clip plays. */
-export function CropFrame({ clip, kind, ops, timeMs }: { clip: Clip; kind: Kind; ops: ClipOps; timeMs: number }) {
+export function CropFrame({
+  clip,
+  kind,
+  ops,
+  timeMs,
+  solid = false,
+}: {
+  clip: Clip;
+  kind: Kind;
+  ops: ClipOps;
+  timeMs: number;
+  /** Hides what is outside the frame instead of darkening it (preview of the final vertical). */
+  solid?: boolean;
+}) {
   const drag = useRef<{ x: number; crop: number; width: number } | null>(null);
   const vertical = kind === "v";
   const crop = framePositionAt(clip, timeMs);
@@ -42,7 +55,7 @@ export function CropFrame({ clip, kind, ops, timeMs }: { clip: Clip; kind: Kind;
   }
   return (
     <div
-      className="vce-crop"
+      className={solid ? "vce-crop vce-crop-solid" : "vce-crop"}
       style={style}
       role="slider"
       tabIndex={0}

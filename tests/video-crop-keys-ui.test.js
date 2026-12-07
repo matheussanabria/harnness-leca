@@ -62,3 +62,14 @@ test("keys past the end of a shortened clip are dropped before saving", async ()
   const [gone] = fitCropKeys([{ ...c, endMs: 10100 }]);
   assert.deepEqual(keysOf(gone), []);
 });
+
+test("a typed percentage sets the position of one key, and the neighbours stay", async () => {
+  const { addKey, setKeyX, keysOf } = await load();
+  let c = clip();
+  c = apply(c, addKey(c, 5000, 0.5));
+  c = apply(c, addKey(c, 9000, 1));
+  c = apply(c, setKeyX(c, 5000, 0.38));
+  assert.deepEqual(keysOf(c).map((k) => [k.atMs, k.x]), [[5000, 0.38], [9000, 1]]);
+  c = apply(c, setKeyX(c, 9000, 1.7));
+  assert.equal(keysOf(c)[1].x, 1, "above 100% is held at 100%");
+});
