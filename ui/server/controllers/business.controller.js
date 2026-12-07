@@ -10,8 +10,10 @@ const { createOvertureProvider, findOvertureCli } = require("../services/busines
 const { validateScanRequest } = require("../services/business/scan-contracts");
 const categories = require("../services/business/categories");
 const { listSuggestions, decide } = require("../services/business/duplicates");
+const { createTileService } = require("../services/business/tiles.service");
+const { summarizeCensus } = require("../services/business/census/census.service");
 
-const seam = { /** @type {any[] | null} */ providers: null, /** @type {any} */ db: null };
+const seam = { /** @type {any[] | null} */ providers: null, /** @type {any} */ db: null, /** @type {any} */ tiles: null, /** @type {string | undefined} */ censusDir: undefined };
 /** @type {{ repo: any, runner: any } | null} */
 let engine = null;
 
@@ -106,7 +108,31 @@ async function apiBusinessDuplicateDecision({ req, res, params: [id] }) {
   return r.ok ? send(res, 200, { ok: true }) : fail(res, r.code === "not_found" ? 404 : 409, r.code || "failed", "Não foi possível aplicar a decisão.");
 }
 
+/** One street map tile, through the local cache. @param {{ res: any, params: string[] }} ctx */
+async function apiBusinessTile({ res, params }) {
+  try {
+    const tiles = seam.tiles || (seam.tiles = createTileService());
+    const { png } = await tiles.get(Number(params[0]), Number(params[1]), Number(params[2]));
+    res.writeHead(200, { "content-type": "image/png", "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff" });
+    res.end(png);
+  } catch (error) {
+    const status = /** @type {any} */ (error)?.status || 502;
+    fail(res, status, status === 400 ? "invalid_tile" : "tile_unavailable", status === 400 ? "Tile inválido." : "O mapa de ruas não está disponível agora.");
+  }
+}
+
+/** Who lives inside the circle of a scan (IBGE Census 2022); says what is missing when the state file is absent. @param {{ res: any, params: string[] }} ctx */
+function apiBusinessDemographics({ res, params: [id] }) {
+  const scan = engineOf().repo.getScan(id);
+  if (!scan) return fail(res, 404, "not_found", "Scan não encontrado.");
+  try {
+    return send(res, 200, summarizeCensus(scan.area, { dir: seam.censusDir }));
+  } catch (error) {
+    return send(res, 200, { available: false, reason: "unreadable", detail: String(/** @type {any} */ (error)?.message || error) });
+  }
+}
+
 module.exports = {
-  seam, resetEngine, apiBusinessCategories, apiBusinessEstimate, apiBusinessScanCreate, apiBusinessScans, apiBusinessScan,
+  seam, apiBusinessTile, apiBusinessDemographics, resetEngine, apiBusinessCategories, apiBusinessEstimate, apiBusinessScanCreate, apiBusinessScans, apiBusinessScan,
   apiBusinessScanCancel, apiBusinessEstablishment, apiBusinessDuplicates, apiBusinessDuplicateDecision,
 };

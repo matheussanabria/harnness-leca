@@ -21,7 +21,8 @@ Route `/negocios` (static.controller.js), feature `negocios` in the manifest. Th
 | `ui/web/src/islands/negocios/useScan.ts` | Starts a scan and polls it until it ends; cancel. |
 | `ui/web/src/islands/negocios/ScanForm.tsx` | Coordinates and radius (the search has no category); estimate; confirmation when a source has a cost. |
 | `ui/web/src/islands/negocios/ResultsView.tsx` | Category filter with counts, partial coverage notice, map, list and detail. |
-| `ui/web/src/islands/negocios/ScanMap.tsx` | Tile-less map with keyboard-reachable pins and data credit. |
+| `ui/web/src/islands/negocios/ScanMap.tsx` | Map with keyboard-reachable pins, optional street tiles under them (served by the local cache) and the data credits. |
+| `ui/web/src/islands/negocios/DemographicsCard.tsx` | "Quem mora no raio": residents, households, density and businesses per thousand residents by category (IBGE Census 2022); says what to fetch when the state file is absent. |
 | `ui/web/src/islands/negocios/PlaceDetailCard.tsx` | Place fields (absent is "desconhecido") and origin, date and licence of each source. |
 | `ui/web/src/islands/negocios/DuplicatesPanel.tsx` | Pending pairs with evidence; merge, reject and undo. |
 | `ui/web/src/islands/negocios/negocios.css` | Styles with the base.css tokens. |

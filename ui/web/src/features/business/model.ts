@@ -112,6 +112,60 @@ export function projectPoints(places: Place[], area: Area, size = { width: 400, 
 export const circleRadiusPx = (size = { width: 400, height: 340, pad: 24 }): number =>
   Math.min(size.width, size.height) / 2 - size.pad;
 
+export interface Tile {
+  key: string;
+  url: string;
+  /** Position and size as a percentage of the map box. */
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+const TILE_PX = 256;
+const EARTH_M = 40075016.686;
+const MAP_BOX = { width: 400, height: 340, pad: 24 };
+
+/**
+ * Street map tiles (web mercator) laid under the pins. The zoom is the first one whose tiles are drawn at most at
+ * their own size, so the circle of the search keeps the same scale as the pins (both are metric around the center).
+ */
+export function tilesFor(area: Area, size = MAP_BOX, base = "/api/business/tiles"): Tile[] {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const scale = (Math.min(size.width, size.height) / 2 - size.pad) / Math.max(1, area.radiusM);
+  const cos = Math.cos(rad(area.lat));
+  const z = Math.min(19, Math.max(0, Math.ceil(Math.log2((scale * EARTH_M * cos) / TILE_PX))));
+  const n = 2 ** z;
+  const world = TILE_PX * n;
+  const factor = (scale * EARTH_M * cos) / world;
+  const wx = ((area.lon + 180) / 360) * world;
+  const wy = ((1 - Math.log(Math.tan(rad(area.lat)) + 1 / Math.cos(rad(area.lat))) / Math.PI) / 2) * world;
+  const halfW = size.width / 2 / factor;
+  const halfH = size.height / 2 / factor;
+  const tiles: Tile[] = [];
+  for (let ty = Math.floor((wy - halfH) / TILE_PX); ty <= Math.floor((wy + halfH) / TILE_PX); ty++) {
+    if (ty < 0 || ty >= n) continue;
+    for (let tx = Math.floor((wx - halfW) / TILE_PX); tx <= Math.floor((wx + halfW) / TILE_PX); tx++) {
+      const x = ((tx % n) + n) % n;
+      tiles.push({
+        key: `${z}/${tx}/${ty}`,
+        url: `${base}/${z}/${x}/${ty}.png`,
+        left: ((size.width / 2 + (tx * TILE_PX - wx) * factor) / size.width) * 100,
+        top: ((size.height / 2 + (ty * TILE_PX - wy) * factor) / size.height) * 100,
+        width: ((TILE_PX * factor) / size.width) * 100,
+        height: ((TILE_PX * factor) / size.height) * 100,
+      });
+    }
+  }
+  return tiles;
+}
+
+/** Businesses per thousand residents, as text; null when there is no population to divide by. */
+export function perThousand(count: number, residents: number): string | null {
+  if (!(residents > 0)) return null;
+  return ((count / residents) * 1000).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
 export interface FormValues {
   lat: string;
   lon: string;

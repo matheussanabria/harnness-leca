@@ -4,11 +4,14 @@ import {
   categoryOf,
   countByCategory,
   coverageNotice,
+  isFinal,
   type Place,
   projectPoints,
   type Scan,
   sourceCredit,
+  tilesFor,
 } from "../../features/business/model.ts";
+import { DemographicsCard } from "./DemographicsCard.tsx";
 import { PlaceDetailCard } from "./PlaceDetailCard.tsx";
 import { ScanMap } from "./ScanMap.tsx";
 
@@ -18,6 +21,7 @@ export function ResultsView({ scan, places: all }: { scan: Scan; places: Place[]
   const [selected, setSelected] = useState<string | null>(null);
   const [catalog, setCatalog] = useState<Catalog>([]);
   const [category, setCategory] = useState<string | null>(null);
+  const [streets, setStreets] = useState(true);
   useEffect(() => {
     fetchCategories()
       .then((a) => setCatalog(a.categories))
@@ -31,6 +35,7 @@ export function ResultsView({ scan, places: all }: { scan: Scan; places: Place[]
   );
   const points = useMemo(() => projectPoints(places, scan.area), [places, scan.area]);
   const names = useMemo(() => Object.fromEntries(places.map((p) => [p.id, p.name])), [places]);
+  const tiles = useMemo(() => (streets ? tilesFor(scan.area) : []), [streets, scan.area]);
   const notice = coverageNotice(scan);
 
   return (
@@ -57,6 +62,9 @@ export function ResultsView({ scan, places: all }: { scan: Scan; places: Place[]
           ))}
         </fieldset>
       )}
+      <label className="neg-toggle">
+        <input type="checkbox" checked={streets} onChange={(e) => setStreets(e.target.checked)} /> Mostrar ruas no mapa
+      </label>
       <p className="neg-notice" role="status">
         <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" /> {notice ? `${notice} ` : ""}A busca em
         mapas não é um censo: lugares sem cadastro na fonte não aparecem. A categoria é inferida das etiquetas do mapa.
@@ -72,6 +80,7 @@ export function ResultsView({ scan, places: all }: { scan: Scan; places: Place[]
             selected={selected}
             onSelect={setSelected}
             credit={sourceCredit(scan.provider)}
+            tiles={tiles}
           />
           <fieldset className="neg-list" aria-label="Lista de negócios">
             {places.map((p) => (
@@ -91,6 +100,7 @@ export function ResultsView({ scan, places: all }: { scan: Scan; places: Place[]
           </fieldset>
         </div>
       )}
+      <DemographicsCard scanId={scan.id} ready={isFinal(scan.status)} counts={counts} total={all.length} />
       <PlaceDetailCard id={selected} />
     </section>
   );
