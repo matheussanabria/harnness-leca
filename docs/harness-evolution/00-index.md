@@ -467,13 +467,13 @@ EP-00, EP-01, EP-02, EP-03, EP-04, EP-05, EP-06, EP-07, EP-08 e EP-12 estão enc
 Os documentos `01` a `08` na raiz desta pasta são o diagnóstico da Fase 0 e continuam válidos como fonte.
 
 ### EP-38 Harness Business, motor de localizacao (0/10)
-- [ ] [38.00](02-epics/EP-38-harness-business/38.00-discovery-curto-e-decisoes-de-produto.md) Discovery curto: reutilizacao, lacunas e decisoes de produto do piloto
-- [ ] [38.01](02-epics/EP-38-harness-business/38.01-pesquisa-e-amostra-de-provedores.md) Pesquisa de provedores e amostra comparativa
-- [ ] [38.02](02-epics/EP-38-harness-business/38.02-contratos-do-motor.md) Contratos scan-job@1, place-record@1 e porta do provedor
-- [ ] [38.03](02-epics/EP-38-harness-business/38.03-persistencia-sqlite-e-geo.md) Persistencia em SQLite com proveniencia e consulta espacial
-- [ ] [38.04](02-epics/EP-38-harness-business/38.04-scan-assincrono.md) Scan assincrono com estados, falha parcial, cancelamento e teto de custo
-- [ ] [38.05](02-epics/EP-38-harness-business/38.05-adaptador-do-primeiro-provedor.md) Adaptador do primeiro provedor (piloto)
-- [ ] [38.06](02-epics/EP-38-harness-business/38.06-normalizacao-e-duplicidades.md) Normalizacao e sugestao de duplicidades com evidencia
-- [ ] [38.07](02-epics/EP-38-harness-business/38.07-prototipo-mapa-lista-detalhe.md) Prototipo navegavel: mapa, lista e detalhe
-- [ ] [38.08](02-epics/EP-38-harness-business/38.08-ilha-do-scanner.md) Ilha React do scanner (mapa, lista, detalhe, revisao)
-- [ ] [38.09](02-epics/EP-38-harness-business/38.09-aceite-do-vertical-slice.md) Aceite do vertical slice e decisao sobre a proxima fatia
+- [ ] [38.00](02-epics/EP-38-harness-business/38.00-discovery-curto-e-decisoes-de-produto.md) Discovery curto: reutilizacao, lacunas e decisoes de produto do piloto (implementada, aguardando aceite)
+- [ ] [38.01](02-epics/EP-38-harness-business/38.01-pesquisa-e-amostra-de-provedores.md) Pesquisa de provedores e amostra comparativa (parcial: matriz feita, amostra bloqueada pelo Overpass fora do ar)
+- [ ] [38.02](02-epics/EP-38-harness-business/38.02-contratos-do-motor.md) Contratos scan-job@1, place-record@1 e porta do provedor (implementada, aguardando aceite)
+- [ ] [38.03](02-epics/EP-38-harness-business/38.03-persistencia-sqlite-e-geo.md) Persistencia em SQLite com proveniencia e consulta espacial (implementada, aguardando aceite)
+- [ ] [38.04](02-epics/EP-38-harness-business/38.04-scan-assincrono.md) Scan assincrono com estados, falha parcial, cancelamento e teto de custo (implementada, aguardando aceite)
+- [ ] [38.05](02-epics/EP-38-harness-business/38.05-adaptador-do-primeiro-provedor.md) Adaptador do primeiro provedor (piloto) (implementada, aguardando aceite)
+- [ ] [38.06](02-epics/EP-38-harness-business/38.06-normalizacao-e-duplicidades.md) Normalizacao e sugestao de duplicidades com evidencia (implementada, aguardando aceite)
+- [ ] [38.07](02-epics/EP-38-harness-business/38.07-prototipo-mapa-lista-detalhe.md) Prototipo navegavel: mapa, lista e detalhe (prototipo aprovado pela pessoa em 2026-12-07; aguardando aceite formal)
+- [ ] [38.08](02-epics/EP-38-harness-business/38.08-ilha-do-scanner.md) Ilha React do scanner (mapa, lista, detalhe, revisao) (implementada, aguardando aceite)
+- [ ] [38.09](02-epics/EP-38-harness-business/38.09-aceite-do-vertical-slice.md) Aceite do vertical slice e decisao sobre a proxima fatia (nao iniciada: depende do piloto real)

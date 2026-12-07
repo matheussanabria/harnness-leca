@@ -41,3 +41,17 @@ test("38.05 CP-03: the query uses only the area and the segment tags, nothing pe
   assert.match(q, /"amenity"="dentist"/);
   assert.match(q, /out center tags 50/);
 });
+
+test("38.05: an overloaded server or an HTML error page moves on to the next server", async () => {
+  const seen = [];
+  const fetchImpl = async (url) => {
+    seen.push(url);
+    if (url === "a") return { ok: false, status: 502, json: async () => ({}) };
+    if (url === "b") return { ok: true, status: 200, headers: { get: () => "text/html" }, json: async () => { throw new Error("html"); } };
+    return { ok: true, status: 200, headers: { get: () => "application/json" }, json: async () => body };
+  };
+  const out = await createOverpassProvider({ fetchImpl, endpoints: ["a", "b", "c"] }).search(area, "dentist");
+  assert.deepEqual(seen, ["a", "b", "c"]);
+  assert.equal(out.records.length, 3);
+  await assert.rejects(createOverpassProvider({ fetchImpl: async () => ({ ok: false, status: 502 }), endpoints: ["a", "b"] }).search(area, "dentist"), (e) => e.code === "unavailable" && e.retryable);
+});

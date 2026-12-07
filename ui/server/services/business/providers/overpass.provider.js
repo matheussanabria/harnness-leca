@@ -5,7 +5,8 @@
 const { ProviderError } = require("../scan-contracts");
 const { SEGMENTS } = require("../segments");
 
-const ENDPOINT = "https://overpass-api.de/api/interpreter";
+// Public servers, tried in order: the main one is often overloaded (502, timeouts, HTML error pages), so a retryable failure moves on to the next.
+const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const USER_AGENT = "harness-business/1.0 (self-hosted location engine)";
 
 /** @param {{ lat: number, lon: number, radiusM: number }} area @param {string} segment @param {number} limit */
@@ -34,12 +35,12 @@ function toRecord(el, segment, fetchedAt) {
   };
 }
 
-/** @param {{ fetchImpl?: typeof fetch, endpoint?: string, now?: () => number, timeoutMs?: number }} [opts] */
+/** @param {{ fetchImpl?: typeof fetch, endpoint?: string, endpoints?: string[], now?: () => number, timeoutMs?: number }} [opts] */
 function createOverpassProvider(opts = {}) {
   const fetchImpl = opts.fetchImpl || fetch;
-  const endpoint = opts.endpoint || ENDPOINT;
+  const endpoints = opts.endpoints || (opts.endpoint ? [opts.endpoint] : (process.env.HARNESS_OVERPASS_ENDPOINT ? [process.env.HARNESS_OVERPASS_ENDPOINT] : ENDPOINTS));
   const now = opts.now || Date.now;
-  const timeoutMs = opts.timeoutMs ?? 30000;
+  const timeoutMs = opts.timeoutMs ?? 20000;
   return {
     id: "overpass",
     label: "OpenStreetMap (Overpass)",
@@ -50,6 +51,23 @@ function createOverpassProvider(opts = {}) {
     },
     /** @param {{ lat: number, lon: number, radiusM: number }} area @param {string} segment @param {{ limit?: number }} [o] */
     async search(area, segment, o = {}) {
+      /** @type {any} */
+      let last = null;
+      for (const endpoint of endpoints) {
+        try {
+          return await searchOne(endpoint, area, segment, o);
+        } catch (error) {
+          last = error;
+          if (!(error instanceof ProviderError) || !error.retryable) throw error;
+        }
+      }
+      throw last;
+    },
+  };
+
+  /** @param {string} endpoint @param {{ lat: number, lon: number, radiusM: number }} area @param {string} segment @param {{ limit?: number }} o */
+  async function searchOne(endpoint, area, segment, o) {
+    {
       let res;
       try {
         res = await fetchImpl(endpoint, {
@@ -64,6 +82,7 @@ function createOverpassProvider(opts = {}) {
       }
       if (res.status === 429) throw new ProviderError("rate_limited", "Overpass limitou as consultas deste IP.", true);
       if (res.status === 504 || res.status >= 500) throw new ProviderError("unavailable", `Overpass respondeu ${res.status}.`, true);
+      if (/html|xml/i.test(res.headers?.get?.("content-type") || "")) throw new ProviderError("unavailable", "Overpass devolveu uma página de erro.", true);
       if (!res.ok) throw new ProviderError("bad_response", `Overpass respondeu ${res.status}.`, false);
       /** @type {any} */
       let json;
@@ -76,8 +95,8 @@ function createOverpassProvider(opts = {}) {
       const fetchedAt = now();
       const records = json.elements.map((/** @type {any} */ el) => toRecord(el, segment, fetchedAt));
       return { records, nextPage: null, requestsUsed: 1, costUsd: 0 };
-    },
-  };
+    }
+  }
 }
 
 module.exports = { createOverpassProvider, buildQuery };
