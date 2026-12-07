@@ -1,5 +1,6 @@
 // @ts-check
 // Painel lateral de leitura completa da historia, sem transformar leitura em edicao.
+import { decorateDrawer } from "./design-scrum-drawer-layout.js";
 import { esc } from "../shared/dom.js";
 import { md } from "../shared/markdown.js";
 import { ds } from "./design-scrum-store.js";
@@ -154,6 +155,7 @@ export function registerStoryDrawer() {
     drawer.innerHTML = renderStoryDetails(story);
     drawer.hidden = false;
     drawer.classList.add("is-open");
+    decorateDrawer(drawer);
     drawer.querySelector(".story-drawer-close")?.focus();
     void loadStoryTrace(drawer, story);
     void loadStoryFeatures(drawer, story);

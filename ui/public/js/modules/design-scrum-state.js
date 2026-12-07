@@ -3,11 +3,12 @@
 // seleção de história e ordenação sobrevivem ao F5.
 import { getScreenStateClient } from "../shared/screen-state.js";
 import { ds } from "./design-scrum-store.js";
+import { normalizePrefs } from "./design-scrum-prefs-model.js";
 
 export const SCRUM_SCREEN_ID = "scrum";
 export const SCRUM_TABS = Object.freeze(["sprint", "backlog", "epics"]);
 
-const LIMITS = Object.freeze({ sprint: 120, filter: 120, selectedStory: 120, tab: 32, epicFilter: 120, assigneeFilter: 120 });
+const LIMITS = Object.freeze({ sprint: 120, filter: 120, selectedStory: 120, tab: 32, epicFilter: 120, assigneeFilter: 120, priorityFilter: 60, laneFilter: 120 });
 
 const text = (value, limit) => (typeof value === "string" ? value.slice(0, limit) : "");
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -22,10 +23,14 @@ export function scrumStateFromStore() {
     epicFilter: text(ds.currentEpicFilter, LIMITS.epicFilter) || "all",
     assigneeFilter: text(ds.currentAssigneeFilter, LIMITS.assigneeFilter) || "all",
     onlyImpediments: Boolean(ds.onlyImpediments),
+    priorityFilter: text(ds.currentPriorityFilter, LIMITS.priorityFilter) || "all",
+    laneFilter: text(ds.currentLaneFilter, LIMITS.laneFilter) || "all",
+    prefs: normalizePrefs(ds.viewPrefs),
   };
 }
 
 /** Aplica somente campos válidos e devolve `true` quando o store mudou. */
+/** @param {any} [state] */
 export function applyScrumState(state = {}) {
   if (!state || typeof state !== "object" || Array.isArray(state)) return false;
   let changed = false;
@@ -42,6 +47,12 @@ export function applyScrumState(state = {}) {
   if (own(state, "epicFilter") && text(state.epicFilter, LIMITS.epicFilter)) set("currentEpicFilter", text(state.epicFilter, LIMITS.epicFilter));
   if (own(state, "assigneeFilter") && text(state.assigneeFilter, LIMITS.assigneeFilter)) set("currentAssigneeFilter", text(state.assigneeFilter, LIMITS.assigneeFilter));
   if (typeof state.onlyImpediments === "boolean") set("onlyImpediments", state.onlyImpediments);
+  if (own(state, "priorityFilter") && text(state.priorityFilter, LIMITS.priorityFilter)) set("currentPriorityFilter", text(state.priorityFilter, LIMITS.priorityFilter));
+  if (own(state, "laneFilter") && text(state.laneFilter, LIMITS.laneFilter)) set("currentLaneFilter", text(state.laneFilter, LIMITS.laneFilter));
+  if (own(state, "prefs") && state.prefs && typeof state.prefs === "object") {
+    const next = normalizePrefs(state.prefs);
+    if (JSON.stringify(next) !== JSON.stringify(ds.viewPrefs)) { ds.viewPrefs = next; changed = true; }
+  }
   return changed;
 }
 

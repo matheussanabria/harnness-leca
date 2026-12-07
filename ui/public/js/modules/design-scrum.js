@@ -13,6 +13,8 @@ import { registerStatusMapping } from "./design-scrum-status-mapping.js";
 import { registerLaneConfig } from "./design-scrum-lane-config.js";
 import { registerLaneOrder } from "./design-scrum-lane-order.js";
 import { registerStoryTransitions } from "./design-scrum-story-transition.js";
+import { registerViewActions } from "./design-scrum-view-actions.js";
+import { registerDrawerLayout } from "./design-scrum-drawer-layout.js";
 
 // Binds globais e ações da interface (handlers chamados por onclick no HTML gerado)
 if (typeof window !== "undefined") {
@@ -26,4 +28,6 @@ if (typeof window !== "undefined") {
   registerLaneConfig();
   registerLaneOrder();
   registerStoryTransitions();
+  registerViewActions();
+  registerDrawerLayout();
 }

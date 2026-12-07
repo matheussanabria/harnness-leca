@@ -98,6 +98,8 @@ export function registerScrumActions() {
   window.clearScrumFilters = () => {
     ds.currentSearchQuery = "";
     ds.currentAssigneeFilter = "all";
+    ds.currentPriorityFilter = "all";
+    ds.currentLaneFilter = "all";
     ds.onlyImpediments = false;
     const bar = $("scrumFiltersBar");
     if (bar) bar.innerHTML = renderScrumFilterBar(ds.currentScrumData || {});

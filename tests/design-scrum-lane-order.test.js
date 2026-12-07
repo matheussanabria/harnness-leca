@@ -16,7 +16,7 @@ test("ordem visivel preserva a posicao das raias ocultas", async () => {
 });
 
 test("UI oferece drag e botoes acessiveis usando o mesmo endpoint versionado", () => {
-  const sprint = read("ui/public/js/modules/design-scrum-sprint.js");
+  const sprint = read("ui/public/js/modules/design-scrum-lane-column.js");
   const order = read("ui/public/js/modules/design-scrum-lane-order.js");
   const config = read("ui/public/js/modules/design-scrum-lane-config.js");
   const router = read("ui/server/routes/scrum.routes.js");

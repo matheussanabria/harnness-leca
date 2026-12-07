@@ -14,17 +14,21 @@ export function currentStoryFilters() {
   return {
     query: ds.currentSearchQuery || "",
     assignee: ds.currentAssigneeFilter || "all",
+    priority: ds.currentPriorityFilter || "all",
+    lane: ds.currentLaneFilter || "all",
     onlyImpediments: Boolean(ds.onlyImpediments),
   };
 }
 
 /**
  * @param {any} story
- * @param {{ query?: string, assignee?: string, onlyImpediments?: boolean }} [filters]
+ * @param {{ query?: string, assignee?: string, priority?: string, lane?: string, onlyImpediments?: boolean }} [filters]
  */
 export function storyMatchesFilters(story, filters = {}) {
   if (filters.onlyImpediments && !isStoryBlocked(story)) return false;
   if (filters.assignee && filters.assignee !== "all" && String(story.assignee || "") !== filters.assignee) return false;
+  if (filters.priority && filters.priority !== "all" && String(story.priority || "") !== filters.priority) return false;
+  if (filters.lane && filters.lane !== "all" && story.laneId !== filters.lane) return false;
   const query = normalizeFilterText(filters.query);
   if (!query) return true;
   const haystack = normalizeFilterText([
@@ -71,4 +75,13 @@ export function visibleStories(scrum = {}, { scope = "all", filters = currentSto
 
 export function listStoryAssignees(stories = []) {
   return [...new Set(stories.map((story) => String(story.assignee || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+export function listStoryPriorities(stories = []) {
+  return [...new Set(stories.map((story) => String(story.priority || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+/** Quantidade de filtros ativos (a busca conta como um). */
+export function activeFilterCount(filters = currentStoryFilters()) {
+  return [filters.query, filters.assignee !== "all", filters.priority !== "all", filters.lane !== "all", filters.onlyImpediments].filter(Boolean).length;
 }
