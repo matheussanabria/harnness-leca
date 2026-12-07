@@ -1,5 +1,6 @@
 // "Layout do vertical" of the editor (EP-37.06): Quadro or Jogo inteiro, and the small facecam window with its corner,
 // size, shape and border. Only for the vertical view.
+import type { RefObject } from "react";
 import type { Clip } from "../../features/video/clips-model.ts";
 import {
   CORNERS,
@@ -18,7 +19,7 @@ import {
   setView,
   viewOf,
 } from "../../features/video/layout.ts";
-import { LayoutPreview } from "./LayoutPreview.tsx";
+import { ReelsPreview } from "./ReelsPreview.tsx";
 import type { ClipOps } from "./useClipOps.ts";
 
 const LAYOUTS: { id: Layout; label: string; text: string }[] = [
@@ -26,7 +27,14 @@ const LAYOUTS: { id: Layout; label: string; text: string }[] = [
   { id: "fit", label: "Jogo inteiro (100%)", text: "A imagem toda na largura, com faixas em cima e embaixo." },
 ];
 
-export function LayoutPanel({ clip, ops }: { clip: Clip; ops: ClipOps }) {
+interface Props {
+  clip: Clip;
+  ops: ClipOps;
+  timeMs: number;
+  video: RefObject<HTMLVideoElement | null>;
+}
+
+export function LayoutPanel({ clip, ops, timeMs, video }: Props) {
   const view = viewOf(clip);
   const percent = Math.round(view * 100);
   const preset: Layout | null = view >= MAX_VIEW ? "fit" : view < MIN_VIEW ? "frame" : null;
@@ -158,7 +166,7 @@ export function LayoutPanel({ clip, ops }: { clip: Clip; ops: ClipOps }) {
             faixa de cima quando couber.
           </p>
         </div>
-        <LayoutPreview view={view} cam={cam} />
+        <ReelsPreview clip={clip} timeMs={timeMs} video={video} />
       </div>
     </section>
   );

@@ -3,8 +3,9 @@
 import { type KeyboardEvent, type PointerEvent, useRef } from "react";
 import type { Clip } from "../../features/video/clips-model.ts";
 import { framePositionAt, movePositionAt } from "../../features/video/crop-keys.ts";
-import { viewOf } from "../../features/video/layout.ts";
+import { facecamOf, viewOf } from "../../features/video/layout.ts";
 import type { Kind } from "./DestinationPanel.tsx";
+import { FacecamPreview } from "./FacecamPreview.tsx";
 import type { ClipOps } from "./useClipOps.ts";
 
 /** `timeMs` is the player time in the source: the frame follows the keys while the clip plays. */
@@ -25,6 +26,7 @@ export function CropFrame({
   const drag = useRef<{ x: number; crop: number; width: number } | null>(null);
   const vertical = kind === "v";
   const share = viewOf(clip);
+  const cam = facecamOf(clip);
   const crop = framePositionAt(clip, timeMs);
   const at = Math.max(0, timeMs - clip.startMs);
   const percent = Math.round(crop * 100);
@@ -74,6 +76,7 @@ export function CropFrame({
       onKeyDown={key}
     >
       <span>{label}</span>
+      {cam && <FacecamPreview cam={cam} timeMs={timeMs} />}
     </div>
   );
 }
