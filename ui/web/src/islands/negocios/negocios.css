@@ -193,3 +193,44 @@ fieldset.neg-list {
   border-color: var(--accent, #2563eb);
   background: color-mix(in srgb, var(--accent, #2563eb) 14%, transparent);
 }
+
+.neg-map {
+  overflow: hidden;
+}
+.neg-tiles img {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+  filter: grayscale(0.25) brightness(0.8) contrast(0.95);
+}
+.neg-page .neg-pin {
+  z-index: 1;
+}
+.neg-toggle {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--mute);
+}
+.neg-demo {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.neg-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 8px 0 12px;
+}
+.neg-figures dt {
+  font-size: 12px;
+  color: var(--mute);
+}
+.neg-figures dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}

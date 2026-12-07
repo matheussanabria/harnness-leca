@@ -72,3 +72,33 @@ Funcionalidade: Motor de localizacao (EP-38)
     Dado um resultado com muitos negocios
     Quando a pessoa rola a lista
     Entao cada item mostra nome, categoria e endereco inteiros e nenhum ponto fica fora do mapa
+
+  @auto
+  Cenario: CP-13 o mapa de ruas passa pelo servidor e usa cache
+    Dado um tile de mapa pedido pela tela
+    Quando o servidor ja o tem em cache
+    Entao responde sem chamar o provedor e, se o provedor cair, serve o tile guardado
+
+  @manual
+  Cenario: CP-14 a pessoa liga e desliga as ruas no mapa
+    Dado um resultado com o mapa de ruas
+    Quando a pessoa desmarca Mostrar ruas
+    Entao o mapa volta a mostrar so os pontos e o credito acompanha
+
+  @auto
+  Cenario: CP-15 habitantes do raio vem do Censo 2022 por setor
+    Dado os setores censitarios do estado baixados
+    Quando a tela pede os dados demograficos do scan
+    Entao recebe habitantes, domicilios e densidade, com setor cortado pela borda contado em parte
+
+  @auto
+  Cenario: CP-16 sem o arquivo do Censo a tela diz o que falta
+    Dado nenhum estado baixado
+    Quando a tela pede os dados demograficos
+    Entao recebe available false com o motivo e nao um numero inventado
+
+  @manual
+  Cenario: CP-17 negocios por mil habitantes por categoria
+    Dado um resultado com dados do Censo
+    Quando a pessoa le o cartao Quem mora no raio
+    Entao ve cada categoria com a contagem e a taxa por mil habitantes

@@ -43,3 +43,25 @@ test("38.08: the form accepts comma decimals and names every problem", async () 
   const bad = parseForm({ lat: "x", lon: "300", radiusM: "5" });
   assert.equal(bad.problems.length, 3);
 });
+
+test("38.11 CP-01: street tiles cover the map box and keep the pins' scale", async () => {
+  const { tilesFor, circleRadiusPx } = await load();
+  const tiles = tilesFor(area);
+  assert.ok(tiles.length >= 1 && tiles.length <= 30, `tiles: ${tiles.length}`);
+  const center = tiles.find((t) => t.left <= 50 && t.left + t.width >= 50 && t.top <= 50 && t.top + t.height >= 50);
+  assert.ok(center, "one tile sits under the center");
+  const [, z] = tiles[0].url.match(/tiles\/(\d+)\//);
+  const boxPxPerTile = (center.width / 100) * 400;
+  assert.ok(boxPxPerTile <= 256, "never enlarged");
+  const metersPerTile = (40075016.686 * Math.cos((area.lat * Math.PI) / 180)) / 2 ** Number(z);
+  const pxPerMeter = boxPxPerTile / metersPerTile;
+  assert.ok(Math.abs(pxPerMeter - circleRadiusPx() / area.radiusM) / pxPerMeter < 0.001, "same scale as the circle");
+  assert.match(tiles[0].url, /^\/api\/business\/tiles\/\d+\/\d+\/\d+\.png$/);
+});
+
+test("38.12: businesses per thousand residents, and nothing when nobody lives there", async () => {
+  const { perThousand } = await load();
+  assert.match(perThousand(200, 34000), /^5[,.]9$/);
+  assert.match(perThousand(12, 33910), /^0[,.]4$/);
+  assert.equal(perThousand(5, 0), null);
+});

@@ -60,6 +60,20 @@ const post = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+export interface Demographics {
+  available: boolean;
+  reason?: string;
+  source?: string;
+  sectors?: number;
+  pessoas?: number;
+  domicilios?: number;
+  densityKm2?: number;
+  municipios?: { name: string; pessoas: number }[];
+  bairros?: { name: string; municipality: string; pessoas: number }[];
+}
+export const fetchDemographics = (id: string, f: FetchLike = defaultFetch) =>
+  call<Demographics>(`/api/business/scans/${id}/demographics`, undefined, f);
+
 export const fetchCategories = (f: FetchLike = defaultFetch) =>
   call<{ categories: { id: string; label: string }[]; providers: { id: string; label: string }[] }>(
     "/api/business/categories",

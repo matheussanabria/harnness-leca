@@ -99,3 +99,23 @@ test("38.08 API: categories and providers are listed", async () => {
     assert.equal(r.body.providers[0].id, "fake");
   } finally { t.done(); }
 });
+
+test("38.11 and 38.12 API: an invalid tile is refused and demographics say when the Census file is absent", async () => {
+  const t = setup(fake());
+  const empty = require("node:fs").mkdtempSync(require("node:path").join(require("node:os").tmpdir(), "harness-api-census-"));
+  ctl.seam.censusDir = empty;
+  try {
+    const bad = await t.call("GET", "/api/business/tiles/25/0/0.png");
+    assert.equal(bad.status, 400);
+    assert.equal(bad.body.code, "invalid_tile");
+    const created = await t.call("POST", "/api/business/scans", scan);
+    const demo = await t.call("GET", `/api/business/scans/${created.body.id}/demographics`);
+    assert.deepEqual(demo.body, { available: false, reason: "no_data" });
+    const missing = await t.call("GET", "/api/business/scans/000000000000/demographics");
+    assert.equal(missing.status, 404);
+  } finally {
+    ctl.seam.censusDir = undefined;
+    require("node:fs").rmSync(empty, { recursive: true, force: true });
+    t.done();
+  }
+});
