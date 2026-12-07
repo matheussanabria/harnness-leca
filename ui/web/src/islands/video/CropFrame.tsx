@@ -3,7 +3,7 @@
 import { type KeyboardEvent, type PointerEvent, useRef } from "react";
 import type { Clip } from "../../features/video/clips-model.ts";
 import { framePositionAt, movePositionAt } from "../../features/video/crop-keys.ts";
-import { FRAME_SHARE } from "../../features/video/destinations.ts";
+import { viewOf } from "../../features/video/layout.ts";
 import type { Kind } from "./DestinationPanel.tsx";
 import type { ClipOps } from "./useClipOps.ts";
 
@@ -24,6 +24,7 @@ export function CropFrame({
 }) {
   const drag = useRef<{ x: number; crop: number; width: number } | null>(null);
   const vertical = kind === "v";
+  const share = viewOf(clip);
   const crop = framePositionAt(clip, timeMs);
   const at = Math.max(0, timeMs - clip.startMs);
   const percent = Math.round(crop * 100);
@@ -32,7 +33,7 @@ export function CropFrame({
     const box = e.currentTarget.parentElement?.getBoundingClientRect();
     if (!vertical || !box) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, crop, width: box.width * (1 - FRAME_SHARE) };
+    drag.current = { x: e.clientX, crop, width: box.width * (1 - share) };
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
@@ -44,8 +45,10 @@ export function CropFrame({
     e.preventDefault();
     ops.patch(clip.id, movePositionAt(clip, at, crop + step));
   };
-  const style = vertical ? { left: `${crop * (1 - FRAME_SHARE) * 100}%`, width: `${FRAME_SHARE * 100}%` } : undefined;
-  const label = vertical ? `9:16 · enquadramento ${percent}%` : "16:9 · quadro inteiro";
+  const style = vertical ? { left: `${crop * (1 - share) * 100}%`, width: `${share * 100}%` } : undefined;
+  const label = vertical
+    ? `9:16 · ${Math.round(share * 100)}% da largura · posição ${percent}%`
+    : "16:9 · quadro inteiro";
   if (!vertical) {
     return (
       <div className="vce-crop vce-crop-full" aria-hidden="true">

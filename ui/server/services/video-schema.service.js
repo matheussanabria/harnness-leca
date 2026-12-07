@@ -8,6 +8,7 @@
 const { isObject, isUint, checkKeys, checkRelPath, checkSize, ID_RE } = require("./video-schema-common");
 const { cropKeysProblem } = require("./video-crop-keys.service");
 const { facecamProblem } = require("./video-facecam.service");
+const { viewProblem } = require("./video-view.service");
 
 /** @typedef {import("./video-schema-common").Issue} Issue */
 
@@ -19,7 +20,7 @@ const MAX_KEEP = 1000;
 const MAX_OVERLAYS = 100;
 const SOURCE_EXT = [".mp4", ".mov", ".mkv", ".webm"];
 const MUSIC_EXT = [".mp3", ".wav", ".m4a", ".ogg"];
-const TOP_KEYS = ["schema", "fps", "size", "source", "fit", "cropX", "cropKeys", "facecam", "cuts", "captions", "overlays", "music", "style"];
+const TOP_KEYS = ["schema", "fps", "size", "source", "fit", "cropX", "cropKeys", "view", "facecam", "cuts", "captions", "overlays", "music", "style"];
 
 /** @param {Issue[]} errors @param {Record<string, unknown>} cuts @param {number | null} sourceMs */
 function checkCuts(errors, cuts, sourceMs) {
@@ -158,6 +159,10 @@ function validateVideoEdit(doc, options = {}) {
   if (doc.cropKeys !== undefined) {
     const why = cropKeysProblem(doc.cropKeys, outputMs ?? Number.MAX_SAFE_INTEGER);
     if (why) errors.push({ path: "cropKeys", code: "invalid_crop_keys", message: why });
+  }
+  if (doc.view !== undefined) {
+    const why = viewProblem(doc.view);
+    if (why) errors.push({ path: "view", code: "invalid_view", message: why });
   }
   if (doc.facecam !== undefined) {
     const why = facecamProblem(doc.facecam);

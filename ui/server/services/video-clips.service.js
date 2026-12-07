@@ -11,6 +11,7 @@ const { resolveInside } = require("../../../tools/lib/video/paths");
 const { TARGETS, targetFor, isVertical } = require("./video-targets");
 const { cropKeysProblem } = require("./video-crop-keys.service");
 const { facecamProblem } = require("./video-facecam.service");
+const { viewProblem } = require("./video-view.service");
 
 const SCHEMA = "video-clips@1";
 const MAX_ITEMS = 200;
@@ -37,7 +38,7 @@ class ClipsError extends Error {
 const invalid = (message) => new ClipsError(400, "invalid_clip", message);
 
 /** @typedef {{ title?: string, category?: string, hook: string, reason: string, score: number, engine: string, model: string, proposedStartMs?: number, proposedEndMs?: number, titleCheck?: "ok" | "revisar", pulledBackMs?: number, entities?: { name: string, type: string }[], seriesId?: string, part?: number, parts?: number, partsLeftOut?: number }} Suggestion why the engine suggested the clip (EP-28.03); the proposed span is what the engine proposed, kept to measure the person's adjustment (EP-35.05) */
-/** @typedef {{ target: string, cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[], layout?: "frame" | "fit", facecam?: import("./video-facecam.service").Facecam }} Destination one output of a clip (EP-37.03): the destination and, for a vertical one, where the 9:16 frame sits on the picture (0 left to 1 right) */
+/** @typedef {{ target: string, cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[], layout?: "frame" | "fit", view?: number, facecam?: import("./video-facecam.service").Facecam }} Destination one output of a clip (EP-37.03): the destination and, for a vertical one, where the 9:16 frame sits on the picture (0 left to 1 right) */
 /** @typedef {{ id: string, origin: "manual" | "suggested", state: "pending" | "accepted", startMs: number, endMs: number, target: string, title: string, suggestion?: Suggestion, destinations?: Destination[] }} Clip `target` is the main destination; `destinations`, when present, lists every output and starts with it */
 /** @typedef {{ schema: "video-clips@1", source: string | null, rev: number, items: Clip[] }} ClipsDoc */
 
@@ -116,20 +117,26 @@ function checkDestinations(value, main, label, clipMs) {
   const seen = new Set();
   return value.map((d, i) => {
     if (!isObject(d)) throw invalid(`${label}: cada destino precisa ser um objeto.`);
-    noUnknownKeys(d, ["target", "cropX", "cropKeys", "layout", "facecam"], `${label}, destino`);
+    noUnknownKeys(d, ["target", "cropX", "cropKeys", "layout", "view", "facecam"], `${label}, destino`);
     const target = typeof d.target === "string" ? targetFor(d.target) : null;
     if (!target) throw invalid(`${label}: destino desconhecido em destinations.`);
     if (seen.has(target.id)) throw invalid(`${label}: o destino ${target.id} aparece duas vezes.`);
     seen.add(target.id);
     if (i === 0 && target.id !== main) throw invalid(`${label}: o primeiro destino de destinations precisa ser o target.`);
-    if ([d.cropX, d.cropKeys, d.layout, d.facecam].every((v) => v === undefined)) return { target: target.id };
+    if ([d.cropX, d.cropKeys, d.layout, d.view, d.facecam].every((v) => v === undefined)) return { target: target.id };
     if (d.cropX !== undefined && (typeof d.cropX !== "number" || !(d.cropX >= 0 && d.cropX <= 1))) throw invalid(`${label}: cropX precisa ser um numero de 0 a 1.`);
-    if (!isVertical(target.size)) throw invalid(`${label}: cropX, cropKeys, layout e facecam so valem para destino vertical (${target.id}).`);
+    if (!isVertical(target.size)) throw invalid(`${label}: cropX, cropKeys, layout, view e facecam so valem para destino vertical (${target.id}).`);
     if (d.layout !== undefined && d.layout !== "frame" && d.layout !== "fit") throw invalid(`${label}: layout precisa ser frame ou fit.`);
     if (d.layout === "fit" && (d.cropX !== undefined || d.cropKeys !== undefined)) throw invalid(`${label}: cropX e cropKeys so valem com o layout frame.`);
+    if (d.view !== undefined) {
+      const why = viewProblem(d.view);
+      if (why) throw invalid(`${label}: ${why}`);
+      if (d.layout !== undefined) throw invalid(`${label}: use layout ou view, nao os dois.`);
+      if (d.view === 1 && (d.cropX !== undefined || d.cropKeys !== undefined)) throw invalid(`${label}: cropX e cropKeys nao valem com view 1 (a imagem aparece inteira).`);
+    }
     if (d.facecam !== undefined) { const why = facecamProblem(d.facecam); if (why) throw invalid(`${label}: ${why}`); }
     if (d.cropKeys !== undefined) { const why = cropKeysProblem(d.cropKeys, clipMs); if (why) throw invalid(`${label}: ${why}`); }
-    return { target: target.id, ...(d.cropX === undefined ? {} : { cropX: d.cropX }), ...(d.cropKeys === undefined ? {} : { cropKeys: d.cropKeys.map((/** @type {any} */ k) => ({ atMs: k.atMs, x: k.x })) }), ...(d.layout === undefined ? {} : { layout: d.layout }), ...(d.facecam === undefined ? {} : { facecam: { ...d.facecam } }) };
+    return { target: target.id, ...(d.cropX === undefined ? {} : { cropX: d.cropX }), ...(d.cropKeys === undefined ? {} : { cropKeys: d.cropKeys.map((/** @type {any} */ k) => ({ atMs: k.atMs, x: k.x })) }), ...(d.layout === undefined ? {} : { layout: d.layout }), ...(d.view === undefined ? {} : { view: d.view }), ...(d.facecam === undefined ? {} : { facecam: { ...d.facecam } }) };
   });
 }
 

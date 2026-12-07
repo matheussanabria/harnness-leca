@@ -37,6 +37,8 @@ export interface Destination {
   cropKeys?: { atMs: number; x: number }[];
   /** Vertical picture (EP-37.06): `frame` crops a 9:16 frame (default), `fit` shows the whole picture with bars. */
   layout?: "frame" | "fit";
+  /** Share of the picture width that shows (EP-37.07), from 0.32 (full 9:16 frame) to 1 (whole width). Not with `layout`. */
+  view?: number;
   /** Small facecam window over the video (EP-37.06). */
   facecam?: Facecam;
 }

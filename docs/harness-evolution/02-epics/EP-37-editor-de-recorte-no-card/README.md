@@ -33,6 +33,7 @@ Retorno da pessoa em 2026-12-02, depois de avaliar os cortes sugeridos da live o
 | [37.04](37.04-controle-pelas-faixas.md) | Arrastar inicio e fim nas faixas e andar a faixa de zoom | P1 | 37.02 |
 | [37.05](37.05-enquadramento-no-tempo.md) | Enquadramento que muda ao longo do corte (pontos no tempo) | P1 | 37.03, 35.07 |
 | [37.06](37.06-layouts-do-vertical.md) | Vertical com jogo inteiro e facecam pequena no canto | P1 | 37.03, 37.05 |
+| [37.07](37.07-largura-visivel-do-vertical.md) | Controle da largura visivel do jogo no vertical | P1 | 37.05, 37.06 |
 
 Ordem sugerida: 37.01 (pequena, entrega ja), 37.02 (base das outras), depois 37.04 e 37.03.
 

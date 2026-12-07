@@ -15,7 +15,7 @@ const LOUDNESS = "loudnorm=I=-16:TP=-1.5:LRA=11";
 
 /** @typedef {import("./video-timeline.service").Segment} Segment */
 /**
- * @typedef {{ segments: Segment[], sourceFrames: number, fps: number, size: { w: number, h: number }, fit: "cover" | "contain", cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[], facecam?: import("./video-facecam.service").Facecam,
+ * @typedef {{ segments: Segment[], sourceFrames: number, fps: number, size: { w: number, h: number }, fit: "cover" | "contain", cropX?: number, cropKeys?: import("./video-crop-keys.service").CropKey[], view?: number, facecam?: import("./video-facecam.service").Facecam,
  *   hasAudio: boolean, captions: boolean, music: { gainDb: number } | null, loudnorm: boolean }} PlanSpec
  */
 
@@ -47,7 +47,10 @@ function buildFilter(spec) {
   const { fps, size, segments } = spec;
   const whole = isWhole(spec);
   const duration = seconds(outputFrames(segments) / fps);
-  const frame = spec.fit === "contain"
+  // Visible width (EP-37.07): crop that share of the picture width (at the position) and fit it in the frame, bars above and below.
+  const frame = spec.view !== undefined && spec.view < 1
+    ? `crop='trunc(iw*${spec.view}/2)*2':ih${cropPosition(spec)},scale=${size.w}:${size.h}:force_original_aspect_ratio=decrease,pad=${size.w}:${size.h}:(ow-iw)/2:(oh-ih)/2:color=black`
+    : spec.fit === "contain"
     ? `scale=${size.w}:${size.h}:force_original_aspect_ratio=decrease,pad=${size.w}:${size.h}:(ow-iw)/2:(oh-ih)/2:color=black`
     : `scale=${size.w}:${size.h}:force_original_aspect_ratio=increase,crop=${size.w}:${size.h}${cropPosition(spec)}`;
   const pre = [`fps=${fps}:start_time=0`, ...(whole ? [] : [`select='${keepExpression(segments, fps)}'`]), `setpts=N/(${fps}*TB)`, SQUARE_PIXELS];
