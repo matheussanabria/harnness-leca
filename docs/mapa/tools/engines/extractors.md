@@ -21,6 +21,8 @@ updated: 2026-11-18
 | `tests/ui-dev-guard.test.js` | Guard tests with a temp git repo and worktree (GIT_* env stripped). |
 | `tools/lib/proc-manager.js` | Per-project background process orchestrator. Split into `proc-manager-*.js` (`proc-manager-store.js` keeps shared state). |
 | `tools/lib/proc-manager-persist.js` | Persists started services (pid, url, start time) in `temp/proc-manager-state.json` and re-adopts the ones still alive after the UI server restarts (`ui:dev` with `--watch`): wrapper pid first, else the listener on the service port, rejecting processes older than the service start. |
+| `tools/lib/proc-manager-deps.js` | Service dependencies: local TCP port probe and wait. A service in `app.json` may declare `dependsOn` (ids started first, e.g. an SSH tunnel); the dependency declares `waitPorts` (+ optional `startTimeoutMs`). If the ports already answer, the dependency is not started again. |
+| `tests/proc-manager-deps.test.js` | Dependency start order, already-open ports, dependency dying before the port opens, missing and circular dependencies. |
 | `tests/proc-manager-persist.test.js` | Re-adoption, stop of an adopted service, dead or reused PIDs and pruning (uses a temp `HARNESS_ROOT`). |
 | `tools/lib/export/managed-file.js` | Non-destructive export writes (EP-13.01): `harness:begin`/`harness:end` block, `harness:generated` rewrite, path validation. |
 | `tools/lib/export/claude.js`, `gemini.js`, `local.js` | Plan what export writes per target (Claude `MEMORY.md` pointer, two-phase Gemini Knowledge Item). |
