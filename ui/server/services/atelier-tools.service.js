@@ -7,6 +7,7 @@ const { sanitizeHtmlFragment, injectDataPidAttributes } = require("./prototype-s
 const { validateScreenHtml } = require("./atelier-screen-guards.service");
 const { dsGuardScreen, dsGuardStyles, dsGuardComplete } = require("./atelier-ds-guard.service");
 const { shellGuardScreen } = require("./proto-shell-check.service");
+const { PATCH_TOOL_DEFINITION, truncationGuard, executeScreenPatch } = require("./atelier-screen-patch.service");
 const { writeScratchFile } = require("./atelier-scratchpad.service");
 const { createVersionSnapshot } = require("./prototype-version.service");
 const { MOTION_TOOL_DEFINITIONS, executeMotionTool, isMotionTool } = require("./motion-tools.service");
@@ -107,7 +108,7 @@ const BASE_TOOL_DEFINITIONS = [
     },
   },
 ];
-const ATELIER_TOOL_DEFINITIONS = [...BASE_TOOL_DEFINITIONS, ...MOTION_TOOL_DEFINITIONS, ...VIDEO_TOOL_DEFINITIONS, ...NARRATION_TOOL_DEFINITIONS, ...DC_TOOL_DEFINITIONS];
+const ATELIER_TOOL_DEFINITIONS = [...BASE_TOOL_DEFINITIONS, PATCH_TOOL_DEFINITION, ...MOTION_TOOL_DEFINITIONS, ...VIDEO_TOOL_DEFINITIONS, ...NARRATION_TOOL_DEFINITIONS, ...DC_TOOL_DEFINITIONS];
 
 /**
  * Converte schemas para o formato FunctionDeclarations da API Gemini do Google AI Studio.
@@ -193,6 +194,9 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
         if (isDcProto(readProto(protoDir, deps))) return { ok: false, error: "Protótipo importado de .dc.html: screens/ não é exibida. Use atelier_dc_search e atelier_dc_replace." };
         const guardError = validateScreenHtml(htmlContent);
         if (guardError) return { ok: false, error: guardError };
+        const existingFile = deps.path.join(protoDir, "screens", `${screenId}.html`);
+        const cutError = deps.fs.existsSync(existingFile) ? truncationGuard(deps.fs.readFileSync(existingFile, "utf8"), String(htmlContent || "")) : null;
+        if (cutError) return { ok: false, error: cutError };
         const dsError = dsGuardScreen(projectDir, protoDir, htmlContent, deps); // EP-15.06
         if (dsError) return { ok: false, error: dsError };
         const shellError = shellGuardScreen(protoDir, screenId, htmlContent, deps); // header, side nav and footer follow the reference screen
@@ -223,6 +227,10 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
         }
         return { ok: true, result: { message: `Tela '${screenId}' atualizada.`, screen: `screens/${screenId}.html`, bytes: Buffer.byteLength(cleanHtml, "utf8"), ...(warning ? { warning } : {}) } };
       }
+
+      case "atelier_patch_screen":
+        if (isDcProto(readProto(protoDir, deps))) return { ok: false, error: "Protótipo importado de .dc.html: screens/ não é exibida. Use atelier_dc_search e atelier_dc_replace." };
+        return executeScreenPatch(args, { projectDir, protoDir }, deps);
 
       case "atelier_patch_styles": {
         const { mode = "append" } = args || {};
