@@ -12,8 +12,12 @@ const {
 } = require('./helpers/rastreio-fixture');
 
 const skip = runnerAvailable() ? false : 'legacy rastreio gate not found (set RASTREIO_LEGACY_DIR)';
-// The baseline test reads the real project, so it needs that folder whatever the runner.
-const skipReal = fs.existsSync(path.join(LEGACY_DIR, 'doc', 'sistema', 'features')) ? false : 'saude/dispensacao not found (set RASTREIO_LEGACY_DIR)';
+// The baseline test reads the real project, so it needs that folder whatever the runner. That project is another
+// repository on its own branch (docs can cite tests that live on a work branch), so it is opt-in: a default path on
+// one machine made the pre-push depend on someone else's working tree. Run it with RASTREIO_LEGACY_DIR=<folder>.
+const skipReal = !process.env.RASTREIO_LEGACY_DIR
+  ? 'opt-in: set RASTREIO_LEGACY_DIR to the saude/dispensacao folder to compare with the frozen baseline'
+  : fs.existsSync(path.join(LEGACY_DIR, 'doc', 'sistema', 'features')) ? false : 'saude/dispensacao not found at RASTREIO_LEGACY_DIR';
 const BASELINE = path.join(__dirname, 'fixtures', 'rastreio', 'saude-dispensacao-baseline.json');
 const TEST_JAVA = `dispensacao-novo/dispensacao-api/src/test/java/${PKG}/servico/FooTest.java`;
 
