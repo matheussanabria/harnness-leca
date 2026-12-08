@@ -100,6 +100,17 @@ function openDatabase(options = {}) {
   return db;
 }
 
+/**
+ * Opens an EXTERNAL SQLite file (a GeoPackage, a tool database) strictly for reading. Unlike `openDatabase` it applies
+ * no pragma (no WAL switch, which would write to the file), runs no migration and never changes the file mode.
+ * The caller closes it.
+ * @param {string} file existing database file
+ * @returns {DatabaseSync}
+ */
+function openReadOnly(file) {
+  return new DatabaseSync(file, { readOnly: true });
+}
+
 /** @type {DatabaseSync | null} */
 let shared = null;
 
@@ -122,4 +133,4 @@ function createTestDatabase() {
   return openDatabase({ path: ":memory:" });
 }
 
-module.exports = { BUSY_TIMEOUT_MS, execRetryingBusy, isBusy, resolveDbPath, applyPragmas, openDatabase, getDb, closeDb, createTestDatabase };
+module.exports = { BUSY_TIMEOUT_MS, execRetryingBusy, isBusy, resolveDbPath, applyPragmas, openDatabase, openReadOnly, getDb, closeDb, createTestDatabase };

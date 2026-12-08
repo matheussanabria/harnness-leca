@@ -3,7 +3,7 @@
 // its area inside the circle (estimated by sampling points), so a sector cut by the edge adds only its inside part.
 // The result is an estimate, and says so. The first query on a file builds an in-memory index of the sector boxes.
 const fs = require("fs");
-const { DatabaseSync } = require("node:sqlite");
+const { openReadOnly } = require("../../../db/connection");
 const { bboxOf } = require("../geo");
 const { readHeader, readRings } = require("./gpkg");
 const { listCensusFiles } = require("./files");
@@ -22,7 +22,7 @@ function indexFor(file) {
   const stamp = fs.statSync(file).mtimeMs;
   const cached = indexes.get(file);
   if (cached && cached.stamp === stamp) return cached;
-  const db = new DatabaseSync(file, { readOnly: true });
+  const db = openReadOnly(file);
   try {
     const table = ident(/** @type {any} */ (db.prepare("SELECT table_name FROM gpkg_contents WHERE data_type = 'features'").get()).table_name);
     const geom = ident(/** @type {any} */ (db.prepare("SELECT column_name FROM gpkg_geometry_columns WHERE table_name = ?").get(table)).column_name);
@@ -102,7 +102,7 @@ function summarizeCensus(area, opts = {}) {
     const idx = indexFor(file);
     const [w, s, e, n] = idx.extent;
     if (box.east < w || box.west > e || box.north < s || box.south > n) continue;
-    const db = new DatabaseSync(file, { readOnly: true });
+    const db = openReadOnly(file);
     try {
       const pick = db.prepare(`SELECT ${idx.geom} AS g, NM_MUN, NM_BAIRRO, v0001, v0002 FROM "${idx.table}" WHERE id = ?`);
       for (let k = 0; k < idx.ids.length; k++) {
