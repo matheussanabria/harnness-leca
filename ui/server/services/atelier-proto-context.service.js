@@ -18,7 +18,7 @@ const { isDcProto, readProto } = require("./dc-source.service");
 const MAX_SCREEN_CHARS = 7000;
 const MAX_CSS_CHARS = 9000;
 const MAX_TOTAL_CHARS = 45000;
-const MAX_FOCUSED_SCREEN_CHARS = 60000;
+const { MAX_FOCUSED_SCREEN_CHARS } = require("./atelier-screen-patch.service");
 
 /** Ids das telas citadas no pedido (ex.: <contexto-elemento arquivo="screens/nova-prescricao.html">): o agente vai editá-las. */
 function focusedScreenIds(/** @type {string} */ prompt) {
@@ -116,7 +116,8 @@ ${c.text}
       continue;
     }
     const h = clip(s.html, focused ? MAX_FOCUSED_SCREEN_CHARS : Math.min(MAX_SCREEN_CHARS, budget));
-    parts.push(`### screens/${s.id}.html${focused ? " (tela em edição: conteúdo COMPLETO)" : ""}
+    const note = h.cut ? " (CORTADA aqui: você NÃO viu a tela inteira; altere-a só com atelier_patch_screen, nunca a regrave)" : focused ? " (tela em edição: conteúdo COMPLETO)" : "";
+    parts.push(`### screens/${s.id}.html${note}
 \`\`\`html
 ${h.text}
 \`\`\``);
@@ -131,7 +132,7 @@ ${h.text}
       "- Telas novas devem usar o mesmo vocabulário visual e as mesmas chaves de storage das telas existentes, para que naveguem e compartilhem dados entre si.",
       ...nav,
       "- Só use atelier_patch_styles para ACRESCENTAR o que falta; não redefina classes que já existem.",
-      "- Para alterar uma tela existente, reescreva-a por inteiro partindo do conteúdo acima, preservando o que não foi pedido para mudar.",
+      "- Para uma mudança pontual numa tela existente use atelier_patch_screen (troca de um trecho exato ou conteúdo acrescentado ao fim); reescreva por inteiro só uma tela que aparece COMPLETA acima e cuja mudança é ampla, preservando o que não foi pedido para mudar.",
       "- NÃO esconda elementos de forma fixa (atributo hidden, display:none, is-hidden) a menos que o usuário peça explicitamente; ocultar é estado do Inspetor (botão do olho na árvore de camadas), gravado como data-hidden=\"true\" (e data-locked=\"true\" para o cadeado). Preserve esses atributos ao reescrever uma tela e nunca os crie por conta própria. Atributo hidden só entra quando um script da própria tela o alterna (modal, aviso, aba).",
       "- Se o conteúdo acima divergir do que você lembra da conversa, vale o que está acima (o usuário pode ter restaurado versões ou editado).",
     ].join("\n"),

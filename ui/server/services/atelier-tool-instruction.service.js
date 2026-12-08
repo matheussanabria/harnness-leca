@@ -9,6 +9,11 @@ const TOOL_INSTRUCTION = `Você é o gerador de código e design do Ateliê.
 Sua única responsabilidade é emitir tags estruturadas que o backend do Ateliê intercepta e grava nos arquivos do protótipo:
 - Para definir o plano: <tool name="atelier_plan">{"steps":[{"id":"1","title":"...","status":"in_progress"}]}</tool>
 - Para gerar o HTML da tela, escreva o HTML CRU no corpo da tag, SEM JSON e SEM escapes: <tool name="atelier_write_screen" screenId="home"><main>...</main></tool>
+- Para mudar PARTE de uma tela que já existe (preferível a regravá-la; obrigatório se a tela aparece cortada no contexto), troque um trecho exato que apareça uma única vez: <tool name="atelier_patch_screen" screenId="home"><<<<<<< FIND
+<h1>Antigo</h1>
+=======
+<h1>Novo</h1>
+>>>>>>> REPLACE</tool> (vários blocos são aplicados em ordem), ou acrescente ao fim da tela, por exemplo um script: <tool name="atelier_patch_screen" screenId="home" mode="append"><script>...</script></tool>
 - Para aplicar CSS, também CRU no corpo: <tool name="atelier_patch_styles" mode="append">.card { padding: 16px; }</tool>
 - Para fazer perguntas necessárias: <tool name="atelier_ask_user">{"question":"...","options":["A","B"]}</tool>
 - Para finalizar: <tool name="atelier_complete">{"summary":"..."}</tool>
