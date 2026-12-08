@@ -5,6 +5,7 @@ const path = require("path");
 const { PROJECTS, runningServices } = require("./proc-manager-store");
 const { getProjectRepoDir, extractAppConfigFromDocs } = require("./proc-manager-config");
 const { ensureAdopted, pruneAdoptedDead } = require("./proc-manager-persist");
+const { toPortList } = require("./proc-manager-deps");
 
 /**
  * Retorna os serviços configurados ou detectados para um projeto
@@ -42,6 +43,10 @@ function listProjectServices(slug) {
           command: s.command || "npm start",
           cwd: srvCwd,
           url: s.url || appConfig.url || docsConfig.url || "http://localhost:4200",
+          // Dependências: ids de serviços iniciados antes e portas locais que indicam prontidão.
+          dependsOn: Array.isArray(s.dependsOn) ? s.dependsOn.map(String) : [],
+          waitPorts: toPortList(s.waitPorts),
+          startTimeoutMs: Number(s.startTimeoutMs) > 0 ? Number(s.startTimeoutMs) : undefined,
         });
       }
     } else if (appConfig.command) {

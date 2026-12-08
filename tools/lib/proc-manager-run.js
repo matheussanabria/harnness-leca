@@ -8,14 +8,50 @@ const { killTree } = require("./proc-manager-core");
 const { getProjectRepoDir } = require("./proc-manager-config");
 const { listProjectServices } = require("./proc-manager-services");
 const { recordStart, recordStop, ensureAdopted } = require("./proc-manager-persist");
+const { allPortsOpen, waitForPorts } = require("./proc-manager-deps");
+
+/**
+ * Sobe os serviços de que `srv` depende (ex.: túnel SSH) e espera as portas locais abrirem.
+ * Se as portas já respondem (túnel aberto à mão), a dependência não é iniciada de novo.
+ * @param {string} slug
+ * @param {{ id: string, dependsOn?: string[] }} srv
+ * @param {string[]} chain ids em início, para detectar ciclo
+ * @returns {Promise<string|null>} mensagem de erro ou null
+ */
+async function ensureDependencies(slug, srv, chain) {
+  const services = listProjectServices(slug);
+  for (const depId of srv.dependsOn || []) {
+    const dep = /** @type {(typeof services)[number] & { waitPorts?: number[], startTimeoutMs?: number }|undefined} */ (services.find((s) => s.id === depId));
+    if (!dep) return `Dependência "${depId}" não existe no app.json`;
+    if (chain.includes(depId) || depId === srv.id) return `Dependência circular envolvendo "${depId}"`;
+    const ports = dep.waitPorts || [];
+    if (ports.length && (await allPortsOpen(ports))) continue;
+
+    const started = await startService(slug, depId, [...chain, srv.id]);
+    if (!started.ok) return `Falha ao iniciar "${dep.name}": ${started.error || started.status}`;
+    if (!ports.length) continue;
+
+    const info = runningServices.get(`${slug}:${depId}`);
+    const ready = await waitForPorts(ports, {
+      timeoutMs: dep.startTimeoutMs || 30000,
+      stillAlive: () => !!info && !!info.child && info.child.exitCode === null,
+    });
+    if (!ready) {
+      const tail = (info?.logs || []).slice(-3).join(" | ");
+      return `"${dep.name}" não abriu as portas ${ports.join(", ")}${tail ? ` (${tail})` : ""}`;
+    }
+  }
+  return null;
+}
 
 /**
  * Inicia a execução de um serviço de desenvolvimento para um projeto
  * @param {string} slug
  * @param {string} [serviceId="default"]
+ * @param {string[]} [chain] ids já em início (uso interno, ciclos)
  * @returns {Promise<{ ok: boolean, status: string, pid?: number, error?: string }>}
  */
-async function startService(slug, serviceId = "default") {
+async function startService(slug, serviceId = "default", chain = []) {
   const services = listProjectServices(slug);
   const srv = services.find((s) => s.id === serviceId) || services[0];
   if (!srv) {
@@ -27,6 +63,9 @@ async function startService(slug, serviceId = "default") {
   if (existing && existing.child && existing.child.exitCode === null) {
     return { ok: true, status: existing.status, pid: existing.pid };
   }
+
+  const depError = await ensureDependencies(slug, srv, chain);
+  if (depError) return { ok: false, status: "error", error: depError };
 
   const targetCwd = fs.existsSync(srv.cwd) ? srv.cwd : (getProjectRepoDir(slug) || path.join(PROJECTS, slug));
 
