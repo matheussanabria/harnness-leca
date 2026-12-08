@@ -106,7 +106,11 @@ function makeSource(file) {
     await browser.close();
     server.closeAllConnections();
     server.close();
-    fs.rmSync(TMP, { recursive: true, force: true });
+    // The server keeps harness.sqlite open inside the temp root, and Windows refuses to delete an open file:
+    // close it first, retry for any late handle, and never let cleanup change the verdict of the checks above.
+    try { require("../ui/server/db/connection").closeDb(); } catch { /* nothing to close */ }
+    try { fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 8, retryDelay: 500 }); }
+    catch (err) { console.log(`note: temp root left behind (${err.code}): ${TMP}`); }
   }
   process.exit(results.every(Boolean) ? 0 : 1);
 })();
