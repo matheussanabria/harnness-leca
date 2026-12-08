@@ -13,7 +13,7 @@ One local database, `data/harness.sqlite` (override `HARNESS_DB_PATH`, git-ignor
 
 | File | Responsibility |
 |---|---|
-| `ui/server/db/connection.js` | Resolves the path, creates the data dir, applies WAL (the switch is retried while the database is busy, because `busy_timeout` does not cover it), `busy_timeout=5000` and `foreign_keys=ON`, migrates on open; `getDb`/`closeDb` shared connection and an in-memory test fixture. |
+| `ui/server/db/connection.js` | Resolves the path, creates the data dir, applies WAL (the switch is retried while the database is busy, because `busy_timeout` does not cover it), `busy_timeout=5000` and `foreign_keys=ON`, migrates on open; `openReadOnly` opens an external file (GeoPackage, tool database) for reading only, with no pragma, migration or chmod; `getDb`/`closeDb` shared connection and an in-memory test fixture. |
 | `ui/server/db/migrate.js` | Forward-only runner: `schema_migrations`, `user_version` mirror, gaps allowed, refuses unknown migrations, atomic across concurrent processes. |
 | `ui/server/db/repo-base.js` | `transaction(fn)` (IMMEDIATE, savepoints when nested), prepared statement cache, JSON column helpers. |
 | `ui/server/db/owners.js` | Table to owner process map (`web`, `host`, `cli`); `ownersOf`, `canWrite`. |
@@ -21,7 +21,7 @@ One local database, `data/harness.sqlite` (override `HARNESS_DB_PATH`, git-ignor
 | `ui/server/db/migrations/001-init.js` | Creates the `meta` table. |
 | `ui/server/routes/db.routes.js` | `GET /api/db/health`: schema version, size, WAL status. |
 | `tools/lib/db-client.js` | `openCliDatabase` for CLIs: same pragmas and migration check as the server. |
-| `tests/db-connection.test.js` | Pragmas, path override, foreign keys, repo-base helpers. |
+| `tests/db-connection.test.js` | Pragmas, path override, foreign keys, repo-base helpers, read-only open of an external file. |
 | `tests/db-migrate.test.js` | Idempotence, gaps, refusal of unknown migrations, rollback, two concurrent processes. |
 | `tests/db-open-busy.test.js` | Opening waits for another process's lock; the WAL-switch retry (growing pauses, timeout, non-busy errors not retried) with a database that fails on purpose. |
 | `tests/db-health.test.js` | Health endpoint over the HTTP server with a temp database. |

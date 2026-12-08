@@ -12,7 +12,7 @@ test("node:sqlite is available (smoke)", () => {
   assert.doesNotThrow(() => require("node:sqlite"), "node:sqlite is missing: use the Node version pinned in package.json engines");
 });
 
-const { openDatabase, resolveDbPath, createTestDatabase } = require("../ui/server/db/connection");
+const { openDatabase, openReadOnly, resolveDbPath, createTestDatabase } = require("../ui/server/db/connection");
 
 const pragma = (db, name) => Object.values(db.prepare(`PRAGMA ${name}`).get())[0];
 
@@ -80,4 +80,23 @@ test("repo-base: transaction commits, rolls back, nests and caches statements", 
   } finally {
     db.close();
   }
+});
+
+test("openReadOnly: reads an external file without changing it (no WAL, no migration, no writes)", () => {
+  const { DatabaseSync } = require("node:sqlite");
+  const file = path.join(TMP, "external.gpkg");
+  const seed = new DatabaseSync(file);
+  seed.exec("CREATE TABLE t (id INTEGER); INSERT INTO t VALUES (7)");
+  seed.close();
+  const before = fs.readFileSync(file);
+  const db = openReadOnly(file);
+  try {
+    assert.equal(db.prepare("SELECT id FROM t").get().id, 7);
+    assert.equal(pragma(db, "journal_mode"), "delete", "the journal mode of the external file is left alone");
+    assert.throws(() => db.exec("INSERT INTO t VALUES (8)"), /readonly/i);
+    assert.throws(() => db.exec("SELECT * FROM schema_migrations"), /no such table/i, "no migration ran");
+  } finally {
+    db.close();
+  }
+  assert.deepEqual(fs.readFileSync(file), before, "the file is byte-identical after reading");
 });
