@@ -3,9 +3,9 @@ domain: backend
 module: atelier
 feature: atelier-tools
 summary: Atelier server services that inject prototype context into agent runs and parse model tool tags, with tests.
-paths: [ui/server/services/atelier-context-session.service.js, tests/atelier-context-session.test.js, ui/server/services/atelier-prompt-metrics.service.js, tests/atelier-prompt-metrics.test.js, ui/server/services/atelier-screen-map.service.js, ui/server/services/atelier-screen-map-disk.service.js, tests/atelier-screen-map.test.js, ui/server/services/atelier-proto-map.service.js, tests/atelier-proto-map.test.js, ui/server/services/atelier-proto-context.service.js, ui/server/services/atelier-nav-contract.service.js, ui/server/services/atelier-tool-tags.service.js, tests/atelier-proto-context.test.js, tests/atelier-nav-contract.test.js, tests/atelier-tool-tags.test.js, ui/server/services/atelier-engine-adapters.service.js, ui/server/services/prototype-sanitizer.service.js, ui/server/services/atelier-screen-guards.service.js, tests/atelier-screen-guards.test.js, ui/server/services/atelier-ds-context.service.js, ui/server/services/atelier-ds-sensor.service.js, ui/server/services/atelier-ds-guard.service.js, ui/server/services/atelier-layout-sensor.service.js, tests/atelier-ds-previsivel.test.js, tests/atelier-opencode-session-resume.test.js, tests/prototype-atelier.test.js]
-keywords: [atelier, design-system, sensor, guide, prototype, context, tool tags, atelier_write_screen, atelier_patch_styles, navigation]
-updated: 2026-12-05
+paths: [ui/server/services/atelier-context-session.service.js, tests/atelier-context-session.test.js, ui/server/services/atelier-prompt-metrics.service.js, tests/atelier-prompt-metrics.test.js, ui/server/services/atelier-screen-map.service.js, ui/server/services/atelier-screen-map-disk.service.js, tests/atelier-screen-map.test.js, ui/server/services/atelier-proto-map.service.js, tests/atelier-proto-map.test.js, ui/server/services/atelier-proto-context.service.js, ui/server/services/atelier-nav-contract.service.js, ui/server/services/atelier-tool-tags.service.js, tests/atelier-proto-context.test.js, tests/atelier-nav-contract.test.js, tests/atelier-tool-tags.test.js, ui/server/services/atelier-engine-adapters.service.js, ui/server/services/prototype-sanitizer.service.js, ui/server/services/atelier-screen-guards.service.js, tests/atelier-screen-guards.test.js, ui/server/services/atelier-ds-context.service.js, ui/server/services/atelier-ds-sensor.service.js, ui/server/services/atelier-ds-guard.service.js, ui/server/services/atelier-layout-sensor.service.js, tests/atelier-ds-previsivel.test.js, tests/atelier-opencode-session-resume.test.js, tests/prototype-atelier.test.js, ui/server/services/proto-shell-check.service.js, tools/proto-shell.js, .claude/hooks/proto-shell.js, tests/proto-shell-check.test.js]
+keywords: [shell, hook, atelier, design-system, sensor, guide, prototype, context, tool tags, atelier_write_screen, atelier_patch_styles, navigation]
+updated: 2026-12-08
 ---
 # Atelier Tools
 
@@ -40,3 +40,7 @@ updated: 2026-12-05
 | `tests/atelier-prompt-metrics.test.js` | EP-15.08 CP-01 to CP-03. |
 | `ui/server/services/atelier-context-session.service.js` | EP-15.09: in-memory record of what each resumed engine session (claude, codex, opencode) received; sends only external changes, full context on unknown, failed or lost session and every 10 messages. |
 | `tests/atelier-context-session.test.js` | EP-15.09 CP-01 to CP-07. |
+| `ui/server/services/proto-shell-check.service.js` | Compares header, side nav and footer of a screen with the reference set in `proto.json` `metadata.shell.reference`; off without the key. |
+| `tools/proto-shell.js` | CLI `check <folder>`: audits every screen; exit 1 on divergence. |
+| `.claude/hooks/proto-shell.js` | PostToolUse hook: audits the prototype after a screen edit on disk (exit 2 to the agent). |
+| `tests/proto-shell-check.test.js` | CP-01 to CP-06. |

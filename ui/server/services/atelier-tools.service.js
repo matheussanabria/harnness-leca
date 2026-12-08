@@ -6,6 +6,7 @@ const path = require("path");
 const { sanitizeHtmlFragment, injectDataPidAttributes } = require("./prototype-sanitizer.service");
 const { validateScreenHtml } = require("./atelier-screen-guards.service");
 const { dsGuardScreen, dsGuardStyles, dsGuardComplete } = require("./atelier-ds-guard.service");
+const { shellGuardScreen } = require("./proto-shell-check.service");
 const { writeScratchFile } = require("./atelier-scratchpad.service");
 const { createVersionSnapshot } = require("./prototype-version.service");
 const { MOTION_TOOL_DEFINITIONS, executeMotionTool, isMotionTool } = require("./motion-tools.service");
@@ -194,6 +195,8 @@ async function executeAtelierTool(toolName, args, ctx, deps = { fs, path }) {
         if (guardError) return { ok: false, error: guardError };
         const dsError = dsGuardScreen(projectDir, protoDir, htmlContent, deps); // EP-15.06
         if (dsError) return { ok: false, error: dsError };
+        const shellError = shellGuardScreen(protoDir, screenId, htmlContent, deps); // header, side nav and footer follow the reference screen
+        if (shellError) return { ok: false, error: shellError };
         const sanitized = sanitizeHtmlFragment(htmlContent || "");
         const cleanHtml = injectDataPidAttributes(sanitized);
         const sentBytes = Buffer.byteLength(String(htmlContent || ""), "utf8");
