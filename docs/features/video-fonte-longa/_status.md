@@ -17,5 +17,5 @@ Not done: the measurement of time and memory with a real 1 h recording (RF4). Th
 | Modeling (modeling) | done | | `../../harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` | EP-28.02 notes |
 | Development (dev) | done | | `ui/server/services/video-transcribe-resume.service.js`, `video-index.service.js`, `video-transcribe.service.js`, `tools/lib/video/transcribe_worker.py` | |
 | Tests (tests) | done | | `tests/video-long.test.js` | |
-| Review (review) | open | | | |
+| Review (review) | done | | | reviewed 2026-12-08, no blocker; tests pass. Follow-ups: `peekProgress` does not compare the header with the current model and language, so the panel can offer a resume that `loadResume` will discard; the window size is not part of the resume header (only the spike script changes it today); two template literals in `video-transcribe.service.js` hold a real line break |
 | Commit and PR (commit-pr) | done | | | on main; latest commit on these paths: 07b5aa3 |

@@ -17,5 +17,5 @@ Horizontal output has no captions yet (28.06). The ranges are suggestions with `
 | Modeling (modeling) | done | | `../../harness-evolution/03-decisions/ADR-021-recorded-video-editing.md` | EP-28.01 notes |
 | Development (dev) | done | | `ui/server/services/video-targets.js`, `video-render-request.service.js`, `video-render.service.js`, `video-check-rules.service.js` | |
 | Tests (tests) | done | | `tests/video-targets.test.js` | |
-| Review (review) | open | | | |
+| Review (review) | done | | | reviewed 2026-12-08, no blocker; tests 11 of 11 pass. Follow-ups: reels and shorts carry `checkedAt: 2026-11-30` from the user's research, not from the platform page (the header above says null); `target: null` is accepted as the default by `checkRequest` |
 | Commit and PR (commit-pr) | done | | | on main; latest commit on these paths: 07b5aa3 |
